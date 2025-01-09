@@ -1,0 +1,966 @@
+{{-- TABLE OF CONTENTS PAGE 1 --}}
+<div class="header-container-cover t-c">
+    @include('pdf.cover-logo')
+</div>
+<div class="container-cover">
+    <h3 class="m-0 f-16 t-c">TABLE OF CONTENTS</h3>
+    <table class="roman f-8 table_cover">
+        <tr>
+            <td>i.&emsp;&emsp;COVER PAGE</td>
+            <td></td>
+        </tr>
+        <tr>
+            <td>ii.&emsp;&emsp;DEFINITION OF TERMS</td>
+            <td></td>
+        </tr>
+        <tr>
+            <td>iii.&emsp;&emsp;ISSP PROCESS FLOW</td>
+            <td></td>
+        </tr>
+        <tr>
+            <td>iv.&emsp;&emsp;GENERAL INSTRUCTIONS</td>
+            <td></td>
+        </tr>
+    </table>
+    {{-- Table of Contents --}}
+    <table class="table-of-contents table_cover">
+        <tr>
+            <th colspan="4" class="t-l part-i" >THE ISSP TEMPLATE</th>
+            <th class="t-c" style="width: 75px">PAGE-/S</th>
+        </tr>
+        <tr><th colspan="4"></th></tr>
+        <tr>
+            <td colspan="2"></td>
+        </tr>
+        {{-- PART I. ORGANIZATIONAL PROFILE --}}
+        <tr>
+            <th class="t-l part-i" >PART I.</th>
+            <th colspan="3" class="t-l">ORGANIZATIONAL PROFILE</th>
+            <th></th>
+        </tr>
+        {{-- A. DEPARTMENT/AGENCY VISION/MISSION STATEMENT --}}
+        <tr class="section-a">
+            <td>&nbsp;</td>
+            <td class="section-a">A.</td>
+            <td colspan="2" class="dotted">Department/Agency Vision/Mission Statement</td>
+            <td>
+                @if ($content_pages['part1a-start'] == $content_pages['part1a-end'])
+                    {{ $content_pages['part1a-start'] }}
+                @else
+                    {{ $content_pages['part1a-start'] }} - {{ $content_pages['part1a-end'] }}
+                @endif
+            </td>
+        </tr>
+        <tr>
+            <td>&nbsp;</td>
+            <td></td>
+            <td class="section-a-1">A.1</td>
+            <td>Mandate</td>
+            <td></td>
+        </tr>
+        <tr>
+            <td>&nbsp;</td>
+            <td></td>
+            <td class="section-a-1">A.2</td>
+            <td>Vision Statement</td>
+            <td></td>
+        </tr>
+        <tr>
+            <td>&nbsp;</td>
+            <td></td>
+            <td class="section-a-1">A.3</td>
+            <td>Mission Statement</td>
+            <td></td>
+        </tr>
+        <tr>
+            <td>&nbsp;</td>
+            <td></td>
+            <td class="section-a-1">A.4</td>
+            <td>Major Final Outputs</td>
+            <td></td>
+        </tr>
+        {{-- B. DEPARTMENT/AGENCY PROFILE --}}
+        <tr class="section-a">
+            <td>&nbsp;</td>
+            <td class="section-a">B.</td>
+            <td colspan="2" class="dotted">Department/Agency Profile</td>
+            <td>
+                @if ($content_pages['part1b-start'] == $content_pages['part1b-end'])
+                    {{ $content_pages['part1b-start'] }}
+                @else
+                    {{ $content_pages['part1b-start'] }} - {{ $content_pages['part1b-end'] }}
+                @endif
+            </td>
+        </tr>
+        <tr>
+            <td>&nbsp;</td>
+            <td></td>
+            <td class="section-a-1">B.1</td>
+            <td>Name of Designated IS Planner</td>
+            <td></td>
+        </tr>
+        <tr>
+            <td>&nbsp;</td>
+            <td></td>
+            <td class="section-a-1">B.2</td>
+            <td>Current Annual ICT Budget</td>
+            <td></td>
+        </tr>
+        <tr>
+            <td>&nbsp;</td>
+            <td></td>
+            <td class="section-a-1">B.3</td>
+            <td>Organizational Structure</td>
+            <td></td>
+        </tr>
+        {{-- C. Functional Interface Chart --}}
+        <tr class="section-a">
+            <td>&nbsp;</td>
+            <td class="section-a">C.</td>
+            <td colspan="2" class="dotted">The Department/Agency and its Environment (Functional Interface Chart)</td>
+            <td>{{ $content_pages['part1c'] }}</td>
+        </tr>
+        {{-- D. STRATEGIC CHALLENGES --}}
+        <tr class="section-a">
+            <td>&nbsp;</td>
+            <td class="section-a">D.</td>
+            <td colspan="2" class="dotted">Present ICT Situation (Strategic Challenges)</td>
+            <td>
+                @if ($content_pages['part1d-start'] == $content_pages['part1d-end'])
+                    {{ $content_pages['part1d-start'] }}
+                @else
+                    {{ $content_pages['part1d-start'] }} - {{ $content_pages['part1d-end'] }}
+                @endif
+            </td>
+        </tr>
+            {{-- E. ICT USE --}}
+            <tr class="section-a">
+            <td>&nbsp;</td>
+            <td class="section-a">E.</td>
+            <td colspan="2" class="dotted">Strategic Concerns for ICT Use</td>
+            <td>
+                @if ($content_pages['part1e-start'] == $content_pages['part1e-end'])
+                    {{ $content_pages['part1e-start'] }}
+                @else
+                    {{ $content_pages['part1e-start'] }} - {{ $content_pages['part1e-end'] }}
+                @endif
+            </td>
+        </tr>
+        {{-- PART II. INFORMATION SYSTEMS STRATEGY --}}
+        <tr class="section-a">
+            <th class="t-l part-i" >PART II.</th>
+            <th colspan="3" class="t-l">INFORMATION SYSTEMS STRATEGY</th>
+            <th></th>
+        </tr>
+        <tr class="section-a">
+            <td>&nbsp;</td>
+            <td class="section-a">A.</td>
+            <td colspan="2" class="dotted">Conceptual Framework for Information Systems (Diagram of IS Interface) </td>
+            <td>{{ $content_pages['part2a'] }}</td>
+        </tr>
+        <tr>
+            <td>&nbsp;</td>
+            <td class="section-a">B.</td>
+            <td colspan="2" class="dotted">Detailed Description of Proposed Information Systems</td>
+            <td>
+                @if ($content_pages['part2b-start'] == $content_pages['part2b-end'])
+                    {{ $content_pages['part2b-start'] }}
+                @else
+                    {{ $content_pages['part2b-start'] }} - {{ $content_pages['part2b-end'] }}
+                @endif
+            </td>
+        </tr>
+        <tr>
+            <td>&nbsp;</td>
+            <td class="section-a">C.</td>
+            <td colspan="2" class="dotted">Databases Required</td>
+            <td>
+                @if ($content_pages['part2c-start'] == $content_pages['part2c-end'])
+                    {{ $content_pages['part2c-start'] }}
+                @else
+                    {{ $content_pages['part2c-start'] }} - {{ $content_pages['part2c-end'] }}
+                @endif
+            </td>
+        </tr>
+        <tr>
+            <td>&nbsp;</td>
+            <td class="section-a">D.</td>
+            <td colspan="2" class="dotted">Network Layout</td>
+            <td>{{ $content_pages['part2d'] }}</td>
+        </tr>
+    </table>
+</div>
+
+{{-- Page Break --}}
+<div class="page-break"></div>
+
+{{-- TABLE OF CONTENTS PAGE 2 --}}
+<div class="header-container-cover t-c">
+    @include('pdf.cover-logo')
+</div>
+<div class="container-cover">
+    {{-- Table of Contents --}}
+    <table class="table-of-contents table_cover">
+        {{-- PART III. DETAILED DESCRIPTION OF ICT PROJECTS --}}
+        <tr>
+            <th class="t-l part-i">PART III.</th>
+            <th colspan="3" class="t-l">DETAILED DESCRIPTION OF ICT PROJECTS</th>
+            <th style="width: 75px"></th>
+        </tr>
+        <tr class="section-a">
+            <td>&nbsp;</td>
+            <td class="section-a">A.</td>
+            <td colspan="2" class="dotted">Internal ICT Projects</td>
+            <td>{{ $content_pages['part3a'] }}</td>
+        </tr>
+        <tr>
+            <td>&nbsp;</td>
+            <td class="section-a">B.</td>
+            <td colspan="2" class="dotted">Cross-Agency ICT Projects</td>
+            <td>{{ $content_pages['part3b'] }}</td>
+        </tr>
+            <tr>
+            <td>&nbsp;</td>
+            <td class="section-a">C.</td>
+            <td colspan="2" class="dotted">Performance Measurement Framework</td>
+            <td>{{ $content_pages['part3c'] }}</td>
+        </tr>
+        {{-- PART IV. RESOURCE REQUIREMENTS --}}
+        <tr class="section-a">
+            <th class="t-l part-i" >PART IV.</th>
+            <th colspan="3" class="t-l">RESOURCE REQUIREMENTS</th>
+            <th></th>
+        </tr>
+        <tr class="section-a">
+            <td>&nbsp;</td>
+            <td class="section-a">A.</td>
+            <td colspan="2" class="dotted">Deployment of ICT Equipment and Services</td>
+            <td>{{ $content_pages['part4a'] }}</td>
+        </tr>
+        <tr>
+            <td>&nbsp;</td>
+            <td class="section-a">B.</td>
+            <td colspan="2">ICT Organizational Structure</td>
+            <td></td>
+        </tr>
+        <tr>
+            <td>&nbsp;</td>
+            <td></td>
+            <td class="section-a-1">B.1</td>
+            <td class="dotted">Existing ICT Organizational Structure </td>
+            <td>{{ $content_pages['part4b'] }}</td>
+        </tr>
+        <tr>
+            <td>&nbsp;</td>
+            <td></td>
+            <td class="section-a-1">B.2</td>
+            <td class="dotted">Proposed ICT Organizational Structure</td>
+            <td>{{ $content_pages['part4b'] }}</td>
+        </tr>
+        <tr>
+            <td>&nbsp;</td>
+            <td></td>
+            <td class="section-a-1">B.3</td>
+            <td class="dotted">Placement of the Proposed ICT Organizational Structure In the Agency Organizational Chart</td>
+            <td>{{ $content_pages['part4b'] }}</td>
+        </tr>
+        {{-- PART V. DEVELOPMENT AND INVESTMENT PROGRAM --}}
+        <tr class="section-a">
+            <th class="t-l part-i">PART V.</th>
+            <th colspan="3" class="t-l">DEVELOPMENT AND INVESTMENT PROGRAM</th>
+            <th></th>
+        </tr>
+        <tr class="section-a">
+            <td>&nbsp;</td>
+            <td class="section-a">A.</td>
+            <td colspan="2" class="dotted">ICT Projects Implementation Schedule</td>
+            <td>
+                @if ($content_pages['part5a-start'] == $content_pages['part5a-end'])
+                {{ $content_pages['part5a-start'] }}
+                @else
+                    {{ $content_pages['part5a-start'] }} - {{ $content_pages['part5a-end'] }}
+                @endif
+            </td>
+        </tr>
+        <tr>
+            <td>&nbsp;</td>
+            <td class="section-a">B.</td>
+            <td colspan="2" class="dotted">IS Implementation Schedule</td>
+            <td>
+                @if ($content_pages['part5b-start'] == $content_pages['part5b-end'])
+                {{ $content_pages['part5b-start'] }}
+                @else
+                    {{ $content_pages['part5b-start'] }} - {{ $content_pages['part5b-end'] }}
+                @endif
+            </td>
+        </tr>
+            <tr>
+            <td>&nbsp;</td>
+            <td class="section-a">C.</td>
+            <td colspan="2" class="dotted">Summary of Investments</td>
+            <td>1</td>
+        </tr>
+        <tr>
+            <td>&nbsp;</td>
+            <td class="section-a">D.</td>
+            <td colspan="2" class="dotted">Year 1 to 3 Cost Breakdown </td>
+            <td>1</td>
+        </tr>
+        {{-- ANNEXES --}}
+        <tr class="section-a">
+            <th class="t-l part-i">ANNEXES</th>
+            <th colspan="3" class="t-l"></th>
+            <th></th>
+        </tr>
+        <tr>
+            <td>&nbsp;</td>
+            <td></td>
+            <td colspan="2" class="section-a-1 lh-95">A-1 – Sample Diagram of a Department/Agency and its Environment</td>
+            <td></td>
+        </tr>
+        <tr>
+            <td>&nbsp;</td>
+            <td></td>
+            <td colspan="2" class="section-a-1 lh-95">A-2 – Sample Conceptual Framework of Information Systems</td>
+            <td></td>
+        </tr>
+        <tr>
+            <td>&nbsp;</td>
+            <td></td>
+            <td colspan="2" class="section-a-1 lh-95">A-3 – Catalogue of Shared Services</td>
+            <td></td>
+        </tr>
+        <tr>
+            <td>&nbsp;</td>
+            <td></td>
+            <td colspan="2" class="section-a-1 lh-95">A-4 – Sample Network Layout</td>
+            <td></td>
+        </tr>
+        <tr>
+            <td>&nbsp;</td>
+            <td></td>
+            <td colspan="2" class="section-a-1 lh-95">A-5 – ICT Infrastructure Inventory</td>
+            <td></td>
+        </tr>
+        <tr>
+            <td>&nbsp;</td>
+            <td></td>
+            <td colspan="2" class="section-a-1 lh-95">A-6 – ICT-Pertinent Expenditure Items </td>
+            <td></td>
+        </tr>
+    </table>
+</div>
+
+    {{-- Page Break --}}
+    <div class="page-break"></div>
+
+{{-- DEFINITION OF TERMS PAGE 1 --}}
+<div class="cover-num">ii-a</div>
+<div class="header-container-cover t-c">
+    @include('pdf.cover-logo')
+</div>
+<div class="container-cover">
+    <h3 class="m-0">DEFINITION OF TERMS:</h3>
+    <table class="table-list table_cover">
+        <tr>
+            <td style="width: 25px;">&nbsp;</td>
+            <td style="width: 25px;">&nbsp;</td>
+            <td style="width: 33px;">&nbsp;</td>
+            <td style="width: 41px;">&nbsp;</td>
+            <td style="width: 41px;">&nbsp;</td>
+            <td style="width: 30px;">&nbsp;</td>
+            <td style="width: 25px;">&nbsp;</td>
+            <td></td>
+        </tr>
+        <tr>
+            <td colspan="8">The terms and phrases used in the ISSP Template shall be understood to mean as follows:</td>
+        </tr>
+        <tr class="section-a">
+            <td valign="top">1.</td>
+            <td valign="top" colspan="7" class="t-j">
+                Agency – refers to any bureau, office, commission, authority, or instrumentality of the national government, including government-owned or–controlled corporations
+                (GOCC), authorized by law or by their respective charters to contract for or undertake information and communications technology networks and databases,
+                infrastructure or development projects. 
+            </td>
+        </tr>
+        <tr class="section-a">
+            <td valign="top">2.</td>
+            <td valign="top" colspan="7" class="t-j">
+                Application System - refers to a group of related activities or processes designed to support a very specific function (e.g. Payroll System, Accounting System, etc.). It is
+                referred to as “computer-based information system” prepared for the organization to process tasks that are unique to the particular needs or “tailor fit” for the particular
+                operation.
+            </td>
+        </tr>
+        <tr class="section-a">
+            <td valign="top">3.</td>
+            <td valign="top" colspan="7" class="t-j">
+                Biometrics - the science and technology of measuring and statistically analyzing biological data. In ICT, it refers to technologies for measuring and analyzing human
+                body characteristics such as fingerprints, eye retinas and irises, voice patterns, facial patterns and hand measurements, especially for the authentication of someone.
+                <span class="snippet">(“What is?Com’s Encyclopedia of technology Terms; Que Publishing 2002)</span>
+            </td>
+        </tr>
+        <tr class="section-a">
+            <td valign="top">4.</td>
+            <td valign="top" colspan="7" class="t-j">
+                Business Process- a collection of business transactions between business partners and/or internal activities within one business. These transactions and/or activities
+                together support the objective of the business process. 
+            </td>
+        </tr>
+        <tr class="section-a">
+            <td valign="top">5.</td>
+            <td valign="top" colspan="7" class="t-j">
+                Computing Scheme - may be classified into two, namely stand-alone or independent systems, and networked systems.
+            </td>
+        </tr>
+        <tr class="section-a">
+            <td></td>
+            <td valign="top">A.</td>
+            <td valign="top" colspan="6" class="t-j">
+                Stand-alone or Independent Systems – a computing scenario wherein a computer system runs an application system or IS independent of other systems. The
+                operating system, application program and database are resident in the same computer and not dependent on other computer systems. 
+            </td>
+        </tr>
+        <tr class="section-a">
+            <td></td>
+            <td valign="top">B.</td>
+            <td valign="top" colspan="6" class="t-j">
+                Networked Systems – a computing scenario wherein computers, printers and other devices are linked together, allowing users to exchange and share information
+                and resources. Networking is classified as follows:
+            </td>
+        </tr>
+        <tr class="section-a">
+            <td colspan="2"></td>
+            <td valign="top">B.1.</td>
+            <td valign="top" colspan="5" class="t-j">
+                Local Area Networking (LAN) – which is confined to moderate sized geographic areas such as one office, building, warehouse or campus. LAN can operate in
+                different computing scenarios, namely: 
+            </td>
+        </tr>
+        <tr class="section-a">
+            <td colspan="3"></td>
+            <td valign="top">B.1.1</td>
+            <td valign="top" colspan="4" class="t-j">
+                Centralized - is a networking characterized by:
+            </td>
+        </tr>
+        <tr class="bulleted">
+            <td colspan="5"></td>
+            <td valign="middle" style="font-size: 12; text-align: center">•</td>
+            <td valign="middle" colspan="2" class="t-j">
+                One site supplying all information processing 
+            </td>
+        </tr>
+        <tr class="bulleted">
+            <td colspan="5"></td>
+            <td valign="middle" style="font-size: 12; text-align: center">•</td>
+            <td valign="middle" colspan="2" class="t-j">
+                Information integrated at one location
+            </td>
+        </tr>
+        <tr class="bulleted">
+            <td colspan="5"></td>
+            <td valign="middle" style="font-size: 12; text-align: center">•</td>
+            <td valign="middle" colspan="2" class="t-j">
+                Development of software and control are integrated at one location
+            </td>
+        </tr>
+        <tr class="section-a">
+            <td colspan="3"></td>
+            <td valign="top">B.1.2</td>
+            <td valign="top" colspan="4" class="t-j">
+                Centralized-Distributed – where the database in a central server is divided into disjoint (non-overlapping) partitions. Each partition (also called a
+                fragment) is assigned to a particular remote site. In this scenario, the data is moved closer to local users and is more accessible. 
+            </td>
+        </tr>
+    </table>
+</div>
+
+{{-- Page Break --}}
+<div class="page-break"></div>
+
+{{-- DEFINITION OF TERMS PAGE 2 --}}
+<div class="cover-num">ii-b</div>
+<div class="header-container-cover t-c" style="margin-bottom: 15px">
+    @include('pdf.cover-logo')
+</div>
+<div class="container-cover">
+    <table class="table-list table_cover">
+        <tr>
+            <td style="width: 25px; height:"></td>
+            <td style="width: 25px; height:"></td>
+            <td style="width: 33px; height:"></td>
+            <td style="width: 41px; height:"></td>
+            <td style="width: 41px; height:"></td>
+            <td style="width: 30px; height:"></td>
+            <td style="width: 25px; height:"></td>
+            <td></td>
+        </tr>
+        <tr>
+            <td colspan="3"></td>
+            <td valign="top">B.1.3</td>
+            <td valign="top" colspan="4" class="t-j">
+                Open Systems - can be ported across a wide range of systems and inter-operate with other application on local and remote systems and interact with
+                other users, which facilitates user portability. 
+            </td>
+        </tr>
+        <tr class="section-a">
+            <td colspan="3"></td>
+            <td valign="top">B.1.4</td>
+            <td valign="top" colspan="4" class="t-j">
+                Client-Server – the most recent approach in networking wherein the logic of the application is divided between a front-end computer (called the client)
+                and a back-end computer (called a server). The client generally provides and uses information while the server retrieves, selects, sorts, calculates,
+                sends only needed data and manages the database. 
+            </td>
+        </tr>
+        <tr class="section-a">
+            <td colspan="2"></td>
+            <td valign="top">B.2.</td>
+            <td valign="top" colspan="5" class="t-j">
+                Wide Area Networking (WAN) – which usually consists of a series of complex packet switches interconnected by communication lines and spans large
+                geographical distances. 
+            </td>
+        </tr>
+        <tr class="section-a">
+            <td valign="top">6.</td>
+            <td valign="top" colspan="7" class="t-j">
+                Content Management Software – a software used to manage the content of the website and consists of two (2) elements: the content management application (CMA)
+                and the content delivery application (CDA). It enables one to add/or manipulate content on a website. <i style="font-size: 8">(p.5 NCC Government Website Workshop Manual)</i>
+            </td>
+        </tr>
+        <tr class="section-a">
+            <td valign="top">7.</td>
+            <td valign="top" colspan="7" class="t-j">
+                Data Warehouse - stores data from current and previous years that has been extracted from the various operational and management databases of an organization.
+            </td>
+        </tr>
+        <tr class="section-a">
+            <td valign="top">8.</td>
+            <td valign="top" colspan="7" class="t-j">
+                Data Archiving - an effort to avoid database chaos, intended to let organizations cull old data from their rational databases in a way that allows it to be easily restored if
+                necessary. This could be in the form of: (1) print media like records, photos, films and negatives; (2) electronic media like videos, diskettes, magnetic tape, databases,
+                CD-ROM and Web page snap shots. Archiving, in general, is a process that will ensure that information is preserved against technological obsolescence and physical
+                damage. It will also help conserve very expensive resources and ensure that the research potential of the information is fully exploited. In the Philippines Statistical
+                System (PSS), the adoption of archiving measures has been identified by the NSCB through Resolution No. 11 (s. 1997) as a key policy to ensure the preservation,
+                systematic storage and retrieval of statistical data including records on their methodology, concepts and other metadata. 
+            </td>
+        </tr>
+        <tr class="section-a">
+            <td valign="top">9.</td>
+            <td valign="top" colspan="7" class="t-j">
+                Database Management System (DBMS) - viewed as a system software package that controls the development, use, and maintenance of the databases of computer–
+                using organizations. 
+            </td>
+        </tr>
+        <tr class="section-a">
+            <td valign="top">10.</td>
+            <td valign="top" colspan="7" class="t-j">
+                Database (DB) - an organized group or set of inter-related information about a subject that can be processed, retrieved, analyzed and used in drawing conclusions and
+                making decisions. 
+            </td>
+        </tr>
+        <tr class="section-a">
+            <td valign="top">11.</td>
+            <td valign="top" colspan="7" class="t-j">
+                Firewall – a system designed to prevent unauthorized access to or from a network. Firewalls can be implemented in both hardware and software, or a combination of
+                both. Firewalls are frequently used to prevent unauthorized Internet users from accessing private networks connected to the Internet, especially Intranets. 
+            </td>
+        </tr>
+        <tr class="section-a">
+            <td valign="top">12.</td>
+            <td valign="top" colspan="7" class="t-j">
+                Hardware - the electronic and physical components, boards, peripherals and equipment that make up a computer system as distinguished from the programs (software)
+                that tell these components what to do. It is the physical component consisting of the input devices, central processor, output devices and storage devices.
+            </td>
+        </tr>
+        <tr class="section-a">
+            <td valign="top">13.</td>
+            <td valign="top" colspan="7" class="t-j">
+                Hub – a central connecting device in a star topology network that allows the network to add workstations by extending the transmission signal. A central point of
+                connection between media segment that organizes and transmits incoming signals to the other media segments. 
+            </td>
+        </tr>
+    </table>
+</div>
+
+{{-- Page Break --}}
+<div class="page-break"></div>
+
+{{-- DEFINITION OF TERMS PAGE 3 --}}
+<div class="cover-num">ii-c</div>
+<div class="header-container-cover t-c" style="margin-bottom: 15px">
+    @include('pdf.cover-logo')
+</div>
+<div class="container-cover">
+    <table class="table-list table_cover">
+        <tr>
+            <td style="width: 25px; height:"></td>
+            <td style="width: 25px; height:"></td>
+            <td style="width: 33px; height:"></td>
+            <td style="width: 41px; height:"></td>
+            <td style="width: 41px; height:"></td>
+            <td style="width: 30px; height:"></td>
+            <td style="width: 25px; height:"></td>
+            <td></td>
+        </tr>
+        <tr>
+            <td valign="top">14.</td>
+            <td valign="top" colspan="7" class="t-j">
+                Information and Communications Technology (ICT) - is the totality of the electronic means employed to systematically collect, process, store, present and share
+                information to end-users in support of their activities. It consists of computer systems, office systems, consumer electronics and telecommunications technologies, as 
+                well as networked information infrastructure the components of which include the telephone system, the Internet, fax machines, computers and its accompanying
+                methodologies, processes, rules and conventions. A combination of computer technology, microelectronics applications, and communications and information
+                techniques and methods. It encompasses the use of computers, data communications, office systems technologies, as well as any technology that deals with modern
+                day application of computing and/or communication. It can also be seen as the marriage of information technology and data communication. 
+            </td>
+        </tr>
+        <tr class="section-a">
+            <td valign="top">15.</td>
+            <td valign="top" colspan="7" class="t-j">
+                ICT Solutions - the various ICT technologies that are currently existing or will be proposed to run the information systems. Examples of ICT solutions are: for Network –
+                Virtual Private Network, Thin Client; Wireless; for Security – Firewall, Public Key Infrastructure (PKI); for Storage – Storage Attached Network (SAN), Imaging,
+                Warehousing; for Data Capture – Biometrics, Finger Scan, Optical Scan, Optical Mark Reader (OMR), Optical Character Recognition (OCR). 
+            </td>
+        </tr>
+        <tr class="section-a">
+            <td valign="top">16.</td>
+            <td valign="top" colspan="7" class="t-j">
+                Information System (IS) - a system of major processes or operations which facilitates the storage, processing, retrieval and generation of information for decisionmaking, planning, controlling and monitoring purposes. It also refers to a group of related processes (manual or computerized) designed to generate information for the
+                exclusive support of a major functional area of an organization (e.g. Personnel Management Information System, Logistics Management Information System, Financial
+                Management Information System, etc.).                     
+            </td>
+        </tr>
+        <tr class="section-a">
+            <td valign="top">17.</td>
+            <td valign="top" colspan="7" class="t-j">
+                Information System (IS) - a system of major processes or operations which facilitates the storage, processing, retrieval and generation of information for decisionmaking, planning, controlling and monitoring purposes. It also refers to a group of related processes (manual or computerized) designed to generate information for the
+                exclusive support of a major functional area of an organization (e.g. Personnel Management Information System, Logistics Management Information System, Financial
+                Management Information System, etc.).                     
+            </td>
+        </tr>
+        <tr class="section-a">
+            <td valign="top">18.</td>
+            <td valign="top" colspan="7" class="t-j">
+                Information Systems Strategic Plan (ISSP) - refers to a three (3) to five (5) year computerization framework of an agency which describes how the organization intends
+                to strategically use ICT in pursuit of its mission and functions. A written expression of how an agency intends to use ICT to support its data processing and decisionmaking processes. 
+            </td>
+        </tr>
+        <tr class="section-a">
+            <td valign="top">19.</td>
+            <td valign="top" colspan="7" class="t-j">
+                In-house Development - the user (within the agency) is involved in the design and operations of IS, actively participates in the change process and the user’s knowledge
+                and expertise is incorporated. 
+            </td>
+        </tr>
+        <tr class="section-a">
+            <td valign="top">20.</td>
+            <td valign="top" colspan="7" class="t-j">
+                Internet - a worldwide interconnection of millions of computer networks and databases. It is popularly referred to as the Information Superhighway, the Web, or simply as
+                the Net.
+            </td>
+        </tr>
+        <tr class="section-a">
+            <td valign="top">21.</td>
+            <td valign="top" colspan="7" class="t-j">
+                Internet Service Provider (ISP) – an entity or company that provides connection services to the Internet. Access to the Internet is provided through its facility linked to
+                the Internet. Such service provider may be a commercial entity, an institution, a university, or any other entity that has already a link to the Internet. 
+            </td>
+        </tr>
+        <tr class="section-a">
+            <td valign="top">22.</td>
+            <td valign="top" colspan="7" class="t-j">
+                Management Information Systems – information systems which include external information in addition to the internal information about the agency's operation. This
+                information will be used for goal setting, and decision-making purposes of the different levels of management in the organization. 
+            </td>
+        </tr>
+    </table>
+</div>
+
+{{-- Page Break --}}
+<div class="page-break"></div>
+
+    {{-- DEFINITION OF TERMS PAGE 4 --}}
+    <div class="cover-num">ii-d</div>
+    <div class="header-container-cover t-c" style="margin-bottom: 15px">
+        @include('pdf.cover-logo')
+    </div>
+    <div class="container-cover">
+        <table class="table-list table_cover">
+            <tr>
+                <td style="width: 25px; height:"></td>
+                <td style="width: 25px; height:"></td>
+                <td style="width: 33px; height:"></td>
+                <td style="width: 41px; height:"></td>
+                <td style="width: 41px; height:"></td>
+                <td style="width: 30px; height:"></td>
+                <td style="width: 25px; height:"></td>
+                <td></td>
+            </tr>
+            <tr>
+            <td valign="top">23.</td>
+            <td valign="top" colspan="7" class="t-j">
+                Mission-Critical Frontline Services - basically transactional, customer-driven business processes designed to provide direct public access to government services,
+                reduce the processing and approval time of government transactions with the public, electronically organize and store vital data/information for easy retrieval or updating,
+                processing, and sharing with government monitoring or statistical agencies; and ensure greater transparency, accountability and integrity of government operations and
+                transactions.                     
+            </td>
+        </tr>
+            <tr class="section-a">
+                <td valign="top">24.</td>
+                <td valign="top" colspan="7" class="t-j">
+                    Modem – a device that converts digital signals from the computer into analog signals to be transmitted over communication media to be transmitted back to digital
+                    signals read by computer. It can be either external or internal. It is an electronic device that makes possible the transmission of data to or from a computer via
+                    telephone or other communication lines.                    
+                </td>
+            </tr>
+            <tr class="section-a">
+                <td valign="top">25.</td>
+                <td valign="top" colspan="7" class="t-j">
+                    Network - a computer-based communication and data exchange systems created by electronically connecting two or more computers/workstations. It is composed of
+                    two or more computers that can communicate with each other.                   
+                </td>
+            </tr>
+            <tr class="section-a">
+                <td valign="top">26.</td>
+                <td valign="top" colspan="7" class="t-j">
+                    Network Layout – the logical or physical diagram of both the existing and proposed interconnection of computers and associated devices to provide end-users with a
+                    means of communicating and receiving information electronically without being limited by geographical distance. 
+                </td>
+            </tr>
+            <tr class="section-a">
+                <td valign="top">27.</td>
+                <td valign="top" colspan="7" class="t-j">
+                    Office Automation System (OAS) – collect, process, store and transmit information in the form of electronic office communications. 
+                </td>
+            </tr>
+            <tr class="section-a">
+                <td valign="top">28.</td>
+                <td valign="top" colspan="7" class="t-j">
+                    Online Systems – real-time processing systems that process data immediately after they are generated and can provide immediate output to users.
+                </td>
+            </tr>
+            <tr class="section-a">
+                <td valign="top">29.</td>
+                <td valign="top" colspan="7" class="t-j">
+                    Operating System – software that supervises and controls tasks on a computer. The software that directs a computer’s operations, as by controlling and scheduling the
+                    execution of other programs and managing storage and input/output. 
+                </td>
+            </tr>
+            <tr class="section-a">
+                <td valign="top">30.</td>
+                <td valign="top" colspan="7" class="t-j">
+                    Outsource – an arrangement in which one company provides services for another company. <i style="font-size: 8">(“What is?Com’s Encyclopedia of Technology Terms; Que Publishing 2002)</i>
+                </td>
+            </tr>
+            <tr class="section-a">
+                <td valign="top">31.</td>
+                <td valign="top" colspan="7" class="t-j">
+                    Personal Digital Assistant (PDA) – refers to wide variety of handheld and palm-sized PCs, electronic organizers, and smart phones. 
+                </td>
+            </tr>
+            <tr class="section-a">
+                <td valign="top">32.</td>
+                <td valign="top" colspan="7" class="t-j">
+                    Printer – a device that prints text or illustrations on paper. There are many different types of printers. In terms of technology utilized, printers are categorized into the
+                    following: (1) daisy wheel, (2) dot matrix, (3) ink-jet, (4) laser, (5) line printer, and (6) thermal printer. 
+                </td>
+            </tr>
+            <tr class="section-a">
+                <td valign="top">33.</td>
+                <td valign="top" colspan="7" class="t-j">
+                    Router – a device that physically connects two networks, or a network to the Internet, converting address and sending on only the message that need to pass to other
+                    network. 
+                </td>
+            </tr>
+            <tr class="section-a">
+                <td valign="top">34.</td>
+                <td valign="top" colspan="7" class="t-j">
+                    Server – a computer that shares its resources, such as printers and files, with other computers on the network, an example of this is a Novell Network Server which
+                    shares its disc space with a workstation that does not have a disk drive of its own. A computer that makes services, as access to data files, programs and peripheral
+                    devices, available to workstations on a network. 
+                </td>
+            </tr>
+        </table>
+    </div>
+
+{{-- Page Break --}}
+<div class="page-break"></div>
+
+
+    {{-- DEFINITION OF TERMS PAGE 5 --}}
+<div class="cover-num">ii-e</div>
+<div class="header-container-cover t-c" style="margin-bottom: 15px">
+    @include('pdf.cover-logo')
+</div>
+<div class="container-cover">
+    <table class="table-list table_cover">
+        <tr>
+            <td style="width: 25px; height:"></td>
+            <td style="width: 25px; height:"></td>
+            <td style="width: 33px; height:"></td>
+            <td style="width: 41px; height:"></td>
+            <td style="width: 41px; height:"></td>
+            <td style="width: 30px; height:"></td>
+            <td style="width: 25px; height:"></td>
+            <td></td>
+        </tr>
+        <tr>
+            <td valign="top">35.</td>
+            <td valign="top" colspan="7" class="t-j">
+                Software - a set of instructions to a computer (and its peripheral equipment) to execute a command or process data. It uses a computer-understandable language. The
+                non-physical components, which maybe an operating system, a development language, database management system, network management software, set of computer
+                tools and utilities, or an application package, as well as the machine coded instructions that direct and control the different hardware facilities. 
+            </td>
+        </tr>
+        <tr class="section-a">
+            <td valign="top">36.</td>
+            <td valign="top" colspan="7" class="t-j">
+                Software License - agreement between a user and a software house, giving details of the rights of the user to use or copy software (<i><a href="www.petercollin.com" style="font-size: 8">www.petercollin.com</a></i>); a legal right
+                granted for a company/agency to run a software program. For every software program used, a license is needed and granted to the user (company or agency) and is
+                documented in a license agreement (<i style="font-size: 8">www.microsoft.com/indic/licensing</i>). 
+            </td>
+        </tr>
+        <tr class="section-a">
+            <td valign="top">37.</td>
+            <td valign="top" colspan="7" class="t-j">
+                Software Packages – or “canned program” is a set of programs prepared for applications that are common to the needs of many organizations. This is made
+                available to users by the software manufacturer to include the operating instructions and documentation of the programs as part of the packages.               
+            </td>
+        </tr>
+        <tr class="section-a">
+            <td valign="top">38.</td>
+            <td valign="top" colspan="7" class="t-j">
+                Telecommunication – refers to the transmission of electronic signals; electronic transmission of any type of electronic information (voice, image, video, data, etc.). The
+                movement of information in the form of voice, text, image, video or all of these multimedia using electrical, electromagnetic wave and light technology. 
+            </td>
+        </tr>
+        <tr class="section-a">
+            <td valign="top">39.</td>
+            <td valign="top" colspan="7" class="t-j">
+                Web Hosting – the business of housing, serving, and maintaining files for one or more websites <i style="font-size: 8">(“What is?Com’s Encyclopedia of Technology Terms; Que Publishing 2002)</i>.
+                                    
+            </td>
+        </tr>
+        <tr class="section-a">
+            <td valign="top">40.</td>
+            <td valign="top" colspan="7" class="t-j">
+                Workstation – a networked personal computing device with more power than a standard IBM PC or Macintosh. Typically, a workstation has an operating system such as
+                UNIX that is capable of running several tasks at the same time. It has several megabytes of memory and a large high-resolution display.                   
+            </td>
+        </tr>
+    </table>
+</div>
+
+{{-- PAGE BREAK --}}
+<div class="page-break"></div>
+
+{{-- GENERAL INSTRUCTIONS--}}
+<div class="cover-num">iv</div>
+<div class="header-container-cover t-c">
+    @include('pdf.cover-logo')
+</div>
+<div class="container-cover" style="border: 2px black solid; width: 900px;">
+    <h3 class="t-c">GENERAL INSTRUCTIONS</h3>
+    <table class="table-list table_cover" style="margin-left: 10px; margin-right: 10px; margin-bottom: 20px; width: 96%; font-size: 9.5;">
+        <tr>
+            <td style="width: 25px;"></td>
+            <td style="width: 25px;"></td>
+            <td style="width: 33px;"></td>
+            <td style="width: 41px;"></td>
+            <td style="width: 41px;"></td>
+            <td style="width: 30px;"></td>
+            <td style="width: 25px;"></td>
+            <td></td>
+        </tr>
+        <tr class="section-a">
+            <td valign="top">1.</td>
+            <td valign="top" colspan="7" class="t-j">
+                This Template is prescribed primarily to guide government agencies to formulate and present its ISSP in brief. Government agencies may
+                provide information that could add better clarity to the ISSP. The ISSP Template Revised 2014 contains the basic information that is required by
+                the government and therefore does not inhibit the agency from making their ISSPs more complex for other purposes.                     
+            </td>
+        </tr>
+        <tr class="section-a">
+            <td valign="top">2.</td>
+            <td valign="top" colspan="7" class="t-j">
+                The agency must submit one hard copy of the initial ISSP to DICT for review and evaluation, together with a transmittal letter signed by the
+                agency head and addressed to the Secretary, Department of Information and Communications Technology, DICT Bldg., C.P. Garcia Ave., U.P.
+                Campus, Diliman, Quezon City. The ISSP shall also be emailed to a issp@dict.gov.ph/secretariat@mithi.gov.ph.                     
+            </td>
+        </tr>
+        <tr class="section-a">
+            <td valign="top">3.</td>
+            <td valign="top" colspan="7" class="t-j">
+                In the cover page: 
+            </td>
+        </tr>
+        <tr class="section-a">
+            <td></td>
+            <td valign="top">3.1</td>
+            <td valign="top" colspan="6" class="t-j">
+                State full name of the agency if the ISSP covers only an attached agency/bureau.  
+            </td>
+        </tr>
+        <tr>
+            <td></td>
+            <td valign="top">3.2</td>
+            <td valign="top" colspan="6" class="t-j">
+                State full name of the person who actually prepared the ISSP. If it is a technical working group or committee, state the name of the
+                group/committee head. Indicate his/her e-mail address. 
+            </td>
+        </tr>
+        <tr>
+            <td></td>
+            <td valign="top">3.3</td>
+            <td valign="top" colspan="6" class="t-j">
+                The ISSP must be approved and signed by the Head of Agency, or Chairman of the Board, or SUC President, as the case maybe. 
+            </td>
+        </tr>
+        <tr>
+            <td></td>
+            <td valign="top">3.4</td>
+            <td valign="top" colspan="6" class="t-j">
+                Indicate the URL/website of the agency. 
+            </td>
+        </tr>
+        <tr>
+            <td></td>
+            <td valign="top">3.5</td>
+            <td valign="top" colspan="6" class="t-j">
+                Please check appropriate box to describe the scope of the ISSP. 
+            </td>
+        </tr>
+        <tr class="section-a">
+            <td valign="top">4.</td>
+            <td valign="top" colspan="7" class="t-j">
+                Once the ISSP is complete and complied with requirements as per review and evaluation of DICT, then the agency must submit two (2) hard
+                copies of the final ISSP to the DICT for endorsement and a soft copy in CD (pdf or doc file).                                  
+            </td>
+        </tr>
+        <tr class="section-a">
+            <td valign="top">5.</td>
+            <td valign="top" colspan="7" class="t-j">
+                Once the ISSP is complete and complied with requirements as per review and evaluation of DICT, then the agency must submit two (2) hard
+                copies of the final ISSP to the DICT for endorsement and a soft copy in CD (pdf or doc file).                                  
+            </td>
+        </tr>
+        <tr class="section-a">
+            <td valign="top">6.</td>
+            <td valign="top" colspan="7" class="t-j">
+                The ISSP Template Revised 2014 can be downloaded from the DICT website: http://www.dict.gov.ph. 
+            </td>
+        </tr>
+        <tr class="section-a">
+            <td valign="top">7.</td>
+            <td valign="top" colspan="7" class="t-j">
+                For clarifications, please contact DICT at telephone nos. 920-01-01 local 3912 or 920-74-21 or send e-mail messages to <i><a href="issp@dict.gov.ph">issp@dict.gov.ph</a></i>;
+                secretariat@mithi.gov.ph.                                                   
+            </td>
+        </tr>
+        <tr class="section-a">
+            <td valign="top">8.</td>
+            <td valign="top" colspan="7" class="t-j">
+                DICT may release ICT Advisories on any updates to this Template.                                 
+            </td>
+        </tr>
+    </table>
+</div>

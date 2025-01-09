@@ -92508,12 +92508,15 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
 /* harmony export */ });
 /* harmony import */ var vue__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! vue */ "./node_modules/vue/dist/vue.esm-bundler.js");
-/* harmony import */ var vuex__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! vuex */ "./node_modules/vuex/dist/vuex.esm-bundler.js");
-/* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! axios */ "./node_modules/axios/lib/axios.js");
+/* harmony import */ var vuex__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! vuex */ "./node_modules/vuex/dist/vuex.esm-bundler.js");
+/* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! axios */ "./node_modules/axios/lib/axios.js");
 /* harmony import */ var _Layouts_SystemLayout_vue__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../Layouts/SystemLayout.vue */ "./resources/js/Layouts/SystemLayout.vue");
 /* harmony import */ var _Components_YearPicker_vue__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../Components/YearPicker.vue */ "./resources/js/Components/YearPicker.vue");
-/* harmony import */ var sweetalert2__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! sweetalert2 */ "./node_modules/sweetalert2/dist/sweetalert2.all.js");
-/* harmony import */ var sweetalert2__WEBPACK_IMPORTED_MODULE_3___default = /*#__PURE__*/__webpack_require__.n(sweetalert2__WEBPACK_IMPORTED_MODULE_3__);
+/* harmony import */ var _Components_Modal_vue__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../Components/Modal.vue */ "./resources/js/Components/Modal.vue");
+/* harmony import */ var _Components_PrimaryButton_vue__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../Components/PrimaryButton.vue */ "./resources/js/Components/PrimaryButton.vue");
+/* harmony import */ var _Components_SecondaryButton_vue__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../Components/SecondaryButton.vue */ "./resources/js/Components/SecondaryButton.vue");
+/* harmony import */ var sweetalert2__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! sweetalert2 */ "./node_modules/sweetalert2/dist/sweetalert2.all.js");
+/* harmony import */ var sweetalert2__WEBPACK_IMPORTED_MODULE_6___default = /*#__PURE__*/__webpack_require__.n(sweetalert2__WEBPACK_IMPORTED_MODULE_6__);
 function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
 function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
 function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
@@ -92526,14 +92529,75 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
 
 
 
+
+
+
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (_defineProperty(_defineProperty(_defineProperty(_defineProperty({
   components: {
     YearPicker: _Components_YearPicker_vue__WEBPACK_IMPORTED_MODULE_2__["default"],
-    SystemLayout: _Layouts_SystemLayout_vue__WEBPACK_IMPORTED_MODULE_1__["default"]
+    SystemLayout: _Layouts_SystemLayout_vue__WEBPACK_IMPORTED_MODULE_1__["default"],
+    Modal: _Components_Modal_vue__WEBPACK_IMPORTED_MODULE_3__["default"],
+    PrimaryButton: _Components_PrimaryButton_vue__WEBPACK_IMPORTED_MODULE_4__["default"],
+    SecondaryButton: _Components_SecondaryButton_vue__WEBPACK_IMPORTED_MODULE_5__["default"]
   },
   data: function data() {
     return {
       rpt_type: 'Information Systems Strategic Plan',
+      page_rows: [{
+        column1: 'Part I. A. Department/Agency Vision/Mission Statement',
+        column2: ''
+      }, {
+        column1: 'Part I. B. Department/Agency Profile',
+        column2: ''
+      }, {
+        column1: 'Part I. C. The Department/Agency and Its Environment (Functional Interface Chart)',
+        column2: ''
+      }, {
+        column1: 'Part I. D. Present ICT Situation (Strategic Challenges)',
+        column2: ''
+      }, {
+        column1: 'Part I. E. Strategic Concerns for ICT Use',
+        column2: ''
+      }, {
+        column1: 'Part II. A. Conceptual Framework for Information Systems (Diagram of IS Interface)',
+        column2: ''
+      }, {
+        column1: 'Part II. B. Detailed Description of Proposed Information Systems',
+        column2: ''
+      }, {
+        column1: 'Part II. C. Databases Required',
+        column2: ''
+      }, {
+        column1: 'Part II. D. Network Layout',
+        column2: ''
+      }, {
+        column1: 'Part III. A. Internal ICT Projects',
+        column2: ''
+      }, {
+        column1: 'Part III. B. Cross-Agency ICT Projects',
+        column2: ''
+      }, {
+        column1: 'Part III. C. Performance Measurement Framework',
+        column2: ''
+      }, {
+        column1: 'Part IV. A. Deployment of ICT Equipment and Services',
+        column2: ''
+      }, {
+        column1: 'Part IV. B. ICT Organizational Structure',
+        column2: ''
+      }, {
+        column1: 'Part V. A. ICT Projects Implementation Schedule',
+        column2: ''
+      }, {
+        column1: 'Part V. B. Information Systems (IS) Implementation Schedule',
+        column2: ''
+      }, {
+        column1: 'Part V. C. Summary of Investments',
+        column2: ''
+      }, {
+        column1: 'Part V. D. Cost Breakdown',
+        column2: ''
+      }],
       rpt_cy_start: "",
       rpt_cy_end: "",
       years: [],
@@ -92544,85 +92608,95 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       initialAgencyID: 0,
       pdfUrl: '',
       isLoading: false,
-      error_cy: ''
+      error_cy: '',
+      isOpen: false
     };
   },
-  computed: _objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_4__.mapGetters)('agency', ['agencyID'])),
+  computed: _objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_7__.mapGetters)('agency', ['agencyID'])),
   mounted: function mounted() {
     this.getSelAgency();
     this.loadValues();
   }
-}, "computed", _objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_4__.mapGetters)('agency', ['agencyID']))), "mounted", function mounted() {
+}, "computed", _objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_7__.mapGetters)('agency', ['agencyID']))), "mounted", function mounted() {
   this.getSelAgency();
   this.loadValues();
-}), "methods", _objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_4__.mapActions)('agency', ['updateAgency'])), {}, {
+}), "methods", _objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_7__.mapActions)('agency', ['updateAgency'])), {}, {
   loadValues: function loadValues() {
     this.agency = this.agencyID > 0 ? this.agencyID : this.initialAgencyID;
   },
   previewSpecificPage: function previewSpecificPage() {
     var _this = this;
     try {
-      if (this.selectedSection == 'Table of Contents') {} else {}
-      var sectionPageMap = {
-        'Part I. A.': 1,
-        'Part I. B.': 2,
-        'Part I. C.': 3,
-        'Part I. D.': 4,
-        'Part I. E.': 5,
-        'Part II. A.': 6,
-        'Part II. B.': 7,
-        'Part II. C.': 8,
-        'Part II. D.': 9,
-        'Part III. A.': 10,
-        'Part III. B.': 11,
-        'Part III. C.': 12,
-        'Part IV. A.': 13,
-        'Part IV. B.': 14,
-        'Part V. A.': 15,
-        'Part V. B.': 16,
-        'Part V. C.': 17,
-        'Part V. D.': 18
-      };
-      if (this.rpt_cy_start && this.rpt_cy_end) {
-        var pdfNumber = sectionPageMap[this.selectedSection] || null;
-        // window.location.href = '/report/pdf/' + pdfNumber;
-        // Post data to the route
-        axios__WEBPACK_IMPORTED_MODULE_5__["default"].post('/report/store-pdf', {
-          rpt_type: this.rpt_type,
-          rpt_cy_start: this.rpt_cy_start,
-          rpt_cy_end: this.rpt_cy_end,
-          selectedSection: pdfNumber,
-          selectedAgency: this.agency,
-          pdfNumber: pdfNumber
-        }).then(function (response) {
-          _this.isLoading = true;
-          var routeData = '/report/generate-pdf/' + pdfNumber;
-          axios__WEBPACK_IMPORTED_MODULE_5__["default"].get(routeData).then(function (response) {
-            _this.isModalVisible = true;
-            _this.pdfUrl = routeData;
-            _this.isLoading = false;
-          })["catch"](function (error) {
-            console.error('Error fetching PDF:', error);
-            sweetalert2__WEBPACK_IMPORTED_MODULE_3___default().fire({
-              title: error.response.data.message || 'An unexpected error occurred',
-              icon: 'error',
-              confirmButtonText: 'OK'
-            }).then(function () {
-              _this.isLoading = false;
-            });
-          });
-        })["catch"](function (error) {
-          console.error('There was a problem with the fetch operation:', error);
-        });
-        this.error_cy = [''];
+      if (this.selectedSection == 'Table of Contents') {
+        this.openModal_page(true);
       } else {
-        this.error_cy = ['This field is required.'];
+        var sectionPageMap = {
+          'Part I. A.': 1,
+          'Part I. B.': 2,
+          'Part I. C.': 3,
+          'Part I. D.': 4,
+          'Part I. E.': 5,
+          'Part II. A.': 6,
+          'Part II. B.': 7,
+          'Part II. C.': 8,
+          'Part II. D.': 9,
+          'Part III. A.': 10,
+          'Part III. B.': 11,
+          'Part III. C.': 12,
+          'Part IV. A.': 13,
+          'Part IV. B.': 14,
+          'Part V. A.': 15,
+          'Part V. B.': 16,
+          'Part V. C.': 17,
+          'Part V. D.': 18
+        };
+        if (this.rpt_cy_start && this.rpt_cy_end) {
+          var pdfNumber = sectionPageMap[this.selectedSection] || null;
+          // window.location.href = '/report/pdf/' + pdfNumber;
+          // Post data to the route
+          axios__WEBPACK_IMPORTED_MODULE_8__["default"].post('/report/store-pdf', {
+            rpt_type: this.rpt_type,
+            rpt_cy_start: this.rpt_cy_start,
+            rpt_cy_end: this.rpt_cy_end,
+            selectedSection: pdfNumber,
+            selectedAgency: this.agency,
+            pdfNumber: pdfNumber
+          }).then(function (response) {
+            _this.isLoading = true;
+            var routeData = '/report/generate-pdf/' + pdfNumber;
+            axios__WEBPACK_IMPORTED_MODULE_8__["default"].get(routeData).then(function (response) {
+              _this.isModalVisible = true;
+              _this.pdfUrl = routeData;
+              _this.isLoading = false;
+            })["catch"](function (error) {
+              console.error('Error fetching PDF:', error);
+              sweetalert2__WEBPACK_IMPORTED_MODULE_6___default().fire({
+                title: error.response.data.message || 'An unexpected error occurred',
+                icon: 'error',
+                confirmButtonText: 'OK'
+              }).then(function () {
+                _this.isLoading = false;
+              });
+            });
+          })["catch"](function (error) {
+            console.error('There was a problem with the fetch operation:', error);
+          });
+          this.error_cy = [''];
+        } else {
+          this.error_cy = ['This field is required.'];
+        }
       }
     } catch (error) {
       console.error('There was a problem with the fetch operation:', error);
     } finally {
       this.isLoading = false;
     }
+  },
+  openModal_page: function openModal_page() {
+    this.isOpen = true;
+  },
+  closeModal_page: function closeModal_page() {
+    this.isOpen = false;
   },
   closeModal: function closeModal() {
     this.isModalVisible = false;
@@ -113530,17 +113604,42 @@ var _hoisted_13 = {
   "class": "bg-white w-3/4 h-3/4 p-5 rounded shadow-lg"
 };
 var _hoisted_14 = ["src"];
+var _hoisted_15 = {
+  "class": "rounded-pnl sm\\:max-w-4xl"
+};
+var _hoisted_16 = {
+  "class": "font-bold rounded-t-md modal-title px-5 pt-5 pb-3 flex justify-between"
+};
+var _hoisted_17 = {
+  "class": "m-3 text-gray-700"
+};
+var _hoisted_18 = {
+  "class": "table-auto w-full"
+};
+var _hoisted_19 = {
+  "class": "px-4 border-t border-r border-gray-400"
+};
+var _hoisted_20 = {
+  "class": "px-4 border-t border-gray-400"
+};
+var _hoisted_21 = ["onUpdate:modelValue"];
+var _hoisted_22 = {
+  "class": "footer-end flex justify-end w-full mt-8"
+};
 function render(_ctx, _cache, $props, $setup, $data, $options) {
   var _this = this;
   var _component_YearPicker = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("YearPicker");
   var _component_font_awesome_icon = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("font-awesome-icon");
+  var _component_SecondaryButton = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("SecondaryButton");
+  var _component_PrimaryButton = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("PrimaryButton");
+  var _component_Modal = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("Modal");
   var _component_SystemLayout = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("SystemLayout");
   return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)(_component_SystemLayout, {
     title: "Report",
     label: "Report"
   }, {
     "default": (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(function () {
-      return [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_1, [_cache[25] || (_cache[25] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+      return [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_1, [_cache[29] || (_cache[29] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
         "class": "mx-5 flex justify-between"
       }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
         "class": "mt-5 page-title"
@@ -113564,61 +113663,73 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         "onUpdate:modelValue": _cache[1] || (_cache[1] = function ($event) {
           return $data.selectedSection = $event;
         })
-      }, [_cache[4] || (_cache[4] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
+      }, [_cache[7] || (_cache[7] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
         value: "null"
-      }, "Select Section", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <option value=\"Cover Page\">Cover Page</option>"), _this.$page.props.auth.user.usr_level === 0 || _this.$page.props.auth.user.usr_level === 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("option", _hoisted_8, "Table of Contents")) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <option v-if=\"this.$page.props.auth.user.usr_level === 0 || this.$page.props.auth.user.usr_level === 1\" value=\"Definition of Terms\">Definition of Terms</option>  "), _cache[5] || (_cache[5] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
+      }, "Select Section", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <option value=\"Cover Page\">Cover Page</option>"), _this.$page.props.auth.user.usr_level === 0 || _this.$page.props.auth.user.usr_level === 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("option", _hoisted_8, "Table of Contents")) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <option v-if=\"this.$page.props.auth.user.usr_level === 0 || this.$page.props.auth.user.usr_level === 1\" value=\"Definition of Terms\">Definition of Terms</option>  "), _cache[8] || (_cache[8] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
         value: "Part I. A.",
         selected: ""
-      }, "Part I. A. Department/Agency Vision/Mission Statement", -1 /* HOISTED */)), _cache[6] || (_cache[6] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
+      }, "Part I. A. Department/Agency Vision/Mission Statement", -1 /* HOISTED */)), _cache[9] || (_cache[9] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
         value: "Part I. B."
-      }, "Part I. B. Department/Agency Profile", -1 /* HOISTED */)), _cache[7] || (_cache[7] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
+      }, "Part I. B. Department/Agency Profile", -1 /* HOISTED */)), _cache[10] || (_cache[10] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
         value: "Part I. C."
-      }, "Part I. C. The Department/Agency and Its Environment (Functional Interface Chart)", -1 /* HOISTED */)), _cache[8] || (_cache[8] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
+      }, "Part I. C. The Department/Agency and Its Environment (Functional Interface Chart)", -1 /* HOISTED */)), _cache[11] || (_cache[11] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
         value: "Part I. D."
-      }, "Part I. D. Present ICT Situation (Strategic Challenges)", -1 /* HOISTED */)), _cache[9] || (_cache[9] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
+      }, "Part I. D. Present ICT Situation (Strategic Challenges)", -1 /* HOISTED */)), _cache[12] || (_cache[12] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
         value: "Part I. E."
-      }, "Part I. E. Strategic Concerns for ICT Use", -1 /* HOISTED */)), _cache[10] || (_cache[10] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
+      }, "Part I. E. Strategic Concerns for ICT Use", -1 /* HOISTED */)), _cache[13] || (_cache[13] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
         value: "Part II. A."
-      }, "Part II. A. Conceptual Framework for Information Systems (Diagram of IS Interface)", -1 /* HOISTED */)), _cache[11] || (_cache[11] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
+      }, "Part II. A. Conceptual Framework for Information Systems (Diagram of IS Interface)", -1 /* HOISTED */)), _cache[14] || (_cache[14] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
         value: "Part II. B."
-      }, "Part II. B. Detailed Description of Proposed Information Systems", -1 /* HOISTED */)), _cache[12] || (_cache[12] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
+      }, "Part II. B. Detailed Description of Proposed Information Systems", -1 /* HOISTED */)), _cache[15] || (_cache[15] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
         value: "Part II. C."
-      }, "Part II. C. Databases Required", -1 /* HOISTED */)), _cache[13] || (_cache[13] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
+      }, "Part II. C. Databases Required", -1 /* HOISTED */)), _cache[16] || (_cache[16] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
         value: "Part II. D."
-      }, "Part II. D. Network Layout", -1 /* HOISTED */)), _cache[14] || (_cache[14] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
+      }, "Part II. D. Network Layout", -1 /* HOISTED */)), _cache[17] || (_cache[17] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
         value: "Part III. A."
-      }, "Part III. A. Internal ICT Projects", -1 /* HOISTED */)), _cache[15] || (_cache[15] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
+      }, "Part III. A. Internal ICT Projects", -1 /* HOISTED */)), _cache[18] || (_cache[18] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
         value: "Part III. B."
-      }, "Part III. B. Cross-Agency ICT Projects", -1 /* HOISTED */)), _cache[16] || (_cache[16] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
+      }, "Part III. B. Cross-Agency ICT Projects", -1 /* HOISTED */)), _cache[19] || (_cache[19] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
         value: "Part III. C."
-      }, "Part III. C. Performance Measurement Framework", -1 /* HOISTED */)), _cache[17] || (_cache[17] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
+      }, "Part III. C. Performance Measurement Framework", -1 /* HOISTED */)), _cache[20] || (_cache[20] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
         value: "Part IV. A."
-      }, "Part IV. A. Deployment of ICT Equipment and Services", -1 /* HOISTED */)), _cache[18] || (_cache[18] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
+      }, "Part IV. A. Deployment of ICT Equipment and Services", -1 /* HOISTED */)), _cache[21] || (_cache[21] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
         value: "Part IV. B."
-      }, "Part IV. B. ICT Organizational Structure", -1 /* HOISTED */)), _cache[19] || (_cache[19] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
+      }, "Part IV. B. ICT Organizational Structure", -1 /* HOISTED */)), _cache[22] || (_cache[22] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
         value: "Part V. A."
-      }, "Part V. A. ICT Projects Implementation Schedule", -1 /* HOISTED */)), _cache[20] || (_cache[20] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
+      }, "Part V. A. ICT Projects Implementation Schedule", -1 /* HOISTED */)), _cache[23] || (_cache[23] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
         value: "Part V. B."
-      }, "Part V. B. Information Systems (IS) Implementation Schedule", -1 /* HOISTED */)), _cache[21] || (_cache[21] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
+      }, "Part V. B. Information Systems (IS) Implementation Schedule", -1 /* HOISTED */)), _cache[24] || (_cache[24] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
         value: "Part V. C."
-      }, "Part V. C. Summary of Investments", -1 /* HOISTED */)), _cache[22] || (_cache[22] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
+      }, "Part V. C. Summary of Investments", -1 /* HOISTED */)), _cache[25] || (_cache[25] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
         value: "Part V. D."
-      }, "Part V. D. Cost Breakdown", -1 /* HOISTED */))], 8 /* PROPS */, _hoisted_7), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.selectedSection]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_9, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_10, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+      }, "Part V. D. Cost Breakdown", -1 /* HOISTED */))], 8 /* PROPS */, _hoisted_7), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.selectedSection]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_9, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_10, [_this.selectedSection == 'Table of Contents' ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("button", {
+        key: 0,
         type: "button",
         "class": "inline-flex items-center px-8 py-3 bg-white border border-btn rounded-lg font-semibold text-sm txt-btn capitalize tracking-widest hover:bg-gray-300 focus:bg-gray-300 active:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 transition ease-in-out duration-150 shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]",
         onClick: _cache[2] || (_cache[2] = function () {
+          return $options.openModal_page && $options.openModal_page.apply($options, arguments);
+        })
+      }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+        icon: "fa-solid fa-pen",
+        color: "#0C6787",
+        "class": "text-xl mr-2"
+      }), _cache[26] || (_cache[26] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Page Setting "))])) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("button", {
+        key: 1,
+        type: "button",
+        "class": "inline-flex items-center px-8 py-3 bg-white border border-btn rounded-lg font-semibold text-sm txt-btn capitalize tracking-widest hover:bg-gray-300 focus:bg-gray-300 active:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 transition ease-in-out duration-150 shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]",
+        onClick: _cache[3] || (_cache[3] = function () {
           return $options.previewSpecificPage && $options.previewSpecificPage.apply($options, arguments);
         })
       }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
         icon: "fa-solid fa-print",
         color: "#0C6787",
         "class": "text-xl mr-2"
-      }), _cache[23] || (_cache[23] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Preview "))])])])])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" loading screen "), $data.isLoading == true ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_11, _cache[24] || (_cache[24] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+      }), _cache[27] || (_cache[27] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Preview "))]))])])])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" loading screen "), $data.isLoading == true ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_11, _cache[28] || (_cache[28] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
         "class": "loadingio-spinner-ellipsis-2by998twmg8"
       }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
         "class": "ldio-yzaezf3dcmj"
       }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div")])], -1 /* HOISTED */)]))) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Modal "), $data.isModalVisible ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_12, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_13, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
-        onClick: _cache[3] || (_cache[3] = function () {
+        onClick: _cache[4] || (_cache[4] = function () {
           return $options.closeModal && $options.closeModal.apply($options, arguments);
         }),
         "class": "float-right mb-2 text-black px-4 py-2 rounded font-semibold"
@@ -113627,7 +113738,63 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         width: "100%",
         height: "90%",
         "class": "border-0"
-      }, null, 8 /* PROPS */, _hoisted_14)])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)];
+      }, null, 8 /* PROPS */, _hoisted_14)])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Modal Page Setting "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_Modal, {
+        show: $data.isOpen
+      }, {
+        "default": (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(function () {
+          return [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_15, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", _hoisted_16, [_cache[30] || (_cache[30] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Table of Contents ")), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+            onClick: _cache[5] || (_cache[5] = function ($event) {
+              return $options.closeModal_page();
+            }),
+            "class": "never-disable"
+          }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+            icon: "fa-solid fa-xmark",
+            "class": "text-xl rounded-full",
+            style: {
+              "color": "#000"
+            }
+          })])])])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" form "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_17, [_cache[34] || (_cache[34] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+            "class": "border-b border-gray-400"
+          }, null, -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("table", _hoisted_18, [_cache[31] || (_cache[31] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("thead", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tr", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("th", {
+            "class": "px-4 py-2"
+          }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", null, "SECTION")]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("th", {
+            "class": "px-4 py-2"
+          }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", null, "PAGE/s")])])], -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tbody", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Loop through rows using Vue.js "), ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($data.page_rows, function (row, index) {
+            return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("tr", {
+              key: index
+            }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_19, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(row.column1), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_20, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+              "onUpdate:modelValue": function onUpdateModelValue($event) {
+                return row.column2 = $event;
+              },
+              "class": "border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm",
+              type: "text",
+              placeholder: "Enter page here"
+            }, null, 8 /* PROPS */, _hoisted_21), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, row.column2]])])]);
+          }), 128 /* KEYED_FRAGMENT */))])]), _cache[35] || (_cache[35] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+            "class": "border-b border-gray-400 mt-8"
+          }, null, -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" save and update button "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_22, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_SecondaryButton, {
+            "class": "border-btn text-base mr-2 never-disable",
+            onClick: _cache[6] || (_cache[6] = function ($event) {
+              return $options.closeModal_page();
+            })
+          }, {
+            "default": (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(function () {
+              return _cache[32] || (_cache[32] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)("Cancel")]);
+            }),
+            _: 1 /* STABLE */
+          }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_PrimaryButton, {
+            type: "button",
+            "class": "bg-sidebar text-base",
+            onClick: _ctx.savePageSetting
+          }, {
+            "default": (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(function () {
+              return _cache[33] || (_cache[33] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)("Save")]);
+            }),
+            _: 1 /* STABLE */
+          }, 8 /* PROPS */, ["onClick"])])])])];
+        }),
+        _: 1 /* STABLE */
+      }, 8 /* PROPS */, ["show"])];
     }),
     _: 1 /* STABLE */
   });

@@ -537,7 +537,7 @@ class ReportController extends Controller
 
                 /* COVER */
                 $agency = DB::table('tbldost_agencies')
-                    ->where('agn_id', '=', $agency_id)
+                    ->where('agn_id', '=', $agencyID)
                     ->first();
                 $cover = [
                     'website' => $agency->agn_website,
@@ -1077,7 +1077,7 @@ class ReportController extends Controller
 
         // Select fields and concatenate results
         ->select(
-            'tblict_projects.prj_id', 'tblict_projects.prj_name', 'prj_rank', 'prj_objectives', 'prj_yr_start', 'prj_yr_end', 'prj_deliverables',
+            'prj_id', 'prj_agn_id', 'prj_name', 'prj_rank', 'prj_objectives', 'prj_yr_start', 'prj_yr_end', 'prj_deliverables',
             DB::raw('GROUP_CONCAT(DISTINCT lead_agencies.agn_name SEPARATOR ", ") AS lead_agency_description'),
             DB::raw('GROUP_CONCAT(DISTINCT impl_agencies.agn_name SEPARATOR ", ") AS implementing_agency_descriptions')
         )
@@ -1086,10 +1086,10 @@ class ReportController extends Controller
         ->where('tblict_projects.prj_category', 3);
 
         if ($user_level == 1) {
-            $part3b = $part3b->groupBy('tblict_projects.prj_id', 'tblict_projects.prj_name', 'prj_rank', 'prj_objectives', 'prj_yr_start', 'prj_yr_end', 'prj_deliverables')
+            $part3b = $part3b->groupBy('prj_id', 'prj_agn_id', 'prj_name', 'prj_rank', 'prj_objectives', 'prj_yr_start', 'prj_yr_end', 'prj_deliverables')
                 ->get();
         } else {
-            $part3b = $part3b->where('tblict_projects.prj_agn_id', $agency_id)->groupBy('tblict_projects.prj_id', 'tblict_projects.prj_name', 'prj_rank', 'prj_objectives', 'prj_yr_start', 'prj_yr_end', 'prj_deliverables')
+            $part3b = $part3b->where('prj_agn_id', $agency_id)->groupBy('prj_id', 'prj_agn_id', 'prj_name', 'prj_rank', 'prj_objectives', 'prj_yr_start', 'prj_yr_end', 'prj_deliverables')
                 ->get();
         }
 

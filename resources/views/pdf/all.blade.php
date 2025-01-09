@@ -10,7 +10,10 @@
 <body>
     
     @include('pdf.cover')
-
+    {{-- Page Break --}}
+    <div class="page-break"></div>
+    @include('pdf.table_of_contents')
+    
     <div class="page-break"></div>
     @php $pageCount = 1; @endphp
     @include('pdf.part1-a')

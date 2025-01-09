@@ -145,9 +145,9 @@
 
     .header-container-cover {
         margin: auto;
-        margin-top: 18px;
+        margin-top: 14px;
         width: 472px;
-        margin-bottom: 30px;
+        margin-bottom: 25px;
     }
 
     .container-cover {
@@ -559,6 +559,14 @@
     }
     /* Styling for Tables from 3A to 4B */
     /* Table styling */
+    .table_cover {
+        border: transparent !important;
+    }
+
+    .fs_cover {
+        font-family: 'Calibri', serif;
+    }
+
     table.part3a {
         width: 95%;
         border-collapse: collapse;
