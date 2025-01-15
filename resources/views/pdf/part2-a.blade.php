@@ -30,7 +30,7 @@
                 <b>CONCEPTUAL FRAMEWORK FOR INFORMATION SYSTEMS (DIAGRAM OF IS INTERFACE)</b>
             </li>
         </ol>
-        @if ($part2a->isdiagram)
+        @if ($part2a && $part2a->isdiagram)
             <img class="chart" src="{{public_path('storage/file_uploads/' . $part2a->isdiagram)}}" alt="IS Interface Diagram">
             <div style="margin-bottom: 450px"></div>
         @else

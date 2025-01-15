@@ -30,7 +30,7 @@
                 <b>NETWORK LAYOUT</b>
             </li>
         </ol>
-        @if ($part2d->ntwrklayout)
+        @if ($part2d && $part2d->ntwrklayout)
             <img class="chart" src="{{public_path('storage/file_uploads/' . $part2d->ntwrklayout)}}" alt="Network Layout">
             <div style="margin-bottom: 450px"></div>
         @else

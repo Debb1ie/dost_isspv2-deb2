@@ -31,7 +31,7 @@
         @if ($part4b['agency_profile'] && $part4b['agency_profile']->agn_ict_orgchart)
             <img style="margin-left: 120px;max-width:720px;height:420px" src="{{public_path('storage/file_uploads/' . $part4b['agency_profile']->agn_ict_orgchart)}}" alt="">
         @else
-            <h3 class="t-c">No entry found on the database</h3>
+            <h4 class="t-c">No entry found on the database</h4>
         @endif
         <div class="indent-100">
             {{-- Proposed ICT Organizational Structure --}}
@@ -45,7 +45,7 @@
                 <p style="margin-left: 20px">
                     B.2 PROPOSED ICT ORGANIZATIONAL STRUCTURE
                 </p>
-                <h3 class="t-c">No entry found on the database</h3>
+                <h4 class="t-c">No entry found on the database</h4>
             @endif
             {{-- Placement in Agency Organizational Chart --}}
             @if ($part4b['diagrams'] && $part4b['diagrams']->ssp_ict_orgplcmnt)
@@ -58,7 +58,7 @@
                  <p style="margin-left: 20px">
                     B.3 PLACEMENT OF THE PROPOSED ICT ORGANIZATIONAL STRUCTURE IN THE AGENCY ORGANIZATIONAL CHART
                 </p>
-                <h3 class="t-c">No entry found on the database</h3>
+                <h4 class="t-c">No entry found on the database</h4>
             @endif
         </div>
         <div></div>

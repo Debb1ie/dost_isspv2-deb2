@@ -242,7 +242,7 @@ class ReportController extends Controller
                     'id' => $id,
                     'logo' => $logo->agn_logo
                 ];
-                $part2a = $this->pdfPart2A($agencyID);
+                $part2a = $this->pdfPart2A($agencyID, $cyStart, $cyEnd);
                 $pdf = Pdf::loadView('pdf.layout', compact('header','part2a'))->setPaper('a4', 'landscape');
                 $filename = str_replace(' ', '_', $header['title']) . '.pdf';
                 return $pdf->stream($filename, array('Attachment' => false));
@@ -292,7 +292,7 @@ class ReportController extends Controller
                     'id' => $id,
                     'logo' => $logo->agn_logo
                 ];
-                $part2d = $this->pdfPart2D($agencyID);
+                $part2d = $this->pdfPart2D($agencyID, $cyStart, $cyEnd);
                 $pdf = Pdf::loadView('pdf.layout', compact('header','part2d'))->setPaper('a4', 'landscape');
                 $filename = str_replace(' ', '_', $header['title']) . '.pdf';
                 return $pdf->stream($filename, array('Attachment' => false));
@@ -306,7 +306,7 @@ class ReportController extends Controller
                     'id' => $id,
                     'logo' => $logo->agn_logo
                 ];
-                $part3a = $this->pdfPart3A($agencyID, $user_level);
+                $part3a = $this->pdfPart3A($agencyID, $user_level, $cyStart, $cyEnd);
 
                 $agencyNames = null;
                 if($user_level == 1) {
@@ -327,7 +327,7 @@ class ReportController extends Controller
                     'logo' => $logo->agn_logo
                 ];
 
-                $part3b = $this->pdfPart3B($agencyID, $user_level);
+                $part3b = $this->pdfPart3B($agencyID, $user_level, $cyStart, $cyEnd);
 
                 $agencyNames = null;
                 if($user_level == 1) {
@@ -347,7 +347,7 @@ class ReportController extends Controller
                     'id' => $id,
                     'logo' => $logo->agn_logo
                 ];
-                $part3c = $this->pdfPart3C($agencyID);
+                $part3c = $this->pdfPart3C($agencyID, $cyStart, $cyEnd);
 
                 $pdf = Pdf::loadView('pdf.layout', compact('header', 'part3c'))->setPaper('a4', 'landscape');
                 $filename = str_replace(' ', '_', $header['title']) . '.pdf';
@@ -652,7 +652,7 @@ class ReportController extends Controller
 
 
                 /* PART 2-A */
-                $part2a =$this->pdfPart2A($agencyID);
+                $part2a =$this->pdfPart2A($agencyID, $cyStart, $cyEnd);
                 $content_pages += ['part2a' => ++$pages];
 
 
@@ -671,19 +671,19 @@ class ReportController extends Controller
 
 
                 /* PART 2-D */
-                $part2d = $this->pdfPart2D($agencyID);
+                $part2d = $this->pdfPart2D($agencyID, $cyStart, $cyEnd);
                 $content_pages += ['part2d' => ++$pages];
 
                 /* PART 3-A */
-                $part3a = $this->pdfPart3A($agencyID, $user_level);
+                $part3a = $this->pdfPart3A($agencyID, $user_level, $cyStart, $cyEnd);
                 $content_pages += ['part3a' => ++$pages];
 
                 /* PART 3-B */
-                $part3b = $this->pdfPart3B($agencyID, $user_level);
+                $part3b = $this->pdfPart3B($agencyID, $user_level, $cyStart, $cyEnd);
                 $content_pages += ['part3b' => ++$pages];
 
                 /* PART 3-C */
-                $part3c = $this->pdfPart3C($agencyID);
+                $part3c = $this->pdfPart3C($agencyID, $cyStart, $cyEnd);
                 $content_pages += ['part3c' => ++$pages];
 
                 /* PART 4-A */
@@ -907,13 +907,13 @@ class ReportController extends Controller
             $part1d = $part1d
                 ->orderBy('agn.agn_group', 'asc')
                 ->get();
-            $part1dArray = $part1d->toArray();
+            $part1dArray = $part1d ? $part1d->toArray() : [];
         } else {
             $part1d = $part1d
                 ->orderBy('ssp_date', 'desc')
                 ->where('isp.ssp_agn_id', '=', $agency_id)
                 ->first();
-            $part1dArray = $part1d ? (array) $part1d : null;
+            $part1dArray = $part1d ? (array) $part1d : [];
         }
         return $part1dArray;
     }
@@ -953,10 +953,10 @@ class ReportController extends Controller
                 'ict_use' => $conAndIct->where('ops_id', '=', $item->ops_id)->pluck('ict_use'),
             ];
         }
-        return $part1e;
+        return $part1e ? $part1e->toArray() : [];
     }
     //generate PDF Part II. A. Conceptual Framework for Information Systems (Diagram of IS Interface)
-    public function pdfPart2A($agency_id)
+    public function pdfPart2A($agency_id, $cyStart, $cyEnd)
     {
         $part2a = DB::table('tblissps AS isp')
             ->join('tblissp_diagrams AS diagrams', 'isp.ssp_id', '=', 'diagrams.ssp_id')
@@ -964,8 +964,10 @@ class ReportController extends Controller
                 'diagrams.ssp_isdiagram AS isdiagram'
             )
             ->where('isp.ssp_agn_id', '=', $agency_id)
+            ->where(DB::raw('YEAR(isp.ssp_date)'), '>=', $cyStart)
+            ->where(DB::raw('YEAR(isp.ssp_date)'), '<=', $cyEnd)
             ->first();
-        return $part2a;
+        return $part2a ? (array) $part2a : [];
     }
     //generate PDF Part II. B. Detailed Description of Proposed Information Systems
     public function pdfPart2B($agency_id, $cyStart, $cyEnd, $user_level)
@@ -986,7 +988,7 @@ class ReportController extends Controller
                 ->where('sys_agn_id', '=', $agency_id)
                 ->get();
         }
-        return $part2b;
+        return $part2b ? $part2b->toArray() : [];
     }
     //generate PDF Part II. C. Databases Required
     public function pdfPart2C($agency_id, $cyStart, $cyEnd, $user_level)
@@ -1025,10 +1027,10 @@ class ReportController extends Controller
                 'owner' => $item->db_owner
             ];
         }
-        return $part2c;
+        return $part2c ? $part2c->toArray() : [];
     }
     //generate PDF Part II. D. Network Layout
-    public function pdfPart2D($agency_id)
+    public function pdfPart2D($agency_id, $cyStart, $cyEnd)
     {
         $part2d = DB::table('tblissps AS isp')
             ->leftJoin('tblissp_diagrams AS diagrams', 'isp.ssp_id', '=', 'diagrams.ssp_id')
@@ -1036,14 +1038,18 @@ class ReportController extends Controller
                 'diagrams.ssp_ntwrklayout AS ntwrklayout'
             )
             ->where('isp.ssp_agn_id', '=', $agency_id)
+            ->where(DB::raw('YEAR(isp.ssp_date)'), '>=', $cyStart)
+            ->where(DB::raw('YEAR(isp.ssp_date)'), '<=', $cyEnd)
             ->first();
-        return $part2d;
+        return $part2d ? (array) $part2d : [];
     }
     //generate PDF Part III. A. Internal ICT Projects
-    public function pdfPart3A($agency_id, $user_level)
+    public function pdfPart3A($agency_id, $user_level, $cyStart, $cyEnd)
     {
         $part3a = DB::table('tblict_projects')
         ->where('prj_category', 1)
+        ->whereNot('prj_yr_start', '>', $cyEnd)
+        ->whereNot('prj_yr_end', '<', $cyStart)
         ->orderBy('prj_rank', 'asc');
 
         if ($user_level == 1) {
@@ -1054,7 +1060,7 @@ class ReportController extends Controller
         return $part3a;
     }
     //generate PDF Part III. B. Cross-Agency ICT Projects
-    public function pdfPart3B($agency_id, $user_level)
+    public function pdfPart3B($agency_id, $user_level, $cyStart, $cyEnd)
     {
         // $part3b = DB::table('tblict_projects')
         //     ->where('prj_category', 3);
@@ -1064,15 +1070,15 @@ class ReportController extends Controller
         // } else {
         //     $part3b = $part3b->where('prj_agn_id', $agency_id)->get();
         // }
-        $part3b = DB::table('tblict_projects')
+        $part3b = DB::table('tblict_projects AS ict_proj')
         // Join for prj_lead_agn_id
         ->leftJoin('tbldost_agencies AS lead_agencies', function($join) {
-            $join->whereRaw('FIND_IN_SET(lead_agencies.agn_id, tblict_projects.prj_lead_agn_id)');
+            $join->whereRaw('FIND_IN_SET(lead_agencies.agn_id, ict_proj.prj_lead_agn_id)');
         })
 
         // Join for prj_implmnt_agncy
         ->leftJoin('tbldost_agencies AS impl_agencies', function($join) {
-            $join->whereRaw('FIND_IN_SET(impl_agencies.agn_id, tblict_projects.prj_implmnt_agncy)');
+            $join->whereRaw('FIND_IN_SET(impl_agencies.agn_id, ict_proj.prj_implmnt_agncy)');
         })
 
         // Select fields and concatenate results
@@ -1083,7 +1089,9 @@ class ReportController extends Controller
         )
 
         // Where conditions
-        ->where('tblict_projects.prj_category', 3);
+        ->whereNot('ict_proj.prj_yr_start', '>', $cyEnd)
+        ->whereNot('ict_proj.prj_yr_end', '<', $cyStart)
+        ->where('ict_proj.prj_category', 3);
 
         if ($user_level == 1) {
             $part3b = $part3b->groupBy('prj_id', 'prj_agn_id', 'prj_name', 'prj_rank', 'prj_objectives', 'prj_yr_start', 'prj_yr_end', 'prj_deliverables')
@@ -1096,7 +1104,7 @@ class ReportController extends Controller
         return $part3b;
     }
     //generate PDF Part III. C. Performance Measurement Framework
-    public function pdfPart3C($agency_id)
+    public function pdfPart3C($agency_id, $cyStart, $cyEnd)
     {
         $part3c = PMFModel::select(
                 'msm_id',
@@ -1106,7 +1114,9 @@ class ReportController extends Controller
                 'msm_rspnsble as rspnsble'
                 )
             ->join('tblict_project_ovis', 'ovi_msm_id', '=', 'msm_id')
-            ->join('tblict_projects AS prj AS prj', 'msm_prj_id', '=', 'prj_id')
+            ->join('tblict_projects AS prj', 'msm_prj_id', '=', 'prj_id')
+            ->whereNot('prj.prj_yr_start', '>', $cyEnd)
+            ->whereNot('prj.prj_yr_end', '<', $cyStart)
             ->where('prj_agn_id', $agency_id);
         // Group by necessary fields and order the results
         $part3c = $part3c->groupBy('msm_id', 'msm_hierarchy', 'msm_outcome', 'msm_method', 'msm_rspnsble')
@@ -1374,7 +1384,6 @@ class ReportController extends Controller
                 ->where('sys_agn_id', '=', $agency_id)
                 ->get();
         }
-        //dd($part5b);
         return $part5b;
     }
     //generate PDF Part V. C. Summary of Investments

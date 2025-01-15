@@ -52,28 +52,34 @@
                         // Decode JSON back to an array
                         $pmfArray = json_decode($part3c, true);
                     @endphp
-                    @foreach ($pmfArray as $item)
+                    @if (empty($pmfArray))
                         <tr>
-                            <td><b>{{ getHierarchy($item['hierarchy']) }}</b> of {{ $item['outcome'] }}</td>
-                            <td>
-                                @foreach ($item['indicator'] as $ovi)
-                                    <i>{{ $ovi['ovi_indicator'] }}</i><br><br>
-                                @endforeach
-                            </td>
-                            <td>
-                                @foreach ($item['baseline'] as $base)
-                                    <i>{{ $base['ovi_baseline'] }}</i><br><br>
-                                @endforeach
-                            </td>
-                            <td>
-                                @foreach ($item['targets'] as $target)
-                                    <i>{{ $target['ovi_target'] }}</i><br><br>
-                                @endforeach
-                            </td>
-                            <td>{{ $item['methods'] }}</td>
-                            <td>{{ $item['responsibility'] }}</td>
+                            <td colspan="6">No entry found on the database</td>
                         </tr>
-                    @endforeach
+                    @else
+                        @foreach ($pmfArray as $item)
+                            <tr>
+                                <td><b>{{ getHierarchy($item['hierarchy']) }}</b> of {{ $item['outcome'] }}</td>
+                                <td>
+                                    @foreach ($item['indicator'] as $ovi)
+                                        <i>{{ $ovi['ovi_indicator'] }}</i><br><br>
+                                    @endforeach
+                                </td>
+                                <td>
+                                    @foreach ($item['baseline'] as $base)
+                                        <i>{{ $base['ovi_baseline'] }}</i><br><br>
+                                    @endforeach
+                                </td>
+                                <td>
+                                    @foreach ($item['targets'] as $target)
+                                        <i>{{ $target['ovi_target'] }}</i><br><br>
+                                    @endforeach
+                                </td>
+                                <td>{{ $item['methods'] }}</td>
+                                <td>{{ $item['responsibility'] }}</td>
+                            </tr>
+                        @endforeach
+                    @endif
                 </table>
             </li>
         </ol>

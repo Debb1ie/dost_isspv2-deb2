@@ -4,7 +4,38 @@
     }
     $agencyName = '';
 @endphp
-@if (count($part2c) == 0 && auth()->user()->usr_level > 1)
+@if (empty($part2c))
+    {{-- Header --}}
+    <div class="header">
+        <div class="logo">
+            @include('pdf.logo')
+        </div>
+        <div class="title">
+            <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
+            <h3> {{ $header['cy'] }} </h3>
+        </div>
+        <hr>
+    </div>
+    {{-- Body --}}
+    <div class="container">
+        {{-- Subtitle --}}
+        <div class="subtitle-container">
+            <h4>PART II. INFORMATION SYSTEMS STRATEGY</h4>
+        </div>
+        {{-- Content --}}
+        <div class="message-body">
+            <ol class="C">
+                <li>
+                    <b>DATABASES REQUIRED</b>
+                </li>
+            </ol>
+            <div style="margin-bottom: 100px"></div>
+            <h3 class="t-c">No Entry on the database</h3>
+            <div style="margin-bottom: 250px"></div>
+        </div>
+    </div>
+@else
+    @if (count($part2c) == 0 && auth()->user()->usr_level > 1)
         {{-- Page Number --}}
         <!-- <div class="pagenum">Page {{ $pageCount++ }} of {{ $pages }}</div> -->
         {{-- Header --}}
@@ -169,3 +200,4 @@
             </div>
         @endforeach
     @endif
+@endif
