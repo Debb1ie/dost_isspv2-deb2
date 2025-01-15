@@ -44,6 +44,7 @@
             margin: auto;
             width: 835px;
             border: 1px solid black;
+            padding-bottom: 25px;
         }
         .subtitle-container {
             /* margin: auto; */
