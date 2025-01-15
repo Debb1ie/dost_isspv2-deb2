@@ -117,12 +117,17 @@
             margin-top: 15px;
             margin-left: 17px;
             table-layout: fixed; 
-            margin-bottom: 20px;
         }
         table, th, td {
             border: 1px solid black;
             padding: 8px;
             text-align: left;
+        }
+
+        .no-data-found{
+            margin-top: 15px;
+            margin-left: 25px;
+            margin-bottom: 500px;
         }
     </style>
 </head>
@@ -156,6 +161,15 @@
         <div class="message-body"> 
 
         {{-- MITHI --}}
+
+        @if($part5d['totalCost']  == 0)
+            <div class="no-data-found">
+                No data found.
+            </div>
+        @endif
+    
+
+
         @if(count($part5d['mithi']) > 0)
             @foreach($part5d['mithi'] as $year => $categories)
 
@@ -184,7 +198,7 @@
                 
                     @foreach($row as $c)
 
-                         @php $isEmptyCC = true; @endphp
+                        @php $isEmptyCC = true; @endphp
                         @php 
                             if($c[0] != ''){
                                 $isEmptyCC = false;
@@ -197,7 +211,9 @@
                 @endforeach
 
                 @if($isEmptyOP == 1 && $isEmptyCC == 1)
+                    
                 @else
+                    
                             
                     <p style="margin-left: 30px; margin-top: 20px;"><b>D.   YEAR {{$year}} MITHI COST BREAKDOWN</b></p>
                     @php $chunks = array_chunk($categories, 3, true); @endphp
@@ -223,7 +239,7 @@
 
                                         @foreach ($subcategories as $subcategory => $itemCategories)
                                                 <tr>
-                                                     @php $bgColor = ($subcategory == 'CAPITAL OUTLAY') ? 'yellow' : '#89c0de'; @endphp
+                                                    @php $bgColor = ($subcategory == 'CAPITAL OUTLAY') ? 'yellow' : '#89c0de'; @endphp
                                                     <td colspan="3" style="font-weight:bold; text-transform: uppercase;background-color:<?= $bgColor?>">{{ $subcategory }}</td>
                                                 </tr>
                                                 @php $i = 1; @endphp
@@ -307,8 +323,9 @@
                     @endforeach
                 @endif
 
-            @endforeach  
+            @endforeach 
         @endif
+         
 
         {{-- INTERNAL --}}
         @if(count($part5d['internal']) > 1)
@@ -335,7 +352,9 @@
                     @endforeach
             
                     @if($isEmpty == 1)
+                        
                     @else
+                        
                         <p style="margin-left: 30px; margin-top: 20px;"><b>D.   YEAR {{$year}} INTERNAL ICT PROJECTS COST BREAKDOWN</b></p>
 
                         @php
@@ -513,7 +532,9 @@
                     @endforeach
             
                     @if($isEmpty == 1)
+                        
                     @else
+                        
                         <p style="margin-left: 30px; margin-top: 20px;"><b>D.   YEAR {{$year}} GRANTS-IN-AID (GAA) COST BREAKDOWN</b></p>
 
                         @php
@@ -691,7 +712,9 @@
                     @endforeach
             
                     @if($isEmpty == 1)
+                        
                     @else
+                        
                         <p style="margin-left: 30px; margin-top: 20px;"><b>D.   YEAR {{$year}} CROSS-AGENCY COST BREAKDOWN</b></p>
 
                         @php
@@ -869,7 +892,9 @@
                     @endforeach
             
                     @if($isEmpty == 1)
+                        
                     @else
+                        
                         <p style="margin-left: 30px; margin-top: 20px;"><b>D.   YEAR {{$year}} GENERAL APPROPRIATION ACT (GAA) COST BREAKDOWN</b></p>
 
                         @php
@@ -1021,6 +1046,8 @@
                 @endforeach   
             @endif    
         @endif
+
+        
 
         </div>
     </div>

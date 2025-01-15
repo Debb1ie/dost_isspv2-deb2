@@ -1653,6 +1653,8 @@ class ReportController extends Controller
         $crossExist = false;
         $gaaExist = false;
 
+        $totalCost = 0;
+
 
         for($year = $cyStart; $year <= $cyEnd; $year++){
             foreach($category as $cat){
@@ -1672,6 +1674,8 @@ class ReportController extends Controller
                     $detailedCostItems = implode(', ', $detailedCostItems);
                     $mithiArray[$year]['Detailed Cost Items'][$catDesc][$item->cat_name][] = $detailedCostItems;
 
+
+                    
                     $officeProductivity = DB::table('tblresource_requirements')
                     ->leftJoin('tblobject_items', 'res_itm_id' , '=', 'itm_id')
                     ->leftJoin('tbl_library_item_category', 'itm_cat_id' , '=', 'cat_id')
@@ -1685,6 +1689,7 @@ class ReportController extends Controller
                     ->pluck('dst_cost')
                     ->toArray();
 
+                        $totalCost += array_sum($officeProductivity);
                     // if($officeProductivity){
                         $officeProductivity = implode(', ', $officeProductivity);
                         $mithiArray[$year]['Office Productivity'][$catDesc][$item->cat_name][] = $officeProductivity;
@@ -1705,6 +1710,7 @@ class ReportController extends Controller
                     ->toArray();
 
                     // if($continuingCost){
+                        $totalCost += array_sum($continuingCost);
                         $continuingCost = implode(', ', $continuingCost);
                         $mithiArray[$year]['Continuing Cost'][$catDesc][$item->cat_name][] = $continuingCost;
                     // }
@@ -1750,6 +1756,7 @@ class ReportController extends Controller
                         ->toArray();
 
                         // if($resourceReqs){
+                            $totalCost += array_sum($resourceReqs);
                             $resourceReqs = implode(', ', $resourceReqs);
                             $internalArray[$year]['Project ' . $index + 1 . ': ' . Str::limit($row->prj_name, 10)][$catDesc][$item->cat_name][] = $resourceReqs;
                             // $internalArray[$year]['Project ' . $index + 1 . ': ' . Str::limit($row->prj_name, 10)][$catDesc][$item->cat_name][] = [];
@@ -1796,6 +1803,7 @@ class ReportController extends Controller
                         ->toArray();
 
                         // if($resourceReqs){
+                            $totalCost += array_sum($resourceReqs);
                             $resourceReqs = implode(', ', $resourceReqs);
                             $giaArray[$year]['Project ' . $index + 1 . ': ' . Str::limit($row->prj_name, 10)][$catDesc][$item->cat_name][] = $resourceReqs;
                         // }
@@ -1840,6 +1848,7 @@ class ReportController extends Controller
                         ->toArray();
 
                         // if($resourceReqs){
+                            $totalCost += array_sum($resourceReqs);
                             $resourceReqs = implode(', ', $resourceReqs);
                             $crossArray[$year]['Project ' . $index + 1 . ': ' . Str::limit($row->prj_name, 10)][$catDesc][$item->cat_name][] = $resourceReqs;
                         // }
@@ -1865,7 +1874,7 @@ class ReportController extends Controller
                     ->pluck('itm_name')
                     ->toArray();
                     $detailedCostItems = implode(', ', $detailedCostItems);
-                    $crossArray[$year]['Detailed Cost Items'][$catDesc][$item->cat_name][] = $detailedCostItems;
+                    $gaaArray[$year]['Detailed Cost Items'][$catDesc][$item->cat_name][] = $detailedCostItems;
 
                     // cross agency projects
                     $crossProjects = DB::table('tblict_projects')->select('prj_name','prj_id')->where('prj_category', 4)->get();
@@ -1884,15 +1893,15 @@ class ReportController extends Controller
                         ->pluck('dst_cost')
                         ->toArray();
 
-                        if($resourceReqs){
+                        // if($resourceReqs){
+                            $totalCost += array_sum($resourceReqs);
                             $resourceReqs = implode(', ', $resourceReqs);
-                            $crossArray[$year]['Project ' . $index + 1 . ': ' . Str::limit($row->prj_name, 10)][$catDesc][$item->cat_name][] = $resourceReqs;
-                        }
+                            $gaaArray[$year]['Project ' . $index + 1 . ': ' . Str::limit($row->prj_name, 10)][$catDesc][$item->cat_name][] = $resourceReqs;
+                        // }
                     }
                 }
             }
         }
-
 
         $data = [
             'mithi' => $mithiArray,
@@ -1900,6 +1909,7 @@ class ReportController extends Controller
             'gia' => $giaArray,
             'cross' => $crossArray,
             'gaa' => $gaaArray,
+            'totalCost' => $totalCost
         ];
         
         return $data;
