@@ -5,127 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <style>
-        body {
-            margin: 16px; 
-        }
-        .page-break {
-            page-break-after: always;
-        }
-        .pagenum {
-            position: absolute;
-            bottom: 2px;
-            right: 50px;
-            font-family: Arial, Helvetica, sans-serif;
-            font-size: 8;
-            font-style: italic;
-        }
-        .header .logo {
-            position: absolute;
-            top: 3px;
-            left: 99px;
-        }
-        .header {
-            /* margin-bottom:60px; */
-            padding-bottom:60px;
-            margin-bottom:60px;
-            background-color: red;
-        }
-        .title {
-            padding-left: 100px;
-        }
-        .header .title {
-            line-height: 0.2;
-            text-align: center;
-        }
-        .title h2 {
-            font-size: 16px;
-        }
-        hr {
-            margin-top: -2px;
-            border: none;
-            border-top: 1px solid black;
-            width: 935px;
-        }
-        .container {
-            width: 835px;
-            border: 1px solid black;
-            padding-bottom: 25px;
-            margin-top: 100px;
-            background-color: yellow;
-            z-index: 1051;
-        }
-        .subtitle-container {
-            /* margin: auto; */
-            margin-top: 25px;
-            /* padding-top: 2px;
-            padding-left: 20px; */
-            margin-left: 26px;
-            width: 760px;
-            border: 1px solid black;
-            background-color: #f2f2f2;
-        }
-        .subtitle-container h4 {
-            font-family: Arial, Helvetica, sans-serif;
-            margin: 0;
-        }
 
-        /* Ordered List */
-        ol {
-            counter-reset: section;
-            list-style-type: none;
-        }
-        ol > li {
-            margin-top: 10px;
-            counter-increment: section;
-        }
-        ol > li:before {
-            margin-right: 20px;
-            content: counter(section, upper-alpha) ". ";
-            font-weight: bold;
-        }
-        ol ol {
-            counter-reset: subsection;
-            list-style-type: none;
-        }
-        ol ol > li {
-            counter-increment: subsection;
-        }
-        ol ol > li:before {
-            content: counter(section, upper-alpha) "." counter(subsection) ". ";
-            font-weight: 400;
-        }
-
-        ul {
-            list-style-type: disc;
-        }
-
-        ul li {
-            margin-top: 10px;
-        }
-        ul li div {
-            margin-left: 0.1in;
-        }
-
-        .message-body {
-            font-size: 10px;
-            padding-top: 100px;
-        }
-        .no-margin {
-            margin: 0;
-        }
-        .indent-50 {
-            margin-left: 0.5in;
-        }
-        .indent-75 {
-            margin-left: 0.75in;
-        }
-
+        
         /* Table styling */
         table {
-            width: 96%;
+            width: 99.9%;
             border-collapse: collapse;
             margin-top: 15px;
-            margin-left: 17px;
+            margin-left: 1px;
             table-layout: fixed; 
         }
         table, th, td {
@@ -225,7 +112,7 @@
                     @else
                         
                                 
-                        <p style="margin-left: 30px; margin-top: 20px;"><b>D.   YEAR {{$year}} MITHI COST BREAKDOWN</b></p>
+                        <p style="margin-left: 10px; margin-top: 20px;"><b>D.   YEAR {{$year}} MITHI COST BREAKDOWN</b></p>
                         @php $chunks = array_chunk($categories, 3, true); @endphp
                         @foreach($chunks as $chunk)
                             <table>
@@ -365,7 +252,7 @@
                             
                         @else
                             
-                            <p style="margin-left: 30px; margin-top: 20px;"><b>D.   YEAR {{$year}} INTERNAL ICT PROJECTS COST BREAKDOWN</b></p>
+                            <p style="margin-left: 10px; margin-top: 20px;"><b>D.   YEAR {{$year}} INTERNAL ICT PROJECTS COST BREAKDOWN</b></p>
 
                             @php
                                 // Get the first item (key-value pair)
@@ -545,7 +432,7 @@
                             
                         @else
                             
-                            <p style="margin-left: 30px; margin-top: 20px;"><b>D.   YEAR {{$year}} GRANTS-IN-AID (GAA) COST BREAKDOWN</b></p>
+                            <p style="margin-left: 10px; margin-top: 20px;"><b>D.   YEAR {{$year}} GRANTS-IN-AID (GAA) COST BREAKDOWN</b></p>
 
                             @php
                                 // Get the first item (key-value pair)
@@ -725,7 +612,7 @@
                             
                         @else
                             
-                            <p style="margin-left: 30px; margin-top: 20px;"><b>D.   YEAR {{$year}} CROSS-AGENCY COST BREAKDOWN</b></p>
+                            <p style="margin-left: 10px; margin-top: 20px;"><b>D.   YEAR {{$year}} CROSS-AGENCY COST BREAKDOWN</b></p>
 
                             @php
                                 // Get the first item (key-value pair)
@@ -905,7 +792,7 @@
                             
                         @else
                             
-                            <p style="margin-left: 30px; margin-top: 20px;"><b>D.   YEAR {{$year}} GENERAL APPROPRIATION ACT (GAA) COST BREAKDOWN</b></p>
+                            <p style="margin-left: 10px; margin-top: 20px;"><b>D.   YEAR {{$year}} GENERAL APPROPRIATION ACT (GAA) COST BREAKDOWN</b></p>
 
                             @php
                                 // Get the first item (key-value pair)
