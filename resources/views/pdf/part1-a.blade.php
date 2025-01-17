@@ -1,27 +1,34 @@
 {{-- PART 1-A --}}
 {{-- Page Number --}}
 @php
-    if(!isset($pages)) {
-        $pages = 1;
-    }
-    // Initialize variables for page management
-    $pageHeight = 26; // Total number of available lines per page
-    $buffer = $pageHeight; // Start with full page buffer
-    $counter = 0; // Tracks MFO processing
-    $mfoCount = count($part1a['mfo']);
+if(!isset($pages)) {
+$pages = 1;
+}
+// Initialize variables for page management
+$pageHeight = 26; // Total number of available lines per page
+$buffer = $pageHeight; // Start with full page buffer
+$counter = 0; // Tracks MFO processing
+$mfoCount = count($part1a['mfo']);
 @endphp
 <!-- <div class="pagenum">Page {{ $pageCount++ }} of {{ $pages }}</div> -->
-{{-- Header --}}
-<div class="header">
-    <div class="logo">
-        @include('pdf.logo')
+
+    @if($is_generate_all == false)
+    {{-- Header --}}
+    <div class="header">
+        <div class="logo">
+            @include('pdf.logo')
+        </div>
+        <div class="title">
+            <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
+            <h3> {{ $header['cy'] }} </h3>
+        </div>
+        <hr>
     </div>
-    <div class="title">
-        <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
-        <h3> {{ $header['cy'] }} </h3>
+    @else
+    <div class="header-container-cover t-c">
+        @include('pdf.cover-logo')
     </div>
-    <hr>
-</div>
+    @endif
 
 {{-- Body --}}
 <div class="container">
@@ -41,9 +48,9 @@
                                     Legal Basis
                                     <p class="with-margin">
                                         @php
-                                            $charCount = Str::length($part1a['agency_profile']->legal);
-                                            $lineCount = $charCount == 0 ? 1 : ceil($charCount / 100);
-                                            $buffer -= $lineCount;
+                                        $charCount = Str::length($part1a['agency_profile']->legal);
+                                        $lineCount = $charCount == 0 ? 1 : ceil($charCount / 100);
+                                        $buffer -= $lineCount;
                                         @endphp
                                         {{ (Str::length($part1a['agency_profile']->legal) > 0) ? $part1a['agency_profile']->legal : 'No entry found on the database' }}
                                     </p>
@@ -54,9 +61,9 @@
                                     Functions
                                     <p class="with-margin">
                                         @php
-                                            $charCount = Str::length($part1a['agency_profile']->function);
-                                            $lineCount = $charCount == 0 ? 1 : ceil($charCount / 100);
-                                            $buffer -= $lineCount;
+                                        $charCount = Str::length($part1a['agency_profile']->function);
+                                        $lineCount = $charCount == 0 ? 1 : ceil($charCount / 100);
+                                        $buffer -= $lineCount;
                                         @endphp
                                         {{ (Str::length($part1a['agency_profile']->function) > 0) ? $part1a['agency_profile']->function : 'No entry found on the database' }}
                                     </p>
@@ -69,9 +76,9 @@
                         <div class="indent-75">
                             <p class="with-margin">
                                 @php
-                                    $charCount = Str::length($part1a['agency_profile']->vision);
-                                    $lineCount = $charCount == 0 ? 1 : ceil($charCount / 100);
-                                    $buffer -= $lineCount;
+                                $charCount = Str::length($part1a['agency_profile']->vision);
+                                $lineCount = $charCount == 0 ? 1 : ceil($charCount / 100);
+                                $buffer -= $lineCount;
                                 @endphp
                                 {{ (Str::length($part1a['agency_profile']->vision) > 0) ? $part1a['agency_profile']->vision : 'No entry found on the database' }}
                             </p>
@@ -82,9 +89,9 @@
                         <div class="indent-75">
                             <p class="with-margin">
                                 @php
-                                    $charCount = Str::length($part1a['agency_profile']->mission);
-                                    $lineCount = $charCount == 0 ? 1 : ceil($charCount / 100);
-                                    $buffer -= $lineCount;
+                                $charCount = Str::length($part1a['agency_profile']->mission);
+                                $lineCount = $charCount == 0 ? 1 : ceil($charCount / 100);
+                                $buffer -= $lineCount;
                                 @endphp
                                 {{(Str::length($part1a['agency_profile']->mission) > 0) ? $part1a['agency_profile']->mission : 'No entry found on the database' }}
                             </p>
@@ -93,11 +100,9 @@
                     <li>Major Final Outputs</li>
                     <div>
                         <table class="table-3c indent-50">
-                        @while ($buffer > 0 && $counter < $mfoCount)
-                                @php
-                                    $mfo = $part1a['mfo'][$counter]->mfo;
-                                    $lineCount = ceil(Str::length($mfo) / 75);
-                                    $buffer -= $lineCount;
+                            @while ($buffer > 0 && $counter < $mfoCount) @php $mfo=$part1a['mfo'][$counter]->mfo;
+                                $lineCount = ceil(Str::length($mfo) / 75);
+                                $buffer -= $lineCount;
                                 @endphp
                                 <tr>
                                     <td>MFO {{ $counter + 1 }}</td>
@@ -105,7 +110,7 @@
                                     <td>{{ $mfo }}</td>
                                 </tr>
                                 @php $counter++; @endphp
-                            @endwhile
+                                @endwhile
                         </table>
                     </div>
                 </ol>
@@ -116,8 +121,8 @@
 
 
 {{-- ANOTHER PAGE IF NEEDED --}}
-@while ( $counter < $mfoCount)
-    <div class="page-break"></div>
+@while ( $counter < $mfoCount) <div class="page-break">
+    </div>
 
     {{-- Page Number --}}
     <!-- <div class="pagenum">Page {{ $pageCount++ }} of {{ $pages }}</div> -->
@@ -147,11 +152,9 @@
                     <div>
                         <table class="table-3c indent-75">
                             @php $buffer = $pageHeight; @endphp
-                            @while ($buffer > 0 && $counter < $mfoCount)
-                                @php
-                                    $mfo = $part1a['mfo'][$counter]->mfo;
-                                    $lineCount = ceil(Str::length($mfo) / 75);
-                                    $buffer -= $lineCount;
+                            @while ($buffer > 0 && $counter < $mfoCount) @php $mfo=$part1a['mfo'][$counter]->mfo;
+                                $lineCount = ceil(Str::length($mfo) / 75);
+                                $buffer -= $lineCount;
                                 @endphp
                                 <tr>
                                     <td>MFO {{ $counter + 1 }}</td>
@@ -159,11 +162,11 @@
                                     <td>{{ $mfo }}</td>
                                 </tr>
                                 @php $counter++; @endphp
-                            @endwhile
+                                @endwhile
                         </table>
                     </div>
                 </li>
             </ol>
         </div>
-    </div
-@endwhile
+    </div>
+    @endwhile

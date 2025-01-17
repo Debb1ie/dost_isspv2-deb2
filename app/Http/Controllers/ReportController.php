@@ -17,7 +17,7 @@ use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Webklex\PDFMerger\Facades\PDFMergerFacade as PDFMerger;
-
+ini_set('max_execution_time', 1800); // 30 minutes
 class ReportController extends Controller
 {
     public function reportPage()
@@ -60,6 +60,8 @@ class ReportController extends Controller
                 $agencyID = $agency_id;
             }
             $logo = AgencyProfileModel::select('agn_logo')->where('agn_id', $agencyID)->first();
+            
+            $is_generate_all = false;
         switch($id) {
             // Part 1-A
             case 1:
@@ -88,7 +90,7 @@ class ReportController extends Controller
                         $buffer -= 26; 
                     }
                 }
-                $pdf = Pdf::loadView('pdf.layout', compact('header','part1a'))->setPaper('a4', 'landscape');
+                $pdf = Pdf::loadView('pdf.layout', compact('header','part1a','is_generate_all'))->setPaper('a4', 'landscape');
                 $filename = str_replace(' ', '_', $header['title']) . '.pdf';
                 return $pdf->stream($filename, array('Attachment' => false));
                 break;
@@ -154,7 +156,7 @@ class ReportController extends Controller
                     }
                     $pages += ceil($buffer / 24);
                 }
-                $pdf = Pdf::loadView('pdf.layout', compact('header', 'part1b', 'pages'))->setPaper('a4', 'landscape');
+                $pdf = Pdf::loadView('pdf.layout', compact('header', 'part1b', 'pages','is_generate_all'))->setPaper('a4', 'landscape');
                 $filename = str_replace(' ', '_', $header['title']) . '.pdf';
                 return $pdf->stream($filename, array('Attachment' => false));
                 break;
@@ -168,7 +170,7 @@ class ReportController extends Controller
                     'logo' => $logo->agn_logo
                 ];
                 $part1c = $this->pdfPart1C($agencyID);
-                $pdf = Pdf::loadView('pdf.layout', compact('header','part1c'))->setPaper('a4', 'landscape');
+                $pdf = Pdf::loadView('pdf.layout', compact('header','part1c','is_generate_all'))->setPaper('a4', 'landscape');
                 $filename = str_replace(' ', '_', $header['title']) . '.pdf';
                 return $pdf->stream($filename, array('Attachment' => false));
                 break;
@@ -186,7 +188,7 @@ class ReportController extends Controller
                 if ($user_level == 1) {
                     $pages = count($part1d);
                 }
-                $pdf = Pdf::loadView('pdf.layout', compact('header','part1d', 'pages'))->setPaper('a4', 'landscape');
+                $pdf = Pdf::loadView('pdf.layout', compact('header','part1d', 'pages','is_generate_all'))->setPaper('a4', 'landscape');
                 $filename = str_replace(' ', '_', $header['title']) . '.pdf';
                 return $pdf->stream($filename, array('Attachment' => false));
                 break;
@@ -229,7 +231,7 @@ class ReportController extends Controller
                     $buffer += $usedSpace;                   
                 }
                 $pages = ceil($buffer / 391);
-                $pdf = Pdf::loadView('pdf.layout', compact('header','part1e', 'pages'))->setPaper('a4', 'landscape');
+                $pdf = Pdf::loadView('pdf.layout', compact('header','part1e', 'pages','is_generate_all'))->setPaper('a4', 'landscape');
                 $filename = str_replace(' ', '_', $header['title']) . '.pdf';
                 return $pdf->stream($filename, array('Attachment' => false));
                 break;
@@ -243,7 +245,7 @@ class ReportController extends Controller
                     'logo' => $logo->agn_logo
                 ];
                 $part2a = $this->pdfPart2A($agencyID, $cyStart, $cyEnd);
-                $pdf = Pdf::loadView('pdf.layout', compact('header','part2a'))->setPaper('a4', 'landscape');
+                $pdf = Pdf::loadView('pdf.layout', compact('header','part2a','is_generate_all'))->setPaper('a4', 'landscape');
                 $filename = str_replace(' ', '_', $header['title']) . '.pdf';
                 return $pdf->stream($filename, array('Attachment' => false));
                 break;
@@ -261,7 +263,7 @@ class ReportController extends Controller
                     $agencyNames = DB::table('tbldost_agencies')->pluck('agn_name', 'agn_id');
                 } 
                 $pages = count($part2b);
-                $pdf = Pdf::loadView('pdf.layout', compact('header','part2b', 'pages', 'agencyNames'))->setPaper('a4', 'landscape');
+                $pdf = Pdf::loadView('pdf.layout', compact('header','part2b', 'pages', 'agencyNames','is_generate_all'))->setPaper('a4', 'landscape');
                 $filename = str_replace(' ', '_', $header['title']) . '.pdf';
                 return $pdf->stream($filename, array('Attachment' => false));
                 break;
@@ -279,7 +281,7 @@ class ReportController extends Controller
                     $agencyNames = DB::table('tbldost_agencies')->pluck('agn_name', 'agn_id');
                 } 
                 $pages = count($part2c);
-                $pdf = Pdf::loadView('pdf.layout', compact('header','part2c', 'pages','agencyNames'))->setPaper('a4', 'landscape');
+                $pdf = Pdf::loadView('pdf.layout', compact('header','part2c', 'pages','agencyNames','is_generate_all'))->setPaper('a4', 'landscape');
                 $filename = str_replace(' ', '_', $header['title']) . '.pdf';
                 return $pdf->stream($filename, array('Attachment' => false));
                 break;
@@ -293,7 +295,7 @@ class ReportController extends Controller
                     'logo' => $logo->agn_logo
                 ];
                 $part2d = $this->pdfPart2D($agencyID, $cyStart, $cyEnd);
-                $pdf = Pdf::loadView('pdf.layout', compact('header','part2d'))->setPaper('a4', 'landscape');
+                $pdf = Pdf::loadView('pdf.layout', compact('header','part2d','is_generate_all'))->setPaper('a4', 'landscape');
                 $filename = str_replace(' ', '_', $header['title']) . '.pdf';
                 return $pdf->stream($filename, array('Attachment' => false));
                 break;
@@ -313,7 +315,7 @@ class ReportController extends Controller
                     $agencyNames = DB::table('tbldost_agencies')->pluck('agn_name', 'agn_id');
                 } 
 
-                $pdf = Pdf::loadView('pdf.layout', compact('header', 'part3a','agencyNames'))->setPaper('a4', 'landscape');
+                $pdf = Pdf::loadView('pdf.layout', compact('header', 'part3a','agencyNames','is_generate_all'))->setPaper('a4', 'landscape');
                 $filename = str_replace(' ', '_', $header['title']) . '.pdf';
                 return $pdf->stream($filename, array('Attachment' => false));
                 break;
@@ -334,7 +336,7 @@ class ReportController extends Controller
                     $agencyNames = DB::table('tbldost_agencies')->pluck('agn_name', 'agn_id');
                 } 
 
-                $pdf = Pdf::loadView('pdf.layout', compact('header', 'part3b','agencyNames'))->setPaper('a4', 'landscape');
+                $pdf = Pdf::loadView('pdf.layout', compact('header', 'part3b','agencyNames','is_generate_all'))->setPaper('a4', 'landscape');
                 $filename = str_replace(' ', '_', $header['title']) . '.pdf';
                 return $pdf->stream($filename, array('Attachment' => false));
                 break;
@@ -349,7 +351,7 @@ class ReportController extends Controller
                 ];
                 $part3c = $this->pdfPart3C($agencyID, $cyStart, $cyEnd);
 
-                $pdf = Pdf::loadView('pdf.layout', compact('header', 'part3c'))->setPaper('a4', 'landscape');
+                $pdf = Pdf::loadView('pdf.layout', compact('header', 'part3c','is_generate_all'))->setPaper('a4', 'landscape');
                 $filename = str_replace(' ', '_', $header['title']) . '.pdf';
                 return $pdf->stream($filename, array('Attachment' => false));
                 break;
@@ -368,7 +370,7 @@ class ReportController extends Controller
                 // Fetch data from pdfPart4A
                 $part4a = $this->pdfPart4A($agencyID, $cyStart, $cyEnd, $user_level, $selectedAgency);
                 
-                $pdf = Pdf::loadView('pdf.layout', array_merge(compact('header'), compact('part4a', 'user_level', 'selectedAgency')))->setPaper('a4', 'landscape');
+                $pdf = Pdf::loadView('pdf.layout', array_merge(compact('header'), compact('part4a', 'user_level', 'selectedAgency','is_generate_all')))->setPaper('a4', 'landscape');
                 $filename = str_replace(' ', '_', $header['title']) . '.pdf';
                 return $pdf->stream($filename, array('Attachment' => false));
                 break;
@@ -386,7 +388,7 @@ class ReportController extends Controller
                 ];
                 $part4b = $this->pdfPart4B($agencyID, $cyStart, $cyEnd, $user_level, $selectedAgency);
 
-                $pdf = Pdf::loadView('pdf.layout', compact('header', 'part4b'))->setPaper('a4', 'landscape');
+                $pdf = Pdf::loadView('pdf.layout', compact('header', 'part4b','is_generate_all'))->setPaper('a4', 'landscape');
                 $filename = str_replace(' ', '_', $header['title']) . '.pdf';
                 return $pdf->stream($filename, array('Attachment' => false));
                 break;
@@ -416,7 +418,7 @@ class ReportController extends Controller
                     $buffer += ($projectCount * $CELL) + $MARGIN + $CELL;
                 }
                 $pages = $buffer == 0 ? 1 : ceil($buffer / 390);
-                $pdf = Pdf::loadView('pdf.layout', compact('header','part5a', 'agencyNames', 'pages'))->setPaper('a4', 'landscape');
+                $pdf = Pdf::loadView('pdf.layout', compact('header','part5a', 'agencyNames', 'pages','is_generate_all'))->setPaper('a4', 'landscape');
                 $filename = str_replace(' ', '_', $header['title']) . '.pdf';
                 return $pdf->stream($filename, array('Attachment' => false));
                 break;
@@ -445,7 +447,7 @@ class ReportController extends Controller
                     $buffer += ($sysCount * $CELL) + $MARGIN + $CELL;
                 }
                 $pages = $buffer == 0 ? 1 : ceil($buffer / 390);
-                $pdf = Pdf::loadView('pdf.layout', compact('header','part5b', 'agencyNames', 'pages'))->setPaper('a4', 'landscape');
+                $pdf = Pdf::loadView('pdf.layout', compact('header','part5b', 'agencyNames', 'pages','is_generate_all'))->setPaper('a4', 'landscape');
                 $filename = str_replace(' ', '_', $header['title']) . '.pdf';
                 return $pdf->stream($filename, array('Attachment' => false));
                 break;
@@ -465,7 +467,7 @@ class ReportController extends Controller
                 $part5c = $this->pdfPart5C($agencyID, $cyStart, $cyEnd, $user_level, $selectedAgency);
 
                 
-                $pdf = Pdf::loadView('pdf.layout', array_merge(compact('header'), compact('part5c', 'user_level', 'selectedAgency')))->setPaper('a4', 'landscape');
+                $pdf = Pdf::loadView('pdf.layout', array_merge(compact('header'), compact('part5c', 'user_level', 'selectedAgency','is_generate_all')))->setPaper('a4', 'landscape');
                 $filename = str_replace(' ', '_', $header['title']) . '.pdf';
                 return $pdf->stream($filename, array('Attachment' => false));
                 break;
@@ -486,7 +488,7 @@ class ReportController extends Controller
 
 // return $part5d;
                 
-            $pdf = Pdf::loadView('pdf.layout', array_merge(compact('header'), compact('part5d', 'user_level', 'selectedAgency')))->setPaper('a4', 'landscape');
+            $pdf = Pdf::loadView('pdf.layout', array_merge(compact('header'), compact('part5d', 'user_level', 'selectedAgency','is_generate_all')))->setPaper('a4', 'landscape');
                 $filename = str_replace(' ', '_', $header['title']) . '.pdf';
                 return $pdf->stream($filename, array('Attachment' => false));
                 break;
@@ -610,6 +612,10 @@ class ReportController extends Controller
                 /* PART 1-C */
                 $part1c = $this->pdfPart1C($agencyID);
                 $content_pages += ['part1c' => ++$pages];
+                
+                // $content_pages += ['part1c-start' => $pages + 1];
+                // $pages += (count($part1c) == 0 )? 1 : count($part1c);
+                // $content_pages += ['part1c-end' => $pages];
 
                 /* PART 1-D */
                 $part1d = $this->pdfPart1D($agencyID, $cyStart, $cyEnd, $user_level);
@@ -727,9 +733,10 @@ class ReportController extends Controller
                 /* PART 5-C */
                 $part5c = $this->pdfPart5C($agencyID, $cyStart, $cyEnd, $user_level, $selectedAgency);
                 $content_pages += ['part5c' => ++$pages];
-
+                
                 $part5d = $this->pdfPart5D($agencyID, $cyStart, $cyEnd, $user_level, $selectedAgency);
                 $content_pages += ['part5d' => ++$pages];
+                $is_generate_all = true;
                 $pdf = Pdf::loadView('pdf.all', compact(
                     'header',
                     'cover',
@@ -753,7 +760,8 @@ class ReportController extends Controller
                     'part5b',
                     'part5c',
                     'part5d',
-                    'content_pages'
+                    'content_pages',
+                    'is_generate_all'
                     ))
                     ->setPaper('a4', 'landscape');
                 $filename = str_replace(' ', '_', $header['title']) . '.pdf';

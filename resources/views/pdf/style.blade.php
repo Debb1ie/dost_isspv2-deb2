@@ -145,7 +145,6 @@
 
     .header-container-cover {
         margin: auto;
-        margin-top: 14px;
         width: 472px;
         margin-bottom: 25px;
     }

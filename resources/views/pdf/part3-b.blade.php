@@ -1,24 +1,4 @@
-<style>
-    table {
-        width: 90%;
-        border-collapse: collapse;
-        margin-left: 20px;
-    }
-    th, td {
-        border: 1px solid #000;
-        padding: 8px;
-        text-align: left;
-    }
-    th {
-        background-color: #ffffff;
-    }
-    th:first-child, td:first-child {
-        width: 35%; 
-    }
-    th:last-child, td:last-child {
-        width: 65%; 
-    }
-</style>
+
 
 {{-- Page Number --}}
 @php
@@ -27,17 +7,23 @@
     }
 @endphp
 <!-- <div class="pagenum">Page {{ $pageCount++ }} of {{ $pages }}</div> -->
-{{-- Header --}}
-<div class="header">
-    <div class="logo">
-        @include('pdf.logo')
-    </div>
-    <div class="title">
-        <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
-        <h3> {{ $header['cy'] }} </h3>
-    </div>
-    <hr>
-</div>
+    @if($is_generate_all == false)
+    {{-- Header --}}
+        <div class="header">
+            <div class="logo">
+                @include('pdf.logo')
+            </div>
+            <div class="title">
+                <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
+                <h3> {{ $header['cy'] }} </h3>
+            </div>
+            <hr>
+        </div>
+    @else
+        <div class="header-container-cover t-c">
+            @include('pdf.cover-logo')
+        </div>
+    @endif
 
 {{-- Body --}}
 <div class="container">

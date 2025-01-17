@@ -138,15 +138,23 @@
 <body>
     {{-- Page Number --}}
     <div class="pagenum"></div>
+    @if($is_generate_all == false)
     {{-- Header --}}
-    <div class="header">
-        <img class="logo" src="{{ public_path('storage/assets/dict_logo.jpg') }}" alt="DICT Logo">
-        <div class="title">
-            <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
-            <h3>{{ $data['cy'] }}</h3>
+        <div class="header">
+            <div class="logo">
+                @include('pdf.logo')
+            </div>
+            <div class="title">
+                <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
+                <h3> {{ $header['cy'] }} </h3>
+            </div>
+            <hr>
         </div>
-    </div>
-    <hr>
+    @else
+        <div class="header-container-cover t-c">
+            @include('pdf.cover-logo')
+        </div>
+    @endif
 
     {{-- Body --}}
     <div class="container">

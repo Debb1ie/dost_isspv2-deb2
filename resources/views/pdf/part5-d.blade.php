@@ -8,14 +8,14 @@
 
         
         /* Table styling */
-        table {
+        table.table-cost {
             width: 99.9%;
             border-collapse: collapse;
             margin-top: 15px;
             margin-left: 1px;
             table-layout: fixed; 
         }
-        table, th, td {
+        table.table-cost, table.table-cost th, table.table-cost td {
             border: 1px solid black;
             padding: 8px;
             text-align: left;
@@ -36,17 +36,23 @@
     @endphp
     <!-- <div class="pagenum">Page {{ $pageCount++ }} of {{ $pages }}</div> -->
 
+    @if($is_generate_all == false)
     {{-- Header --}}
-    <div class="header">
-        <div class="logo">
-            @include('pdf.logo')
+        <div class="header">
+            <div class="logo">
+                @include('pdf.logo')
+            </div>
+            <div class="title">
+                <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
+                <h3> {{ $header['cy'] }} </h3>
+            </div>
+            <hr>
         </div>
-        <div class="title">
-            <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
-            <h3>{{ $header['cy'] }}</h3>
+    @else
+        <div class="header-container-cover t-c">
+            @include('pdf.cover-logo')
         </div>
-        <hr>
-    </div>
+    @endif
     
 <body>
     {{-- Body --}}
@@ -115,7 +121,7 @@
                         <p style="margin-left: 10px; margin-top: 20px;"><b>D.   YEAR {{$year}} MITHI COST BREAKDOWN</b></p>
                         @php $chunks = array_chunk($categories, 3, true); @endphp
                         @foreach($chunks as $chunk)
-                            <table>
+                            <table class="table-cost">
                                 <thead>
                                     <tr>
                                     @foreach ($chunk as $categoryName => $subcategories)
@@ -281,7 +287,7 @@
                             @foreach($chunkedData as $chunk)
                                 @php $colspan = count($chunk); @endphp
                                 
-                                <table>
+                                <table class="table-cost">
                                     <thead>
                                         <tr>
                                         @php $projCount = 0; $projects = []; @endphp
@@ -461,7 +467,7 @@
                             @foreach($chunkedData as $chunk)
                                 @php $colspan = count($chunk); @endphp
                                 
-                                <table>
+                                <table class="table-cost">
                                     <thead>
                                         <tr>
                                         @php $projCount = 0; $projects = []; @endphp
@@ -641,7 +647,7 @@
                             @foreach($chunkedData as $chunk)
                                 @php $colspan = count($chunk); @endphp
                                 
-                                <table>
+                                <table class="table-cost">
                                     <thead>
                                         <tr>
                                         @php $projCount = 0; $projects = []; @endphp
@@ -821,7 +827,7 @@
                             @foreach($chunkedData as $chunk)
                                 @php $colspan = count($chunk); @endphp
                                 
-                                <table>
+                                <table class="table-cost">
                                     <thead>
                                         <tr>
                                         @php $projCount = 0; $projects = []; @endphp

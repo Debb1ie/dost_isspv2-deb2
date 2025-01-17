@@ -1,9 +1,24 @@
 {{-- TABLE OF CONTENTS PAGE 1 --}}
-<div class="header-container-cover t-c">
-    @include('pdf.cover-logo')
-</div>
+@if($is_generate_all == false)
+    {{-- Header --}}
+    <div class="header">
+        <div class="logo">
+            @include('pdf.logo')
+        </div>
+        <div class="title">
+            <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
+            <h3> {{ $header['cy'] }} </h3>
+        </div>
+        <hr>
+    </div>
+@else
+    <div class="header-container-cover t-c">
+        @include('pdf.cover-logo')
+    </div>
+@endif
+
 <div class="container-cover">
-    <h3 class="m-0 f-16 t-c">TABLE OF CONTENTS</h3>
+    <h3 class="m-0 f-16 t-c" style="margin-top: 20px;">TABLE OF CONTENTS</h3>
     <table class="roman f-8 table_cover">
         <tr>
             <td>i.&emsp;&emsp;COVER PAGE</td>
@@ -486,13 +501,13 @@
 <div class="container-cover">
     <table class="table-list table_cover">
         <tr>
-            <td style="width: 25px; height:"></td>
-            <td style="width: 25px; height:"></td>
-            <td style="width: 33px; height:"></td>
-            <td style="width: 41px; height:"></td>
-            <td style="width: 41px; height:"></td>
-            <td style="width: 30px; height:"></td>
-            <td style="width: 25px; height:"></td>
+            <td style="width: 25px;"></td>
+            <td style="width: 25px;"></td>
+            <td style="width: 33px;"></td>
+            <td style="width: 41px;"></td>
+            <td style="width: 41px;"></td>
+            <td style="width: 30px;"></td>
+            <td style="width: 25px;"></td>
             <td></td>
         </tr>
         <tr>
@@ -593,13 +608,13 @@
 <div class="container-cover">
     <table class="table-list table_cover">
         <tr>
-            <td style="width: 25px; height:"></td>
-            <td style="width: 25px; height:"></td>
-            <td style="width: 33px; height:"></td>
-            <td style="width: 41px; height:"></td>
-            <td style="width: 41px; height:"></td>
-            <td style="width: 30px; height:"></td>
-            <td style="width: 25px; height:"></td>
+            <td style="width: 25px;"></td>
+            <td style="width: 25px;"></td>
+            <td style="width: 33px;"></td>
+            <td style="width: 41px;"></td>
+            <td style="width: 41px;"></td>
+            <td style="width: 30px;"></td>
+            <td style="width: 25px;"></td>
             <td></td>
         </tr>
         <tr>
@@ -686,13 +701,13 @@
     <div class="container-cover">
         <table class="table-list table_cover">
             <tr>
-                <td style="width: 25px; height:"></td>
-                <td style="width: 25px; height:"></td>
-                <td style="width: 33px; height:"></td>
-                <td style="width: 41px; height:"></td>
-                <td style="width: 41px; height:"></td>
-                <td style="width: 30px; height:"></td>
-                <td style="width: 25px; height:"></td>
+                <td style="width: 25px;"></td>
+                <td style="width: 25px;"></td>
+                <td style="width: 33px;"></td>
+                <td style="width: 41px;"></td>
+                <td style="width: 41px;"></td>
+                <td style="width: 30px;"></td>
+                <td style="width: 25px;"></td>
                 <td></td>
             </tr>
             <tr>
@@ -794,13 +809,13 @@
 <div class="container-cover">
     <table class="table-list table_cover">
         <tr>
-            <td style="width: 25px; height:"></td>
-            <td style="width: 25px; height:"></td>
-            <td style="width: 33px; height:"></td>
-            <td style="width: 41px; height:"></td>
-            <td style="width: 41px; height:"></td>
-            <td style="width: 30px; height:"></td>
-            <td style="width: 25px; height:"></td>
+            <td style="width: 25px;"></td>
+            <td style="width: 25px;"></td>
+            <td style="width: 33px;"></td>
+            <td style="width: 41px;"></td>
+            <td style="width: 41px;"></td>
+            <td style="width: 30px;"></td>
+            <td style="width: 25px;"></td>
             <td></td>
         </tr>
         <tr>
