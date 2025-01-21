@@ -46,7 +46,7 @@
                 <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
                 <h3> {{ $header['cy'] }} </h3>
             </div>
-            <hr>
+            <!-- <hr> -->
         </div>
     @else
         <div class="header-container-cover t-c">
@@ -152,11 +152,7 @@
 
                                                     @foreach ($itemCategories as $itemCategory => $items)
                                                     
-                                                        @php $bgColor = ($subcategory == 'CAPITAL OUTLAY') ? 'yellow' : '#89c0de'; @endphp
-                                                        <tr>
-                                                            <td colspan="3" style="background-color:<?= $bgColor ?>">{{ $i++ }}. {{ $itemCategory }}</td>
-                                                        </tr>
-                                                        
+                                                        <!-- compute cost only -->
                                                         <!-- Get items separated in comma -->
                                                         @php $exp_items = explode(', ', $items[0]); @endphp
                                                         <!-- Get items costs separated in comma -->
@@ -168,41 +164,82 @@
 
                                                         @if($items[0] != '')
                                                             @foreach($exp_items as $item)
-
-                                                            <tr>
-                                                                <td style="padding-left:2rem">{{ $item }}</td>
-
                                                                 @if($officeProductivity[$subcategory][$itemCategory][0])
                                                                     @php $totalOP += $opCost[$itemCount] ?? 0; @endphp
                                                                     @php $amount = number_format($opCost[$itemCount] ?? 0, 2, '.', ',');  @endphp
-                                                                    <td style="text-align: right;">{{ $amount > 0 ? $amount : '' }}</td>
                                                                 @else
-                                                                    <td></td>
                                                                 @endif
                                                                 
                                                                 @if($continuingCost[$subcategory][$itemCategory][0])
                                                                 @php $totalCC += $contCost[$itemCount] ?? 0; @endphp
                                                                 @php $amount = number_format($contCost[$itemCount] ?? 0, 2, '.', ',');  @endphp
-                                                                <td style="text-align: right;">{{ $amount > 0 ? $amount : '' }}</td>
                                                                 @else
-                                                                    <td></td>
                                                                 @endif
-                                                            </tr>
                                                             @php $itemCount++; @endphp
                                                             @endforeach
                                                         @else
                                                         @endif
+
+                                                        <!-- display data -->
+                                                        @if($totalOP == 0 && $totalCC == 0)
+                                                            <!-- no display if no data -->
+                                                        @else
+                                                            <!-- dispaly available data -->
+
+                                                            @php $bgColor = ($subcategory == 'CAPITAL OUTLAY') ? 'yellow' : '#89c0de'; @endphp
+                                                            <tr>
+                                                                <td colspan="3" style="background-color:<?= $bgColor ?>">{{ $i++ }}. {{ $itemCategory }}</td>
+                                                            </tr>
+                                                            
+                                                            <!-- Get items separated in comma -->
+                                                            @php $exp_items = explode(', ', $items[0]); @endphp
+                                                            <!-- Get items costs separated in comma -->
+                                                            @php $opCost = explode(', ', $officeProductivity[$subcategory][$itemCategory][0]); @endphp
+                                                            @php $contCost = explode(', ', $continuingCost[$subcategory][$itemCategory][0]); @endphp
+                                                            @php $itemCount = 0; @endphp
+                                                            @php $totalOP = 0; @endphp
+                                                            @php $totalCC = 0; @endphp
+
+                                                            @if($items[0] != '')
+                                                                @foreach($exp_items as $item)
+
+                                                                <tr>
+                                                                    <td style="padding-left:2rem">{{ $item }}</td>
+
+                                                                    @if($officeProductivity[$subcategory][$itemCategory][0])
+                                                                        @php $totalOP += $opCost[$itemCount] ?? 0; @endphp
+                                                                        @php $amount = number_format($opCost[$itemCount] ?? 0, 2, '.', ',');  @endphp
+                                                                        <td style="text-align: right;">{{ $amount > 0 ? $amount : '' }}</td>
+                                                                    @else
+                                                                        <td></td>
+                                                                    @endif
+                                                                    
+                                                                    @if($continuingCost[$subcategory][$itemCategory][0])
+                                                                    @php $totalCC += $contCost[$itemCount] ?? 0; @endphp
+                                                                    @php $amount = number_format($contCost[$itemCount] ?? 0, 2, '.', ',');  @endphp
+                                                                    <td style="text-align: right;">{{ $amount > 0 ? $amount : '' }}</td>
+                                                                    @else
+                                                                        <td></td>
+                                                                    @endif
+                                                                </tr>
+                                                                @php $itemCount++; @endphp
+                                                                @endforeach
+                                                            @else
+                                                            @endif
                                                         
-                                                        <tr style="background-color:#d5d5d5;font-weight:bold">
-                                                            <td style="text-transform: uppercase">Total {{ $itemCategory }}</td>
-                                                            <td style="text-align: right;">{{ ($totalOP > 0) ? number_format($totalOP, 2, '.', ',') : '-'}}</td>
-                                                            <td style="text-align: right;">{{ ($totalCC > 0) ? number_format($totalCC, 2, '.', ',') : '-'}}</td>
-                                                        </tr>
+                                                            <tr style="background-color:#d5d5d5;font-weight:bold">
+                                                                <td style="text-transform: uppercase">Total {{ $itemCategory }}</td>
+                                                                <td style="text-align: right;">{{ ($totalOP > 0) ? number_format($totalOP, 2, '.', ',') : '-'}}</td>
+                                                                <td style="text-align: right;">{{ ($totalCC > 0) ? number_format($totalCC, 2, '.', ',') : '-'}}</td>
+                                                            </tr>
+
+                                                        @endif
 
                                                         @php $totalCost_OP += $totalOP; @endphp
                                                         @php $totalCost_CC += $totalCC; @endphp
 
                                                     @endforeach
+                                                    
 
                                                     @php $grandTotalCO += $totalCost_OP; @endphp
                                                     @php $grandTotalCC += $totalCost_CC; @endphp
@@ -285,6 +322,12 @@
                             @endphp
                             
                             @foreach($chunkedData as $chunk)
+
+                                @if ($loop->iteration > 1)
+                                    <!-- Add a page break before rendering the next chunk -->
+                                    <div style="page-break-before: always;"></div>
+                                @endif
+
                                 @php $colspan = count($chunk); @endphp
                                 
                                 <table class="table-cost">
@@ -314,6 +357,8 @@
                                     <tbody>
                                         @php $projCount = 0; @endphp
                                         @foreach ($chunk as $categoryName => $subcategories)
+
+                                        
                                             <!-- Display detailed cost items only -->
                                             @if($categoryName === 'Detailed Cost Items')
                                                 @foreach ($subcategories as $subcategory => $itemCategories)
@@ -326,22 +371,14 @@
                                                 
                                                     @foreach ($itemCategories as $itemCategory => $items)
 
-                                                        @php $bgColor = ($subcategory == 'CAPITAL OUTLAY') ? 'yellow' : '#89c0de'; @endphp
-                                                        <tr>
-                                                            <td colspan="{{ $colspan }}" style="background-color:<?= $bgColor?>">{{ $i++ }}. {{ $itemCategory }}</td>
-                                                        </tr>
-
+                                                        <!-- compute data ony -->
                                                         <!-- Get items separated in comma -->
                                                         @php $exp_items = explode(', ', $items[0]); @endphp
                                                         <!-- Get items costs separated in comma -->
                                                         @php $itemCount = 0; @endphp
+                                                        @php $grandTotal = 0; @endphp
                                                         @if($items[0] != '')
                                                             @foreach($exp_items as $item)
-
-                                                            <tr>
-                                                                <td style="padding-left:2rem">{{ $item }}</td>
-
-                                                                
                                                                 @foreach($projects as $key => $project)
                                                                     @php $currentCost = 0; @endphp
                                                                     @php $cost = explode(', ', $project[$subcategory][$itemCategory][0]); @endphp
@@ -349,18 +386,14 @@
                                                                     @if($project[$subcategory][$itemCategory][0])
                                                                         @php $currentCost = $cost[$itemCount] ?? 0; @endphp
                                                                         @php $amount = number_format($cost[$itemCount] ?? 0, 2, '.', ',');  @endphp
-                                                                        <td style="text-align: right;">{{ $amount > 0 ? $amount : '' }}</td>
-
                                                                     @else
                                                                         @php $currentCost = 0; @endphp
-                                                                        <td></td>
                                                                     @endif
 
                                                                     @php $projectTotal[$key] = ($projectTotal[$key] ?? 0) + $currentCost; @endphp
                                                                 @endforeach
-                                                            </tr>
 
-                                                            @php $itemCount++; @endphp
+                                                                @php $itemCount++; @endphp
                                                             @endforeach
                                                         @else
                                                             @for($x=0;$x<$colspan-1;$x++)
@@ -368,17 +401,78 @@
                                                             @endfor
                                                         @endif
 
-                                                        <tr style="background-color:#d5d5d5;font-weight:bold">
-                                                            <td style="text-transform: uppercase">Total {{ $itemCategory }}</td>
-                                                            @foreach($projectTotal as $index => $total)
-                                                                @php $projectSubTotal[$index] = ($projectSubTotal[$index] ?? 0) + $total; @endphp
-                                                                @php $amount = number_format($total ?? 0, 2, '.', ',');  @endphp
-                                                                <td style="text-align: right;">{{ $amount > 0 ? $amount : '-' }}</td>
-                                                            @endforeach
-                                                            @php $projectTotal = []; @endphp
-                                                        </tr>
+                                                        @foreach($projectTotal as $index => $total)
+                                                            @php $projectSubTotal[$index] = ($projectSubTotal[$index] ?? 0) + $total; @endphp
+                                                            @php $amount = number_format($total ?? 0, 2, '.', ',');  @endphp
+                                                            @php $grandTotal += $total; @endphp
+                                                        @endforeach
+                                                        @php $projectTotal = []; @endphp
+                                                        
+
+                                                        <!-- display data -->
+                                                        @if($grandTotal == 0)
+                                                        @else
+
+                                                            @php $bgColor = ($subcategory == 'CAPITAL OUTLAY') ? 'yellow' : '#89c0de'; @endphp
+                                                            <tr>
+                                                                <td colspan="{{ $colspan }}" style="background-color:<?= $bgColor?>">{{ $i++ }}. {{ $itemCategory }}</td>
+                                                            </tr>
+
+                                                            <!-- Get items separated in comma -->
+                                                            @php $exp_items = explode(', ', $items[0]); @endphp
+                                                            <!-- Get items costs separated in comma -->
+                                                            @php $itemCount = 0; @endphp
+                                                            @php $isHide = 0; @endphp
+                                                            @if($items[0] != '')
+                                                                @foreach($exp_items as $item)
+
+                                                                <!-- hide item if no amount -->
+                                                                @if($isHide == 1)
+                                                                @else
+                                                                <!-- show item if has amount -->
+                                                                    <tr>
+                                                                        <td style="padding-left:2rem">{{ $item }}</td>
+
+                                                                        
+                                                                        @foreach($projects as $key => $project)
+                                                                            @php $currentCost = 0; @endphp
+                                                                            @php $cost = explode(', ', $project[$subcategory][$itemCategory][0]); @endphp
+
+                                                                            @if($project[$subcategory][$itemCategory][0])
+                                                                                @php $currentCost = $cost[$itemCount] ?? 0; @endphp
+                                                                                @php $amount = number_format($cost[$itemCount] ?? 0, 2, '.', ',');  @endphp
+                                                                                <td style="text-align: right;">{{ $amount > 0 ? $amount : '' }}</td>
+
+                                                                            @else
+                                                                                @php $currentCost = 0; @endphp
+                                                                                @php $isHide = 1; @endphp
+                                                                                <td></td>
+                                                                            @endif
+
+                                                                            @php $projectTotal[$key] = ($projectTotal[$key] ?? 0) + $currentCost; @endphp
+                                                                        @endforeach
+                                                                    </tr>
+                                                                @endif
+
+                                                                @php $itemCount++; @endphp
+                                                                @endforeach
+                                                            @else
+                                                                @for($x=0;$x<$colspan-1;$x++)
+                                                                @php $projectTotal[$x] = 0; @endphp
+                                                                @endfor
+                                                            @endif
+
+                                                            <tr style="background-color:#d5d5d5;font-weight:bold">
+                                                                <td style="text-transform: uppercase">Total {{ $itemCategory }}</td>
+                                                                @foreach($projectTotal as $index => $total)
+                                                                    @php $projectSubTotal[$index] = ($projectSubTotal[$index] ?? 0) + $total; @endphp
+                                                                    @php $amount = number_format($total ?? 0, 2, '.', ',');  @endphp
+                                                                    <td style="text-align: right;">{{ $amount > 0 ? $amount : '-' }}</td>
+                                                                @endforeach
+                                                                @php $projectTotal = []; @endphp
+                                                            </tr>
+                                                        @endif
                                                     @endforeach
-                                                    
                                                     <tr style="background-color:#a1a1a1;font-weight:bold">
                                                         <td style="text-transform: uppercase;"><b>Total {{ $subcategory }}</b></td>
                                                         @foreach($projectSubTotal as $index => $total)

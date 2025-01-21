@@ -30,7 +30,7 @@
         </div>
         {{-- Content --}}
         <div class="message-body">
-            <ol>
+            <ol class="C">
                 <li>
                     <b>SUMMARY OF INVESTMENTS</b>
                 </li>
@@ -101,6 +101,7 @@
                     $MOOELabel = ($hasCapitalOutlay && $hasMOOE) ? 'B' : 'A';
                 @endphp
 
+                <tr><td>OFFICE PRODUCTIVITY</td></tr>
                 <tr>
                     <td>
                         <p>1. Office Productivity</p>
@@ -181,6 +182,7 @@
 
                 
                 @if($hasInternalICTProjects)
+                @php dd($hasInternalICTProjects); @endphp
                     @foreach($part5c['equipmentServices']['internalICTProjects'] as $project)
                         @php
                             $groupedInternalICTProjects = [];
@@ -295,6 +297,7 @@
 
                 
                 @if($hasCrossAgencyProjects)
+                    @php dd($hasCrossAgencyProjects); @endphp
                     @foreach($part5c['equipmentServices']['crossAgencyICTProjects'] as $proj)
                         @php
                             $groupedCrossAgencyICTProjects = [];
