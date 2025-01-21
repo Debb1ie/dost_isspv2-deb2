@@ -16,7 +16,7 @@
                 <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
                 <h3> {{ $header['cy'] }} </h3>
             </div>
-            <hr>
+            <!-- <hr> -->
         </div>
     @else
         <div class="header-container-cover t-c">
@@ -101,7 +101,7 @@
             @foreach($groupedOfficeProductivity as $requirement)
                 @if ($requirement['category'] == 1) 
                     @if ($requirement['aclass'] == 1) {{-- Capital Outlay --}}
-                        <tr>
+                        <tr style="background-color:yellow">
                             <td style="padding-left: 40px;"><b>{{ $requirement['category_name'] }}</b></td>
                             @if ($selectedAgency == null)
                                 <td></td>
@@ -140,7 +140,7 @@
             @foreach($groupedOfficeProductivity as $requirement)
                 @if ($requirement['category'] == 1)
                     @if ($requirement['aclass'] == 2) {{-- MOOE --}}
-                        <tr>
+                        <tr  style="background-color:#89c0de">
                             <td style="padding-left: 40px;"><b>{{ $requirement['category_name'] }}</b></td>
                             @if ($selectedAgency == null)
                                 <td></td>
@@ -216,7 +216,7 @@
                     @foreach($groupedInternalICTProjects as $internalICTProject)
                         @if ($internalICTProject['category'] == 3)
                             @if ($internalICTProject['aclass'] == 1) {{-- Capital Outlay --}}
-                                <tr>
+                                <tr style="background-color: yellow">
                                     <td style="padding-left: 40px;"><b>{{ $internalICTProject['category_name'] }}</b></td>
                                     @if ($selectedAgency == null)
                                         <td></td>
@@ -255,7 +255,7 @@
                     @foreach($groupedInternalICTProjects as $internalICTProject)
                         @if ($internalICTProject['category'] == 3)
                             @if ($internalICTProject['aclass'] == 2) {{-- MOOE --}}
-                                <tr>
+                                <tr style="background-color:#89c0de">
                                     <td style="padding-left: 40px;"><b>{{ $internalICTProject['category_name'] }}</b></td>
                                     @if ($selectedAgency == null)
                                         <td></td>
@@ -327,7 +327,7 @@
                     @foreach($groupedCrossAgencyICTProjects as $crossAgencyICTProject)
                         @if ($crossAgencyICTProject['category'] == 3)
                             @if ($crossAgencyICTProject['aclass'] == 1) {{-- Capital Outlay --}}
-                                <tr>
+                                <tr style="background-color: yellow;">
                                     <td style="padding-left: 40px;"><b>{{ $crossAgencyICTProject['category_name'] }}</b></td>
                                     @if ($selectedAgency == null)
                                         <td></td>
@@ -366,7 +366,7 @@
                     @foreach($groupedCrossAgencyICTProjects as $crossAgencyICTProject)
                         @if ($crossAgencyICTProject['category'] == 3)
                             @if ($crossAgencyICTProject['aclass'] == 2) {{-- MOOE --}}
-                            <tr>
+                            <tr style="background-color:#89c0de">
                                 <td style="padding-left: 40px;"><b>{{ $crossAgencyICTProject['category_name'] }}</b></td>
                                 @if ($selectedAgency == null)
                                     <td></td>
@@ -447,7 +447,7 @@
             
             @foreach($groupedContinuingCosts as $cost)
                 @if ($cost['aclass'] == 1) {{-- Capital Outlay --}}
-                    <tr>
+                    <tr style="background-color: yellow;">
                         <td style="padding-left: 40px;"><b>{{ $cost['category_name'] }}</b></td>
                         @if ($selectedAgency == null)
                             <td></td>
@@ -498,7 +498,7 @@
 
             @foreach($groupedContinuingCosts as $cost)
                 @if ($cost['aclass'] == 2) {{-- MOOE --}}
-                    <tr>
+                    <tr style="background-color:#89c0de">
                         <td style="padding-left: 40px;"><b>{{ $cost['category_name'] }}</b></td>
                         @if ($selectedAgency == null)
                             <td></td>

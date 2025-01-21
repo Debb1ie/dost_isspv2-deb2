@@ -236,6 +236,7 @@ class ReportController extends Controller
                 return $pdf->stream($filename, array('Attachment' => false));
                 break;
 
+
             // Part 2-A
             case 6:
                 $header = [
@@ -387,7 +388,6 @@ class ReportController extends Controller
                     'logo' => $logo->agn_logo
                 ];
                 $part4b = $this->pdfPart4B($agencyID, $cyStart, $cyEnd, $user_level, $selectedAgency);
-
                 $pdf = Pdf::loadView('pdf.layout', compact('header', 'part4b','is_generate_all'))->setPaper('a4', 'landscape');
                 $filename = str_replace(' ', '_', $header['title']) . '.pdf';
                 return $pdf->stream($filename, array('Attachment' => false));
@@ -961,7 +961,8 @@ class ReportController extends Controller
                 'ict_use' => $conAndIct->where('ops_id', '=', $item->ops_id)->pluck('ict_use'),
             ];
         }
-        return $part1e ? $part1e->toArray() : [];
+        // return $part1e ? $part1e->toArray() : [];
+        return $part1e;
     }
     //generate PDF Part II. A. Conceptual Framework for Information Systems (Diagram of IS Interface)
     public function pdfPart2A($agency_id, $cyStart, $cyEnd)
@@ -975,7 +976,8 @@ class ReportController extends Controller
             ->where(DB::raw('YEAR(isp.ssp_date)'), '>=', $cyStart)
             ->where(DB::raw('YEAR(isp.ssp_date)'), '<=', $cyEnd)
             ->first();
-        return $part2a ? (array) $part2a : [];
+        // return $part2a ? (array) $part2a : [];
+        return $part2a;
     }
     //generate PDF Part II. B. Detailed Description of Proposed Information Systems
     public function pdfPart2B($agency_id, $cyStart, $cyEnd, $user_level)
@@ -1049,7 +1051,8 @@ class ReportController extends Controller
             ->where(DB::raw('YEAR(isp.ssp_date)'), '>=', $cyStart)
             ->where(DB::raw('YEAR(isp.ssp_date)'), '<=', $cyEnd)
             ->first();
-        return $part2d ? (array) $part2d : [];
+        // return $part2d ? (array) $part2d : [];
+        return $part2d;
     }
     //generate PDF Part III. A. Internal ICT Projects
     public function pdfPart3A($agency_id, $user_level, $cyStart, $cyEnd)
@@ -1338,22 +1341,46 @@ class ReportController extends Controller
             ->where(DB::raw('YEAR(ssp_date)'), '<=', $cyEnd)
             ->select('diagrams.ssp_ict_orgchart', 'diagrams.ssp_ict_orgplcmnt');
 
+        $exisitingOrgStructure = DB::table('tblict_org_structure as structure')
+        ->leftJoin('tblissps AS isps', 'structure.org_ssp_id', '=', 'isps.ssp_id') 
+        ->where(DB::raw('YEAR(ssp_date)'), '>=', $cyStart)
+        ->where(DB::raw('YEAR(ssp_date)'), '<=', $cyEnd)
+        ->where('org_chart_type', 'existing')
+        ->selectRaw('org_pos_type as type, org_position as position, org_sg as sGrade, org_no_personnel as pCount');
+
+        $proposedOrgStructure = DB::table('tblict_org_structure as structure')
+        ->leftJoin('tblissps AS isps', 'structure.org_ssp_id', '=', 'isps.ssp_id') 
+        ->where(DB::raw('YEAR(ssp_date)'), '>=', $cyStart)
+        ->where(DB::raw('YEAR(ssp_date)'), '<=', $cyEnd)
+        ->where('org_chart_type', 'proposed')
+        ->selectRaw('org_pos_type as type, org_position as position, org_sg as sGrade, org_no_personnel as pCount');
+
+        // SELECT org_ssp_id, org_pos_type, org_position, org_sg, org_no_personnel, org_chart_type FROM tblict_org_structure left join tblissps on org_ssp_id = ssp_id where  org_chart_type = 'existing' and ssp_agn_id = 1 and org_ssp_id = 6 order by org_pos_type asc, org_position asc LIMIT 100
         if ($user_level == 1) {
             if ($selectedAgency != null) {
                 $agency_profile = $agencyProfileQuery->where('agn_id', $selectedAgency)->first();
                 $diagrams = $diagramsQuery->where('isps.ssp_agn_id', $selectedAgency)->first();
+                $exisitingOrgStructure = $exisitingOrgStructure->where('isps.ssp_agn_id', $selectedAgency)->orderBy('org_pos_type', 'desc')->orderBy('org_position', 'asc')->get();
+                $proposedOrgStructure = $proposedOrgStructure->where('isps.ssp_agn_id', $selectedAgency)->orderBy('org_pos_type', 'desc')->orderBy('org_position', 'asc')->get();
+                
             } else {
                 $agency_profile = $agencyProfileQuery->where('agn_id', $agency_id)->first();
                 $diagrams = $diagramsQuery->where('isps.ssp_agn_id', $agency_id)->first();
+                $exisitingOrgStructure = $exisitingOrgStructure->where('isps.ssp_agn_id', $agency_id)->orderBy('org_pos_type', 'desc')->orderBy('org_position', 'asc')->get();
+                $proposedOrgStructure = $proposedOrgStructure->where('isps.ssp_agn_id', $agency_id)->orderBy('org_pos_type', 'desc')->orderBy('org_position', 'asc')->get();
             }
         } else {
             $agency_profile = $agencyProfileQuery->where('agn_id', $agency_id)->first();
             $diagrams = $diagramsQuery->where('isps.ssp_agn_id', $agency_id)->first();
+            $exisitingOrgStructure = $exisitingOrgStructure->where('isps.ssp_agn_id', $agency_id)->orderBy('org_pos_type', 'desc')->orderBy('org_position', 'asc')->get();
+            $proposedOrgStructure = $proposedOrgStructure->where('isps.ssp_agn_id', $agency_id)->orderBy('org_pos_type', 'desc')->orderBy('org_position', 'asc')->get();
         }
 
         $part4b = [
             'agency_profile' => $agency_profile,
-            'diagrams' => $diagrams
+            'diagrams' => $diagrams,
+            'exisitingOrgStructure' => $exisitingOrgStructure,
+            'proposedOrgStructure' => $proposedOrgStructure
         ];
         return $part4b;
     }

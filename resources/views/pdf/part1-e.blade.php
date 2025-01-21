@@ -28,14 +28,13 @@
                 <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
                 <h3> {{ $header['cy'] }} </h3>
             </div>
-            <hr>
+            <!-- <hr> -->
         </div>
     @else
         <div class="header-container-cover t-c">
             @include('pdf.cover-logo')
         </div>
     @endif
-
     {{-- Body --}}
     <div class="container">
         {{-- Subtitle --}}
@@ -51,10 +50,10 @@
             </ol>
             <table class="table-plain part1e">
                 <tr>
-                    <th style="width: 150px;">MAJOR FINAL OUTPUT/ ORGANIZATIONAL OUTCOME</th>
-                    <th style="width: 170px;">CRITICAL MANAGEMENT/OPERATING/ BUSINESS SYSTEMS</th>
-                    <th style="width: 170px;">PROBLEMS</th>
-                    <th style="width: 170px;">INTENDED USE OF ICT</th>
+                    <th width="25%">MAJOR FINAL OUTPUT/ ORGANIZATIONAL OUTCOME</th>
+                    <th width="25%">CRITICAL MANAGEMENT/OPERATING/ BUSINESS SYSTEMS</th>
+                    <th width="25%">PROBLEMS</th>
+                    <th width="25%">INTENDED USE OF ICT</th>
                 </tr>
                 {{-- @foreach ($part1e as $item)
                     <tr>
@@ -136,7 +135,6 @@
                     @endphp
                 @endwhile
             </table>
-            <div style="margin-bottom: 30px"></div>
         </div>
     </div>
 @endwhile

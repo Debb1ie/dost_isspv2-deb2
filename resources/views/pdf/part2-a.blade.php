@@ -15,7 +15,7 @@
             <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
             <h3> {{ $header['cy'] }} </h3>
         </div>
-        <hr>
+        <!-- <hr> -->
     </div>
 @else
     <div class="header-container-cover t-c">
@@ -37,8 +37,9 @@
             </li>
         </ol>
         @if ($part2a && $part2a->isdiagram)
-            <img class="chart" src="{{public_path('storage/file_uploads/' . $part2a->isdiagram)}}" alt="IS Interface Diagram">
-            <div style="margin-bottom: 450px"></div>
+            <div style="text-align: center";>
+                <img class="chart" src="{{public_path('storage/file_uploads/' . $part2a->isdiagram)}}" alt="IS Interface Diagram">
+            </div>
         @else
             <div style="margin-bottom: 100px"></div>
             <h3 class="t-c">No Entry on the database</h3>

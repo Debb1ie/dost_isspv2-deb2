@@ -148,7 +148,7 @@
                 <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
                 <h3> {{ $header['cy'] }} </h3>
             </div>
-            <hr>
+            <!-- <hr> -->
         </div>
     @else
         <div class="header-container-cover t-c">

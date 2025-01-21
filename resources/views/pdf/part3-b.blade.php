@@ -17,7 +17,7 @@
                 <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
                 <h3> {{ $header['cy'] }} </h3>
             </div>
-            <hr>
+            <!-- <hr> -->
         </div>
     @else
         <div class="header-container-cover t-c">
@@ -36,7 +36,7 @@
         <ol class="B">
             <li><b>CROSS-AGENCY ICT PROJECTS</b>
                 @if($part3b->isEmpty())
-                <p>No projects found.</p>
+                <p style="margin-left:35px">No projects found.</p>
                 @else
                     @php
                         $agencyName = null; 
@@ -54,27 +54,27 @@
                                 <col>
                             </colgroup>
                             <tr>
-                                <th>1  NAME/TITLE</th>
+                                <th>1. NAME/TITLE</th>
                                 <td><b>RANK: {{ $project->prj_rank }}</b><br>{{ $project->prj_name }}</td>
                             </tr>
                             <tr>
-                                <th>2   OBJECTIVES</th>
+                                <th>2. OBJECTIVES</th>
                                 <td>{{ $project->prj_objectives }}</td>
                             </tr>
                             <tr>
-                                <th>3   DURATION</th>
+                                <th>3. DURATION</th>
                                 <td>{{ $project->prj_yr_start }} - {{ $project->prj_yr_end }}</td>
                             </tr>
                             <tr>
-                                <th>4   DELIVERABLES</th>
+                                <th>4. DELIVERABLES</th>
                                 <td>{{ $project->prj_deliverables }}</td>
                             </tr>
                             <tr>
-                                <th>5   LEAD AGENCY</th>
+                                <th>5. LEAD AGENCY</th>
                                 <td>{{ $project->lead_agency_description }}</td>
                             </tr>
                             <tr>
-                                <th>6   IMPLEMENTING AGENCIES</th>
+                                <th>6. IMPLEMENTING AGENCIES</th>
                                 <td>{{ $project->implementing_agency_descriptions }}</td>
                             </tr>
                         </table>

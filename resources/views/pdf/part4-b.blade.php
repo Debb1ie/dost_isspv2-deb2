@@ -15,7 +15,7 @@
                 <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
                 <h3> {{ $header['cy'] }} </h3>
             </div>
-            <hr>
+            <!-- <hr> -->
         </div>
     @else
         <div class="header-container-cover t-c">
@@ -31,42 +31,131 @@
     </div>
     {{-- Content --}}
     <div class="message-body">
-        <h3 style="margin-left: 90px"><b>B.  ICT ORGANIZATIONAL STRUCTURE</b></h1>
-        <p style="margin-left: 120px">B.1 EXISTING ICT ORGANIZATIONAL STRUCTURE</p>
-        {{-- Existing ICT Organizational Structure --}}
-        @if ($part4b['agency_profile'] && $part4b['agency_profile']->agn_ict_orgchart)
-            <img style="margin-left: 120px;max-width:720px;height:420px" src="{{public_path('storage/file_uploads/' . $part4b['agency_profile']->agn_ict_orgchart)}}" alt="">
-        @else
-            <h4 class="t-c">No entry found on the database</h4>
-        @endif
-        <div class="indent-100">
-            {{-- Proposed ICT Organizational Structure --}}
-            @if ($part4b['diagrams'] && $part4b['diagrams']->ssp_ict_orgchart)
-                <div class="page-break"></div> <!-- Add page break for separation -->
-                <p style="margin-left: 20px">
-                    B.2 PROPOSED ICT ORGANIZATIONAL STRUCTURE
-                </p>
-                <img style="margin-left: 20px;max-width:720px;height:420px" src="{{public_path('storage/file_uploads/' . $part4b['diagrams']->ssp_ict_orgchart)}}" alt="">
-            @else
-                <p style="margin-left: 20px">
-                    B.2 PROPOSED ICT ORGANIZATIONAL STRUCTURE
-                </p>
-                <h4 class="t-c">No entry found on the database</h4>
-            @endif
-            {{-- Placement in Agency Organizational Chart --}}
-            @if ($part4b['diagrams'] && $part4b['diagrams']->ssp_ict_orgplcmnt)
-                <div class="page-break"></div> <!-- Add page break for separation -->
-                <p style="margin-left: 20px">
-                    B.3 PLACEMENT OF THE PROPOSED ICT ORGANIZATIONAL STRUCTURE IN THE AGENCY ORGANIZATIONAL CHART
-                </p>
-                <img style="margin-left: 20px;max-width:720px;height:420px" src="{{public_path('storage/file_uploads/' . $part4b['diagrams']->ssp_ict_orgplcmnt)}}" alt="">
-            @else
-                 <p style="margin-left: 20px">
-                    B.3 PLACEMENT OF THE PROPOSED ICT ORGANIZATIONAL STRUCTURE IN THE AGENCY ORGANIZATIONAL CHART
-                </p>
-                <h4 class="t-c">No entry found on the database</h4>
-            @endif
-        </div>
-        <div></div>
+
+    
+        <ol class="B">
+            <li>
+                <b>ICT ORGANIZATIONAL STRUCTURE</b>
+                <ol>
+                    <li>EXISTING ICT ORGANIZATIONAL STRUCTURE</li>
+                        {{-- Existing ICT Organizational Structure --}}
+                        @if ($part4b['agency_profile'] && $part4b['agency_profile']->agn_ict_orgchart)
+                            <div style="text-align: center;margin-top:15px">
+                                <img style="max-width:720px;height:420px" src="{{public_path('storage/file_uploads/' . $part4b['agency_profile']->agn_ict_orgchart)}}" alt="">
+                            </div> 
+
+                            <div class="page-break"></div>
+
+                            <table class="table-plain">
+                                <thead class="text-uppercase" style="background-color:#89c0de; text-transform:uppercase">
+                                        <th>Permanent Positions</th>
+                                        <th>Salary Grade</th>
+                                        <th>No. of Personnel</th>
+                                </thead>
+                                <tbody>
+                                    @php $total = 0; @endphp
+                                    @foreach($part4b['exisitingOrgStructure'] as $row) 
+                                        @if($row->type == 'permanent')
+                                        @php $total += $row->pCount; @endphp
+                                        <tr>
+                                            <td>{{$row->position}}</td>
+                                            <td style="text-align: center;">{{$row->sGrade}}</td>
+                                            <td style="text-align: center;">{{$row->pCount}}</td>
+                                        </tr>
+                                        @endif
+                                    @endforeach
+                                    <tr style="background-color:#d5d5d5; text-transform:uppercase; font-weight:bold"><td colspan="2" style="text-align: right">Total</td><td style="text-align: center;">{{$total}}</td></tr>
+                                </tbody>
+                                
+                                <thead class="text-uppercase" style="background-color:#89c0de; text-transform:uppercase">
+                                        <th>Permanent Positions</th>
+                                        <th>Salary Grade</th>
+                                        <th>No. of Personnel</th>
+                                </thead>
+                                <tbody>
+                                    @php $total = 0; @endphp
+                                    @foreach($part4b['exisitingOrgStructure'] as $row) 
+                                        @if($row->type == 'contractual')
+                                        @php $total += $row->pCount; @endphp
+                                        <tr>
+                                            <td>{{$row->position}}</td>
+                                            <td style="text-align: center;">{{$row->sGrade}}</td>
+                                            <td style="text-align: center;">{{$row->pCount}}</td>
+                                        </tr>
+                                        @endif
+                                    @endforeach
+                                    <tr style="background-color:#d5d5d5; text-transform:uppercase; font-weight:bold"><td colspan="2" style="text-align: right">Total</td><td style="text-align: center;">{{$total}}</td></tr>
+                                </tbody>
+                            </table>
+                        @else
+                            <h4 class="t-c">No entry found on the database</h4>
+                        @endif
+                        <div class="page-break"></div>
+                    <li>PROPOSED ICT ORGANIZATIONAL STRUCTURE</li>
+                        {{-- Proposed ICT Organizational Structure --}}
+                        @if ($part4b['diagrams'] && $part4b['diagrams']->ssp_ict_orgchart)
+                            <div style="text-align: center;margin-top:15px">
+                                <img style="max-width:720px;height:420px" src="{{public_path('storage/file_uploads/' . $part4b['diagrams']->ssp_ict_orgchart)}}" alt="">
+                            </div>
+
+                            <div class="page-break"></div>
+
+                            <table class="table-plain">
+                                <thead class="text-uppercase" style="background-color:#89c0de; text-transform:uppercase">
+                                        <th>Permanent Positions</th>
+                                        <th>Salary Grade</th>
+                                        <th>No. of Personnel</th>
+                                </thead>
+                                <tbody>
+                                    @php $total = 0; @endphp
+                                    @foreach($part4b['proposedOrgStructure'] as $row) 
+                                        @if($row->type == 'permanent')
+                                        @php $total += $row->pCount; @endphp
+                                        <tr>
+                                            <td>{{$row->position}}</td>
+                                            <td style="text-align: center;">{{$row->sGrade}}</td>
+                                            <td style="text-align: center;">{{$row->pCount}}</td>
+                                        </tr>
+                                        @endif
+                                    @endforeach
+                                    <tr style="background-color:#d5d5d5; text-transform:uppercase; font-weight:bold"><td colspan="2" style="text-align: right">Total</td><td style="text-align: center;">{{$total}}</td></tr>
+                                </tbody>
+                                
+                                <thead class="text-uppercase" style="background-color:#89c0de; text-transform:uppercase">
+                                        <th>Permanent Positions</th>
+                                        <th>Salary Grade</th>
+                                        <th>No. of Personnel</th>
+                                </thead>
+                                <tbody>
+                                    @php $total = 0; @endphp
+                                    @foreach($part4b['proposedOrgStructure'] as $row) 
+                                        @if($row->type == 'contractual')
+                                        @php $total += $row->pCount; @endphp
+                                        <tr>
+                                            <td>{{$row->position}}</td>
+                                            <td style="text-align: center;">{{$row->sGrade}}</td>
+                                            <td style="text-align: center;">{{$row->pCount}}</td>
+                                        </tr>
+                                        @endif
+                                    @endforeach
+                                    <tr style="background-color:#d5d5d5; text-transform:uppercase; font-weight:bold"><td colspan="2" style="text-align: right">Total</td><td style="text-align: center;">{{$total}}</td></tr>
+                                </tbody>
+                            </table>
+                        @else 
+                            <h4 class="t-c">No entry found on the database</h4>
+                        @endif
+                        <div class="page-break"></div>
+                    <li>PLACEMENT OF THE PROPOSED ICT ORGANIZATIONAL STRUCTURE IN THE AGENCY ORGANIZATIONAL CHART</li>
+                        {{-- Placement in Agency Organizational Chart --}}
+                        @if ($part4b['diagrams'] && $part4b['diagrams']->ssp_ict_orgplcmnt)
+                        <div style="text-align: center;margin-top:15px">
+                            <img style="max-width:720px;height:420px" src="{{public_path('storage/file_uploads/' . $part4b['diagrams']->ssp_ict_orgplcmnt)}}" alt="">
+                        </div>
+                        @else
+                            <h4 class="t-c">No entry found on the database</h4>
+                        @endif
+                </ol>
+            </li>
+        </ol>
     </div>
 </div>
