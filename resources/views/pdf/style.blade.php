@@ -61,9 +61,9 @@
     .cover-logo .logo-title {
         display: table-cell;
         width: 300px;
-        padding-left: 16px;
+        padding-left: 50px;
         vertical-align: middle;
-        text-align: center;
+        /* text-align: center; */
     }
     .cover-logo .logo-title .line {
         width: inherit;
@@ -88,6 +88,8 @@
     .report-logo {
         margin: auto;
         display: table;
+        width:250px;
+        /* border: 1px solid red; */
     }
     .report-logo .logo{
         display: table-cell;
@@ -103,7 +105,7 @@
     .report-logo .logo-title {
         display: table-cell;
         width: 150px;
-        padding-left: 12px;
+        /* padding-left: 5px; */
         vertical-align: middle;
         text-align: center;
     }
@@ -147,7 +149,8 @@
     .header-container-cover {
         margin: auto;
         width: 472px;
-        margin-bottom: 25px;
+        padding-bottom: 25px;
+        /* border:1px solid red; */
     }
 
     .container-cover {
@@ -234,7 +237,7 @@
     body {
         /* font-family: 'Palatino Linotype', serif;  */
         text-align: justify;
-        margin-top: 100px;
+        margin-top: 50px;
         margin-right: 50px;
         margin-left: 50px;
         margin-bottom: 50px;
@@ -322,22 +325,19 @@
     }
 
     .header .logo {
+        display: flex;
+        align-items: center;
         position: absolute;
-        top: 3px;
-        left: 99px;
+        left: 20px; /* Adjust left positioning */
     }
 
     .header {
-        position: fixed;
-        height: 50px;  /* Adjust as necessary */
-        top: 30;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        width: 100%;
-        background-color: white;
-        z-index: 1000;
-        /* border: 1px solid blue; */
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        /* height: 80px;  */
+        /* border: 1px solid red; */
     }
 
     .header-hr{
@@ -362,16 +362,17 @@
     }
 
     .container {
-        margin-top: 10px; /* To avoid content overlapping with the fixed header */
+        margin-top: 15px;
         /* margin-left: auto;
         margin-right: auto; */
-        margin-bottom: auto;
+        /* margin-bottom: auto; */
         width: auto;
         padding: 15px;
         border: 1px solid black;
-        page-break-inside: auto;
-        min-height:93%;
+        /* page-break-inside: auto; */
+        /* min-height:93%; */
         /* page-break-before: always;  */
+        /* border: 1px solid blue; */
     }
     .header-hr {
         position: fixed;
@@ -485,7 +486,7 @@
     .message-body {
         font-family: Arial, Helvetica, sans-serif;
         font-size: 10;
-        margin-top:15px;
+        /* margin-top:15px; */
         /* border: 1px solid red;
         margin:0;
         padding:0; */

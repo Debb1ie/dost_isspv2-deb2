@@ -13,20 +13,20 @@ $mfoCount = count($part1a['mfo']);
 <!-- <div class="pagenum">Page {{ $pageCount++ }} of {{ $pages }}</div> -->
 
     @if($is_generate_all == false)
-    {{-- Header --}}
-    <div class="header">
-        <div class="logo">
-            @include('pdf.logo')
+        {{-- Header --}}
+        <div class="header">
+            <div class="logo">
+                @include('pdf.logo')
+            </div>
+            <div class="title">
+                <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
+                <h3> {{ $header['cy'] }} </h3>
+            </div>
         </div>
-        <div class="title">
-            <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
-            <h3> {{ $header['cy'] }} </h3>
+        @else
+        <div class="header-container-cover t-c">
+            @include('pdf.cover-logo')
         </div>
-    </div>
-    @else
-    <div class="header-container-cover t-c">
-        @include('pdf.cover-logo')
-    </div>
     @endif
 
 {{-- Body --}}
