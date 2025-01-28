@@ -953,7 +953,7 @@ class ReportController extends Controller
                 'ict_use' => $conAndIct->where('ops_id', '=', $item->ops_id)->pluck('ict_use'),
             ];
         }
-        return $part1e ? $part1e->toArray() : [];
+        return $part1e;
     }
     //generate PDF Part II. A. Conceptual Framework for Information Systems (Diagram of IS Interface)
     public function pdfPart2A($agency_id, $cyStart, $cyEnd)
@@ -967,7 +967,7 @@ class ReportController extends Controller
             ->where(DB::raw('YEAR(isp.ssp_date)'), '>=', $cyStart)
             ->where(DB::raw('YEAR(isp.ssp_date)'), '<=', $cyEnd)
             ->first();
-        return $part2a ? (array) $part2a : [];
+        return $part2a;
     }
     //generate PDF Part II. B. Detailed Description of Proposed Information Systems
     public function pdfPart2B($agency_id, $cyStart, $cyEnd, $user_level)
@@ -1027,7 +1027,7 @@ class ReportController extends Controller
                 'owner' => $item->db_owner
             ];
         }
-        return $part2c ? $part2c->toArray() : [];
+        return $part2c;
     }
     //generate PDF Part II. D. Network Layout
     public function pdfPart2D($agency_id, $cyStart, $cyEnd)
@@ -1041,7 +1041,7 @@ class ReportController extends Controller
             ->where(DB::raw('YEAR(isp.ssp_date)'), '>=', $cyStart)
             ->where(DB::raw('YEAR(isp.ssp_date)'), '<=', $cyEnd)
             ->first();
-        return $part2d ? (array) $part2d : [];
+        return $part2d;
     }
     //generate PDF Part III. A. Internal ICT Projects
     public function pdfPart3A($agency_id, $user_level, $cyStart, $cyEnd)
