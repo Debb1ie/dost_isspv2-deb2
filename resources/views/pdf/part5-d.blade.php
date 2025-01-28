@@ -68,6 +68,13 @@
             {{-- MITHI --}}
 
             @if($part5d['totalCost']  == 0)
+            
+                <ol class="D">
+                    <li>
+                        <b>COST BREAKDOWN</b>
+                    </li>
+                </ol> 
+                
                 <div class="no-data-found">
                     No data found.
                 </div>
