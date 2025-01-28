@@ -389,7 +389,7 @@
         /* padding-top: 2px;
         padding-left: 20px; */
         /* width: 795px; */
-        width: auto;
+        width: 97%;
         border: 1px solid black;
         background-color: #f2f2f2;
     }
@@ -404,7 +404,8 @@
     ol.A {
         counter-reset: section;
         list-style-type: none;
-        margin: 0 0 15px 0;
+       
+        margin: 0 0 15px 10px;
         padding:0;
         /* border:1px solid red;/ */
     
@@ -413,28 +414,31 @@
     ol.B {
         counter-reset: section 1;
         list-style-type: none;
-        margin: 0 0 15px 0;
+       
+        margin: 0 0 15px 10px;
         padding:0;
     }
 
     ol.C {
         counter-reset: section 2;
         list-style-type: none;
-        margin: 0 0 15px 0;
+        margin: 0 0 15px 10px;
         padding:0;
     }
 
     ol.D {
         counter-reset: section 3;
         list-style-type: none;
-        margin: 0 0 15px 0;
+       
+        margin: 0 0 15px 10px;
         padding:0;
     }
 
     ol.E {
         counter-reset: section 4;
         list-style-type: none;
-        margin: 0 0 15px 0;
+       
+        margin: 0 0 15px 10px;
         padding:0;
     }
 

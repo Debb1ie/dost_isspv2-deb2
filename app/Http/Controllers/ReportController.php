@@ -1589,17 +1589,20 @@ class ReportController extends Controller
         $officeProductivityArray = [];
         $continuingCostArray = [];
         $internalArray = [];
+        $internalProjectsArray = [];
         $giaArray = [];
+        $giaProjectsArray = [];
         $crossArray = [];
+        $crossProjectsArray = [];
         $gaaArray = [];
+        $gaaProjectsArray = [];
 
-        $mithiExist = false;
-        $internalExist = false;
-        $giaExist = false;
-        $crossExist = false;
-        $gaaExist = false;
-
-        $totalCost = 0;
+        $totalCostOP = 0;
+        $totalCostCC = 0;
+        $totalCostInternal = 0;
+        $totalCostGia = 0;
+        $totalCostCross = 0;
+        $totalCostGaa = 0;
 
         // office productivity
         foreach($category as $cat){
@@ -1643,34 +1646,13 @@ class ReportController extends Controller
                     } else {
                         $officeProductivity = $officeProductivity->where('res_agn_id', $agency_id)->get();
                     }
+                    
+                    // Extract the 'dst_cost' column into an array
+                    $dstCosts = $officeProductivity->pluck('dst_cost')->toArray();
+                    $totalCostOP += array_sum($dstCosts);
     
                     $officeProductivity = $officeProductivity->toArray();
-                    $officeProductivityArray[$year][$catDesc][$item->cat_name][] = $officeProductivity;
 
-                    $officeProductivity = DB::table('tblresource_requirements')
-                    ->leftJoin('tblobject_items', 'res_itm_id' , '=', 'itm_id')
-                    ->leftJoin('tbl_library_item_category', 'itm_cat_id' , '=', 'cat_id')
-                    ->leftJoin('tblict_equipment_distributions', 'res_id' , '=', 'dst_res_id')
-                    ->leftJoin('tbldost_agency_offices', 'res_ofc_id' , '=', 'ofc_id')
-                    ->where('itm_class' , $cat)
-                    ->where('itm_cat_id', $item->cat_id)
-                    ->where('dst_year', $year)
-                    ->where('res_category', 1)
-                    ->select('dst_qty','dst_cost');
-    
-                    if ($user_level == 1) {
-                        if ($selectedAgency != null) {
-                            $officeProductivity = $officeProductivity->where('res_agn_id', $selectedAgency)->get();
-                        }
-                        else {
-                            $officeProductivity = $officeProductivity->get();
-                        }
-                        
-                    } else {
-                        $officeProductivity = $officeProductivity->where('res_agn_id', $agency_id)->get();
-                    }
-    
-                    $officeProductivity = $officeProductivity->toArray();
                     $officeProductivityArray[$year][$catDesc][$item->cat_name][] = $officeProductivity;
                 }
             }
@@ -1718,6 +1700,10 @@ class ReportController extends Controller
                     } else {
                         $continuingCost = $continuingCost->where('res_agn_id', $agency_id)->get();
                     }
+                    
+                    // Extract the 'dst_cost' column into an array
+                    $dstCosts = $continuingCost->pluck('dst_cost')->toArray();
+                    $totalCostCC += array_sum($dstCosts);
     
                     $continuingCost = $continuingCost->toArray();
                     $continuingCostArray[$year][$catDesc][$item->cat_name][] = $continuingCost;
@@ -1727,66 +1713,291 @@ class ReportController extends Controller
         }
         
         // internal
-        foreach($category as $cat){
-            $itemCategories = DB::table('tbl_library_item_category')->get();
-
-            $catDesc = ($cat == 1) ? 'CAPITAL OUTLAY' : 'MAINTENANCE AND OTHER OPERATING EXPENSE';
-
-            foreach($itemCategories as $item){
-                // Detailed Cost Items
-                $detailedCostItems = DB::table('tblobject_items')
-                ->where('itm_class' , $cat)
-                ->where('itm_cat_id', $item->cat_id)
-                ->pluck('itm_name')
-                ->toArray();
-                $detailedCostItems = implode(', ', $detailedCostItems);
-                $internalArray['ITEM (Allotment Class/Object of Expenditures)'][$catDesc][$item->cat_name][] = $detailedCostItems;
-
+        $internalProjects = DB::table('tblict_projects')->select('prj_name','prj_id')->where('prj_category', 1)->get();
+        foreach($internalProjects as $row){
             
-                for($year = $cyStart; $year <= $cyEnd; $year++){
-                    
-                    // internal projects
-                    $internalProjects = DB::table('tblict_projects')->select('prj_name','prj_id')->where('prj_category', 1)->get();
-                    foreach($internalProjects as $index => $row){
+            foreach($category as $cat){
+                $itemCategories = DB::table('tbl_library_item_category')->get();
 
-                        $resourceReqs =  DB::table('tblict_equipment_services')
-                        ->leftJoin('tblobject_items', 'ict_itm_id' , '=', 'itm_id')
-                        ->leftJoin('tbl_library_item_category', 'itm_cat_id' , '=', 'cat_id')
-                        ->leftJoin('tblict_equipment_distributions', 'ict_id' , '=', 'dst_ict_id')
-                        ->leftJoin('tbldost_agency_offices', 'ict_ofc_id' , '=', 'ofc_id')
-                        ->where('itm_class' , $cat)
-                        ->where('itm_cat_id', $item->cat_id)
-                        ->where('dst_year', $year)
-                        ->where('ict_prj_id', $row->prj_id)
-                        ->select('dst_qty','dst_cost');
+                $catDesc = ($cat == 1) ? 'CAPITAL OUTLAY' : 'MAINTENANCE AND OTHER OPERATING EXPENSE';
 
-                        if ($user_level == 1) {
-                            if ($selectedAgency != null) {
-                                $resourceReqs = $resourceReqs->where('ict_agn_id', $selectedAgency)->get();
-                            }
-                            else {
-                                $resourceReqs = $resourceReqs->get();
+                foreach($itemCategories as $item){
+                    // Detailed Cost Items
+                    $detailedCostItems = DB::table('tblobject_items')
+                    ->where('itm_class' , $cat)
+                    ->where('itm_cat_id', $item->cat_id)
+                    ->pluck('itm_name')
+                    ->toArray();
+                    $detailedCostItems = implode(', ', $detailedCostItems);
+                    $internalArray['ITEM (Allotment Class/Object of Expenditures)'][$catDesc][$item->cat_name][] = $detailedCostItems;
+
+                
+                    for($year = $cyStart; $year <= $cyEnd; $year++){
+                        
+                        // internal projects
+                        // $internalProjects = DB::table('tblict_projects')->select('prj_name','prj_id')->where('prj_category', 1)->get();
+                        // foreach($internalProjects as $index => $row){
+
+                            $resourceReqs =  DB::table('tblict_equipment_services')
+                            ->leftJoin('tblobject_items', 'ict_itm_id' , '=', 'itm_id')
+                            ->leftJoin('tbl_library_item_category', 'itm_cat_id' , '=', 'cat_id')
+                            ->leftJoin('tblict_equipment_distributions', 'ict_id' , '=', 'dst_ict_id')
+                            ->leftJoin('tbldost_agency_offices', 'ict_ofc_id' , '=', 'ofc_id')
+                            ->where('itm_class' , $cat)
+                            ->where('itm_cat_id', $item->cat_id)
+                            ->where('dst_year', $year)
+                            ->where('ict_prj_id', $row->prj_id)
+                            ->select('dst_qty','dst_cost');
+
+                            if ($user_level == 1) {
+                                if ($selectedAgency != null) {
+                                    $resourceReqs = $resourceReqs->where('ict_agn_id', $selectedAgency)->get();
+                                }
+                                else {
+                                    $resourceReqs = $resourceReqs->get();
+                                }
+                                
+                            } else {
+                                $resourceReqs = $resourceReqs->where('ict_agn_id', $agency_id)->get();
                             }
                             
-                        } else {
-                            $resourceReqs = $resourceReqs->where('ict_agn_id', $agency_id)->get();
-                        }
-                        
-                        $resourceReqs = $resourceReqs->toArray();
-                        $internalArray[$year][$row->prj_name][$catDesc][$item->cat_name][] = $resourceReqs;
-                        
+                            // Extract the 'dst_cost' column into an array
+                            $dstCosts = $resourceReqs->pluck('dst_cost')->toArray();
+                            $totalCostInternal += array_sum($dstCosts);
+
+                            $resourceReqs = $resourceReqs->toArray();
+                            $internalArray[$year][$catDesc][$item->cat_name][] = $resourceReqs;
+                            
+                        // }
                     }
+                    
                 }
-                
+
             }
+
+            $internalProjectsArray[$row->prj_name] = $internalArray;
+            $internalArray = [];
+
         }
         
+        // gia
+        $giaProjects = DB::table('tblict_projects')->select('prj_name','prj_id')->where('prj_category', 2)->get();
+        foreach($giaProjects as $row){
+            
+            foreach($category as $cat){
+                $itemCategories = DB::table('tbl_library_item_category')->get();
 
+                $catDesc = ($cat == 1) ? 'CAPITAL OUTLAY' : 'MAINTENANCE AND OTHER OPERATING EXPENSE';
+
+                foreach($itemCategories as $item){
+                    // Detailed Cost Items
+                    $detailedCostItems = DB::table('tblobject_items')
+                    ->where('itm_class' , $cat)
+                    ->where('itm_cat_id', $item->cat_id)
+                    ->pluck('itm_name')
+                    ->toArray();
+                    $detailedCostItems = implode(', ', $detailedCostItems);
+                    $giaArray['ITEM (Allotment Class/Object of Expenditures)'][$catDesc][$item->cat_name][] = $detailedCostItems;
+
+                
+                    for($year = $cyStart; $year <= $cyEnd; $year++){
+                        
+                        // internal projects
+                        // $internalProjects = DB::table('tblict_projects')->select('prj_name','prj_id')->where('prj_category', 1)->get();
+                        // foreach($internalProjects as $index => $row){
+
+                            $resourceReqs =  DB::table('tblict_equipment_services')
+                            ->leftJoin('tblobject_items', 'ict_itm_id' , '=', 'itm_id')
+                            ->leftJoin('tbl_library_item_category', 'itm_cat_id' , '=', 'cat_id')
+                            ->leftJoin('tblict_equipment_distributions', 'ict_id' , '=', 'dst_ict_id')
+                            ->leftJoin('tbldost_agency_offices', 'ict_ofc_id' , '=', 'ofc_id')
+                            ->where('itm_class' , $cat)
+                            ->where('itm_cat_id', $item->cat_id)
+                            ->where('dst_year', $year)
+                            ->where('ict_prj_id', $row->prj_id)
+                            ->select('dst_qty','dst_cost');
+
+                            if ($user_level == 1) {
+                                if ($selectedAgency != null) {
+                                    $resourceReqs = $resourceReqs->where('ict_agn_id', $selectedAgency)->get();
+                                }
+                                else {
+                                    $resourceReqs = $resourceReqs->get();
+                                }
+                                
+                            } else {
+                                $resourceReqs = $resourceReqs->where('ict_agn_id', $agency_id)->get();
+                            }
+                            
+                            // Extract the 'dst_cost' column into an array
+                            $dstCosts = $resourceReqs->pluck('dst_cost')->toArray();
+                            $totalCostGia += array_sum($dstCosts);
+                            
+                            $resourceReqs = $resourceReqs->toArray();
+                            $giaArray[$year][$catDesc][$item->cat_name][] = $resourceReqs;
+                            
+                        // }
+                    }
+                    
+                }
+
+            }
+
+            $giaProjectsArray[$row->prj_name] = $giaArray;
+            $giaArray = [];
+
+        }
         
+        // cross
+        $crossProjects = DB::table('tblict_projects')->select('prj_name','prj_id')->where('prj_category', 3)->get();
+        foreach($crossProjects as $row){
+            
+            foreach($category as $cat){
+                $itemCategories = DB::table('tbl_library_item_category')->get();
+
+                $catDesc = ($cat == 1) ? 'CAPITAL OUTLAY' : 'MAINTENANCE AND OTHER OPERATING EXPENSE';
+
+                foreach($itemCategories as $item){
+                    // Detailed Cost Items
+                    $detailedCostItems = DB::table('tblobject_items')
+                    ->where('itm_class' , $cat)
+                    ->where('itm_cat_id', $item->cat_id)
+                    ->pluck('itm_name')
+                    ->toArray();
+                    $detailedCostItems = implode(', ', $detailedCostItems);
+                    $crossArray['ITEM (Allotment Class/Object of Expenditures)'][$catDesc][$item->cat_name][] = $detailedCostItems;
+
+                
+                    for($year = $cyStart; $year <= $cyEnd; $year++){
+                        
+                        // internal projects
+                        // $internalProjects = DB::table('tblict_projects')->select('prj_name','prj_id')->where('prj_category', 1)->get();
+                        // foreach($internalProjects as $index => $row){
+
+                            $resourceReqs =  DB::table('tblict_equipment_services')
+                            ->leftJoin('tblobject_items', 'ict_itm_id' , '=', 'itm_id')
+                            ->leftJoin('tbl_library_item_category', 'itm_cat_id' , '=', 'cat_id')
+                            ->leftJoin('tblict_equipment_distributions', 'ict_id' , '=', 'dst_ict_id')
+                            ->leftJoin('tbldost_agency_offices', 'ict_ofc_id' , '=', 'ofc_id')
+                            ->where('itm_class' , $cat)
+                            ->where('itm_cat_id', $item->cat_id)
+                            ->where('dst_year', $year)
+                            ->where('ict_prj_id', $row->prj_id)
+                            ->select('dst_qty','dst_cost');
+
+                            if ($user_level == 1) {
+                                if ($selectedAgency != null) {
+                                    $resourceReqs = $resourceReqs->where('ict_agn_id', $selectedAgency)->get();
+                                }
+                                else {
+                                    $resourceReqs = $resourceReqs->get();
+                                }
+                                
+                            } else {
+                                $resourceReqs = $resourceReqs->where('ict_agn_id', $agency_id)->get();
+                            }
+                            
+                            // Extract the 'dst_cost' column into an array
+                            $dstCosts = $resourceReqs->pluck('dst_cost')->toArray();
+                            $totalCostCross += array_sum($dstCosts);
+                            
+                            $resourceReqs = $resourceReqs->toArray();
+                            $crossArray[$year][$catDesc][$item->cat_name][] = $resourceReqs;
+                            
+                        // }
+                    }
+                    
+                }
+
+            }
+
+            $crossProjectsArray[$row->prj_name] = $crossArray;
+            $crossArray = [];
+
+        }
+        
+        // gaa
+        $gaaProjects = DB::table('tblict_projects')->select('prj_name','prj_id')->where('prj_category', 3)->get();
+        foreach($gaaProjects as $row){
+            
+            foreach($category as $cat){
+                $itemCategories = DB::table('tbl_library_item_category')->get();
+
+                $catDesc = ($cat == 1) ? 'CAPITAL OUTLAY' : 'MAINTENANCE AND OTHER OPERATING EXPENSE';
+
+                foreach($itemCategories as $item){
+                    // Detailed Cost Items
+                    $detailedCostItems = DB::table('tblobject_items')
+                    ->where('itm_class' , $cat)
+                    ->where('itm_cat_id', $item->cat_id)
+                    ->pluck('itm_name')
+                    ->toArray();
+                    $detailedCostItems = implode(', ', $detailedCostItems);
+                    $gaaArray['ITEM (Allotment Class/Object of Expenditures)'][$catDesc][$item->cat_name][] = $detailedCostItems;
+
+                
+                    for($year = $cyStart; $year <= $cyEnd; $year++){
+                        
+                        // internal projects
+                        // $internalProjects = DB::table('tblict_projects')->select('prj_name','prj_id')->where('prj_category', 1)->get();
+                        // foreach($internalProjects as $index => $row){
+
+                            $resourceReqs =  DB::table('tblict_equipment_services')
+                            ->leftJoin('tblobject_items', 'ict_itm_id' , '=', 'itm_id')
+                            ->leftJoin('tbl_library_item_category', 'itm_cat_id' , '=', 'cat_id')
+                            ->leftJoin('tblict_equipment_distributions', 'ict_id' , '=', 'dst_ict_id')
+                            ->leftJoin('tbldost_agency_offices', 'ict_ofc_id' , '=', 'ofc_id')
+                            ->where('itm_class' , $cat)
+                            ->where('itm_cat_id', $item->cat_id)
+                            ->where('dst_year', $year)
+                            ->where('ict_prj_id', $row->prj_id)
+                            ->select('dst_qty','dst_cost');
+
+                            if ($user_level == 1) {
+                                if ($selectedAgency != null) {
+                                    $resourceReqs = $resourceReqs->where('ict_agn_id', $selectedAgency)->get();
+                                }
+                                else {
+                                    $resourceReqs = $resourceReqs->get();
+                                }
+                                
+                            } else {
+                                $resourceReqs = $resourceReqs->where('ict_agn_id', $agency_id)->get();
+                            }
+                            
+                            // Extract the 'dst_cost' column into an array
+                            $dstCosts = $resourceReqs->pluck('dst_cost')->toArray();
+                            $totalCostGaa += array_sum($dstCosts);
+                            
+                            $resourceReqs = $resourceReqs->toArray();
+                            $gaaArray[$year][$catDesc][$item->cat_name][] = $resourceReqs;
+                            
+                        // }
+                    }
+                    
+                }
+
+            }
+
+            $gaaProjectsArray[$row->prj_name] = $gaaArray;
+            $gaaArray = [];
+
+        }
+
         $data = [
             'officeProductivity' => $officeProductivityArray,
             'continuingCost' => $continuingCostArray,
-            'internal' => $internalArray,
+            'internal' => $internalProjectsArray,
+            'gia' => $giaProjectsArray,
+            'cross' => $crossProjectsArray,
+            'gaa' => $gaaProjectsArray,
+            'totalCostOP' => $totalCostOP,
+            'totalCostCC' => $totalCostCC,
+            'totalCostInternal' => $totalCostInternal,
+            'totalCostGia' => $totalCostGia,
+            'totalCostCross' => $totalCostCross,
+            'totalCostGaa' => $totalCostGaa,
+            'grandTotal' => $totalCostOP + $totalCostCC + $totalCostInternal + $totalCostGia +  $totalCostCross + $totalCostGaa
         ];
         
         return $data;
@@ -1938,7 +2149,7 @@ class ReportController extends Controller
 
         $totalCost = 0;
 
-
+        // mithi
         for($year = $cyStart; $year <= $cyEnd; $year++){
             foreach($category as $cat){
                 $itemCategories = DB::table('tbl_library_item_category')->get();
@@ -2021,6 +2232,7 @@ class ReportController extends Controller
             }
         }
 
+        // internal
         for($year = $cyStart; $year <= $cyEnd; $year++){
             foreach($category as $cat){
                 $itemCategories = DB::table('tbl_library_item_category')->get();
@@ -2079,6 +2291,7 @@ class ReportController extends Controller
             }
         }
 
+        // gia
         for($year = $cyStart; $year <= $cyEnd; $year++){
             foreach($category as $cat){
                 $itemCategories = DB::table('tbl_library_item_category')->get();
@@ -2136,6 +2349,7 @@ class ReportController extends Controller
             }
         }
 
+        // cross
         for($year = $cyStart; $year <= $cyEnd; $year++){
             foreach($category as $cat){
                 $itemCategories = DB::table('tbl_library_item_category')->get();
@@ -2193,6 +2407,7 @@ class ReportController extends Controller
             }
         }
         
+        // gaa
         for($year = $cyStart; $year <= $cyEnd; $year++){
             foreach($category as $cat){
                 $itemCategories = DB::table('tbl_library_item_category')->get();

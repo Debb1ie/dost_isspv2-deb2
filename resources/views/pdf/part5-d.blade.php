@@ -23,8 +23,8 @@
 
         .no-data-found{
             margin-top: 15px;
-            margin-left: 25px;
-            margin-bottom: 500px;
+            margin-left: 50px;
+            /* margin-bottom: 500px; */
         }
         
     </style>
