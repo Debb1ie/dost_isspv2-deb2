@@ -143,7 +143,7 @@
                                     {{ agency.agn_cntct_fname }} {{ agency.agn_cntct_mi }} {{ agency.agn_cntct_lname }} {{ agency.agn_cntct_sfx }}
                                     </td>
                                     <td class="pt-2 px-5 text-left align-middle text-sm">{{ agency.agn_cntct_email }}<br>{{ agency.agn_cntct_num }}</td>
-                                    <td class="pt-2 px-5 text-left align-middle">
+                                    <td class="pt-2 px-5 text-left align-middle" @click.stop>
                                     <span class="inline-block">
                                         {{ agency.sts_stage_desc }}
                                     </span>
@@ -745,7 +745,7 @@ export default {
                         "X-CSRF-TOKEN": this.getCSRFToken(),
                     }
                 });
-                // console.log(response);
+                console.log(response);
                 if (response.data.status === 'error') {
                     // Update errors object with validation errors
                     Swal.fire({

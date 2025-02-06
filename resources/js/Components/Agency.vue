@@ -43,7 +43,7 @@ export default {
     return {
         isDropdownOpen: false,
         selectedAgencyID: 0,
-        buttonText: '',
+        buttonText: 'Select Agency',
         agenciesOptions: [],
         globalStateAgency: inject('globalStateAgency'),
     };
