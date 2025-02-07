@@ -145,7 +145,7 @@
                                     <td class="pt-2 px-5 text-left align-middle text-sm">{{ agency.agn_cntct_email }}<br>{{ agency.agn_cntct_num }}</td>
                                     <td class="pt-2 px-5 text-left align-middle" @click.stop>
                                     <span class="inline-block">
-                                        {{ agency.sts_stage_desc }}
+                                        {{ agency.sts_stage_desc }} {{ getRevision(agency.ssp_revision) }}
                                     </span>
                                     <label v-if = "agency.sts_stage === '5'" class="inline-block ml-2 btm-5">
                                         <input
@@ -1067,6 +1067,9 @@ export default {
                 'Replacement ICT Org. Structure'
             ];
             return specialModules.includes(logModule);
+        },
+        getRevision(revision) {
+            return "(Revision " + revision.split("-")[0] + ")";// Splits at "-" and takes the first part
         },
         async fetchRevisions(agencyID, sspID){
             this.isOpen_Revision = true;

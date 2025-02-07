@@ -222,12 +222,13 @@ export default {
         fetchStatus(start, end, agency) {
             axios.get("/get-status/" + start + "/" + end + "/" + agency)
                 .then(response => {
-                     console.log(response.length);
-                    //get issp status details
-                    this.stat_remarks = response.data.get_status.sts_remarks ? response.data.get_status.sts_remarks : null;
-                    this.stat_stage = response.data.get_status.sts_stage > 0 ? response.data.get_status.sts_stage : 0;
-                    //get notifications
-                    this.notifications = response.data.result;
+                    if(response.data.get_status.sts_remarks){
+                        //get issp status details
+                        this.stat_remarks = response.data.get_status.sts_remarks ? response.data.get_status.sts_remarks : null;
+                        this.stat_stage = response.data.get_status.sts_stage > 0 ? response.data.get_status.sts_stage : 0;
+                        //get notifications
+                        this.notifications = response.data.result;
+                    }
                 })
                 .catch(error => {
                     console.error('Error fetching agency profiles:', error);
