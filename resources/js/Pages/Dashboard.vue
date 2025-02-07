@@ -8,13 +8,13 @@
                     </b>
                 </label>
                 <div class="mt-6 relative inline-flex items-center justify-center">
-                    <div v-if="this.notifications.length > 0 && this.$page.props.auth.user.usr_level !== 1" 
+                    <!-- <div v-if="this.notifications.length > 0 && this.$page.props.auth.user.usr_level !== 1" 
                             class="inline-block bg-red-500 rounded-full w-6 h-6 absolute top-0 right-3 flex justify-center cursor-pointer hover:text-red-500" 
                             @click="setDropdown(!isDropDown)" 
                             :class="dropdownClassHover()"
                         >
                             <span class="text-xs" style="font-weight: bold;">{{ this.notifications.length }}</span>
-                        </div>
+                        </div> -->
                     <!-- ISSP Submission of Agency Focal Person when record is in preparation -->
                     <button v-if="this.$page.props.auth.user.usr_level == 3 && (stat_stage === 0 || stat_stage === 1 || stat_stage === 3)" type="button" class="mx-2 btn-submit square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" @click="updateRecord('2')">
                         <span>For Approval</span>
