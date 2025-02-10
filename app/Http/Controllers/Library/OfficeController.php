@@ -78,6 +78,7 @@ class OfficeController extends Controller
                 'ofc_code' => 'required',
                 'ofc_head_fname' => 'required',
                 'ofc_head_lname' => 'required',
+                'ofc_function' => 'required',
             ];
             // Conditionally add the unique rule only if id is 0
             if ($request->ofc_id == 0) {
@@ -114,6 +115,7 @@ class OfficeController extends Controller
                             'ofc_head_lname' => $data['ofc_head_lname'],
                             'ofc_head_sfx' => $data['ofc_head_sfx'],
                             'ofc_ofc_id' => $data['ofc_parent'],
+                            'ofc_function' => $data['ofc_function'],
                         ]
                     );
 

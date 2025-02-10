@@ -5,9 +5,10 @@
                 <h1 class="chart-title text-right ml-4 mr-6 px-3 py-2" style="color:black; font-size: medium;"><font-awesome-icon icon="fa-solid fa-file-pen" color="#973030"/> For Revision</h1>
             </template>
             <template v-else>
-                <button @click="viewRevModal()" class="text-start text-sm inline-flex justify-center w-full rounded-lg border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-cyan-800 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-100 focus:ring-indigo-500 appearance-none">
-                    <font-awesome-icon icon="fa-solid fa-clock-rotate-left"/>
-                    Revision History
+                <!-- <button @click="viewRevModal()" class="text-start text-sm inline-flex justify-center w-full rounded-lg border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-cyan-800 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-100 focus:ring-indigo-500 appearance-none"> -->
+                <button @click="viewRevModal()" class="text-start inline-flex justify-center w-full rounded-lg border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-cyan-800 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-100 focus:ring-indigo-500 appearance-none">
+                    <font-awesome-icon class="w6-h-6" icon="fa-solid fa-clock-rotate-left"/>
+                    <!-- Revision History -->
                 </button>
             </template>
         </div>
@@ -237,6 +238,7 @@
                     //check array result
                     if (response.data && typeof response.data === 'object' && Object.keys(response.data).length > 0) {
                         this.isspRevisions = response.data;
+                        console.log(this.isspRevisions);
                         this.hasRevision = true;
                     } else {
                         this.isspRevisions = [];

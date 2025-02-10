@@ -41,6 +41,15 @@
                                     required v-model="frmModal.ofc_code" @input="clearError('ofc_code')"/>
                                 <p v-if="errors.ofc_code" class="text-red-500 text-sm text-error">{{ errors.ofc_code[0] }}</p>
                         </div>
+                        <div class="mt-5 mx-5">
+                            <span class="flex flex-row label-text">Function</span>
+                            <div class="w-full md:w-3\/6">
+                                <span class="flex flex-row text-white label-text">-</span>
+                                <TextAreaInput id="chartDesc" type="text"
+                                    class="mt-1 block w-full border-1 border-gray-300 bg-white shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
+                                    required v-model="frmModal.ofc_function" />
+                            </div>
+                        </div>
                         <div class="flex justify-between mt-10 mx-5">
                             <div class="w-full md:w-3\/6">
                                 <span class="flex flex-row label-text">Name of Office Head</span>
@@ -243,6 +252,7 @@ export default {
                 ofc_head_mi: "",
                 ofc_head_lname: "",
                 ofc_head_sfx: "",
+                ofc_function: "",
             },
             agencyList: [],
             officeList: [],
@@ -304,6 +314,7 @@ export default {
                 ofc_head_mi: "",
                 ofc_head_lname: "",
                 ofc_head_sfx: "",
+                ofc_function: "",
             };
             this.errors = {};
             this.editMode = false;
@@ -351,6 +362,7 @@ export default {
                 ofc_head_lname : record.ofc_head_lname,
                 ofc_head_sfx : record.ofc_head_sfx,
                 ofc_parent : record.ofc_ofc_id,
+                ofc_function : record.ofc_function
             };
             this.isOpen = true;
         },
