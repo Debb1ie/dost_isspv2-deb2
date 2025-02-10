@@ -619,6 +619,7 @@ class DashboardController extends Controller
                     'status.sts_agn_id',
                     'status.sts_ssp_id',
                     'status.sts_remarks',
+                    'isp.ssp_revision',
                     DB::raw("DATE_FORMAT(latest_status.latest_sts_time, '%M %d, %Y') AS formatted_date"),
                     DB::raw("CASE
                         WHEN status.sts_stage = 1 THEN 'In Preparation'
@@ -693,6 +694,7 @@ class DashboardController extends Controller
                 ->whereNotNull('sts_remarks')
                 ->where('sts_remarks', '!=', '')
                 ->orderBy('sts_time', 'desc')
+                ->limit(1)
                 ->get();
         }else{
             $get_status = [];

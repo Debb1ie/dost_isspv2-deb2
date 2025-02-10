@@ -1,6 +1,7 @@
 <style>
     @page {
         size: A4 landscape;
+        margin: 0;
     }
 
     @font-face {
@@ -60,9 +61,9 @@
     .cover-logo .logo-title {
         display: table-cell;
         width: 300px;
-        padding-left: 16px;
+        padding-left: 50px;
         vertical-align: middle;
-        text-align: center;
+        /* text-align: center; */
     }
     .cover-logo .logo-title .line {
         width: inherit;
@@ -72,14 +73,14 @@
     }
     .cover-logo .logo-title p.republic{
         font-size: 10;
-        font-family: 'Palatino Linotype', serif;
+        /* font-family: 'Palatino Linotype', serif; */
         color: #17468f;
         letter-spacing: 2px;
     }
     .cover-logo .logo-title p.department{
         font-size: 10;
         color: #17468f;
-        font-family: 'Palatino Linotype', serif;
+        /* font-family: 'Palatino Linotype', serif; */
         letter-spacing: 1px;
         font-weight: bold
     }
@@ -87,6 +88,8 @@
     .report-logo {
         margin: auto;
         display: table;
+        width:250px;
+        /* border: 1px solid red; */
     }
     .report-logo .logo{
         display: table-cell;
@@ -102,7 +105,7 @@
     .report-logo .logo-title {
         display: table-cell;
         width: 150px;
-        padding-left: 12px;
+        /* padding-left: 5px; */
         vertical-align: middle;
         text-align: center;
     }
@@ -114,23 +117,23 @@
     }
     .report-logo .logo-title p.republic{
         font-size: 5;
-        font-family: 'Palatino Linotype', serif;
+        /* font-family: 'Palatino Linotype', serif; */
         color: #17468f;
         letter-spacing: 1px;
     }
     .report-logo .logo-title p.department{
         font-size: 5;
         color: #17468f;
-        font-family: 'Palatino Linotype', serif;
+        /* font-family: 'Palatino Linotype', serif; */
         letter-spacing: 1px;
         font-weight: bold
     }
 
     .cover-num {
         position: absolute;
-        bottom: 2px;
+        bottom: 20px;
         right: 50px;
-        font-family: 'Palatino Linotype', serif;
+        /* font-family: 'Palatino Linotype', serif; */
         font-size: 8;
         font-style: italic;
     }
@@ -138,16 +141,16 @@
         position: absolute;
         bottom: 2px;
         right: 50px;
-        font-family: 'Palatino Linotype', serif;
+        /* font-family: 'Palatino Linotype', serif; */
         font-size: 8;
         font-style: italic;
     }
 
     .header-container-cover {
         margin: auto;
-        margin-top: 14px;
         width: 472px;
-        margin-bottom: 25px;
+        padding-bottom: 25px;
+        /* border:1px solid red; */
     }
 
     .container-cover {
@@ -232,13 +235,15 @@
     }
 
     body {
-        font-family: 'Palatino Linotype', serif; 
+        /* font-family: 'Palatino Linotype', serif;  */
         text-align: justify;
-        margin-top: 75px;
+        margin-top: 50px;
         margin-right: 50px;
         margin-left: 50px;
         margin-bottom: 50px;
         overflow-wrap: break-word;
+        /* border:1px solid red; */
+        /* height: 100vh; */
     }
 
     .col {
@@ -309,7 +314,7 @@
 
     .snippet {
         font-style: italic;
-        font-family: 'Palatino Linotype', serif;
+        /* font-family: 'Palatino Linotype', serif; */
         font-size: 8;
     }
 
@@ -320,21 +325,19 @@
     }
 
     .header .logo {
+        display: flex;
+        align-items: center;
         position: absolute;
-        top: 3px;
-        left: 99px;
+        left: 20px; /* Adjust left positioning */
     }
 
     .header {
-        position: fixed;
-        height: 50px;  /* Adjust as necessary */
-        top: 0;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        width: 100%;
-        background-color: white;
-        z-index: 1000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        /* height: 80px;  */
+        /* border: 1px solid red; */
     }
 
     .header-hr{
@@ -350,24 +353,26 @@
     .header .title {
         line-height: 0.2;
         text-align: center;
-        font-family: 'Palatino Linotype', serif;
+        /* font-family: 'Palatino Linotype', serif; */
     }
 
     .title h2 {
         font-size: 16;
-        font-family: 'Palatino Linotype', serif;
+        /* font-family: 'Palatino Linotype', serif; */
     }
 
     .container {
-        margin-top: 10px; /* To avoid content overlapping with the fixed header */
-        margin-left: auto;
-        margin-right: auto;
-        margin-bottom: auto;
-        width: 835px;
+        margin-top: 15px;
+        /* margin-left: auto;
+        margin-right: auto; */
+        /* margin-bottom: auto; */
+        width: auto;
         padding: 15px;
         border: 1px solid black;
-        page-break-inside: auto;
+        /* page-break-inside: auto; */
+        /* min-height:93%; */
         /* page-break-before: always;  */
+        /* border: 1px solid blue; */
     }
     .header-hr {
         position: fixed;
@@ -381,9 +386,11 @@
     .subtitle-container {
         margin: auto;
         margin-top: 5px;
-        padding-top: 2px;
-        padding-left: 20px;
-        width: 795px;
+        padding: 5px;
+        /* padding-top: 2px;
+        padding-left: 20px; */
+        /* width: 795px; */
+        width: 97%;
         border: 1px solid black;
         background-color: #f2f2f2;
     }
@@ -398,26 +405,42 @@
     ol.A {
         counter-reset: section;
         list-style-type: none;
+       
+        margin: 0 0 15px 10px;
+        padding:0;
+        /* border:1px solid red;/ */
+    
     }
 
     ol.B {
         counter-reset: section 1;
         list-style-type: none;
+       
+        margin: 0 0 15px 10px;
+        padding:0;
     }
 
     ol.C {
         counter-reset: section 2;
         list-style-type: none;
+        margin: 0 0 15px 10px;
+        padding:0;
     }
 
     ol.D {
         counter-reset: section 3;
         list-style-type: none;
+       
+        margin: 0 0 15px 10px;
+        padding:0;
     }
 
     ol.E {
         counter-reset: section 4;
         list-style-type: none;
+       
+        margin: 0 0 15px 10px;
+        padding:0;
     }
 
     /* Increment and style counters for main list items */
@@ -463,6 +486,10 @@
     .message-body {
         font-family: Arial, Helvetica, sans-serif;
         font-size: 10;
+        /* margin-top:15px; */
+        /* border: 1px solid red;
+        margin:0;
+        padding:0; */
     }
 
     .with-margin {
@@ -479,16 +506,17 @@
     }
 
     .chart {
-        position: absolute;
-        left: 175px;
+        /* position: absolute;
+        left: 175px; */
         height: 420px;
         max-width: 720px;
         width: auto;
+        margin-top:25px;
     }
 
     /* Table Formatting */
     .part1b-table {
-            font-family: Arial, Helvetica, sans-serif;
+            /* font-family: Arial, Helvetica, sans-serif; */
             font-size: 8.5;
             border-collapse: collapse;
             margin-left: 25px;
@@ -505,8 +533,8 @@
     }
     
     .table-plain {
-        font-family: 'Palatino Linotype', serif;
-        font-size: 8.5;
+        /* font-family: 'Palatino Linotype', serif; */
+        /* font-size: 8.5; */
         border-collapse: collapse;
         margin-left: 35px;
         width: 95%;
@@ -514,9 +542,11 @@
 
     .table-plain th, .table-plain td {
         vertical-align: middle;
-        border: 1px solid #707070;
-        margin: 0;
-        padding: 0 10px;
+        /* border: 1px solid #707070; */
+        border: 1px solid black;
+        /* margin: 0; */
+        /* padding: 0 10px; */
+            padding: 8px;
     }
 
     .part1e td {
@@ -571,8 +601,9 @@
         width: 95%;
         border-collapse: collapse;
         margin-top: 15px;
-        margin-right: 0.1in;
-        margin-left: 0.1in;
+        margin-left: 35px;
+        /* margin-right: 0.1in;
+        margin-left: 0.1in; */
     }
     table.part3a, .part3a th, .part3a td {
         border: 1px solid black;
@@ -599,10 +630,10 @@
 
     /* Table styling */
     table.part3c {
-        width: 96%;
+        width: 95%;
         border-collapse: collapse;
-        margin-top: 10px;
-        margin-left: 30px;
+        margin-top: 15px;
+        margin-left: 35px;
     }
     table.part3c, .part3c th, .part3c td {
         border: 1px solid black;

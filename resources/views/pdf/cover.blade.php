@@ -1,8 +1,8 @@
 {{-- Header --}}
 <div class="header-container-cover t-c">
     @include('pdf.cover-logo')
-    <div>
-        <p class="f-8" style="margin-top: 35px;">Website: <span class="underline w-150"> {{ $cover['website'] }} </span></p>
+    <div style="text-align: center;">
+        <p class="f-8" style="margin-top: 35px;">Website: <span class="underline" style="width:auto"> {{ $cover['website'] }} </span></p>
     </div>
 </div>
 {{-- Body --}}
@@ -66,7 +66,7 @@
     </div>
     <div class="t-c">
         <p class="f-8">APPROVED BY:</p>
-        <p class="m-0 f-10" style="margin-top: 50px; margin-bottom: 2px; text-transform: uppercase"> {{ $cover['agency_head'] }} </p>
+        <p class="m-0 f-10" style="margin-top: 25px; margin-bottom: 2px; text-transform: uppercase"> {{ $cover['agency_head'] }} </p>
         <hr style="margin:auto; width: 200px;">
         <p class="m-0 f-8">Name & Signature of Agency Head</p>
     </div>
