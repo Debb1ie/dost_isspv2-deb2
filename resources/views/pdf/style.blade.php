@@ -368,7 +368,6 @@
         /* margin-bottom: auto; */
         width: auto;
         padding: 15px;
-        border: 1px solid black;
         /* page-break-inside: auto; */
         /* min-height:93%; */
         /* page-break-before: always;  */
@@ -391,8 +390,6 @@
         padding-left: 20px; */
         /* width: 795px; */
         width: 97%;
-        border: 1px solid black;
-        background-color: #f2f2f2;
     }
 
     .subtitle-container h4 {
