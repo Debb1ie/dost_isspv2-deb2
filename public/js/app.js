@@ -88394,22 +88394,22 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               // Update the initialField with the new value only after saving
               if (_this4.autosave) {
                 if (module === 'exist_prmnt') {
-                  _this4.initial_exist_permanent_pos = _this4.exist_permanent_pos;
+                  _this4.initial_exist_permanent_post = _this4.exist_permanent_pos;
                   if (response.data['addedRowID']) {
                     _this4.exist_permanent_pos[fieldIndex].prmnt_pos_id = response.data['addedRowID'];
                   }
                 } else if (module === 'exist_cos') {
-                  _this4.initial_exist_contractual_pos = _this4.exist_contractual_pos;
+                  _this4.initial_exist_contractual_post = _this4.exist_contractual_pos;
                   if (response.data['addedRowID']) {
                     _this4.exist_contractual_pos[fieldIndex].cos_pos_id = response.data['addedRowID'];
                   }
                 } else if (module === 'prop_prmnt') {
-                  _this4.initial_prop_permanent_pos = _this4.prop_permanent_pos;
+                  _this4.initial_prop_permanent_post = _this4.prop_permanent_pos;
                   if (response.data['addedRowID']) {
                     _this4.prop_permanent_pos[fieldIndex].prmnt_pos_id2 = response.data['addedRowID'];
                   }
                 } else if (module === 'prop_cos') {
-                  _this4.initial_prop_contractual_pos = _this4.prop_contractual_pos;
+                  _this4.initial_prop_contractual_post = _this4.prop_contractual_pos;
                   if (response.data['addedRowID']) {
                     _this4.prop_contractual_pos[fieldIndex].cos_pos_id2 = response.data['addedRowID'];
                   }

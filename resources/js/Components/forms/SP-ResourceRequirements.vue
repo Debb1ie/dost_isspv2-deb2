@@ -1569,22 +1569,22 @@ export default {
                 // Update the initialField with the new value only after saving
                 if (this.autosave) {
                     if(module === 'exist_prmnt') {
-                        this.initial_exist_permanent_pos = this.exist_permanent_pos;
+                        this.initial_exist_permanent_post = this.exist_permanent_pos;
                         if(response.data['addedRowID']){
                             this.exist_permanent_pos[fieldIndex].prmnt_pos_id = response.data['addedRowID'];
                         }
                     }else if(module === 'exist_cos'){
-                        this.initial_exist_contractual_pos = this.exist_contractual_pos;
+                        this.initial_exist_contractual_post = this.exist_contractual_pos;
                         if(response.data['addedRowID']){
                             this.exist_contractual_pos[fieldIndex].cos_pos_id = response.data['addedRowID'];
                         }
                     }else if(module === 'prop_prmnt'){
-                        this.initial_prop_permanent_pos = this.prop_permanent_pos;
+                        this.initial_prop_permanent_post = this.prop_permanent_pos;
                         if(response.data['addedRowID']){
                             this.prop_permanent_pos[fieldIndex].prmnt_pos_id2 = response.data['addedRowID'];
                         }
                     }else if(module === 'prop_cos'){
-                        this.initial_prop_contractual_pos = this.prop_contractual_pos;
+                        this.initial_prop_contractual_post = this.prop_contractual_pos;
                         if(response.data['addedRowID']){
                             this.prop_contractual_pos[fieldIndex].cos_pos_id2 = response.data['addedRowID'];
                         }
