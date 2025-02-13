@@ -234,7 +234,7 @@
                     const sspID = 0;
                     axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
                     const response = await axios.get('/get-revisions/' + agency + '/' + startYear + '/' + endYear + '/' + selectedTab + '/' + sspID);
-                    //console.log(response.data);
+                    console.log(response.data);
                     //check array result
                     if (response.data && typeof response.data === 'object' && Object.keys(response.data).length > 0) {
                         this.isspRevisions = response.data;

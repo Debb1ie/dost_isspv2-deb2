@@ -145,7 +145,9 @@
                                     <td class="pt-2 px-5 text-left align-middle text-sm">{{ agency.agn_cntct_email }}<br>{{ agency.agn_cntct_num }}</td>
                                     <td class="pt-2 px-5 text-left align-middle" @click.stop>
                                     <span class="inline-block">
-                                        {{ agency.sts_stage_desc }} {{ getRevision(agency.ssp_revision) }}
+                                        {{ agency.sts_stage_desc }} 
+
+                                        <span v-if="agency.sts_stage == 5">{{ getRevision(agency.ssp_revision) }}</span>
                                     </span>
                                     <label v-if = "agency.sts_stage === '5'" class="inline-block ml-2 btm-5">
                                         <input
@@ -482,7 +484,7 @@ export default {
         this.getSelCY();
         this.loadValues();
         document.body.style.overflowY = 'hidden';
-        //console.log(this.displayedAgencies);
+        // console.log(this.displayedAgencies);
     },
     // created: function () {},
     methods: {
@@ -727,11 +729,15 @@ export default {
         fetchStatus(start, end, agency) {
             axios.get("/get-status/" + start + "/" + end + "/" + agency)
                 .then(response => {
-                    //get issp status details
-                    this.stat_remarks = response.data.get_status.sts_remarks ? response.data.get_status.sts_remarks : null;
-                    this.stat_stage = response.data.get_status.sts_stage > 0 ? response.data.get_status.sts_stage : 0;
-                    //get notifications
-                    this.notifications = response.data.result;
+                    // let data =  response.data
+                    // console.log(data);
+                    // if(data.result.length > 0){
+                        //get issp status details
+                        this.stat_remarks = response.data.get_status.sts_remarks ? response.data.get_status.sts_remarks : null;
+                        this.stat_stage = response.data.get_status.sts_stage > 0 ? response.data.get_status.sts_stage : 0;
+                        //get notifications
+                        this.notifications = response.data.result;
+                    // }
                 })
                 .catch(error => {
                     console.error('Error fetching agency profiles:', error);
@@ -1069,7 +1075,11 @@ export default {
             return specialModules.includes(logModule);
         },
         getRevision(revision) {
-            return "(Revision " + revision.split("-")[0] + ")";// Splits at "-" and takes the first part
+            if(revision){
+                return "(Revision " + revision.split("-")[0] + ")";// Splits at "-" and takes the first part
+            }else{
+                return "(Revision 1)";// Splits at "-" and takes the first part
+            }
         },
         async fetchRevisions(agencyID, sspID){
             this.isOpen_Revision = true;

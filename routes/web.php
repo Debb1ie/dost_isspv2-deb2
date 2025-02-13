@@ -65,7 +65,7 @@ Route::middleware([
         Route::get('/api/agency-profiles/{start}/{end}/{agencyID}', [DashboardController::class, 'getAgencyProfiles']);
         Route::post('/update-status/{status}/{yrStart}/{yrEnd}', [DashboardController::class, 'updateStatus']);
         Route::post('/update-status-admin/{status}/{agencyID}/{sspID}/{remarks}', [DashboardController::class, 'updateStatusFromAdmin']);
-        Route::get('/get-status/{start}/{end}/{agencyID}', [DashboardController::class, 'getStatus']);
+        Route::get('/get-status/{start}/{end}/{agencyID?}', [DashboardController::class, 'getStatus']);
         Route::get('/get-admin/{usr_lvl}', [DashboardController::class, 'getAdmin']);
         Route::get('/api/hr-drilldown/{category}/{start}/{end}/{agency}', [DashboardController::class, 'fetchDrilldownData']);
         Route::get('/api/budget-drilldown/{category}/{start}/{end}/{agency}', [DashboardController::class, 'getDrilldownArrayBudget']);

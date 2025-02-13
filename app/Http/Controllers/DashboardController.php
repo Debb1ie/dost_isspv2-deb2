@@ -680,8 +680,9 @@ class DashboardController extends Controller
         return response()->json($result);
     }
 
-    public function getStatus($start, $end, $agnId) 
+    public function getStatus($start, $end, $agnId = null) 
     {
+        
         //Get status details and notifications
         $get_rec = HumanResourceModel::where('ssp_agn_id', $agnId)->whereBetween('ssp_date', [$start . '-01-01', $end . '-12-31'])
                     ->orderBy('ssp_date', 'DESC')->first();
@@ -702,6 +703,7 @@ class DashboardController extends Controller
         }
 
         return response()->json(['get_status' => $get_status, 'result' => $result]);
+        
     }
 
     public function fetchDrilldownData($category, $start, $end, $agencyID)

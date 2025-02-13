@@ -317,7 +317,7 @@
                                             id="prmnt_pos_desc" 
                                             label="label"
                                             :reduce="label => label.value"
-                                            @update:modelValue="(value) => handleSelectChangePosDesc(value, 'exist_prmnt', 'prmnt_pos_desc', `exist_permanent_pos.${index}.prmnt_pos_desc`)"
+                                            @update:modelValue="(value) => handleSelectChangePosDesc(value, 'exist_prmnt', 'prmnt_pos_desc', `exist_permanent_pos.${index}.prmnt_pos_desc`, item.prmnt_pos_id, index)"
                                         /> 
                                             <p v-if="errors_pos[`exist_permanent_pos.${index}.prmnt_pos_desc`]" class="text-left text-red-500 text-sm mt-1 text-error ml-2">{{ errors_pos[`exist_permanent_pos.${index}.prmnt_pos_desc`][0] }} </p>
                                     </td>
@@ -325,7 +325,7 @@
                                         <input 
                                             v-model="item.prmnt_pos_sg" :class="{'cursor-not-allowed': isDisabled}" :readonly="isDisabled"
                                             class="border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm"
-                                            @blur="checkAndSaveDraft('exist_prmnt', 'prmnt_pos_sg',`exist_permanent_pos.${index}.prmnt_pos_sg`)" placeholder="Salary Grade" @input="handleInput($event, item, `exist_permanent_pos.${index}.prmnt_pos_sg`, 'prmnt_pos_sg','pos', index)"/>
+                                            @blur="checkAndSaveDraft('exist_prmnt', 'prmnt_pos_sg',`exist_permanent_pos.${index}.prmnt_pos_sg`, item.prmnt_pos_id, index)" placeholder="Salary Grade" @input="handleInput($event, item, `exist_permanent_pos.${index}.prmnt_pos_sg`, 'prmnt_pos_sg','pos', index)"/>
                                             <p v-if="errors_pos[`exist_permanent_pos.${index}.prmnt_pos_sg`]" class="text-red-500 text-sm mt-1 text-error">
                                                 {{ errors_pos[`exist_permanent_pos.${index}.prmnt_pos_sg`][0] }} </p>
                                     </td>
@@ -333,7 +333,7 @@
                                         <input 
                                             v-model="item.prmnt_pos_personnel" :class="{'cursor-not-allowed': isDisabled}" :readonly="isDisabled"
                                             class="border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm"
-                                            @blur="checkAndSaveDraft('exist_prmnt', 'prmnt_pos_personnel', `exist_permanent_pos.${index}.prmnt_pos_personnel`)" placeholder="No. of Personnel" @input="handleInput($event, item, `exist_permanent_pos.${index}.prmnt_pos_personnel`, 'prmnt_pos_personnel','pos', index)"/>
+                                            @blur="checkAndSaveDraft('exist_prmnt', 'prmnt_pos_personnel', `exist_permanent_pos.${index}.prmnt_pos_personnel`, item.prmnt_pos_id, index)" placeholder="No. of Personnel" @input="handleInput($event, item, `exist_permanent_pos.${index}.prmnt_pos_personnel`, 'prmnt_pos_personnel','pos', index)"/>
                                             <p v-if="errors_pos[`exist_permanent_pos.${index}.prmnt_pos_personnel`]" class="text-red-500 text-sm mt-1 text-error">
                                                 {{ errors_pos[`exist_permanent_pos.${index}.prmnt_pos_personnel`][0] }} </p>
                                     </td>
@@ -390,7 +390,7 @@
                                             id="cos_pos_desc" 
                                             label="label"
                                             :reduce="label => label.value"
-                                            @update:modelValue="(value) => handleSelectChangePosDesc(value, 'exist_cos', 'cos_pos_desc', `exist_contractual_pos.${index}.cos_pos_desc`)"
+                                            @update:modelValue="(value) => handleSelectChangePosDesc(value, 'exist_cos', 'cos_pos_desc', `exist_contractual_pos.${index}.cos_pos_desc`, item.cos_pos_id, index)"
                                         /> 
                                             <p v-if="errors_pos[`exist_contractual_pos.${index}.cos_pos_desc`]" class="text-left text-red-500 text-sm mt-1 text-error ml-2">{{ errors_pos[`exist_contractual_pos.${index}.cos_pos_desc`][0] }} </p>
                                     </td>
@@ -398,7 +398,7 @@
                                         <input 
                                             v-model="item.cos_pos_sg" :class="{'cursor-not-allowed': isDisabled}" :readonly="isDisabled"
                                             class="border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm"
-                                            @blur="checkAndSaveDraft('exist_cos', 'cos_pos_sg', `exist_contractual_pos.${index}.cos_pos_sg`)" placeholder="Salary Grade" @input="handleInput($event, item, `exist_contractual_pos.${index}.cos_pos_sg`, 'cos_pos_sg','pos', index)"/>
+                                            @blur="checkAndSaveDraft('exist_cos', 'cos_pos_sg', `exist_contractual_pos.${index}.cos_pos_sg`, item.cos_pos_id, index)" placeholder="Salary Grade" @input="handleInput($event, item, `exist_contractual_pos.${index}.cos_pos_sg`, 'cos_pos_sg','pos', index)"/>
                                             <p v-if="errors_pos[`exist_contractual_pos.${index}.cos_pos_sg`]" class="text-red-500 text-sm mt-1 text-error">
                                                 {{ errors_pos[`exist_contractual_pos.${index}.cos_pos_sg`][0] }} </p>
                                     </td>
@@ -406,7 +406,7 @@
                                         <input 
                                             v-model="item.cos_pos_personnel" :class="{'cursor-not-allowed': isDisabled}" :readonly="isDisabled"
                                             class="border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm"
-                                            @blur="checkAndSaveDraft('exist_cos', 'cos_pos_personnel', `exist_contractual_pos.${index}.cos_pos_personnel`)" placeholder="No. of Personnel" @input="handleInput($event, item, `exist_contractual_pos.${index}.cos_pos_personnel`, 'cos_pos_personnel','pos', index)"/>
+                                            @blur="checkAndSaveDraft('exist_cos', 'cos_pos_personnel', `exist_contractual_pos.${index}.cos_pos_personnel`, item.cos_pos_id, index)" placeholder="No. of Personnel" @input="handleInput($event, item, `exist_contractual_pos.${index}.cos_pos_personnel`, 'cos_pos_personnel','pos', index)"/>
                                             <p v-if="errors_pos[`exist_contractual_pos.${index}.cos_pos_personnel`]" class="text-red-500 text-sm mt-1 text-error">
                                                 {{ errors_pos[`exist_contractual_pos.${index}.cos_pos_personnel`][0] }} </p>
                                     </td>
@@ -484,7 +484,7 @@
                                             id="prmnt_pos_desc2" 
                                             label="label"
                                             :reduce="label => label.value"
-                                            @update:modelValue="(value) => handleSelectChangePosDesc(value, 'prop_prmnt', 'prmnt_pos_desc2', `prop_permanent_pos.${index}.prmnt_pos_desc2`)"
+                                            @update:modelValue="(value) => handleSelectChangePosDesc(value, 'prop_prmnt', 'prmnt_pos_desc2', `prop_permanent_pos.${index}.prmnt_pos_desc2`, item.prmnt_pos_id2, index)"
                                         /> 
                                             <p v-if="errors_pos[`prop_permanent_pos.${index}.prmnt_pos_desc2`]" class="text-left text-red-500 text-sm mt-1 text-error ml-2">{{ errors_pos[`prop_permanent_pos.${index}.prmnt_pos_desc2`][0] }} </p>
                                     </td>
@@ -492,7 +492,7 @@
                                         <input 
                                             v-model="item.prmnt_pos_sg2" :class="{'cursor-not-allowed': isDisabled}" :readonly="isDisabled"
                                             class="border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm"
-                                            @blur="checkAndSaveDraft('prop_prmnt', 'prmnt_pos_sg2', `prop_permanent_pos.${index}.prmnt_pos_sg2`)" placeholder="Salary Grade" @input="handleInput($event, item, `prop_permanent_pos.${index}.prmnt_pos_sg2`, 'prmnt_pos_sg2','pos', index)"/>
+                                            @blur="checkAndSaveDraft('prop_prmnt', 'prmnt_pos_sg2', `prop_permanent_pos.${index}.prmnt_pos_sg2`, item.prmnt_pos_id2, index)" placeholder="Salary Grade" @input="handleInput($event, item, `prop_permanent_pos.${index}.prmnt_pos_sg2`, 'prmnt_pos_sg2','pos', index)"/>
                                             <p v-if="errors_pos[`prop_permanent_pos.${index}.prmnt_pos_sg2`]" class="text-red-500 text-sm mt-1 text-error">
                                                 {{ errors_pos[`prop_permanent_pos.${index}.prmnt_pos_sg2`][0] }} </p>
                                     </td>
@@ -500,7 +500,7 @@
                                         <input 
                                             v-model="item.prmnt_pos_personnel2" :class="{'cursor-not-allowed': isDisabled}" :readonly="isDisabled"
                                             class="border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm"
-                                            @blur="checkAndSaveDraft('prop_prmnt', 'prmnt_pos_personnel2', `prop_permanent_pos.${index}.prmnt_pos_personnel2`)" placeholder="No. of Personnel" @input="handleInput($event, item, `prop_permanent_pos.${index}.prmnt_pos_personnel2`, 'prmnt_pos_personnel2','pos', index)"/>
+                                            @blur="checkAndSaveDraft('prop_prmnt', 'prmnt_pos_personnel2', `prop_permanent_pos.${index}.prmnt_pos_personnel2`, item.prmnt_pos_id2, index)" placeholder="No. of Personnel" @input="handleInput($event, item, `prop_permanent_pos.${index}.prmnt_pos_personnel2`, 'prmnt_pos_personnel2','pos', index)"/>
                                             <p v-if="errors_pos[`prop_permanent_pos.${index}.prmnt_pos_personnel2`]" class="text-red-500 text-sm mt-1 text-error">
                                                 {{ errors_pos[`prop_permanent_pos.${index}.prmnt_pos_personnel2`][0] }} </p>
                                     </td>
@@ -557,7 +557,7 @@
                                             id="cos_pos_desc2" 
                                             label="label"
                                             :reduce="label => label.value"
-                                            @update:modelValue="(value) => handleSelectChangePosDesc(value, 'prop_cos', 'cos_pos_desc2', `prop_contractual_pos.${index}.cos_pos_desc2`)"
+                                            @update:modelValue="(value) => handleSelectChangePosDesc(value, 'prop_cos', 'cos_pos_desc2', `prop_contractual_pos.${index}.cos_pos_desc2`, item.cos_pos_id2, index)"
                                         /> 
                                             <p v-if="errors_pos[`prop_contractual_pos.${index}.cos_pos_desc2`]" class="text-left text-red-500 text-sm mt-1 text-error ml-2">{{ errors_pos[`prop_contractual_pos.${index}.cos_pos_desc2`][0] }} </p>
                                     </td>
@@ -565,7 +565,7 @@
                                         <input 
                                             v-model="item.cos_pos_sg2" :class="{'cursor-not-allowed': isDisabled}" :readonly="isDisabled"
                                             class="border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm"
-                                            @blur="checkAndSaveDraft('prop_cos', 'cos_pos_sg2', `prop_contractual_pos.${index}.cos_pos_sg2`)" placeholder="Salary Grade" @input="handleInput($event, item, `prop_contractual_pos.${index}.cos_pos_sg2`, 'cos_pos_sg2','pos', index)"/>
+                                            @blur="checkAndSaveDraft('prop_cos', 'cos_pos_sg2', `prop_contractual_pos.${index}.cos_pos_sg2`, item.cos_pos_id2, index)" placeholder="Salary Grade" @input="handleInput($event, item, `prop_contractual_pos.${index}.cos_pos_sg2`, 'cos_pos_sg2','pos', index)"/>
                                             <p v-if="errors_pos[`prop_contractual_pos.${index}.cos_pos_sg2`]" class="text-red-500 text-sm mt-1 text-error">
                                                 {{ errors_pos[`prop_contractual_pos.${index}.cos_pos_sg2`][0] }} </p>
                                     </td>
@@ -573,7 +573,7 @@
                                         <input 
                                             v-model="item.cos_pos_personnel2" :class="{'cursor-not-allowed': isDisabled}" :readonly="isDisabled"
                                             class="border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm"
-                                            @blur="checkAndSaveDraft('prop_cos', 'cos_pos_personnel2', `prop_contractual_pos.${index}.cos_pos_personnel2`)" placeholder="No. of Personnel" @input="handleInput($event, item, `prop_contractual_pos.${index}.cos_pos_personnel2`, 'cos_pos_personnel2','pos', index)"/>
+                                            @blur="checkAndSaveDraft('prop_cos', 'cos_pos_personnel2', `prop_contractual_pos.${index}.cos_pos_personnel2`, item.cos_pos_id2, index)" placeholder="No. of Personnel" @input="handleInput($event, item, `prop_contractual_pos.${index}.cos_pos_personnel2`, 'cos_pos_personnel2','pos', index)"/>
                                             <p v-if="errors_pos[`prop_contractual_pos.${index}.cos_pos_personnel2`]" class="text-red-500 text-sm mt-1 text-error">
                                                 {{ errors_pos[`prop_contractual_pos.${index}.cos_pos_personnel2`][0] }} </p>
                                     </td>
@@ -1368,11 +1368,11 @@ export default {
                 this.errors[id] = ['This field is required.'];
             }
         },
-        handleSelectChangePosDesc: function (value, module, field, err) {
+        handleSelectChangePosDesc: function (value, module, field, err, id) {
             if (value !== null && value !== 'null' && value !== '') {
                 this.errors_pos[err] = [''];
                 this[err] = value;
-                this.checkAndSaveDraft(module, field, err);
+                this.checkAndSaveDraft(module, field, err, id);
                 //console.log(this[err]);
             }else{
                 this.errors_pos[err] = ['This field is required.'];
@@ -1499,8 +1499,10 @@ export default {
                 this.autosave = false;
             }
         },
-        async saveAsDraft(module, field, updatedValue) {
+        async saveAsDraft(module, field, updatedValue, id, fieldIndex) {
+            console.log("🚀 ~ saveAsDraft ~ module, field, updatedValue, id, fieldIndex:", module, field, updatedValue, id, fieldIndex)
             let agencyID = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
+            let rowID = (id > 0) ? id : 0; // for updating permanent/contractual salary grade and no of personnel
             const startYear = (this.startYear > 0) ? this.startYear : (this.startCY > 0) ? this.startCY  : new Date().getFullYear();
             const endYear = (this.endYear > 0) ? this.endYear : (this.endCY > 0) ? this.endCY  : new Date().getFullYear();
             const formData = new FormData();
@@ -1511,8 +1513,11 @@ export default {
             formData.append('module', module);
             formData.append('startYear', startYear);
             formData.append('endYear', endYear);
+            formData.append('rowID', rowID);
+
             // Append the correct field data based on the field being saved
             function appendFormDataForModule(formData, moduleName, dataArray, checkVal) {
+                // console.log("🚀 ~ appendFormDataForModule ~ formData, moduleName, dataArray, checkVal:", formData, moduleName, dataArray, checkVal)
                 dataArray.forEach((positionItem, index) => {
                     // Check for duplicates: Ensure prmnt_pos_desc is unique
                 const duplicatePosition = dataArray.some((item, idx) => {
@@ -1544,13 +1549,18 @@ export default {
                 updatedValue = updatedValue === undefined || updatedValue === null || updatedValue === '' ? '' : updatedValue;
                 formData.append(field, updatedValue);       
             }
+
+            console.log('try save');
             try {
+                console.log('saving....');
                 // Make the API request to save the draft
                 const response = await axios.post('/save-as-draft-res-req', formData, {
                     headers: {
                         "X-CSRF-TOKEN": this.getCSRFToken(),
                     }
                 });
+
+                console.log("🚀 ~ saveAsDraft ~ response.data:", response.data)
 
                 // Handle autosave success
                 this.autosave = response.data['updatedField']; // Assuming `response.data.success` indicates success
@@ -1559,18 +1569,30 @@ export default {
                 // Update the initialField with the new value only after saving
                 if (this.autosave) {
                     if(module === 'exist_prmnt') {
-                        this.initial_exist_permanent_post = this.exist_permanent_pos;
+                        this.initial_exist_permanent_pos = this.exist_permanent_pos;
+                        if(response.data['addedRowID']){
+                            this.exist_permanent_pos[fieldIndex].prmnt_pos_id = response.data['addedRowID'];
+                        }
                     }else if(module === 'exist_cos'){
-                        this.initial_exist_contractual_post = this.exist_contractual_pos;
+                        this.initial_exist_contractual_pos = this.exist_contractual_pos;
+                        if(response.data['addedRowID']){
+                            this.exist_contractual_pos[fieldIndex].cos_pos_id = response.data['addedRowID'];
+                        }
                     }else if(module === 'prop_prmnt'){
-                        this.initial_prop_permanent_post = this.prop_permanent_pos;
+                        this.initial_prop_permanent_pos = this.prop_permanent_pos;
+                        if(response.data['addedRowID']){
+                            this.prop_permanent_pos[fieldIndex].prmnt_pos_id2 = response.data['addedRowID'];
+                        }
                     }else if(module === 'prop_cos'){
-                        this.initial_prop_contractual_post = this.prop_contractual_pos;
+                        this.initial_prop_contractual_pos = this.prop_contractual_pos;
+                        if(response.data['addedRowID']){
+                            this.prop_contractual_pos[fieldIndex].cos_pos_id2 = response.data['addedRowID'];
+                        }
                     }else{
                         this.initialField[field] = updatedValue; // Update the initial value after save
                     }
                 }
-                console.log(this.initial_exist_permanent_post);
+                // console.log(this.initial_exist_permanent_post);
                 // Reset autosave after a delay (3 seconds)
                 setTimeout(() => {
                     this.autosave = false;
@@ -2334,14 +2356,19 @@ export default {
             }
         },
         // Now, this function can be used in both 'exist_prmnt' and 'exist_cos' cases:
-        checkAndSaveDraft(module, field, err) {
+        checkAndSaveDraft(module, field, err, id, index) {
+        console.log("🚀 ~ checkAndSaveDraft ~ module, field, err, id, index:", module, field, err, id, index)
+
             const isChanged = this.checkAndSaveChanges(module, field, err);
+            console.log("🚀 ~ checkAndSaveDraft ~ isChanged:", isChanged)
             if(isChanged) {
-                this.saveAsDraft(module, field, ''); // Save the changes if there's any change
+            console.log('saving...');
+                this.saveAsDraft(module, field, '', id, index); // Save the changes if there's any change
             }
         },
         // Refactor the logic into a reusable function
         checkAndSaveChanges(module, field, err) {
+            console.log("🚀 ~ checkAndSaveChanges ~ module, field, err:", module, field, err)
             let arrayPosition = [];
             let initialArray = [];
             let positionPrefix = '';
@@ -2351,6 +2378,7 @@ export default {
             if (module === 'exist_prmnt') {
                 arrayPosition = this.exist_permanent_pos;
                 initialArray = this.initial_exist_permanent_pos;
+                console.log("🚀 ~ checkAndSaveChanges ~ initialArray:", initialArray)
                 positionPrefix = 'prmnt_pos';
                 positionSuffix = '';
             } else if (module === 'exist_cos') {
