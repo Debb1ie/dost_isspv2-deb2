@@ -67,67 +67,77 @@
                                     <!-- Right Line -->
                                     <div class="flex-grow border-t border-gray-300 ml-2"></div>
                                 </div>
+                                <table class="w-full">
+                                    <thead>
+                                        <tr class="bg-gray-200 text-sm">
+                                            <th class="border px-2 py-2">Time</th>
+                                            <th class="border px-2 py-2">User</th>
+                                            <th class="border px-2 py-2">Section</th>
+                                            <th class="border px-2 py-2">Action</th>
+                                            <!-- <th class="border px-2 py-2">Activity</th> -->
+                                            <!-- <th class="border px-2 py-2">New Value</th>
+                                            <th class="border px-2 py-2">Old Value</th> -->
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <!-- Iterate through log modules under each date -->
+                                        <tr v-for="(dateGroup, logModule) in logModules" class="mb-2 mt-1 mx-4 overflow-auto scrlbr-size rounded-lg">
+                                        <!-- <div v-for="(dateGroup, logModule) in logModules" :key="logModule" class="mb-2 mt-1 mx-4 overflow-auto scrlbr-size rounded-lg"> -->
+                                            <!-- Module Name -->
+                                            <!-- <h3 class="revision-lbl text-md mt-2">{{ logModule }}</h3> -->
+                                            
+                                            <!-- Iterate through users under each module -->
+                                            <!-- <div v-for="(userGroup, userId) in dateGroup" :key="userId" class="flex ml-2 mb-2 mt-2"> -->
+                                                <!-- User Profile -->
+                                                <!-- <div class="flex items-center space-x-4">
+                                                    <div class="flex flex-col items-center">
+                                                        <img :src="showImage(userGroup.usr_photo)" alt="User Image" class="w-10 h-10 rounded-full" />
+                                                        <span class="text-xs font-semibold">{{ userGroup.usr_fname }}</span>
+                                                    </div>
+                                                </div> -->
 
-                                <!-- Iterate through log modules under each date -->
-                                <div v-for="(dateGroup, logModule) in logModules" :key="logModule" class="mb-2 mt-1 mx-4 overflow-auto scrlbr-size rounded-lg">
-                                    <!-- Module Name -->
-                                    <h3 class="revision-lbl text-md mt-2">{{ logModule }}</h3>
-                                    
-                                    <!-- Iterate through users under each module -->
-                                    <div v-for="(userGroup, userId) in dateGroup" :key="userId" class="flex ml-2 mb-2 mt-2">
-                                        <!-- User Profile -->
-                                        <div class="flex items-center space-x-4">
-                                            <div class="flex flex-col items-center">
-                                                <img :src="showImage(userGroup.usr_photo)" alt="User Image" class="w-10 h-10 rounded-full" />
-                                                <span class="text-xs font-semibold">{{ userGroup.usr_fname }}</span>
-                                            </div>
-                                        </div>
+                                                <!-- User Logs -->
+                                                <!-- <div> -->
+                                                    <!-- <ul class="list-disc pl-4 ml-2">
+                                                        <li>
+                                                            <span class="text-sm">Added/Updated details on the following data as shown below:</span>
+                                                        </li>
+                                                    </ul> -->
+                                                            <!-- <tr v-for="(log, index) in dateGroup" :key="index" class="text-sm"> -->
+                                                                <td class="text-xs border px-2 py-2">{{ formatTime(dateGroup.log_date) }}</td>
+                                                                <td class="text-xs border px-2 py-2">{{ dateGroup.usr_fname }}</td>
+                                                                <td class="text-xs border px-2 py-2">{{ dateGroup.log_module }}</td>
+                                                                <td class="text-xs border px-2 py-2">{{ dateGroup.log_action }}</td>
 
-                                        <!-- User Logs -->
-                                        <div>
-                                            <ul class="list-disc pl-4 ml-2">
-                                                <li>
-                                                    <span class="text-sm">Added/Updated details on the following data as shown below:</span>
-                                                </li>
-                                            </ul>
-                                            <table class="w-full ml-4">
-                                                <thead>
-                                                    <tr class="bg-gray-200 text-sm">
-                                                        <th class="border px-2 py-2">Time</th>
-                                                        <th class="border px-2 py-2">Activity</th>
-                                                        <th class="border px-2 py-2">New Value</th>
-                                                        <th class="border px-2 py-2">Old Value</th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody>
-                                                    <tr v-for="(log, index) in userGroup.logs" :key="index" class="text-sm">
-                                                        <td class="text-xs border px-2 py-2">{{ formatTime(log.log_date) }}</td>
-                                                        <template v-if="log.log_action == 'Update'">
-                                                            <td class="border px-2 py-2">Updated field: {{ log.log_mod_field }}</td>
-                                                            <template v-if="isSpecialModule(log.log_module)">
-                                                                <td class="border px-2 py-2">
-                                                                    <img :src="showUploadedImage(log.log_new_value)" alt="New Image" class="w-20 h-16 rounded-md" />
-                                                                </td>
-                                                                <td class="border px-2 py-2">
-                                                                    <img :src="showUploadedImage(log.log_old_value)" alt="Old Image" class="w-20 h-16 rounded-md" />
-                                                                </td>
-                                                            </template>
-                                                            <template v-else>
-                                                                <td class="border px-2 py-2" v-html="log.log_new_value"></td>
-                                                                <td class="border px-2 py-2" v-html="log.log_old_value"></td>
-                                                            </template>
-                                                        </template>
-                                                        <template v-else>
-                                                            <td class="border px-2 py-2" colspan="3" v-html="log.log_action"></td>
-                                                        </template>
-                                                    </tr>
-                                                </tbody>
-                                            </table>
-                                        </div>
-                                    </div>
-                                    <!-- Line Break -->
-                                    <hr class="my-4" />
-                                </div>
+
+
+
+                                                                <!-- <template v-if="log.log_action == 'Update'">
+                                                                    <td class="border px-2 py-2">Updated field: {{ log.log_mod_field }}</td>
+                                                                    <template v-if="isSpecialModule(log.log_module)">
+                                                                        <td class="border px-2 py-2">
+                                                                            <img :src="showUploadedImage(log.log_new_value)" alt="New Image" class="w-20 h-16 rounded-md" />
+                                                                        </td>
+                                                                        <td class="border px-2 py-2">
+                                                                            <img :src="showUploadedImage(log.log_old_value)" alt="Old Image" class="w-20 h-16 rounded-md" />
+                                                                        </td>
+                                                                    </template>
+                                                                    <template v-else>
+                                                                        <td class="border px-2 py-2" v-html="log.log_new_value"></td>
+                                                                        <td class="border px-2 py-2" v-html="log.log_old_value"></td>
+                                                                    </template>
+                                                                </template>
+                                                                <template v-else>
+                                                                    <td class="border px-2 py-2" colspan="3" v-html="log.log_action"></td>
+                                                                </template> -->
+                                                            <!-- </tr> -->
+                                                <!-- </div> -->
+                                            <!-- </div> -->
+                                            <!-- Line Break -->
+                                            <hr class="my-4" />
+                                        </tr>
+                                    </tbody>
+                                </table>
                             </div>
                         </div>
                     </div>

@@ -95446,39 +95446,24 @@ var _hoisted_14 = {
   "class": "font-semibold text-sm"
 };
 var _hoisted_15 = {
-  "class": "revision-lbl text-md mt-2"
+  "class": "w-full"
 };
 var _hoisted_16 = {
-  "class": "flex items-center space-x-4"
+  "class": "mb-2 mt-1 mx-4 overflow-auto scrlbr-size rounded-lg"
 };
 var _hoisted_17 = {
-  "class": "flex flex-col items-center"
-};
-var _hoisted_18 = ["src"];
-var _hoisted_19 = {
-  "class": "text-xs font-semibold"
-};
-var _hoisted_20 = {
-  "class": "w-full ml-4"
-};
-var _hoisted_21 = {
   "class": "text-xs border px-2 py-2"
 };
-var _hoisted_22 = {
-  "class": "border px-2 py-2"
+var _hoisted_18 = {
+  "class": "text-xs border px-2 py-2"
 };
-var _hoisted_23 = {
-  "class": "border px-2 py-2"
+var _hoisted_19 = {
+  "class": "text-xs border px-2 py-2"
 };
-var _hoisted_24 = ["src"];
-var _hoisted_25 = {
-  "class": "border px-2 py-2"
+var _hoisted_20 = {
+  "class": "text-xs border px-2 py-2"
 };
-var _hoisted_26 = ["src"];
-var _hoisted_27 = ["innerHTML"];
-var _hoisted_28 = ["innerHTML"];
-var _hoisted_29 = ["innerHTML"];
-var _hoisted_30 = {
+var _hoisted_21 = {
   key: 0,
   "class": "loading-screen"
 };
@@ -95513,9 +95498,9 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         style: {
           "color": "#000"
         }
-      })])])])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" form "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_6, [_cache[11] || (_cache[11] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+      })])])])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" form "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_6, [_cache[10] || (_cache[10] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
         "class": "border-b border-gray-400"
-      }, null, -1 /* HOISTED */)), _cache[12] || (_cache[12] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
+      }, null, -1 /* HOISTED */)), _cache[11] || (_cache[11] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
         "class": "note-lbl mt-3"
       }, " The revision history is listed as individual items, starting with the most recent. ", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Display revisions grouped by log_module and log_usr_id "), ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($data.isspRevisions, function (dateGroups, revNo) {
         return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", {
@@ -95547,72 +95532,26 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
             "class": "flex-grow border-t border-gray-300 mr-2"
           }, null, -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Date "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("h5", _hoisted_14, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.formatDate(date)), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Right Line "), _cache[7] || (_cache[7] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
             "class": "flex-grow border-t border-gray-300 ml-2"
-          }, null, -1 /* HOISTED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Iterate through log modules under each date "), ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)(logModules, function (dateGroup, logModule) {
-            return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", {
-              key: logModule,
-              "class": "mb-2 mt-1 mx-4 overflow-auto scrlbr-size rounded-lg"
-            }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Module Name "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("h3", _hoisted_15, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(logModule), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Iterate through users under each module "), ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)(dateGroup, function (userGroup, userId) {
-              return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", {
-                key: userId,
-                "class": "flex ml-2 mb-2 mt-2"
-              }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" User Profile "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_16, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_17, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("img", {
-                src: $options.showImage(userGroup.usr_photo),
-                alt: "User Image",
-                "class": "w-10 h-10 rounded-full"
-              }, null, 8 /* PROPS */, _hoisted_18), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_19, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(userGroup.usr_fname), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" User Logs "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", null, [_cache[9] || (_cache[9] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("ul", {
-                "class": "list-disc pl-4 ml-2"
-              }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
-                "class": "text-sm"
-              }, "Added/Updated details on the following data as shown below:")])], -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("table", _hoisted_20, [_cache[8] || (_cache[8] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("thead", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tr", {
-                "class": "bg-gray-200 text-sm"
-              }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("th", {
-                "class": "border px-2 py-2"
-              }, "Time"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("th", {
-                "class": "border px-2 py-2"
-              }, "Activity"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("th", {
-                "class": "border px-2 py-2"
-              }, "New Value"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("th", {
-                "class": "border px-2 py-2"
-              }, "Old Value")])], -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tbody", null, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)(userGroup.logs, function (log, index) {
-                return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("tr", {
-                  key: index,
-                  "class": "text-sm"
-                }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_21, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.formatTime(log.log_date)), 1 /* TEXT */), log.log_action == 'Update' ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
-                  key: 0
-                }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_22, "Updated field: " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(log.log_mod_field), 1 /* TEXT */), $options.isSpecialModule(log.log_module) ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
-                  key: 0
-                }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_23, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("img", {
-                  src: $options.showUploadedImage(log.log_new_value),
-                  alt: "New Image",
-                  "class": "w-20 h-16 rounded-md"
-                }, null, 8 /* PROPS */, _hoisted_24)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_25, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("img", {
-                  src: $options.showUploadedImage(log.log_old_value),
-                  alt: "Old Image",
-                  "class": "w-20 h-16 rounded-md"
-                }, null, 8 /* PROPS */, _hoisted_26)])], 64 /* STABLE_FRAGMENT */)) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
-                  key: 1
-                }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-                  "class": "border px-2 py-2",
-                  innerHTML: log.log_new_value
-                }, null, 8 /* PROPS */, _hoisted_27), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-                  "class": "border px-2 py-2",
-                  innerHTML: log.log_old_value
-                }, null, 8 /* PROPS */, _hoisted_28)], 64 /* STABLE_FRAGMENT */))], 64 /* STABLE_FRAGMENT */)) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("td", {
-                  key: 1,
-                  "class": "border px-2 py-2",
-                  colspan: "3",
-                  innerHTML: log.log_action
-                }, null, 8 /* PROPS */, _hoisted_29))]);
-              }), 128 /* KEYED_FRAGMENT */))])])])]);
-            }), 128 /* KEYED_FRAGMENT */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Line Break "), _cache[10] || (_cache[10] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("hr", {
+          }, null, -1 /* HOISTED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("table", _hoisted_15, [_cache[9] || (_cache[9] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("thead", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tr", {
+            "class": "bg-gray-200 text-sm"
+          }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("th", {
+            "class": "border px-2 py-2"
+          }, "Time"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("th", {
+            "class": "border px-2 py-2"
+          }, "User"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("th", {
+            "class": "border px-2 py-2"
+          }, "Section"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("th", {
+            "class": "border px-2 py-2"
+          }, "Action"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <th class=\"border px-2 py-2\">Activity</th> "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <th class=\"border px-2 py-2\">New Value</th>\n                                            <th class=\"border px-2 py-2\">Old Value</th> ")])], -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tbody", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Iterate through log modules under each date "), ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)(logModules, function (dateGroup, logModule) {
+            return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("tr", _hoisted_16, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <div v-for=\"(dateGroup, logModule) in logModules\" :key=\"logModule\" class=\"mb-2 mt-1 mx-4 overflow-auto scrlbr-size rounded-lg\"> "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Module Name "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <h3 class=\"revision-lbl text-md mt-2\">{{ logModule }}</h3> "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Iterate through users under each module "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <div v-for=\"(userGroup, userId) in dateGroup\" :key=\"userId\" class=\"flex ml-2 mb-2 mt-2\"> "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" User Profile "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <div class=\"flex items-center space-x-4\">\n                                                    <div class=\"flex flex-col items-center\">\n                                                        <img :src=\"showImage(userGroup.usr_photo)\" alt=\"User Image\" class=\"w-10 h-10 rounded-full\" />\n                                                        <span class=\"text-xs font-semibold\">{{ userGroup.usr_fname }}</span>\n                                                    </div>\n                                                </div> "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" User Logs "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <div> "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <ul class=\"list-disc pl-4 ml-2\">\n                                                        <li>\n                                                            <span class=\"text-sm\">Added/Updated details on the following data as shown below:</span>\n                                                        </li>\n                                                    </ul> "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <tr v-for=\"(log, index) in dateGroup\" :key=\"index\" class=\"text-sm\"> "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_17, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.formatTime(dateGroup.log_date)), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_18, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(dateGroup.usr_fname), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_19, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(dateGroup.log_module), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_20, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(dateGroup.log_action), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <template v-if=\"log.log_action == 'Update'\">\n                                                                    <td class=\"border px-2 py-2\">Updated field: {{ log.log_mod_field }}</td>\n                                                                    <template v-if=\"isSpecialModule(log.log_module)\">\n                                                                        <td class=\"border px-2 py-2\">\n                                                                            <img :src=\"showUploadedImage(log.log_new_value)\" alt=\"New Image\" class=\"w-20 h-16 rounded-md\" />\n                                                                        </td>\n                                                                        <td class=\"border px-2 py-2\">\n                                                                            <img :src=\"showUploadedImage(log.log_old_value)\" alt=\"Old Image\" class=\"w-20 h-16 rounded-md\" />\n                                                                        </td>\n                                                                    </template>\n                                                                    <template v-else>\n                                                                        <td class=\"border px-2 py-2\" v-html=\"log.log_new_value\"></td>\n                                                                        <td class=\"border px-2 py-2\" v-html=\"log.log_old_value\"></td>\n                                                                    </template>\n                                                                </template>\n                                                                <template v-else>\n                                                                    <td class=\"border px-2 py-2\" colspan=\"3\" v-html=\"log.log_action\"></td>\n                                                                </template> "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" </tr> "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" </div> "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" </div> "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Line Break "), _cache[8] || (_cache[8] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("hr", {
               "class": "my-4"
             }, null, -1 /* HOISTED */))]);
-          }), 128 /* KEYED_FRAGMENT */))]);
+          }), 256 /* UNKEYED_FRAGMENT */))])])]);
         }), 128 /* KEYED_FRAGMENT */))], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, !$data.collapsed[revNo]]])])]);
       }), 128 /* KEYED_FRAGMENT */))])])];
     }),
     _: 1 /* STABLE */
-  }, 8 /* PROPS */, ["show"]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" loading screen "), $data.isLoading == true ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_30, _cache[13] || (_cache[13] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }, 8 /* PROPS */, ["show"]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" loading screen "), $data.isLoading == true ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_21, _cache[12] || (_cache[12] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "loadingio-spinner-ellipsis-2by998twmg8"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "ldio-yzaezf3dcmj"
