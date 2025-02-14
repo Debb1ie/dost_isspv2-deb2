@@ -1244,10 +1244,40 @@ class ResourceRequirementsController extends Controller
     //Delete resource requirement
     public function deletePosition(int $id, $type, UserLogsController $log){
         try {
-            $position = ICTOrgStructureDiagram::where('org_id', $id);
-            $position->delete();
+            $position = ICTOrgStructureDiagram::where('org_id', $id)->first();
+            $sspID = $position->org_ssp_id;
+            $chartType = ($position->org_chart_type == 'existing') ? 'Existing' : 'Proposed';
+
+            // Strategic Plan / ICT Organizational Stucture / Existing ICT Organizational Structure
+
+            $module = 'Strategic Plan / ' . $chartType . ' ICT Organizational Structure';
             
-            $log->save_logs('Deleted ' . $type . ' entry.');
+            // get ssp revision
+            $existingISSPRecord = HumanResourceModel::find($sspID);
+            $sspRevision = $existingISSPRecord->ssp_revision;
+            if(strpos($existingISSPRecord->ssp_revision, '-curr')){
+                $old_ssp_revision = substr($sspRevision, 0, -5); 
+                $sspRevision = $old_ssp_revision;
+            }else{
+                $old_ssp_revision = substr($sspRevision, 0, -5); 
+                $sspRevision =  $old_ssp_revision;
+            }
+
+            // save log
+            AuditTrailLogsModel::create(
+                [
+                    'log_usr_id' => auth()->user()->usr_id,
+                    'log_ssp_id' => $sspID,
+                    'log_action' => 'Deleted ' . $type,
+                    'log_module' => $module,
+                    'log_ssp_revision' => $sspRevision ?? '',
+                ]
+            );
+
+            $position->delete();
+
+            // $log->save_logs('Deleted ' . $type . ' entry.');
+            
             return response()->json(['success' => true, 'message' => $type. ' deleted successfully.']);
         } catch (\Exception $e) {
             return response()->json(['success' => false, 'message' => 'Item deletion failed.'], 500);

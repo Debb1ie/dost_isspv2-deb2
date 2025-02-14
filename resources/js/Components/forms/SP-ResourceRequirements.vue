@@ -1368,11 +1368,11 @@ export default {
                 this.errors[id] = ['This field is required.'];
             }
         },
-        handleSelectChangePosDesc: function (value, module, field, err, id) {
+        handleSelectChangePosDesc: function (value, module, field, err, id, index) {
             if (value !== null && value !== 'null' && value !== '') {
                 this.errors_pos[err] = [''];
                 this[err] = value;
-                this.checkAndSaveDraft(module, field, err, id);
+                this.checkAndSaveDraft(module, field, err, id, index);
                 //console.log(this[err]);
             }else{
                 this.errors_pos[err] = ['This field is required.'];
@@ -1500,7 +1500,7 @@ export default {
             }
         },
         async saveAsDraft(module, field, updatedValue, id, fieldIndex) {
-            console.log("🚀 ~ saveAsDraft ~ module, field, updatedValue, id, fieldIndex:", module, field, updatedValue, id, fieldIndex)
+            // console.log("🚀 ~ saveAsDraft ~ module, field, updatedValue, id, fieldIndex:", module, field, updatedValue, id, fieldIndex)
             let agencyID = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
             let rowID = (id > 0) ? id : 0; // for updating permanent/contractual salary grade and no of personnel
             const startYear = (this.startYear > 0) ? this.startYear : (this.startCY > 0) ? this.startCY  : new Date().getFullYear();
@@ -1549,10 +1549,7 @@ export default {
                 updatedValue = updatedValue === undefined || updatedValue === null || updatedValue === '' ? '' : updatedValue;
                 formData.append(field, updatedValue);       
             }
-
-            console.log('try save');
             try {
-                console.log('saving....');
                 // Make the API request to save the draft
                 const response = await axios.post('/save-as-draft-res-req', formData, {
                     headers: {
@@ -1560,7 +1557,7 @@ export default {
                     }
                 });
 
-                console.log("🚀 ~ saveAsDraft ~ response.data:", response.data)
+                // console.log("🚀 ~ saveAsDraft ~ response.data:", response.data)
 
                 // Handle autosave success
                 this.autosave = response.data['updatedField']; // Assuming `response.data.success` indicates success
@@ -1569,22 +1566,22 @@ export default {
                 // Update the initialField with the new value only after saving
                 if (this.autosave) {
                     if(module === 'exist_prmnt') {
-                        this.initial_exist_permanent_post = this.exist_permanent_pos;
+                        this.initial_exist_permanent_pos = JSON.parse(JSON.stringify(this.exist_permanent_pos));
                         if(response.data['addedRowID']){
                             this.exist_permanent_pos[fieldIndex].prmnt_pos_id = response.data['addedRowID'];
                         }
                     }else if(module === 'exist_cos'){
-                        this.initial_exist_contractual_post = this.exist_contractual_pos;
+                        this.initial_exist_contractual_pos = JSON.parse(JSON.stringify(this.exist_contractual_pos));
                         if(response.data['addedRowID']){
                             this.exist_contractual_pos[fieldIndex].cos_pos_id = response.data['addedRowID'];
                         }
                     }else if(module === 'prop_prmnt'){
-                        this.initial_prop_permanent_post = this.prop_permanent_pos;
+                        this.initial_prop_permanent_pos = JSON.parse(JSON.stringify(this.prop_permanent_pos));
                         if(response.data['addedRowID']){
                             this.prop_permanent_pos[fieldIndex].prmnt_pos_id2 = response.data['addedRowID'];
                         }
                     }else if(module === 'prop_cos'){
-                        this.initial_prop_contractual_post = this.prop_contractual_pos;
+                        this.initial_prop_contractual_pos = JSON.parse(JSON.stringify(this.prop_contractual_pos));
                         if(response.data['addedRowID']){
                             this.prop_contractual_pos[fieldIndex].cos_pos_id2 = response.data['addedRowID'];
                         }
@@ -2357,28 +2354,26 @@ export default {
         },
         // Now, this function can be used in both 'exist_prmnt' and 'exist_cos' cases:
         checkAndSaveDraft(module, field, err, id, index) {
-        console.log("🚀 ~ checkAndSaveDraft ~ module, field, err, id, index:", module, field, err, id, index)
-
-            const isChanged = this.checkAndSaveChanges(module, field, err);
-            console.log("🚀 ~ checkAndSaveDraft ~ isChanged:", isChanged)
+        // console.log("🚀 ~ checkAndSaveDraft ~ module, field, err, id, index:", module, field, err, id, index)
+        // console.log(id > 0 ? id : 'no id');
+           
+        const isChanged = this.checkAndSaveChanges(module, field, err, id);
             if(isChanged) {
-            console.log('saving...');
                 this.saveAsDraft(module, field, '', id, index); // Save the changes if there's any change
             }
+        
         },
         // Refactor the logic into a reusable function
-        checkAndSaveChanges(module, field, err) {
-            console.log("🚀 ~ checkAndSaveChanges ~ module, field, err:", module, field, err)
+        checkAndSaveChanges(module, field, err, id) {
+            // console.log("🚀 ~ checkAndSaveChanges ~ module, field, err, id:", module, field, err, id)
             let arrayPosition = [];
             let initialArray = [];
             let positionPrefix = '';
             let positionSuffix = '';
-
             // Define module specific data and prefixes
             if (module === 'exist_prmnt') {
                 arrayPosition = this.exist_permanent_pos;
                 initialArray = this.initial_exist_permanent_pos;
-                console.log("🚀 ~ checkAndSaveChanges ~ initialArray:", initialArray)
                 positionPrefix = 'prmnt_pos';
                 positionSuffix = '';
             } else if (module === 'exist_cos') {
@@ -2398,6 +2393,9 @@ export default {
                 positionSuffix = '2';
             }
 
+            // console.log("Initial Array:", JSON.stringify(initialArray));
+
+
             const isChanged = arrayPosition.some((newItem, index) => {
                 // If newItem is undefined, assume there's a change and proceed with saving
                 if (!newItem) {
@@ -2407,6 +2405,7 @@ export default {
 
                 // If initialItem is undefined, proceed as if there’s a change
                 const initialItem = initialArray[index] || {}; // Default to empty object if undefined
+                
                 // Check if any field is empty or undefined
                 if (
                     !newItem[`${positionPrefix}_desc${positionSuffix}`] || 
@@ -2449,6 +2448,8 @@ export default {
 
                 return false; // No changes detected
             });
+            
+            // console.log("Current Array:", JSON.stringify(arrayPosition));
 
             return isChanged; // If any item was updated, return true (indicating changes)
         },

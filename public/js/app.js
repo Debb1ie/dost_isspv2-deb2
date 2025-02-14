@@ -88175,11 +88175,11 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         this.errors[id] = ['This field is required.'];
       }
     },
-    handleSelectChangePosDesc: function handleSelectChangePosDesc(value, module, field, err, id) {
+    handleSelectChangePosDesc: function handleSelectChangePosDesc(value, module, field, err, id, index) {
       if (value !== null && value !== 'null' && value !== '') {
         this.errors_pos[err] = [''];
         this[err] = value;
-        this.checkAndSaveDraft(module, field, err, id);
+        this.checkAndSaveDraft(module, field, err, id, index);
         //console.log(this[err]);
       } else {
         this.errors_pos[err] = ['This field is required.'];
@@ -88345,7 +88345,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   }
                 });
               };
-              console.log("🚀 ~ saveAsDraft ~ module, field, updatedValue, id, fieldIndex:", module, field, updatedValue, id, fieldIndex);
+              // console.log("🚀 ~ saveAsDraft ~ module, field, updatedValue, id, fieldIndex:", module, field, updatedValue, id, fieldIndex)
               agencyID = _this4.agencyID > 0 ? _this4.agencyID : _this4.initialAgencyID;
               rowID = id > 0 ? id : 0; // for updating permanent/contractual salary grade and no of personnel
               startYear = _this4.startYear > 0 ? _this4.startYear : _this4.startCY > 0 ? _this4.startCY : new Date().getFullYear();
@@ -88373,19 +88373,16 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                 updatedValue = updatedValue === undefined || updatedValue === null || updatedValue === '' ? '' : updatedValue;
                 formData.append(field, updatedValue);
               }
-              console.log('try save');
-              _context2.prev = 16;
-              console.log('saving....');
-              // Make the API request to save the draft
-              _context2.next = 20;
+              _context2.prev = 14;
+              _context2.next = 17;
               return axios__WEBPACK_IMPORTED_MODULE_17__["default"].post('/save-as-draft-res-req', formData, {
                 headers: {
                   "X-CSRF-TOKEN": _this4.getCSRFToken()
                 }
               });
-            case 20:
+            case 17:
               response = _context2.sent;
-              console.log("🚀 ~ saveAsDraft ~ response.data:", response.data);
+              // console.log("🚀 ~ saveAsDraft ~ response.data:", response.data)
 
               // Handle autosave success
               _this4.autosave = response.data['updatedField']; // Assuming `response.data.success` indicates success
@@ -88394,22 +88391,22 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               // Update the initialField with the new value only after saving
               if (_this4.autosave) {
                 if (module === 'exist_prmnt') {
-                  _this4.initial_exist_permanent_post = _this4.exist_permanent_pos;
+                  _this4.initial_exist_permanent_pos = JSON.parse(JSON.stringify(_this4.exist_permanent_pos));
                   if (response.data['addedRowID']) {
                     _this4.exist_permanent_pos[fieldIndex].prmnt_pos_id = response.data['addedRowID'];
                   }
                 } else if (module === 'exist_cos') {
-                  _this4.initial_exist_contractual_post = _this4.exist_contractual_pos;
+                  _this4.initial_exist_contractual_pos = JSON.parse(JSON.stringify(_this4.exist_contractual_pos));
                   if (response.data['addedRowID']) {
                     _this4.exist_contractual_pos[fieldIndex].cos_pos_id = response.data['addedRowID'];
                   }
                 } else if (module === 'prop_prmnt') {
-                  _this4.initial_prop_permanent_post = _this4.prop_permanent_pos;
+                  _this4.initial_prop_permanent_pos = JSON.parse(JSON.stringify(_this4.prop_permanent_pos));
                   if (response.data['addedRowID']) {
                     _this4.prop_permanent_pos[fieldIndex].prmnt_pos_id2 = response.data['addedRowID'];
                   }
                 } else if (module === 'prop_cos') {
-                  _this4.initial_prop_contractual_post = _this4.prop_contractual_pos;
+                  _this4.initial_prop_contractual_pos = JSON.parse(JSON.stringify(_this4.prop_contractual_pos));
                   if (response.data['addedRowID']) {
                     _this4.prop_contractual_pos[fieldIndex].cos_pos_id2 = response.data['addedRowID'];
                   }
@@ -88422,17 +88419,17 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               setTimeout(function () {
                 _this4.autosave = false;
               }, 8000);
-              _context2.next = 31;
+              _context2.next = 27;
               break;
-            case 28:
-              _context2.prev = 28;
-              _context2.t0 = _context2["catch"](16);
+            case 24:
+              _context2.prev = 24;
+              _context2.t0 = _context2["catch"](14);
               console.error('Error saving draft:', _context2.t0);
-            case 31:
+            case 27:
             case "end":
               return _context2.stop();
           }
-        }, _callee2, null, [[16, 28]]);
+        }, _callee2, null, [[14, 24]]);
       }))();
     },
     addRowPermanent: function addRowPermanent(index, type) {
@@ -89349,28 +89346,26 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     },
     // Now, this function can be used in both 'exist_prmnt' and 'exist_cos' cases:
     checkAndSaveDraft: function checkAndSaveDraft(module, field, err, id, index) {
-      console.log("🚀 ~ checkAndSaveDraft ~ module, field, err, id, index:", module, field, err, id, index);
-      var isChanged = this.checkAndSaveChanges(module, field, err);
-      console.log("🚀 ~ checkAndSaveDraft ~ isChanged:", isChanged);
+      // console.log("🚀 ~ checkAndSaveDraft ~ module, field, err, id, index:", module, field, err, id, index)
+      // console.log(id > 0 ? id : 'no id');
+
+      var isChanged = this.checkAndSaveChanges(module, field, err, id);
       if (isChanged) {
-        console.log('saving...');
         this.saveAsDraft(module, field, '', id, index); // Save the changes if there's any change
       }
     },
     // Refactor the logic into a reusable function
-    checkAndSaveChanges: function checkAndSaveChanges(module, field, err) {
+    checkAndSaveChanges: function checkAndSaveChanges(module, field, err, id) {
       var _this17 = this;
-      console.log("🚀 ~ checkAndSaveChanges ~ module, field, err:", module, field, err);
+      // console.log("🚀 ~ checkAndSaveChanges ~ module, field, err, id:", module, field, err, id)
       var arrayPosition = [];
       var initialArray = [];
       var positionPrefix = '';
       var positionSuffix = '';
-
       // Define module specific data and prefixes
       if (module === 'exist_prmnt') {
         arrayPosition = this.exist_permanent_pos;
         initialArray = this.initial_exist_permanent_pos;
-        console.log("🚀 ~ checkAndSaveChanges ~ initialArray:", initialArray);
         positionPrefix = 'prmnt_pos';
         positionSuffix = '';
       } else if (module === 'exist_cos') {
@@ -89389,6 +89384,9 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         positionPrefix = 'cos_pos';
         positionSuffix = '2';
       }
+
+      // console.log("Initial Array:", JSON.stringify(initialArray));
+
       var isChanged = arrayPosition.some(function (newItem, index) {
         // If newItem is undefined, assume there's a change and proceed with saving
         if (!newItem) {
@@ -89398,6 +89396,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
 
         // If initialItem is undefined, proceed as if there’s a change
         var initialItem = initialArray[index] || {}; // Default to empty object if undefined
+
         // Check if any field is empty or undefined
         if (!newItem["".concat(positionPrefix, "_desc").concat(positionSuffix)] || !newItem["".concat(positionPrefix, "_sg").concat(positionSuffix)] || !newItem["".concat(positionPrefix, "_personnel").concat(positionSuffix)] || newItem["".concat(positionPrefix, "_desc").concat(positionSuffix)] === "" || newItem["".concat(positionPrefix, "_sg").concat(positionSuffix)] === "" || newItem["".concat(positionPrefix, "_personnel").concat(positionSuffix)] === "") {
           console.log('Cannot save as draft: Some fields are empty or undefined.');
@@ -89426,6 +89425,9 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         }
         return false; // No changes detected
       });
+
+      // console.log("Current Array:", JSON.stringify(arrayPosition));
+
       return isChanged; // If any item was updated, return true (indicating changes)
     },
     editResReq: function editResReq(id) {
