@@ -160,7 +160,7 @@
                     <table class="table-plain part2">
                         <tr>
                             <th colspan="2" style="height: 40px">NAME OF INFORMATION SYSTEM/ SUB-SYSTEM</th>
-                            <td> {{ $item->sys_name }} </td>
+                            <td><b>{{ $item->sys_name }}</b></td>
                         </tr>
                         <tr>
                             <th colspan="2" style="height: 95px">DESCRIPTION</th>
