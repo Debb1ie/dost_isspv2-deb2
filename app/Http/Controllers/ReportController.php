@@ -1010,27 +1010,28 @@ class ReportController extends Controller
     public function pdfPart2C($agency_id, $cyStart, $cyEnd, $user_level)
     {
         $system = DB::table('tblinfo_systems')
-            ->whereNot('sys_yr_start', '>', $cyEnd)
-            ->whereNot('sys_yr_end', '<', $cyStart)
-            ->orderBy('sys_rank', 'asc');
+        ->where('sys_yr_start', '<=', $cyEnd)
+            ->where('sys_yr_end', '>=', $cyStart)
+            ->orderBy('sys_rank', 'asc')
+            ->get();  // Ensure we get the results
+
         $database = DB::table('tblinfo_system_databases AS db')
-            ->join('tbldost_agencies AS agn', 'db.db_agn_id', '=', 'agn.agn_id')
-            ->whereNot('db_yr_start', '<', $cyStart)
-            ->whereNot('db_yr_end', '>', $cyEnd)
+        ->join('tbldost_agencies AS agn', 'db.db_agn_id', '=', 'agn.agn_id')
+        ->where('db_yr_start', '<=', $cyEnd)
+            ->where('db_yr_end', '>=', $cyStart)
             ->select('db.*');
+
         if ($user_level == 1) {
-            $system = $system->get();
-            $database = $database
-                ->orderBy('agn.agn_group', 'asc')
-                ->get();
+            $database = $database->orderBy('agn.agn_group', 'asc')->get();
         } else {
-            $system = $system->where('sys_agn_id', '=', $agency_id)->get();
             $database = $database->where('db_agn_id', '=', $agency_id)->get();
         }
+
         $part2c = [];
         foreach ($database as $item) {
             $is = $system->where('sys_dbid', '=', $item->db_id)->pluck('sys_name')->toArray();
             array_unshift($is, $item->db_infosys);
+
             $part2c[] = [
                 'agency_id' => $item->db_agn_id,
                 'name' => $item->db_name,
@@ -1043,8 +1044,10 @@ class ReportController extends Controller
                 'owner' => $item->db_owner
             ];
         }
-        return $part2c ? $part2c->toArray() : [];
+
+        return count($part2c) > 0 ? $part2c : [];
     }
+
     //generate PDF Part II. D. Network Layout
     public function pdfPart2D($agency_id, $cyStart, $cyEnd)
     {
