@@ -30,7 +30,7 @@
         </div>
         {{-- Content --}}
         <div class="message-body">
-            <ol class="B">
+            <ol class="B" style="margin-left: 50px">
                 <li>
                     <b>DETAILED DESCRIPTION OF PROPOSED INFORMATION SYSTEMS</b>
                 </li>
@@ -70,7 +70,7 @@
             </div>
             {{-- Content --}}
             <div class="message-body">
-                <ol class="B">
+                <ol class="B" style="margin-left: 50px">
                     <li>
                         <b>DETAILED DESCRIPTION OF PROPOSED INFORMATION SYSTEMS</b>
                     </li>
