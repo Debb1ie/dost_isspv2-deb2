@@ -619,6 +619,7 @@ class DashboardController extends Controller
                     'status.sts_agn_id',
                     'status.sts_ssp_id',
                     'status.sts_remarks',
+                    'isp.ssp_revision',
                     DB::raw("DATE_FORMAT(latest_status.latest_sts_time, '%M %d, %Y') AS formatted_date"),
                     DB::raw("CASE
                         WHEN status.sts_stage = 1 THEN 'In Preparation'
@@ -679,8 +680,9 @@ class DashboardController extends Controller
         return response()->json($result);
     }
 
-    public function getStatus($start, $end, $agnId) 
+    public function getStatus($start, $end, $agnId = null) 
     {
+        
         //Get status details and notifications
         $get_rec = HumanResourceModel::where('ssp_agn_id', $agnId)->whereBetween('ssp_date', [$start . '-01-01', $end . '-12-31'])
                     ->orderBy('ssp_date', 'DESC')->first();
@@ -693,6 +695,7 @@ class DashboardController extends Controller
                 ->whereNotNull('sts_remarks')
                 ->where('sts_remarks', '!=', '')
                 ->orderBy('sts_time', 'desc')
+                ->limit(1)
                 ->get();
         }else{
             $get_status = [];
@@ -700,6 +703,7 @@ class DashboardController extends Controller
         }
 
         return response()->json(['get_status' => $get_status, 'result' => $result]);
+        
     }
 
     public function fetchDrilldownData($category, $start, $end, $agencyID)

@@ -72,6 +72,7 @@ class IctProjectController extends Controller
         // Access request data
         $data = $request->all();
         $deliverable = isset($data['ict_deliverables']) && !preg_match('/^\s*•\s*$/', $data['ict_deliverables']) ? $data['ict_deliverables'] : '';
+        // $agencyID = auth()->user()->usr_agn_id;
         $agencyID =  $data['agencyID'] > 0 ? $data['agencyID'] : auth()->user()->usr_agn_id;
         if (auth()->user()->usr_id) {
             //Check if affiliated agency of the user is existing or not
@@ -112,22 +113,25 @@ class IctProjectController extends Controller
                         $existingRecord = ICTProjectsModel::find($data['ict_proj_id']);
                         // Array to hold altered data
                         $alteredData = [];
-                        // Compare existing values with new values
-                        foreach ($newValues as $column => $newValue) {
-                            $newValueInt = is_numeric($newValue) ? intval($newValue) : $newValue;
-                            $oldValue = is_numeric($existingRecord->$column) ? intval($existingRecord->$column) : $existingRecord->$column;
-                            if ($existingRecord->$column != null && $oldValue !== $newValueInt) {
-                                // Store the previous
-                                $alteredData[] = [
-                                    'ssp_id' => $checkIfExist->ssp_id,
-                                    'action' => 'Update',
-                                    'module' => $proj_category . ' ICT Project',
-                                    'mod_field' => $column,
-                                    'mod_id' => $data['ict_proj_id'],
-                                    'old_value' => $oldValue,
-                                    'new_value' => $newValueInt,
-                                    'log_ssp_revision' => $old_ssp_revision
-                                ];  
+
+                        if($existingRecord){
+                            // Compare existing values with new values
+                            foreach ($newValues as $column => $newValue) {
+                                $newValueInt = is_numeric($newValue) ? intval($newValue) : $newValue;
+                                $oldValue = is_numeric($existingRecord->$column) ? intval($existingRecord->$column) : $existingRecord->$column;
+                                if ($existingRecord->$column != null && $oldValue !== $newValueInt) {
+                                    // Store the previous
+                                    $alteredData[] = [
+                                        'ssp_id' => $checkIfExist->ssp_id,
+                                        'action' => 'Update',
+                                        'module' => $proj_category . ' ICT Project',
+                                        'mod_field' => $column,
+                                        'mod_id' => $data['ict_proj_id'],
+                                        'old_value' => $oldValue,
+                                        'new_value' => $newValueInt,
+                                        'log_ssp_revision' => $old_ssp_revision
+                                    ];  
+                                }
                             }
                         }
 
@@ -368,21 +372,24 @@ class IctProjectController extends Controller
                     // Array to hold altered data
                     $existingRecord = ICTEquipmentServices::where('ict_id',$request->rr_id)->first();
                     $previousRecord = $existingRecord ? $existingRecord->toArray() : [];
-                    foreach ($newValues as $column => $newValue) {
-                        $newValueInt = is_numeric($newValue) ? intval($newValue) : $newValue;
-                        $oldValue = is_numeric($previousRecord[$column]) ? intval($previousRecord[$column]) : $previousRecord[$column];
-                        if (isset($previousRecord[$column]) && $previousRecord[$column] != null && $oldValue !== $newValueInt) {
-                            // Store the previous
-                            $alteredData[] = [
-                                'ssp_id' => $checkIfExist->ssp_id,
-                                'action' => 'Update',
-                                'module' => $proj_category . ' Resources',
-                                'mod_field' => $column,
-                                'mod_id' => $request->rr_id,
-                                'old_value' => $oldValue,
-                                'new_value' => $newValueInt,
-                                'ssp_revision' => $old_ssp_revision
-                            ]; 
+
+                    if($previousRecord){
+                        foreach ($newValues as $column => $newValue) {
+                            $newValueInt = is_numeric($newValue) ? intval($newValue) : $newValue;
+                            $oldValue = is_numeric($previousRecord[$column]) ? intval($previousRecord[$column]) : $previousRecord[$column];
+                            if (isset($previousRecord[$column]) && $previousRecord[$column] != null && $oldValue !== $newValueInt) {
+                                // Store the previous
+                                $alteredData[] = [
+                                    'ssp_id' => $checkIfExist->ssp_id,
+                                    'action' => 'Update',
+                                    'module' => $proj_category . ' Resources',
+                                    'mod_field' => $column,
+                                    'mod_id' => $request->rr_id,
+                                    'old_value' => $oldValue,
+                                    'new_value' => $newValueInt,
+                                    'ssp_revision' => $old_ssp_revision
+                                ]; 
+                            }
                         }
                     }
                     //Loop through the existing records
@@ -426,7 +433,8 @@ class IctProjectController extends Controller
                                 // If no matching old record for this year and res_id, it's a new entry
                                 $alteredData[] = [
                                     'ssp_id' => $checkIfExist->ssp_id, 
-                                    'action' => 'Added New ICT item under Project:<b>' . $proj_name . '</b> for year: <b>'. $year . '</b> with quantity: <b>'. $newQty .'</b> and cost: <b>₱'. number_format($cost, 2, '.', ',').'</b>',
+                                    // 'action' => 'Added New ICT item under Project:<b>' . $proj_name . '</b> for year: <b>'. $year . '</b> with quantity: <b>'. $newQty .'</b> and cost: <b>₱'. number_format($cost, 2, '.', ',').'</b>',
+                                    'action' => 'Added New ICT item under Project:<b>' . $proj_name . '</b> for year: <b>'. $year . '</b> with quantity: <b>'. $newQty .'</b> and cost: <b>₱'. $cost.'</b>',
                                     'module' => $proj_category . ' Resources',
                                     'mod_field' => 'dst_qty',
                                     'mod_id' => $request->rr_id,
@@ -449,8 +457,8 @@ class IctProjectController extends Controller
                                     'log_module' => $change['module'],
                                     'log_mod_field' => $change['mod_field'],
                                     'log_mod_id' => $change['mod_id'],
-                                    'log_new_value' => $change['new_value'],
-                                    'log_old_value' => $change['old_value'],
+                                    'log_new_value' => $change['new_value'] ?? '',
+                                    'log_old_value' => $change['old_value'] ?? '',
                                     'log_ssp_revision' => $change['ssp_revision'],
                                 ]
                             );
@@ -909,24 +917,27 @@ class IctProjectController extends Controller
                 // Array to hold altered data
                 $existingRecord = PMFModel::where('msm_id',$request->pmf_id)->first();
                 $previousRecord = $existingRecord ? $existingRecord->toArray() : [];
-                //Compare existing values with new values
-                foreach ($newValues as $column => $newValue) {
-                    $newValueInt = is_numeric($newValue) ? intval($newValue) : $newValue;
-                    $oldValue = isset($previousRecord[$column]) && is_numeric($previousRecord[$column]) 
-                            ? intval($previousRecord[$column]) 
-                            : (isset($previousRecord[$column]) ? $previousRecord[$column] : null);
-                    if ($previousRecord[$column] != null && $oldValue !== $newValueInt) {
-                        // Store the previous
-                        $alteredData[] = [
-                            'ssp_id' => $checkIfExist->ssp_id,
-                            'action' => 'Update',
-                            'module' => $proj_category . ' PMF',
-                            'mod_field' => $column,
-                            'mod_id' => $request->pmf_id,
-                            'old_value' => $oldValue,
-                            'new_value' => $newValueInt,
-                            'ssp_revision' => $old_ssp_revision
-                        ];  
+                
+                if($previousRecord){
+                    //Compare existing values with new values
+                    foreach ($newValues as $column => $newValue) {
+                        $newValueInt = is_numeric($newValue) ? intval($newValue) : $newValue;
+                        $oldValue = isset($previousRecord[$column]) && is_numeric($previousRecord[$column]) 
+                                ? intval($previousRecord[$column]) 
+                                : (isset($previousRecord[$column]) ? $previousRecord[$column] : null);
+                        if ($previousRecord[$column] != null && $oldValue !== $newValueInt) {
+                            // Store the previous
+                            $alteredData[] = [
+                                'ssp_id' => $checkIfExist->ssp_id,
+                                'action' => 'Update',
+                                'module' => $proj_category . ' PMF',
+                                'mod_field' => $column,
+                                'mod_id' => $request->pmf_id,
+                                'old_value' => $oldValue,
+                                'new_value' => $newValueInt,
+                                'ssp_revision' => $old_ssp_revision
+                            ];  
+                        }
                     }
                 }
                 //Save new values of Resource requirements
@@ -1011,8 +1022,8 @@ class IctProjectController extends Controller
                                 'log_module' => $change['module'],
                                 'log_mod_field' => $change['mod_field'],
                                 'log_mod_id' => $change['mod_id'],
-                                'log_new_value' => $change['new_value'],
-                                'log_old_value' => $change['old_value'],
+                                'log_new_value' => $change['new_value'] ?? '',
+                                'log_old_value' => $change['old_value'] ?? '',
                                 'log_ssp_revision' => $change['ssp_revision'],
                             ]
                         );

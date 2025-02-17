@@ -8,13 +8,13 @@
                     </b>
                 </label>
                 <div class="mt-6 relative inline-flex items-center justify-center">
-                    <div v-if="this.notifications.length > 0 && this.$page.props.auth.user.usr_level !== 1" 
+                    <!-- <div v-if="this.notifications.length > 0 && this.$page.props.auth.user.usr_level !== 1" 
                             class="inline-block bg-red-500 rounded-full w-6 h-6 absolute top-0 right-3 flex justify-center cursor-pointer hover:text-red-500" 
                             @click="setDropdown(!isDropDown)" 
                             :class="dropdownClassHover()"
                         >
                             <span class="text-xs" style="font-weight: bold;">{{ this.notifications.length }}</span>
-                        </div>
+                        </div> -->
                     <!-- ISSP Submission of Agency Focal Person when record is in preparation -->
                     <button v-if="this.$page.props.auth.user.usr_level == 3 && (stat_stage === 0 || stat_stage === 1 || stat_stage === 3)" type="button" class="mx-2 btn-submit square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" @click="updateRecord('2')">
                         <span>For Approval</span>
@@ -143,9 +143,11 @@
                                     {{ agency.agn_cntct_fname }} {{ agency.agn_cntct_mi }} {{ agency.agn_cntct_lname }} {{ agency.agn_cntct_sfx }}
                                     </td>
                                     <td class="pt-2 px-5 text-left align-middle text-sm">{{ agency.agn_cntct_email }}<br>{{ agency.agn_cntct_num }}</td>
-                                    <td class="pt-2 px-5 text-left align-middle">
+                                    <td class="pt-2 px-5 text-left align-middle" @click.stop>
                                     <span class="inline-block">
-                                        {{ agency.sts_stage_desc }}
+                                        {{ agency.sts_stage_desc }} 
+
+                                        <span v-if="agency.sts_stage == 5">{{ getRevision(agency.ssp_revision) }}</span>
                                     </span>
                                     <label v-if = "agency.sts_stage === '5'" class="inline-block ml-2 btm-5">
                                         <input
@@ -482,7 +484,7 @@ export default {
         this.getSelCY();
         this.loadValues();
         document.body.style.overflowY = 'hidden';
-        //console.log(this.displayedAgencies);
+        // console.log(this.displayedAgencies);
     },
     // created: function () {},
     methods: {
@@ -727,11 +729,15 @@ export default {
         fetchStatus(start, end, agency) {
             axios.get("/get-status/" + start + "/" + end + "/" + agency)
                 .then(response => {
-                    //get issp status details
-                    this.stat_remarks = response.data.get_status.sts_remarks ? response.data.get_status.sts_remarks : null;
-                    this.stat_stage = response.data.get_status.sts_stage > 0 ? response.data.get_status.sts_stage : 0;
-                    //get notifications
-                    this.notifications = response.data.result;
+                    // let data =  response.data
+                    // console.log(data);
+                    // if(data.result.length > 0){
+                        //get issp status details
+                        this.stat_remarks = response.data.get_status.sts_remarks ? response.data.get_status.sts_remarks : null;
+                        this.stat_stage = response.data.get_status.sts_stage > 0 ? response.data.get_status.sts_stage : 0;
+                        //get notifications
+                        this.notifications = response.data.result;
+                    // }
                 })
                 .catch(error => {
                     console.error('Error fetching agency profiles:', error);
@@ -745,7 +751,7 @@ export default {
                         "X-CSRF-TOKEN": this.getCSRFToken(),
                     }
                 });
-                // console.log(response);
+                console.log(response);
                 if (response.data.status === 'error') {
                     // Update errors object with validation errors
                     Swal.fire({
@@ -1068,6 +1074,13 @@ export default {
             ];
             return specialModules.includes(logModule);
         },
+        getRevision(revision) {
+            if(revision){
+                return "(Revision " + revision.split("-")[0] + ")";// Splits at "-" and takes the first part
+            }else{
+                return "(Revision 1)";// Splits at "-" and takes the first part
+            }
+        },
         async fetchRevisions(agencyID, sspID){
             this.isOpen_Revision = true;
             this.isLoading = true;
@@ -1078,7 +1091,8 @@ export default {
                 const selectedTab = 'all';
                 axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
                 const response = await axios.get('/get-revisions/' + agencyID + '/' + startYear + '/' + endYear + '/' + selectedTab + '/' + sspID);
-                //console.log(response.data);
+                console.log("🚀 ~ fetchRevisions ~ response:", response)
+           
                 //check array result
                 if (response.data && typeof response.data === 'object' && Object.keys(response.data).length > 0) {
                     this.isspRevisions = response.data;

@@ -206,22 +206,25 @@ class IsStrategyController extends Controller
                         $previousRecord = $getPropIS ? $getPropIS->toArray() : [];
                         // Array to hold altered data
                         $alteredData = [];
-                        // Compare existing values with new values
-                        foreach ($newValues as $column => $newValue) {
-                            $newValueInt = is_numeric($newValue) ? intval($newValue) : $newValue;
-                            $oldValue = is_numeric($previousRecord[$column]) ? intval($previousRecord[$column]) : $previousRecord[$column];
-                            if ($previousRecord[$column] != null && $oldValue !== $newValueInt) {
-                                // Store the previous
-                                $alteredData[] = [
-                                    'ssp_id' => $sspID,
-                                    'action' => 'Update',
-                                    'module' => 'Proposed IS',
-                                    'mod_field' => $column,
-                                    'mod_id' => $id,
-                                    'old_value' => $oldValue,
-                                    'new_value' => $newValueInt,
-                                    'ssp_revision' => $old_ssp_revision
-                                ];  
+
+                        if($previousRecord){
+                            // Compare existing values with new values
+                            foreach ($newValues as $column => $newValue) {
+                                $newValueInt = is_numeric($newValue) ? intval($newValue) : $newValue;
+                                $oldValue = is_numeric($previousRecord[$column]) ? intval($previousRecord[$column]) : $previousRecord[$column];
+                                if ($previousRecord[$column] != null && $oldValue !== $newValueInt) {
+                                    // Store the previous
+                                    $alteredData[] = [
+                                        'ssp_id' => $sspID,
+                                        'action' => 'Update',
+                                        'module' => 'Proposed IS',
+                                        'mod_field' => $column,
+                                        'mod_id' => $id,
+                                        'old_value' => $oldValue,
+                                        'new_value' => $newValueInt,
+                                        'ssp_revision' => $old_ssp_revision
+                                    ];  
+                                }
                             }
                         }
 

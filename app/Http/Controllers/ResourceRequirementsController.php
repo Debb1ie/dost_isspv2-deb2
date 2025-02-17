@@ -24,6 +24,8 @@ use App\Models\RevisionHistoryModel;
 use App\Models\ICTOrgStructureDiagram;
 
 use Carbon\Carbon;
+use PhpParser\Node\Stmt\ElseIf_;
+
 class ResourceRequirementsController extends Controller
 {
     public function index()
@@ -592,21 +594,24 @@ class ResourceRequirementsController extends Controller
                 // Fetch the existing resource record from the database
                 $existingRecord = ResourceRequirementsModel::where('res_id', $request->rr_id)->first();
                 $previousRecord = $existingRecord ? $existingRecord->toArray() : [];
-                foreach ($newValues as $column => $newValue) {
-                    $newValueInt = is_numeric($newValue) ? intval($newValue) : $newValue;
-                    $oldValue = is_numeric($previousRecord[$column]) ? intval($previousRecord[$column]) : $previousRecord[$column];
-                    if (isset($previousRecord[$column]) && $previousRecord[$column] != null && $oldValue !== $newValueInt) {
-                        // Store the previous
-                        $alteredData[] = [
-                            'ssp_id' => $sspID,
-                            'action' => 'Update',
-                            'module' => $proj_category . ' Resource Requirements',
-                            'mod_field' => $column,
-                            'mod_id' => $request->rr_id,
-                            'old_value' => $oldValue,
-                            'new_value' => $newValueInt,
-                            'log_ssp_revision' => $old_ssp_revision
-                        ]; 
+
+                if($previousRecord){
+                    foreach ($newValues as $column => $newValue) {
+                        $newValueInt = is_numeric($newValue) ? intval($newValue) : $newValue;
+                        $oldValue = is_numeric($previousRecord[$column]) ? intval($previousRecord[$column]) : $previousRecord[$column];
+                        if (isset($previousRecord[$column]) && $previousRecord[$column] != null && $oldValue !== $newValueInt) {
+                            // Store the previous
+                            $alteredData[] = [
+                                'ssp_id' => $sspID,
+                                'action' => 'Update',
+                                'module' => $proj_category . ' Resource Requirements',
+                                'mod_field' => $column,
+                                'mod_id' => $request->rr_id,
+                                'old_value' => $oldValue,
+                                'new_value' => $newValueInt,
+                                'log_ssp_revision' => $old_ssp_revision
+                            ]; 
+                        }
                     }
                 }
                 //Loop through the existing records
@@ -673,9 +678,9 @@ class ResourceRequirementsController extends Controller
                                 'log_module' => $change['module'],
                                 'log_mod_field' => $change['mod_field'],
                                 'log_mod_id' => $change['mod_id'],
-                                'log_new_value' => $change['new_value'],
-                                'log_old_value' => $change['old_value'],
-                                'log_ssp_revision' => $change['ssp_revision'],
+                                'log_new_value' => $change['new_value'] ?? '',
+                                'log_old_value' => $change['old_value'] ?? '',
+                                'log_ssp_revision' => $change['ssp_revision'] ?? $old_ssp_revision,
                             ]
                         );
                     }
@@ -1239,10 +1244,40 @@ class ResourceRequirementsController extends Controller
     //Delete resource requirement
     public function deletePosition(int $id, $type, UserLogsController $log){
         try {
-            $position = ICTOrgStructureDiagram::where('org_id', $id);
-            $position->delete();
+            $position = ICTOrgStructureDiagram::where('org_id', $id)->first();
+            $sspID = $position->org_ssp_id;
+            $chartType = ($position->org_chart_type == 'existing') ? 'Existing' : 'Proposed';
+
+            // Strategic Plan / ICT Organizational Stucture / Existing ICT Organizational Structure
+
+            $module = 'Strategic Plan / ' . $chartType . ' ICT Organizational Structure';
             
-            $log->save_logs('Deleted ' . $type . ' entry.');
+            // get ssp revision
+            $existingISSPRecord = HumanResourceModel::find($sspID);
+            $sspRevision = $existingISSPRecord->ssp_revision;
+            if(strpos($existingISSPRecord->ssp_revision, '-curr')){
+                $old_ssp_revision = substr($sspRevision, 0, -5); 
+                $sspRevision = $old_ssp_revision;
+            }else{
+                $old_ssp_revision = substr($sspRevision, 0, -5); 
+                $sspRevision =  $old_ssp_revision;
+            }
+
+            // save log
+            AuditTrailLogsModel::create(
+                [
+                    'log_usr_id' => auth()->user()->usr_id,
+                    'log_ssp_id' => $sspID,
+                    'log_action' => 'Deleted ' . $type,
+                    'log_module' => $module,
+                    'log_ssp_revision' => $sspRevision ?? '',
+                ]
+            );
+
+            $position->delete();
+
+            // $log->save_logs('Deleted ' . $type . ' entry.');
+            
             return response()->json(['success' => true, 'message' => $type. ' deleted successfully.']);
         } catch (\Exception $e) {
             return response()->json(['success' => false, 'message' => 'Item deletion failed.'], 500);
@@ -1256,6 +1291,7 @@ class ResourceRequirementsController extends Controller
         $module = $request->module;
         $startYear = $request->startYear;
         $sspID = $request->sspID;
+        $rowID = $request->rowID;
         //check for existing SSP ID and latest status if ISSP
         $check_status = new AgencyProfileController();
         $getLastStatus = $check_status->cnt_status($sspID);
@@ -1293,6 +1329,9 @@ class ResourceRequirementsController extends Controller
                 'ssp_ict_orgplcmnt' => '',
             ]);
         }
+
+        $addedRowID = 0; // for added permanent/contratual positions
+
         if($module == 'ict_chart'){
             // Perform the update if a valid field is found
             $newValues = [];
@@ -1384,69 +1423,211 @@ class ResourceRequirementsController extends Controller
         }else{
             //Save to Draft per altered position - Existing/Proposed Permanent/Contractual Positions
             if ($module === 'exist_prmnt') {
-                foreach ($request->exist_permanent_pos as $exist_prmnt) {
-                    if (isset($exist_prmnt['prmnt_pos_desc']) && isset($exist_prmnt['prmnt_pos_sg']) && isset($exist_prmnt['prmnt_pos_personnel'])) {
-                        $existingPosition = ICTOrgStructureDiagram::where('org_ssp_id', $sspID)->where('org_id', $exist_prmnt['prmnt_pos_id'])->first();
-                        if($existingPosition){
-                            //$existingPos = $existingPosition->$prmnt_pos_id;
-                             // Update position
-                            ICTOrgStructureDiagram::where('org_id', $existingPosition->org_id)
+                $exist_permanent_pos = $request->exist_permanent_pos;
+                // Convert to a collection
+                $filtered = collect($exist_permanent_pos)->where('prmnt_pos_id', $rowID)->values();
+                $newFiltered = collect($exist_permanent_pos)->where('prmnt_pos_id', null)->values();
+                $existingPosition = ICTOrgStructureDiagram::where('org_ssp_id', $sspID)->where('org_id', $rowID)->first();
+
+                if($existingPosition){
+
+                    foreach ($filtered as $exist_prmnt) {
+                        if (isset($exist_prmnt['prmnt_pos_desc']) && isset($exist_prmnt['prmnt_pos_sg']) && isset($exist_prmnt['prmnt_pos_personnel'])) {
+                            // Update position
+                            ICTOrgStructureDiagram::where('org_id', $rowID)
                                 ->update([
                                     'org_position' => $exist_prmnt['prmnt_pos_desc'],
                                     'org_sg' => $exist_prmnt['prmnt_pos_sg'],
                                     'org_no_personnel' => $exist_prmnt['prmnt_pos_personnel'],
                             ]);
-                        }else{
-                            // Create new permanent position if it doesn't exist
-                            $existingEntry = ICTOrgStructureDiagram::where('org_position', $exist_prmnt['prmnt_pos_desc'])->where('org_sg', $exist_prmnt['prmnt_pos_sg'])->where('org_no_personnel', $exist_prmnt['prmnt_pos_personnel'])->first();
-                            if(!$existingEntry){
-                                $this->saveNewICTPosition($sspID, 'permanent', $exist_prmnt['prmnt_pos_desc'], $exist_prmnt['prmnt_pos_sg'], $exist_prmnt['prmnt_pos_personnel'], 'existing');
-                            } 
                         }
                     }
+                    
+                    // audit trail logs values
+                    $module_name = 'Strategic Plan / ICT Organizational Stucture / Existing ICT Organizational Structure';
+                    $log_action = 'Updated Permanent Position, Salary Grade, and No. of Personnel';
+                
+                    // Store the previous
+                    AuditTrailLogsModel::create(
+                        [
+                            'log_usr_id' => auth()->user()->usr_id,
+                            'log_ssp_id' => $sspID,
+                            'log_action' => $log_action,
+                            'log_module' => $module_name,
+                            'log_mod_field' => $column ?? '',
+                            'log_new_value' => $newValueInt ?? '',
+                            'log_old_value' => $oldValue ?? '',
+                            'log_ssp_revision' => $old_ssp_revision,
+                        ]
+                    );
+                }else{
+                    if(count($newFiltered) > 0){
+                        foreach ($newFiltered as $exist_prmnt) {
+                            if (isset($exist_prmnt['prmnt_pos_desc']) && isset($exist_prmnt['prmnt_pos_sg']) && isset($exist_prmnt['prmnt_pos_personnel'])) {
+                                $existingPosition = ICTOrgStructureDiagram::where('org_ssp_id', $sspID)->where('org_id', $exist_prmnt['prmnt_pos_id'])->first();
+                                if(!$existingPosition){
+                                    $addedRowID = $this->saveNewICTPosition($sspID, 'permanent', $exist_prmnt['prmnt_pos_desc'], $exist_prmnt['prmnt_pos_sg'], $exist_prmnt['prmnt_pos_personnel'], 'existing');
+                                }
+                            }
+                        }
+                        
+                        // audit trail logs values
+                        $module_name = 'Strategic Plan / ICT Organizational Stucture / Existing ICT Organizational Structure';
+                        $log_action = 'Added Permanent Position, Salary Grade, and No. of Personnel';
+                
+                        // Store the previous
+                        AuditTrailLogsModel::create(
+                            [
+                                'log_usr_id' => auth()->user()->usr_id,
+                                'log_ssp_id' => $sspID,
+                                'log_action' => $log_action,
+                                'log_module' => $module_name,
+                                'log_mod_field' => $column ?? '',
+                                'log_new_value' => $newValueInt ?? '',
+                                'log_old_value' => $oldValue ?? '',
+                                'log_ssp_revision' => $old_ssp_revision,
+                            ]
+                        );
+                    }
                 }
+
                 $autosave_field = 'autosave_msg_exist_prmnt';
             }else if ($module === 'exist_cos') {
-                foreach ($request->exist_contractual_pos as $exist_cos) {
-                    if (isset($exist_cos['cos_pos_desc']) && isset($exist_cos['cos_pos_sg']) && isset($exist_cos['cos_pos_personnel'])) {
-                        $existingPosition = ICTOrgStructureDiagram::where('org_ssp_id', $sspID)->where('org_id', $exist_cos['cos_pos_id'])->first();
-                        if($existingPosition){
-                             // Update position
-                             ICTOrgStructureDiagram::where('org_id', $existingPosition->org_id)
+                $exist_contractual_pos = $request->exist_contractual_pos;
+                // Convert to a collection
+                $filtered = collect($exist_contractual_pos)->where('cos_pos_id', $rowID)->values();
+                $newFiltered = collect($exist_contractual_pos)->where('cos_pos_id', null)->values();
+                $existingPosition = ICTOrgStructureDiagram::where('org_ssp_id', $sspID)->where('org_id', $rowID)->first();
+
+                if($existingPosition){
+
+                    foreach ($filtered as $exist_cos) {
+                        if (isset($exist_cos['cos_pos_desc']) && isset($exist_cos['cos_pos_sg']) && isset($exist_cos['cos_pos_personnel'])) {
+                            // Update position
+                            ICTOrgStructureDiagram::where('org_id', $rowID)
                                 ->update([
                                     'org_position' => $exist_cos['cos_pos_desc'],
                                     'org_sg' => $exist_cos['cos_pos_sg'],
                                     'org_no_personnel' => $exist_cos['cos_pos_personnel'],
                             ]);
-                        }else{
-                            // Create new contractual position if it doesn't exist
-                            $existingEntry = ICTOrgStructureDiagram::where('org_position', $exist_cos['cos_pos_desc'])->where('org_sg', $exist_cos['cos_pos_sg'])->where('org_no_personnel', $exist_cos['cos_pos_personnel'])->first();
-                            if(!$existingEntry){
-                                $this->saveNewICTPosition($sspID, 'contractual', $exist_cos['cos_pos_desc'], $exist_cos['cos_pos_sg'], $exist_cos['cos_pos_personnel'], 'existing');
-                            } 
                         }
                     }
+                    
+                    // audit trail logs values
+                    $module_name = 'Strategic Plan / ICT Organizational Stucture / Existing ICT Organizational Structure';
+                    $log_action = 'Updated Contractual Position, Salary Grade, and No. of Personnel';
+                
+                    // Store the previous
+                    AuditTrailLogsModel::create(
+                        [
+                            'log_usr_id' => auth()->user()->usr_id,
+                            'log_ssp_id' => $sspID,
+                            'log_action' => $log_action,
+                            'log_module' => $module_name,
+                            'log_mod_field' => $column ?? '',
+                            'log_new_value' => $newValueInt ?? '',
+                            'log_old_value' => $oldValue ?? '',
+                            'log_ssp_revision' => $old_ssp_revision,
+                        ]
+                    );
+                }else{
+                    if(count($newFiltered) > 0){
+                        foreach ($newFiltered as $exist_cos) {
+                            if (isset($exist_cos['cos_pos_desc']) && isset($exist_cos['cos_pos_sg']) && isset($exist_cos['cos_pos_personnel'])) {
+                                $existingPosition = ICTOrgStructureDiagram::where('org_ssp_id', $sspID)->where('org_id', $exist_cos['cos_pos_id'])->first();
+                                if(!$existingPosition){
+                                    $addedRowID = $this->saveNewICTPosition($sspID, 'contractual', $exist_cos['cos_pos_desc'], $exist_cos['cos_pos_sg'], $exist_cos['cos_pos_personnel'], 'existing');
+                                }
+                            }
+                        }
+                        
+                        // audit trail logs values
+                        $module_name = 'Strategic Plan / ICT Organizational Stucture / Existing ICT Organizational Structure';
+                        $log_action = 'Added Contractual Position, Salary Grade, and No. of Personnel';
+                
+                        // Store the previous
+                        AuditTrailLogsModel::create(
+                            [
+                                'log_usr_id' => auth()->user()->usr_id,
+                                'log_ssp_id' => $sspID,
+                                'log_action' => $log_action,
+                                'log_module' => $module_name,
+                                'log_mod_field' => $column ?? '',
+                                'log_new_value' => $newValueInt ?? '',
+                                'log_old_value' => $oldValue ?? '',
+                                'log_ssp_revision' => $old_ssp_revision,
+                            ]
+                        );
+                    }
                 }
+
                 $autosave_field = 'autosave_msg_exist_cos';
             }else if ($module === 'prop_prmnt') {
-                foreach ($request->prop_permanent_pos as $prop_prmnt) {
-                    if (isset($prop_prmnt['prmnt_pos_desc2']) && isset($prop_prmnt['prmnt_pos_sg2']) && isset($prop_prmnt['prmnt_pos_personnel2'])) {
-                        $existingPosition = ICTOrgStructureDiagram::where('org_ssp_id', $sspID)->where('org_id', $prop_prmnt['prmnt_pos_id2'])->first();
-                        if($existingPosition){
-                             // Update position
-                             ICTOrgStructureDiagram::where('org_id', $existingPosition->org_id)
+                $prop_permanent_pos = $request->prop_permanent_pos;
+                // Convert to a collection
+                $filtered = collect($prop_permanent_pos)->where('prmnt_pos_id2', $rowID)->values();
+                $newFiltered = collect($prop_permanent_pos)->where('prmnt_pos_id2', null)->values();
+                $existingPosition = ICTOrgStructureDiagram::where('org_ssp_id', $sspID)->where('org_id', $rowID)->first();
+
+                if($existingPosition){
+
+                    foreach ($filtered as $prop_prmnt) {
+                        if (isset($prop_prmnt['prmnt_pos_desc2']) && isset($prop_prmnt['prmnt_pos_sg2']) && isset($prop_prmnt['prmnt_pos_personnel2'])) {
+                            // Update position
+                            ICTOrgStructureDiagram::where('org_id', $rowID)
                                 ->update([
                                     'org_position' => $prop_prmnt['prmnt_pos_desc2'],
                                     'org_sg' => $prop_prmnt['prmnt_pos_sg2'],
                                     'org_no_personnel' => $prop_prmnt['prmnt_pos_personnel2'],
                             ]);
-                        }else{
-                            // Create new permanent position if it doesn't exist
-                            $existingEntry = ICTOrgStructureDiagram::where('org_position', $prop_prmnt['prmnt_pos_desc2'])->where('org_sg', $prop_prmnt['prmnt_pos_sg2'])->where('org_no_personnel', $prop_prmnt['prmnt_pos_personnel2'])->first();
-                            if(!$existingEntry){
-                                $this->saveNewICTPosition($sspID, 'permanent', $prop_prmnt['prmnt_pos_desc2'], $prop_prmnt['prmnt_pos_sg2'], $prop_prmnt['prmnt_pos_personnel2'], 'proposed');
-                            } 
                         }
+                    }
+                    
+                    // audit trail logs values
+                    $module_name = 'Strategic Plan / ICT Organizational Stucture / Proposed ICT Organizational Structure';
+                    $log_action = 'Updated Permanent Position, Salary Grade, and No. of Personnel';
+                
+                    // Store the previous
+                    AuditTrailLogsModel::create(
+                        [
+                            'log_usr_id' => auth()->user()->usr_id,
+                            'log_ssp_id' => $sspID,
+                            'log_action' => $log_action,
+                            'log_module' => $module_name,
+                            'log_mod_field' => $column ?? '',
+                            'log_new_value' => $newValueInt ?? '',
+                            'log_old_value' => $oldValue ?? '',
+                            'log_ssp_revision' => $old_ssp_revision,
+                        ]
+                    );
+                }else{
+                    if(count($newFiltered) > 0){
+                        foreach ($newFiltered as $prop_prmnt) {
+                            if (isset($prop_prmnt['prmnt_pos_desc2']) && isset($prop_prmnt['prmnt_pos_sg2']) && isset($prop_prmnt['prmnt_pos_personnel2'])) {
+                                $existingPosition = ICTOrgStructureDiagram::where('org_ssp_id', $sspID)->where('org_id', $prop_prmnt['prmnt_pos_id2'])->first();
+                                if(!$existingPosition){
+                                    $addedRowID = $this->saveNewICTPosition($sspID, 'permanent', $prop_prmnt['prmnt_pos_desc2'], $prop_prmnt['prmnt_pos_sg2'], $prop_prmnt['prmnt_pos_personnel2'], 'proposed');
+                                }
+                            }
+                        }
+                        
+                        // audit trail logs values
+                        $module_name = 'Strategic Plan / ICT Organizational Stucture / Proposed ICT Organizational Structure';
+                        $log_action = 'Added Permanent Position, Salary Grade, and No. of Personnel';
+                
+                        // Store the previous
+                        AuditTrailLogsModel::create(
+                            [
+                                'log_usr_id' => auth()->user()->usr_id,
+                                'log_ssp_id' => $sspID,
+                                'log_action' => $log_action,
+                                'log_module' => $module_name,
+                                'log_mod_field' => $column ?? '',
+                                'log_new_value' => $newValueInt ?? '',
+                                'log_old_value' => $oldValue ?? '',
+                                'log_ssp_revision' => $old_ssp_revision,
+                            ]
+                        );
                     }
                 }
                 $autosave_field = 'autosave_msg_prop_prmnt';
@@ -1479,11 +1660,11 @@ class ResourceRequirementsController extends Controller
             $autosave_field => "Successfully saved as draft as of: " . Carbon::now()->format('M d, Y | h:i A'),
         ];
 
-        return response()->json(['updatedField' => $updatedField, 'sspID' => $sspID]);
+        return response()->json(['updatedField' => $updatedField, 'sspID' => $sspID ,'addedRowID' => $addedRowID]);
     }
 
     public function saveNewICTPosition($sspID, $pos_type, $pos_desc, $pos_sg, $pos_personnel, $pos_chart){
-        return ICTOrgStructureDiagram::create([
+        $orgStructure = ICTOrgStructureDiagram::create([
             'org_ssp_id' => $sspID,
             'org_pos_type' => $pos_type,
             'org_position' => $pos_desc,
@@ -1491,5 +1672,9 @@ class ResourceRequirementsController extends Controller
             'org_no_personnel' => $pos_personnel,
             'org_chart_type' => $pos_chart,
         ]);
+
+        $lastInsertedId = $orgStructure->org_id; // Get the last inserted ID
+
+        return $lastInsertedId;
     }
 }

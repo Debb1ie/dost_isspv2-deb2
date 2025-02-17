@@ -94,9 +94,11 @@ class StrategicPlanController extends Controller
                 'Office Productivity Resource Requirements', 'Continuing Costs Resource Requirements', 'ICT Organizational Structure', 'Proposed ICT Org. Structure', 'Replacement ICT Org. Structure',
                     'Existing Permanent Position', 'Existing Contractual Position', 'Proposed Permanent Position', 'Proposed Contractual Position'];
             }
+
             $getRevisions = AuditTrailLogsModel::orderByRaw('DATE_FORMAT(log_date, "%Y-%m-%d") DESC')->orderBy('log_module', "ASC")->join('tblusers', 'tblusers.usr_id', '=', 'tblaudit_trail_logs.log_usr_id')
                 ->join('tblrevision_history', 'log_ssp_revision', '=', 'rev_no')
-                ->where('log_ssp_id', $sspID)->where('rev_ssp_id', $sspID)->whereIn('log_module', $sections)->select('tblaudit_trail_logs.*', 'tblusers.usr_fname', 'tblusers.usr_photo', 'rev_no')->get();
+                ->where('log_ssp_id', $sspID)->where('rev_ssp_id', $sspID)->select('tblaudit_trail_logs.*', 'tblusers.usr_fname', 'tblusers.usr_photo', 'rev_no')->get();
+                // ->where('log_ssp_id', $sspID)->where('rev_ssp_id', $sspID)->whereIn('log_module', $sections)->select('tblaudit_trail_logs.*', 'tblusers.usr_fname', 'tblusers.usr_photo', 'rev_no')->get();
         }else{
             $getRevisions = [];
         }
@@ -105,22 +107,23 @@ class StrategicPlanController extends Controller
                 // Within each rev_no group, group by date
                 return $revGroup->groupBy(function ($log) {
                     return \Carbon\Carbon::parse($log->log_date)->toDateString();
-                })->map(function ($dateGroup) {
-                    // For each date, group by module
-                    return $dateGroup->groupBy('log_module')->map(function ($moduleGroup) {
-                        // For each module, group by user
-                        return $moduleGroup->groupBy('log_usr_id')->map(function ($userGroup, $userId) {
-                            // Get user details from the first log entry
-                            $user = $userGroup->first();
-                            return [
-                                'usr_id' => $user->log_usr_id,
-                                'usr_fname' => $user->usr_fname,
-                                'usr_photo' => $user->usr_photo,
-                                'logs' => $userGroup, // Grouped logs for the user
-                            ];
-                        });
-                    });
                 });
+                // ->map(function ($dateGroup) {
+                //     // For each date, group by module
+                //     return $dateGroup->groupBy('log_module')->map(function ($moduleGroup) {
+                //         // For each module, group by user
+                //         return $moduleGroup->groupBy('log_usr_id')->map(function ($userGroup, $userId) {
+                //             // Get user details from the first log entry
+                //             $user = $userGroup->first();
+                //             return [
+                //                 'usr_id' => $user->log_usr_id,
+                //                 'usr_fname' => $user->usr_fname,
+                //                 'usr_photo' => $user->usr_photo,
+                //                 'logs' => $userGroup, // Grouped logs for the user
+                //             ];
+                //         });
+                //     });
+                // });
             }) : []
         );
         //dd($getRevisions);
