@@ -44,11 +44,15 @@
                 <table class="table-plain part2">
                     <tr>
                         <th colspan="2" style="height: 40px">NAME OF DATABASE</th>
-                        <td>{{ $item['name'] }}</td>
+
+                        {{-- add iteration before the name of the database --}}
+                        <td><b>{{ $loop->iteration }}. {{ $item['name'] }}</b></td>
                     </tr>
                     <tr>
                         <th colspan="2" style="height: 95px">GENERAL CONTENTS/ DESCRIPTION</th>
-                        <td>{{ $item['description'] }}</td>
+
+                        {{-- add 'nl2br' function to display the data in exact format --}}
+                        <td>{!! nl2br(e($item['description'])) !!}</td>
                     </tr>
                     <tr>
                         <th colspan="2">STATUS</th>
