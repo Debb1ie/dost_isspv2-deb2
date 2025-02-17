@@ -32,7 +32,7 @@
             <!-- form -->
             <div class="m-3 text-gray-700">
                 <div class="border-b border-gray-400"></div>
-                <p class="note-lbl mt-3">
+                <p class="note-lbl mt-3 mb-3">
                     The revision history is listed as individual items, starting with the most recent. 
                 </p>
                 <!-- Display revisions grouped by log_module and log_usr_id -->
@@ -40,9 +40,10 @@
                     <!-- Collapsible Panel for Revision Number -->
                     <div class="mb-2">
                         <!-- Collapsible Panel Header (Revision Number) -->
-                        <div @click="toggleCollapse(revNo)" class="flex items-center cursor-pointer p-2 bg-blue-600 text-white rounded-lg">
+                        <div @click="toggleCollapse(revNo)" class="flex items-center cursor-pointer p-2 bg-cyan-700 text-white rounded-lg">
                             <!-- Revision Number -->
-                            <h4 class="font-semibold text-base"><font-awesome-icon icon="fa-solid fa-clock-rotate-left" color="white"/> Revision {{ revNo }}.0</h4>
+                            <!-- <h4 class="font-semibold text-base"><font-awesome-icon icon="fa-solid fa-clock-rotate-left" color="white"/> Revision {{ revNo }}.0</h4> -->
+                            <h4 class="font-semibold text-base"><font-awesome-icon icon="fa-solid fa-clock-rotate-left" color="white"/> Revision {{ revNo }}</h4>
                             <!-- Toggle Icon -->
                             <svg v-if="isCollapsed(revNo)" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" class="w-5 h-5 ml-auto">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
@@ -55,22 +56,29 @@
                         <!-- Collapsible Content (Date Groups) -->
                         <div v-show="!collapsed[revNo]" class="bg-gray-100 p-4 rounded-lg">
                             <!-- Iterate through date groups under each revision number -->
+                            <!-- <div v-for="(logModules, date) in dateGroups" :key="date" class="mb-4"> -->
                             <div v-for="(logModules, date) in dateGroups" :key="date" class="mb-4">
                                 <!-- Date Header -->
                                 <div class="flex items-center justify-center mt-2 mb-2">
                                     <!-- Left Line -->
-                                    <div class="flex-grow border-t border-gray-300 mr-2"></div>
+                                    <!-- <div class="flex-grow border-t border-gray-300 mr-2"></div> -->
                                     
                                     <!-- Date -->
-                                    <h5 class="font-semibold text-sm">{{ formatDate(date) }}</h5>
+                                    <!-- <h5 class="font-semibold text-sm">{{ formatDate(date) }}</h5> -->
                                     
                                     <!-- Right Line -->
-                                    <div class="flex-grow border-t border-gray-300 ml-2"></div>
+                                    <!-- <div class="flex-grow border-t border-gray-300 ml-2"></div> -->
                                 </div>
                                 <table class="w-full">
+                                    <colgroup>
+                                        <col width="15%">
+                                        <col width="15%">
+                                        <col width="30%">
+                                        <col width="40%">
+                                    </colgroup>
                                     <thead>
                                         <tr class="bg-gray-200 text-sm">
-                                            <th class="border px-2 py-2">Time</th>
+                                            <th class="border px-2 py-2">Date</th>
                                             <th class="border px-2 py-2">User</th>
                                             <th class="border px-2 py-2">Section</th>
                                             <th class="border px-2 py-2">Action</th>
@@ -104,10 +112,10 @@
                                                         </li>
                                                     </ul> -->
                                                             <!-- <tr v-for="(log, index) in dateGroup" :key="index" class="text-sm"> -->
-                                                                <td class="text-xs border px-2 py-2">{{ formatTime(dateGroup.log_date) }}</td>
+                                                                <td class="text-xs border px-2 py-2">{{ formatDate(date) }} {{ formatTime(dateGroup.log_date) }}</td>
                                                                 <td class="text-xs border px-2 py-2">{{ dateGroup.usr_fname }}</td>
                                                                 <td class="text-xs border px-2 py-2">{{ dateGroup.log_module }}</td>
-                                                                <td class="text-xs border px-2 py-2">{{ dateGroup.log_action }}</td>
+                                                                <td class="text-xs border px-2 py-2" v-html="dateGroup.log_action"></td>
 
 
 

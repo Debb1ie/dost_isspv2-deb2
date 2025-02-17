@@ -490,8 +490,8 @@ class OrgStructureController extends Controller
                             [
                                 'log_usr_id' => auth()->user()->usr_id,
                                 'log_ssp_id' =>  $humanResource->ssp_id,
-                                'log_action' => 'Added New ISSP Record for Agency:  ' . $agencyID . ' as of: ' . $sspDate,
-                                'log_module' => 'Organizational Structure', 
+                                'log_action' => 'Added ISSP Record for Agency:  ' . $agencyID . ' as of: ' . $sspDate,
+                                'log_module' => 'Strategic Plan / Organizational Structure', 
                             ]
                         );
                     }
@@ -695,8 +695,8 @@ class OrgStructureController extends Controller
                                 [
                                     'log_usr_id' => auth()->user()->usr_id,
                                     'log_ssp_id' =>  $ssp_id,
-                                    'log_action' => 'Added New ICT Budget under Fund Source:<b>' . $fund_source->fnd_name . '(' . $fund_source->fnd_code . ')</b>, amounting to: <b>₱' . $ict_budget['budget_amount'].'</b>',
-                                    'log_module' => 'ICT Budget', 
+                                    'log_action' => 'Added ICT Budget under Fund Source:<b>' . $fund_source->fnd_name . '(' . $fund_source->fnd_code . ')</b>, amounting to: <b>₱' . $ict_budget['budget_amount'].'</b>',
+                                    'log_module' => 'Strategic Plan / Organizational Structure', 
                                     'log_mod_id' => $fund_source->fnd_time, 
                                     'log_ssp_revision' => $old_ssp_revision
                                 ]
@@ -941,8 +941,8 @@ class OrgStructureController extends Controller
                             [
                                 'log_usr_id' => auth()->user()->usr_id,
                                 'log_ssp_id' =>  $ssp_id,
-                                'log_action' => 'Added New Strategic Concern for ICT Use entry with MFO name:<b>' . $new_mfo->mfo_desc.'</b>',
-                                'log_module' => 'Strategic Concerns for ICT Use', 
+                                'log_action' => 'Added Strategic Concern for ICT Use entry with MFO name:<b>' . $new_mfo->mfo_desc.'</b>',
+                                'log_module' => 'Strategic Plan / Organizational Structure', 
                                 'log_mod_id' => $newOrUpdatedMfoId, 
                                 'log_ssp_revision' => $old_ssp_revision
                             ]
@@ -1152,7 +1152,8 @@ class OrgStructureController extends Controller
                 [
                     'log_usr_id' => auth()->user()->usr_id,
                     'log_action' => 'Deleted ' . $action . ' with ID number: ' . $id,
-                    'log_module' => $type,  
+                    // 'log_module' => $type,  
+                    'log_module' => 'Strategic Plan / Organization Structure',  
                     'log_mod_id' => $id,
                 ]
             );
@@ -1245,7 +1246,7 @@ class OrgStructureController extends Controller
                         $table_field => $updatedValue
                 ]);
                 $autosave_field = 'autosave_msg_hr';
-                $module_name = "Human Resources";
+                $module_name = "Organizational Structure / Human Resources";
             }
             if($getLastStatus === 3){
                 //update the revision status of ISSP
@@ -1367,8 +1368,8 @@ class OrgStructureController extends Controller
                             [
                                 'log_usr_id' => auth()->user()->usr_id,
                                 'log_ssp_id' =>  $sspID,
-                                'log_action' => 'Added New ICT Budget under Fund Source:<b>' . $fund_source->fnd_name . '(' . $fund_source->fnd_code . ')</b>, amounting to: <b>₱' . $ict_budget['budget_amount'].'</b>',
-                                'log_module' => 'ICT Budget', 
+                                'log_action' => 'Added ICT Budget under Fund Source:<b>' . $fund_source->fnd_name . '(' . $fund_source->fnd_code . ')</b>, amounting to: <b>₱' . $ict_budget['budget_amount'].'</b>',
+                                'log_module' => 'Strategic Plan / Organizational Strutcture', 
                                 'log_mod_id' => $fund_source->fnd_time, 
                             ]
                         );
