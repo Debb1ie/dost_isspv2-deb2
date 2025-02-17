@@ -34,11 +34,11 @@
         <ol class="A">
             <li><b>DEPARTMENT / AGENCY VISION / MISSION STATEMENT</b>
                 <ol>
-                    <li>Mandate
+                    <li><b>Mandate</b>
                         <ul style="margin-left: 20px;">
                             <li>
                                 <div>
-                                    Legal Basis
+                                    <b>Legal Basis</b>
                                     <p class="with-margin">
                                         @php
                                             $charCount = Str::length($part1a['agency_profile']->legal);
@@ -51,7 +51,7 @@
                             </li>
                             <li>
                                 <div>
-                                    Functions
+                                    <b>Functions</b>
                                     <p class="with-margin">
                                         @php
                                             $charCount = Str::length($part1a['agency_profile']->function);
@@ -65,7 +65,7 @@
                         </ul>
                     </li>
                     <li>
-                        Vision Statement
+                        <b>Vision Statement</b>
                         <div class="indent-75">
                             <p class="with-margin">
                                 @php
@@ -78,7 +78,7 @@
                         </div>
                     </li>
                     <li>
-                        Mission Statement
+                        <b>Mission Statement</b>
                         <div class="indent-75">
                             <p class="with-margin">
                                 @php
