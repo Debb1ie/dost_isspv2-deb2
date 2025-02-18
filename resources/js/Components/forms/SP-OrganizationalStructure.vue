@@ -5,8 +5,8 @@
             <div class="bg-white rounded-pnl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] mt-8">
                 <p class="font-bold text-black card-title mt-4 ml-5">
                     Human Resources
-                    <hr class="title-hr" />
                 </p>
+                <hr class="title-hr ml-5" style="height: 3px !important;" />
                 <p class="note-lbl mt-4 ml-5">
                     Indicate the total number of employees including those on part-time or full-time basis, regular, contractual, and casual employees and those assigned to regional/extension, provincial, and other offices.
                 </p>
@@ -152,8 +152,8 @@
             <div class="mt-12 bg-white rounded-pnl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]">
                 <p class="font-bold text-black card-title mt-5 ml-5">
                   Current Annual ICT Budget
-                    <hr class="title-hr" />
                 </p>
+                <hr class="title-hr ml-5" />
                 <p class="note-lbl mt-5 ml-5">
                     Indicate the Total Annual ICT Budget for the current fiscal year. Other possible sources of funds should be indicated separately.
                 </p>
@@ -209,8 +209,8 @@
             <div class="mt-12 bg-white rounded-pnl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]">
                 <p class="font-bold text-black card-title mt-5 ml-5">
                     Present ICT Situation (Strategic Challenges)
-                    <hr class="title-hr" />
                 </p>
+                <hr class="title-hr ml-5" />
                 <p class="note-lbl mt-5 ml-5">
                     Briefly describe in narrative form the current level of computerization of the agency in terms of: <b>(1) mission critical/frontline services</b>, 
                     <b>(2) office automation</b>, and <b>(3) web presence</b>. Agency should be able to assess the extent of ICT use with-
@@ -243,7 +243,7 @@
                         </button>
                     </div>
                 </div>
-                <hr class="title-hr ml-5" style="margin-top:-6px" />
+                <hr class="title-hr ml-5" style="margin-top:-6px; height: 3px !important" />
                 <div class="m-4 max-h-[500px] overflow-y-auto" v-infinite-scroll="mfoTable.loadMore">
                     <table class="w-full border-2 border-collapse border-gray-300 mt-6">
                         <thead class="border bg-container">

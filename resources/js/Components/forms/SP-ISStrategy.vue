@@ -5,8 +5,8 @@
             <div class="bg-white rounded-pnl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] mt-8">
                 <p class="font-bold text-black card-title mt-5 ml-5">
                     IS Interface
-                    <hr class="title-hr" />
                 </p>
+                <hr class="title-hr ml-5" />
                 <p class="note-lbl mt-5 ml-5">
                     Present the general design of all ISs showing subsystems, linkages, source of data or
                     information and databases. Use red symbols for ISs that are for development, blue
@@ -193,8 +193,8 @@
             <div class="bg-white rounded-pnl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] mt-12">
                 <p class="font-bold text-black card-title mt-5 ml-5">
                     Network Layout
-                    <hr class="title-hr" />
                 </p>
+                <hr class="title-hr ml-5" style="height: 3px !important" />
                 <div class="mt-6">
                     <p class="note-lbl mt-5 ml-5">
                         Present the general design of proposed network architecture showing the retained and proposed infrastructure including the number of data
