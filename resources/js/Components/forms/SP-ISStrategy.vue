@@ -6,7 +6,7 @@
                 <p class="font-bold text-black card-title mt-5 ml-5">
                     IS Interface
                 </p>
-                <hr class="title-hr ml-5" />
+                <hr class="title-hr ml-5"/>
                 <p class="note-lbl mt-5 ml-5">
                     Present the general design of all ISs showing subsystems, linkages, source of data or
                     information and databases. Use red symbols for ISs that are for development, blue
@@ -39,7 +39,7 @@
                         </button>
                     </div>
                 </div>
-                <hr class="title-hr ml-5" style="margin-top:-6px" />
+                <hr class="title-hr ml-5" style="margin-top:-6px; height: 3px !important;" />
                 <div class = "max-h-[500px] overflow-y-auto m-6 " v-infinite-scroll="proposedISTable.loadMore">
                     <table class="w-full border-2 border-collapse border-gray-300">
                         <thead class="border bg-container  z-10 sticky top-[-1px]">
@@ -189,12 +189,35 @@
                 </div>
                 <p class="text-center text-sm" v-if="showNoRecord_db">***No record/s found***</p>
             </div>
-            <!-- Network Layout -->
+
+            <!-- Existing Network Layout -->
             <div class="bg-white rounded-pnl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] mt-12">
                 <p class="font-bold text-black card-title mt-5 ml-5">
-                    Network Layout
+                    Existing Network Layout
                 </p>
-                <hr class="title-hr ml-5" style="height: 3px !important" />
+                <hr class="title-hr ml-5"/>
+                <div class="mt-6">
+                    <p class="note-lbl mt-5 ml-5">
+                        Present the general design of proposed network architecture showing the retained and proposed infrastructure including the number of data
+                        centers, servers and capacity requirements (e.g. bandwidth requirement per site).
+                        Use red symbols if for development, blue symbols if for enhancement, black symbols if operational and continuing and green symbols if will
+                        be availed from iGovPhil Program and other cross-agency ICT projects.
+                    </p>
+                    <div class="mt-2 mx-5">
+                        <FileUpload :disabled="isDisabled" ref="img_file2" class="bg-transparent overflow-hidden" :initial-value="proposed_ntwrk_layout_chart" @file-selected="handleFileSelected_nl"  @error-message="error_msg_nl" @clear-error="clearErrorChart('nl')" @mouseleave="checkAndSaveDraft('proposed_ntwrk_layout_chart')"/>
+                        <p v-if="errors.proposed_ntwrk_layout" class="text-red-500 text-sm mt-1 text-error">{{ errors.proposed_ntwrk_layout[0] }}</p>
+                    </div>
+                    <p v-if="autosave" class="text-gray-500 text-sm italic ml-6"><font-awesome-icon color="blue" icon="fa-solid fa-circle-info"/>{{ autosave.proposed_ntwrk_layout_chart }}</p>
+                    <div class="mb-8"></div>
+                </div> 
+            </div>
+
+            <!-- Proposed Network Layout -->
+            <div class="bg-white rounded-pnl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] mt-12">
+                <p class="font-bold text-black card-title mt-5 ml-5">
+                    Proposed Network Layout
+                </p>
+                <hr class="title-hr ml-5"/>
                 <div class="mt-6">
                     <p class="note-lbl mt-5 ml-5">
                         Present the general design of proposed network architecture showing the retained and proposed infrastructure including the number of data

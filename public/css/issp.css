@@ -418,6 +418,7 @@
   }
   
   .no-stepper {
+    appearance: textfield;
     -moz-appearance: textfield; /* Firefox */
   }
   
