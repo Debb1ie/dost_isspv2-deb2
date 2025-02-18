@@ -123,8 +123,9 @@ class IctProjectController extends Controller
                                     // Store the previous
                                     $alteredData[] = [
                                         'ssp_id' => $checkIfExist->ssp_id,
-                                        'action' => 'Update',
-                                        'module' => $proj_category . ' ICT Project',
+                                        'action' => 'Updated ' . $proj_category . ' ICT Project',
+                                        'module' => 'Strategic Plan / ICT Projects',
+                                        // 'module' => $proj_category . ' ICT Project',
                                         'mod_field' => $column,
                                         'mod_id' => $data['ict_proj_id'],
                                         'old_value' => $oldValue,
@@ -180,8 +181,9 @@ class IctProjectController extends Controller
                         [
                             'log_usr_id' => auth()->user()->usr_id,
                             'log_ssp_id' => $checkIfExist ? $checkIfExist->ssp_id : 0,
-                            'log_action' => 'Added New <b>' . $proj_category . ' ICT Project</b> with Project name:<b>'. $ict_project->prj_name . '</b>, for Cycle Year: <b>' . $ict_project->prj_yr_start . '-'. $ict_project->prj_yr_end.'</b>' ,
-                            'log_module' => $proj_category . ' ICT Project', 
+                            'log_action' => 'Added <b>' . $proj_category . ' ICT Project</b> with Project name:<b>'. $ict_project->prj_name . '</b>, for Cycle Year: <b>' . $ict_project->prj_yr_start . '-'. $ict_project->prj_yr_end.'</b>' ,
+                            // 'log_module' => $proj_category . ' ICT Project', 
+                            'log_module' => 'Strategic Plan / ICT Projects', 
                             'log_mod_id' => $ict_project->prj_id, 
                             'log_ssp_revision' => $old_ssp_revision ?? 0
                         ]
@@ -381,8 +383,9 @@ class IctProjectController extends Controller
                                 // Store the previous
                                 $alteredData[] = [
                                     'ssp_id' => $checkIfExist->ssp_id,
-                                    'action' => 'Update',
-                                    'module' => $proj_category . ' Resources',
+                                    'action' => 'Updated ' . $proj_category . ' Resources',
+                                    // 'module' => $proj_category . ' Resources',
+                                    'module' => 'Strategic Plan / ICT Projects',
                                     'mod_field' => $column,
                                     'mod_id' => $request->rr_id,
                                     'old_value' => $oldValue,
@@ -420,8 +423,9 @@ class IctProjectController extends Controller
                                 if ($oldQty != $newQty) {
                                     $alteredData[] = [
                                         'ssp_id' => $checkIfExist->ssp_id,  
-                                        'action' => 'Update',
-                                        'module' => $proj_category . ' Resources',
+                                        'action' => 'Updated ' . $proj_category . ' Resources',
+                                        // 'module' => $proj_category . ' Resources',
+                                        'module' => 'Strategic Plan / ICT Projects',
                                         'mod_field' => 'dst_qty',
                                         'mod_id' => $request->rr_id,
                                         'old_value' => $oldQty,
@@ -492,8 +496,9 @@ class IctProjectController extends Controller
                 [
                     'log_usr_id' => auth()->user()->usr_id,
                     'log_ssp_id' => $checkIfExist ? $checkIfExist->ssp_id : 0,
-                    'log_action' => 'Added New ICT equipment service under Item class:<b>' . $itm_class . '</b> for ' .$proj_category.' ICT Project: <b>' . $proj_name . '</b> with ICT Name: <b>' . $post->ict_name . '</b',
-                    'log_module' => $proj_category . ' Resources',
+                    'log_action' => 'Added ICT equipment service under Item class:<b>' . $itm_class . '</b> for ' .$proj_category.' ICT Project: <b>' . $proj_name . '</b> with ICT Name: <b>' . $post->ict_name . '</b',
+                    // 'log_module' => $proj_category . ' Resources',
+                    'log_module' => 'Strategic Plan / ICT Projects / ' . $proj_category . ' Resources',
                     'log_mod_id' => $lastInsertedId, 
                     'log_ssp_revision' => $old_ssp_revision ?? 0
                 ]
@@ -929,8 +934,9 @@ class IctProjectController extends Controller
                             // Store the previous
                             $alteredData[] = [
                                 'ssp_id' => $checkIfExist->ssp_id,
-                                'action' => 'Update',
-                                'module' => $proj_category . ' PMF',
+                                'action' => 'Updated ' . $proj_category . ' PMF',
+                                // 'module' => $proj_category . ' PMF',
+                                'module' => 'Strategic Plan / ICT Projects',
                                 'mod_field' => $column,
                                 'mod_id' => $request->pmf_id,
                                 'old_value' => $oldValue,
@@ -970,8 +976,9 @@ class IctProjectController extends Controller
                             if ($oldIndicator != $new_indicator) {
                                 $alteredData[] = [
                                     'ssp_id' => $checkIfExist->ssp_id,  
-                                    'action' => 'Update',
-                                    'module' => $proj_category . ' PMF', 
+                                    'action' => 'Updated ' . $proj_category . ' PMF',
+                                    // 'module' => $proj_category . ' PMF', 
+                                    'module' => 'Strategic Plan / ICT Projects', 
                                     'mod_field' => 'OVI Indicator',
                                     'mod_id' => $ovi_id,
                                     'old_value' => $oldIndicator,
@@ -983,8 +990,8 @@ class IctProjectController extends Controller
                             if ($oldbaseline != $new_base_data) {
                                 $alteredData[] = [
                                     'ssp_id' => $checkIfExist->ssp_id,  
-                                    'action' => 'Update',
-                                    'module' => $proj_category . ' PMF',
+                                    'action' => 'Updated ' . $proj_category . ' PMF',
+                                    'module' => 'Strategic Plan / ICT Projects',
                                     'mod_field' => 'OVI Baseline',
                                     'mod_id' => $ovi_id,
                                     'old_value' => $oldbaseline,
@@ -996,8 +1003,9 @@ class IctProjectController extends Controller
                             if ($oldTarget != $new_target) {
                                 $alteredData[] = [
                                     'ssp_id' => $checkIfExist->ssp_id,  
-                                    'action' => 'Update',
-                                    'module' => $proj_category . ' PMF',
+                                    'action' => 'Updated ' . $proj_category . ' PMF',
+                                    // 'module' => $proj_category . ' PMF',
+                                    'module' => 'Strategic Plan / ICT Projects',
                                     'mod_field' => 'OVI Target',
                                     'mod_id' => $ovi_id,
                                     'old_value' => $oldTarget,
@@ -1056,7 +1064,8 @@ class IctProjectController extends Controller
                     'log_usr_id' => auth()->user()->usr_id,
                     'log_ssp_id' =>  $checkIfExist ? $checkIfExist->ssp_id : 0,
                     'log_action' => 'Added New PMF entry under ' .$proj_category.' ICT Project: <b>' . $proj_name . '</b> with Hierarchy type: <b>' . $hierarchy. '</b>',
-                    'log_module' => $proj_category . ' PMF', 
+                    // 'log_module' => $proj_category . ' PMF', 
+                    'log_module' => 'Strategic Plan / ICT Projects', 
                     'log_mod_id' => $lastInsertedId,
                     'log_ssp_revision' => $old_ssp_revision ?? 0
                 ]

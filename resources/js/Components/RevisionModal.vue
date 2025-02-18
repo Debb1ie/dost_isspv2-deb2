@@ -35,26 +35,35 @@
                 <p class="note-lbl mt-3 mb-3">
                     The revision history is listed as individual items, starting with the most recent. 
                 </p>
+                            
+                <div class="flex items-center gap-2">
+                    <label for="options" class="block text-base font-medium text-gray-700">Revision:</label>
+                    <select id="options" v-model="selectedRevision" name="options" class="mt-1 block w-20 px-3 py-2 text-sm border border-gray-300 bg-white rounded-lg shadow-sm focus:outline-none">
+                        <option v-for="num in  generateNumbers(1, totalRevisions)" :key="num" :value="num">
+                            {{ num }}
+                        </option>
+                    </select>
+                </div>
                 <!-- Display revisions grouped by log_module and log_usr_id -->
                 <div v-for="(dateGroups, revNo) in isspRevisions" :key="revNo" class="mb-6">
                     <!-- Collapsible Panel for Revision Number -->
                     <div class="mb-2">
                         <!-- Collapsible Panel Header (Revision Number) -->
-                        <div @click="toggleCollapse(revNo)" class="flex items-center cursor-pointer p-2 bg-cyan-700 text-white rounded-lg">
+                        <!-- <div @click="toggleCollapse(revNo)" class="flex items-center cursor-pointer p-2 bg-cyan-700 text-white rounded-lg"> -->
                             <!-- Revision Number -->
                             <!-- <h4 class="font-semibold text-base"><font-awesome-icon icon="fa-solid fa-clock-rotate-left" color="white"/> Revision {{ revNo }}.0</h4> -->
-                            <h4 class="font-semibold text-base"><font-awesome-icon icon="fa-solid fa-clock-rotate-left" color="white"/> Revision {{ revNo }}</h4>
+                            <!-- <h4 class="font-semibold text-base"><font-awesome-icon icon="fa-solid fa-clock-rotate-left" color="white"/> Revision {{ revNo }}</h4> -->
                             <!-- Toggle Icon -->
-                            <svg v-if="isCollapsed(revNo)" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" class="w-5 h-5 ml-auto">
+                            <!-- <svg v-if="isCollapsed(revNo)" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" class="w-5 h-5 ml-auto">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
                             </svg>
                             <svg v-else xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" class="w-5 h-5 ml-auto">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"></path>
                             </svg>
-                        </div>
+                        </div> -->
 
                         <!-- Collapsible Content (Date Groups) -->
-                        <div v-show="!collapsed[revNo]" class="bg-gray-100 p-4 rounded-lg">
+                        <!-- <div v-show="!collapsed[revNo]" class="bg-gray-100 p-4 rounded-lg"> -->
                             <!-- Iterate through date groups under each revision number -->
                             <!-- <div v-for="(logModules, date) in dateGroups" :key="date" class="mb-4"> -->
                             <div v-for="(logModules, date) in dateGroups" :key="date" class="mb-4">
@@ -147,7 +156,7 @@
                                     </tbody>
                                 </table>
                             </div>
-                        </div>
+                        <!-- </div> -->
                     </div>
                 </div>
             </div>
@@ -176,6 +185,8 @@
                 //selected calendar year
                 startCY: null,
                 endCY: null,
+                totalRevisions: 0,
+                selectedRevision: 0,
 
                 //selected agency for admin account
                 initialAgencyID: 0,
@@ -219,6 +230,13 @@
             showImage(image){
                 return image ? '/storage/user_photos/' + image : '/storage/user_photos/default-avatar.png';
             },
+            generateNumbers(start, end) {
+            let numbers = [];
+            for (let i = start; i <= end; i ++) {
+                numbers.push(i);
+            }
+            return numbers;
+            },
             // Function to toggle the collapse state of a revision number
             toggleCollapse(revNo) {
                 // Directly modify the collapsed state using Vue's reactivity system
@@ -256,7 +274,10 @@
                     //check array result
                     if (response.data && typeof response.data === 'object' && Object.keys(response.data).length > 0) {
                         this.isspRevisions = response.data;
-                        console.log(this.isspRevisions);
+                        // console.log(this.isspRevisions);
+                        const key = Object.keys(response.data)[0]; // Get the first key dynamically
+                        this.totalRevisions  = key;
+                        this.selectedRevision = key;
                         this.hasRevision = true;
                     } else {
                         this.isspRevisions = [];

@@ -97,6 +97,7 @@ class StrategicPlanController extends Controller
 
             $getRevisions = AuditTrailLogsModel::orderByRaw('DATE_FORMAT(log_date, "%Y-%m-%d") DESC')->orderBy('log_module', "ASC")->join('tblusers', 'tblusers.usr_id', '=', 'tblaudit_trail_logs.log_usr_id')
                 ->join('tblrevision_history', 'log_ssp_revision', '=', 'rev_no')
+                ->where('rev_no', 3)
                 ->where('log_ssp_id', $sspID)->where('rev_ssp_id', $sspID)->select('tblaudit_trail_logs.*', 'tblusers.usr_fname', 'tblusers.usr_photo', 'rev_no')->get();
                 // ->where('log_ssp_id', $sspID)->where('rev_ssp_id', $sspID)->whereIn('log_module', $sections)->select('tblaudit_trail_logs.*', 'tblusers.usr_fname', 'tblusers.usr_photo', 'rev_no')->get();
         }else{

@@ -380,7 +380,7 @@ class OrgStructureController extends Controller
                         //update versions
                         if(strpos($existingRecord->ssp_revision, '-curr')){
                             $old_ssp_revision = substr($existingRecord->ssp_revision, 0, -5); 
-                            $new_ssp_revision = $existingRecord->ssp_revision;
+                            $new_ssp_revisio//n = $existingRecord->ssp_revision;
                         }else{
                             $old_ssp_revision =  $getAlteredData && $getAlteredData->log_ssp_revision > 0 ? $getAlteredData->log_ssp_revision + 1 : 1;
                             $new_ssp_revision =  $old_ssp_revision + 1 . '-curr';
