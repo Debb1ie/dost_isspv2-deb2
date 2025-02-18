@@ -20,6 +20,7 @@ return [
 
     'driver' => env('SESSION_DRIVER', 'database'),
 
+    
     /*
     |--------------------------------------------------------------------------
     | Session Lifetime
@@ -168,7 +169,8 @@ return [
     |
     */
 
-    'secure' => env('SESSION_SECURE_COOKIE'),
+    'secure' => env('SESSION_SECURE_COOKIE', false), // Set to true if you're using HTTPS
+    'http_only' => true, // Ensure this is set to true
 
     /*
     |--------------------------------------------------------------------------

@@ -17,7 +17,7 @@ class ContentSecurityPolicy
     {
         $response = $next($request);
 
-        $response->headers->set('Content-Security-Policy-Report-Only', "default-src 'self'; script-src 'self' https://trusted-scripts.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; font-src 'self' https://fonts.bunny.net; default-src 'self';");
+        $response->headers->set('Content-Security-Policy-Report-Only', "default-src 'self'; script-src 'self' https://trusted-scripts.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; font-src 'self' https://fonts.bunny.net; default-src 'self'; frame-ancestors 'self';");
 
         // uncomment in prod server
         // $response->headers->set('Content-Security-Policy', "default-src 'self'; script-src 'self' https://trusted-scripts.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; font-src 'self' https://fonts.bunny.net; default-src 'self';");
