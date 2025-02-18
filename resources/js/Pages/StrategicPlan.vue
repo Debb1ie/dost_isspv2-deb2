@@ -39,7 +39,7 @@
                             </p>
                         </li> -->
                     </ul>
-                    <RevisionModal></RevisionModal>
+                    <RevisionModal :section="currentSection"></RevisionModal>
                 </div>
             </div>
             <!-- loading screen -->
@@ -117,7 +117,8 @@ export default {
             ],
             tabPage: 0,
             showStepper: false,
-            isLoading: false
+            isLoading: false,
+            currentSection: 'Strategic Plan'
         };
     },
     created(){

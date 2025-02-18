@@ -75660,6 +75660,9 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
   components: {
     Modal: _Modal_vue__WEBPACK_IMPORTED_MODULE_1__["default"]
   },
+  props: {
+    section: String
+  },
   data: function data() {
     return {
       isspRevisions: [],
@@ -94133,7 +94136,8 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       navList: [{}, {}],
       tabPage: 0,
       showStepper: false,
-      isLoading: false
+      isLoading: false,
+      currentSection: 'Strategic Plan'
     };
   },
   created: function created() {
@@ -115270,7 +115274,9 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
         icon: "fa-solid fa-code-branch",
         "class": "text-m mr-1"
-      }), _cache[7] || (_cache[7] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Resource Requirements "))], 2 /* CLASS */)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <li class=\"mr-0.5 rounded-t-lg tab-border\">\n                            <p :class=\"activeClassTab(4)\" @click=\"setPageOnClick(4)\">\n                                <font-awesome-icon icon=\"fa-solid fa-cart-flatbed\" class=\"text-m mr-1\"/>\n                                Infrastructure Inventory\n                            </p>\n                        </li> ")]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_RevisionModal)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" loading screen "), $data.isLoading == true ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_9, _cache[8] || (_cache[8] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+      }), _cache[7] || (_cache[7] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Resource Requirements "))], 2 /* CLASS */)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <li class=\"mr-0.5 rounded-t-lg tab-border\">\n                            <p :class=\"activeClassTab(4)\" @click=\"setPageOnClick(4)\">\n                                <font-awesome-icon icon=\"fa-solid fa-cart-flatbed\" class=\"text-m mr-1\"/>\n                                Infrastructure Inventory\n                            </p>\n                        </li> ")]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_RevisionModal, {
+        section: $data.currentSection
+      }, null, 8 /* PROPS */, ["section"])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" loading screen "), $data.isLoading == true ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_9, _cache[8] || (_cache[8] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
         "class": "loadingio-spinner-ellipsis-2by998twmg8"
       }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
         "class": "ldio-yzaezf3dcmj"

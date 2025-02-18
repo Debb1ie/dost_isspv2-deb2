@@ -1,4 +1,4 @@
-<template>
+ <template>
     <div class="px-8 version-pd" v-show="hasRevision">
         <div class="relative inline-block text-left">
             <template v-if="this.$page.props.auth.user.usr_level === 1">
@@ -179,6 +179,7 @@
         components: {
             Modal,
         },
+        props: { section : String },
         data() {
             return {
                 isspRevisions: [],
