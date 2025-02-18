@@ -38,14 +38,14 @@
                             
                 <div class="flex items-center gap-2">
                     <label for="options" class="block text-base font-medium text-gray-700">Revision:</label>
-                    <select id="options" v-model="selectedRevision" name="options" class="mt-1 block w-20 px-3 py-2 text-sm border border-gray-300 bg-white rounded-lg shadow-sm focus:outline-none">
+                    <select @change="getRevisionHistory" id="options" v-model="selectedRevision" name="options" class="mt-1 block w-20 px-3 py-2 text-sm border border-gray-300 bg-white rounded-lg shadow-sm focus:outline-none">
                         <option v-for="num in  generateNumbers(1, totalRevisions)" :key="num" :value="num">
                             {{ num }}
                         </option>
                     </select>
                 </div>
                 <!-- Display revisions grouped by log_module and log_usr_id -->
-                <div v-for="(dateGroups, revNo) in isspRevisions" :key="revNo" class="mb-6">
+                <div v-for="(logs, revNo) in isspRevisions" :key="revNo" class="mb-6">
                     <!-- Collapsible Panel for Revision Number -->
                     <div class="mb-2">
                         <!-- Collapsible Panel Header (Revision Number) -->
@@ -66,7 +66,7 @@
                         <!-- <div v-show="!collapsed[revNo]" class="bg-gray-100 p-4 rounded-lg"> -->
                             <!-- Iterate through date groups under each revision number -->
                             <!-- <div v-for="(logModules, date) in dateGroups" :key="date" class="mb-4"> -->
-                            <div v-for="(logModules, date) in dateGroups" :key="date" class="mb-4">
+                            <!-- <div v-for="(logModules, date) in dateGroups" :key="date" class="mb-4"> -->
                                 <!-- Date Header -->
                                 <div class="flex items-center justify-center mt-2 mb-2">
                                     <!-- Left Line -->
@@ -98,7 +98,7 @@
                                     </thead>
                                     <tbody>
                                         <!-- Iterate through log modules under each date -->
-                                        <tr v-for="(dateGroup, logModule) in logModules" class="mb-2 mt-1 mx-4 overflow-auto scrlbr-size rounded-lg">
+                                        <!-- <tr v-for="(dateGroup, logModule) in logModules" class="mb-2 mt-1 mx-4 overflow-auto scrlbr-size rounded-lg"> -->
                                         <!-- <div v-for="(dateGroup, logModule) in logModules" :key="logModule" class="mb-2 mt-1 mx-4 overflow-auto scrlbr-size rounded-lg"> -->
                                             <!-- Module Name -->
                                             <!-- <h3 class="revision-lbl text-md mt-2">{{ logModule }}</h3> -->
@@ -120,11 +120,11 @@
                                                             <span class="text-sm">Added/Updated details on the following data as shown below:</span>
                                                         </li>
                                                     </ul> -->
-                                                            <!-- <tr v-for="(log, index) in dateGroup" :key="index" class="text-sm"> -->
-                                                                <td class="text-xs border px-2 py-2">{{ formatDate(date) }} {{ formatTime(dateGroup.log_date) }}</td>
-                                                                <td class="text-xs border px-2 py-2">{{ dateGroup.usr_fname }}</td>
-                                                                <td class="text-xs border px-2 py-2">{{ dateGroup.log_module }}</td>
-                                                                <td class="text-xs border px-2 py-2" v-html="dateGroup.log_action"></td>
+                                                            <tr v-for="(item, index) in logs" :key="index" class="text-sm">
+                                                                <td class="text-xs border px-2 py-2">{{ formatDate(item.log_date) }} {{ formatTime(item.log_date) }}</td>
+                                                                <td class="text-xs border px-2 py-2">{{ item.usr_fname }}</td>
+                                                                <td class="text-xs border px-2 py-2">{{ item.log_module }}</td>
+                                                                <td class="text-xs border px-2 py-2" v-html="item.log_action"></td>
 
 
 
@@ -147,15 +147,15 @@
                                                                 <template v-else>
                                                                     <td class="border px-2 py-2" colspan="3" v-html="log.log_action"></td>
                                                                 </template> -->
-                                                            <!-- </tr> -->
+                                                            </tr>
                                                 <!-- </div> -->
                                             <!-- </div> -->
                                             <!-- Line Break -->
                                             <hr class="my-4" />
-                                        </tr>
+                                        <!-- </tr> -->
                                     </tbody>
                                 </table>
-                            </div>
+                            <!-- </div> -->
                         <!-- </div> -->
                     </div>
                 </div>
@@ -274,10 +274,10 @@
                     //check array result
                     if (response.data && typeof response.data === 'object' && Object.keys(response.data).length > 0) {
                         this.isspRevisions = response.data;
-                        // console.log(this.isspRevisions);
+                        console.log(this.isspRevisions);
                         const key = Object.keys(response.data)[0]; // Get the first key dynamically
-                        this.totalRevisions  = key;
-                        this.selectedRevision = key;
+                        this.totalRevisions  = key; // store lastest revision number
+                        this.selectedRevision = key; // set value of latest revision number in select element
                         this.hasRevision = true;
                     } else {
                         this.isspRevisions = [];
@@ -292,7 +292,43 @@
                     // Ensure the loading indicator is hidden after the minimum display time
                     await new Promise(resolve => setTimeout(resolve, 1000));
                     this.isLoading = false;
-            }
+                }
+            },
+            async getRevisionHistory(event){
+                let revisionNo = event.target.value;
+                this.isLoading = true;
+                this.isspRevisions = [];
+                try{
+                    const startYear = (this.startYear > 0) ? this.startYear : (this.startCY > 0) ? this.startCY  : new Date().getFullYear();
+                    const endYear = (this.endYear > 0) ? this.endYear : (this.endCY > 0) ? this.endCY  : new Date().getFullYear();
+                    const agency = ('agencyID', (this.agencyID > 0) ? this.agencyID : this.initialAgencyID);
+                    const selectedTab = localStorage.getItem("versionNo");
+                    const sspID = 0;
+                    axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
+                    const response = await axios.get('/get-revisions/' + agency + '/' + startYear + '/' + endYear + '/' + selectedTab + '/' + sspID + '/' + revisionNo);
+                    console.log(response.data);
+                    //check array result
+                    if (response.data && typeof response.data === 'object' && Object.keys(response.data).length > 0) {
+                        this.isspRevisions = response.data;
+                        // console.log(this.isspRevisions);
+                        // const key = Object.keys(response.data)[0]; // Get the first key dynamically
+                        // this.totalRevisions  = key; // store lastest revision number
+                        // this.selectedRevision = key; // set value of latest revision number in select element
+                        this.hasRevision = true;
+                    } else {
+                        this.isspRevisions = [];
+                        this.hasRevision = false;
+                        console.log('Unexpected response format', response.data);
+                    }
+                    //console.log(this.isspRevisions);
+                    //this.hasRevision = this.isspRevisions.length > 0 ? true : false;
+                }catch (error) {
+                    console.error('Error fetching data:', error);
+                }finally {
+                    // Ensure the loading indicator is hidden after the minimum display time
+                    await new Promise(resolve => setTimeout(resolve, 1000));
+                    this.isLoading = false;
+                }
             },
             formatDate(date) {
                 const optionsDate = { year: 'numeric', month: 'short', day: 'numeric' };
