@@ -55,7 +55,7 @@
                     <th width="25%">PROBLEMS</th>
                     <th width="25%">INTENDED USE OF ICT</th>
                 </tr>
-                {{-- @foreach ($part1e as $item)
+                @foreach ($part1e as $item)
                     <tr>
                         <td>{{ $item['mfo'] }}</td>
                         <td>{{ $item['operation'] }}</td>
@@ -74,7 +74,7 @@
                             </ul>
                         </td>
                     </tr>
-                @endforeach --}}
+                @endforeach
                 @while ($buffer > 0 && $counter < $mfoCount )
                     <tr>
                         @php

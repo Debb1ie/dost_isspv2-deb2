@@ -96,49 +96,74 @@ No Designated IS Planner
                             </li>
                         </ul>
                     </li>
-                    <li>Organizational Structure
-                        <ul style="margin-left: 20px;">
-                            <li class="no-margin">
-                                <div>
-                                    @if ($part1b['agencies'] != '')
-                                        {{ $part1b['org_structure']['total_employee']}}
-                                    @else
-                                        {{ $part1b['own_agency']->total_employee ?? 0}}
-                                    @endif
-                                    Total Employees
-                                </div>
-                            <li class="no-margin">
-                                <div>
-                                    @if ($part1b['agencies'] != '')
-                                        {{ $part1b['org_structure']['regional']}}
-                                    @else
-                                        {{ $part1b['own_agency']->regional ?? 0}}
-                                    @endif
-                                    Regional/Extension Offices
-                                </div>
-                            </li>
-                            <li class="no-margin">
-                                <div>
-                                    @if ($part1b['agencies'] != '')
-                                        {{ $part1b['org_structure']['provincial']}}
-                                    @else
-                                        {{ $part1b['own_agency']->provincial ?? 0}}
-                                    @endif
-                                    Provincial Offices
-                                </div>
-                            </li>
-                            <li class="no-margin">
-                                <div>
-                                    @if ($part1b['agencies'] != '')
-                                        {{ $part1b['org_structure']['other_offices']}}
-                                    @else
-                                        {{ $part1b['own_agency']->other_offices ?? 0}}
-                                    @endif
-                                    Other Offices
-                                </div>
-                            </li>
-                        </ul>
-                    </li>
+                    <div class="subtitle-container">
+                        <h4>B.3 ORGANIZATIONAL STRUCTURE</h4>
+                    </div>
+                    <table class="org-structure-table" border="1" cellspacing="0" cellpadding="5">
+                        <tr>
+                            <th></th>
+                            <th>Male</th>
+                            <th>Female</th>
+                            <th>Total</th>
+                        </tr>
+                        <tr>
+                            <td>Actual Plantilla Positions</td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <td>Filled-up Plantilla Positions</td>
+                            <td>{{ $org_structure?->ssp_prmnt_male ?? 'No Data' }}</td>
+                            <td>{{ $org_structure?->ssp_prmnt_female ?? 'No Data' }}</td>
+                            <td>{{ ($org_structure?->ssp_prmnt_male ?? 0) + ($org_structure?->ssp_prmnt_female ?? 0) }}</td>
+                        </tr>
+                        <tr>
+                            <td>Contractual</td>
+                            <td>{{ $org_structure?->ssp_cos_male ?? 'No Data' }}</td>
+                            <td>{{ $org_structure?->ssp_cos_female ?? 'No Data' }}</td>
+                            <td>{{ ($org_structure?->ssp_cos_male ?? 0) + ($org_structure?->ssp_cos_female ?? 0) }}</td>
+                        </tr>
+                        <tr>
+                            <td>Non-Permanent</td>
+                            <td>{{ $org_structure?->ssp_nprmnt_male ?? 'No Data' }}</td>
+                            <td>{{ $org_structure?->ssp_nprmnt_female ?? 'No Data' }}</td>
+                            <td>{{ ($org_structure?->ssp_nprmnt_male ?? 0) + ($org_structure?->ssp_nprmnt_female ?? 0) }}</td>
+                        </tr>
+                        <tr>
+                            <td><b>Total No. Of Employees</b></td>
+                            <td><b>{{ ($org_structure?->ssp_prmnt_male ?? 0) + ($org_structure?->ssp_cos_male ?? 0) + ($org_structure?->ssp_nprmnt_male ?? 0) }}</b></td>
+                            <td><b>{{ ($org_structure?->ssp_prmnt_female ?? 0) + ($org_structure?->ssp_cos_female ?? 0) + ($org_structure?->ssp_nprmnt_female ?? 0) }}</b></td>
+                            <td><b>{{ ($org_structure?->ssp_prmnt_male ?? 0) + ($org_structure?->ssp_prmnt_female ?? 0) + ($org_structure?->ssp_cos_male ?? 0) + ($org_structure?->ssp_cos_female ?? 0) + ($org_structure?->ssp_nprmnt_male ?? 0) + ($org_structure?->ssp_nprmnt_female ?? 0) }}</b></td>
+                        </tr>
+                    </table>
+                    
+                    <div>
+                        Regional/Extension Offices: 
+                        @if ($part1b['agencies'] != '')
+                            {{ $part1b['org_structure']['regional'] }}
+                        @else
+                            {{ $part1b['own_agency']->regional ?? 0 }}
+                        @endif
+                    </div>
+                    <div>
+                        Provincial Offices: 
+                        @if ($part1b['agencies'] != '')
+                            {{ $part1b['org_structure']['provincial'] }}
+                        @else
+                            {{ $part1b['own_agency']->provincial ?? 0 }}
+                        @endif
+                    </div>
+                    <div>
+                        Other Offices: 
+                        @if ($part1b['agencies'] != '')
+                            {{ $part1b['org_structure']['other_offices'] }}
+                        @else
+                            {{ $part1b['own_agency']->other_offices ?? 0 }}
+                        @endif
+                    </div>
+                    
+
                 </ol>
             </li>
         </ol>
