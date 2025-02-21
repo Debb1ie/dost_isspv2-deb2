@@ -146,7 +146,7 @@
                 </div>
                 {{-- Content --}}
                 <div class="message-body">
-                    <ol class="B" style="margin-left: 40px">
+                    <ol class="B">
                         <li>
                             <b>DETAILED DESCRIPTION OF PROPOSED INFORMATION SYSTEMS</b>
                         </li>

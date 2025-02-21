@@ -31,7 +31,7 @@
     </div>
     {{-- Content --}}
     <div class="message-body">
-        <ol class="A" style="margin-left: 50px">
+        <ol class="A">
             <li>
                 <b>CONCEPTUAL FRAMEWORK FOR INFORMATION SYSTEMS (DIAGRAM OF IS INTERFACE)</b>
             </li>
