@@ -253568,15 +253568,15 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
   setup: function setup() {
     var store = (0,vuex__WEBPACK_IMPORTED_MODULE_16__.useStore)();
     var startYear = (0,vue__WEBPACK_IMPORTED_MODULE_1__.computed)(function () {
-      return store.getters['year/startYear'];
+      return store.getters["year/startYear"];
     });
     var endYear = (0,vue__WEBPACK_IMPORTED_MODULE_1__.computed)(function () {
-      return store.getters['year/endYear'];
+      return store.getters["year/endYear"];
     });
-    var agencyID = store.getters['agency/agencyID'];
+    var agencyID = store.getters["agency/agencyID"];
     var start = (0,vue__WEBPACK_IMPORTED_MODULE_1__.ref)(null);
     var end = (0,vue__WEBPACK_IMPORTED_MODULE_1__.ref)(null);
-    var globalState = (0,vue__WEBPACK_IMPORTED_MODULE_1__.inject)('globalState');
+    var globalState = (0,vue__WEBPACK_IMPORTED_MODULE_1__.inject)("globalState");
     var startCY = globalState.globalStartCY;
     var endCY = globalState.globalEndCY;
     if (startYear > 0 && endYear > 0) {
@@ -253591,18 +253591,18 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       start.value = new Date().getFullYear();
       end.value = new Date().getFullYear();
     }
-    var globalStateAgency = (0,vue__WEBPACK_IMPORTED_MODULE_1__.inject)('globalStateAgency');
+    var globalStateAgency = (0,vue__WEBPACK_IMPORTED_MODULE_1__.inject)("globalStateAgency");
     var initialAgencyID = globalStateAgency.globalAgencyID;
     agencyID = agencyID > 0 ? agencyID : initialAgencyID;
     var proposedISTable = (0,_composables_tables_js__WEBPACK_IMPORTED_MODULE_15__.useTableData)("/get-is-list/".concat(start.value, "/").concat(end.value, "/").concat(agencyID), null);
-    var databaseTable = (0,_composables_tables_js__WEBPACK_IMPORTED_MODULE_15__.useTableData)("/get-dbreq-list/".concat(start.value, "/").concat(end.value, "/").concat(agencyID), 'db_name');
+    var databaseTable = (0,_composables_tables_js__WEBPACK_IMPORTED_MODULE_15__.useTableData)("/get-dbreq-list/".concat(start.value, "/").concat(end.value, "/").concat(agencyID), "db_name");
     return {
       proposedISTable: proposedISTable,
       databaseTable: databaseTable
     };
   },
   directives: {
-    'infinite-scroll': _vueuse_components__WEBPACK_IMPORTED_MODULE_17__.vInfiniteScroll
+    "infinite-scroll": _vueuse_components__WEBPACK_IMPORTED_MODULE_17__.vInfiniteScroll
   },
   components: {
     InputLabel: _InputLabel_vue__WEBPACK_IMPORTED_MODULE_2__["default"],
@@ -253613,7 +253613,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     TextEditor: _TextEditor_vue__WEBPACK_IMPORTED_MODULE_7__["default"],
     FileUpload: _FileUpload_vue__WEBPACK_IMPORTED_MODULE_8__["default"],
     Modal: _Modal_vue__WEBPACK_IMPORTED_MODULE_9__["default"],
-    'v-select': vue_select__WEBPACK_IMPORTED_MODULE_11__["default"],
+    "v-select": vue_select__WEBPACK_IMPORTED_MODULE_11__["default"],
     VueDatePicker: _vuepic_vue_datepicker__WEBPACK_IMPORTED_MODULE_12__["default"],
     draggable: (vuedraggable__WEBPACK_IMPORTED_MODULE_14___default())
   },
@@ -253679,8 +253679,8 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       file_is: null,
       file_nl: null,
       ssp_id: 0,
-      file_is_interface_chart: '',
-      proposed_ntwrk_layout_chart: '',
+      file_is_interface_chart: "",
+      proposed_ntwrk_layout_chart: "",
       errors: {},
       errors_prop: {},
       errors_dr: {},
@@ -253699,15 +253699,15 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       isClassList: [],
       db_is_served: [],
       filteredDataIS: [],
-      is_status: '',
-      dev_strat: '',
-      db_status: '',
-      sortBy: '',
-      sortDir: 'asc',
+      is_status: "",
+      dev_strat: "",
+      db_status: "",
+      sortBy: "",
+      sortDir: "asc",
       showSearchInput_is: false,
-      searchInput_prop: '',
+      searchInput_prop: "",
       showSearchInput_db: false,
-      searchInput_db: '',
+      searchInput_db: "",
       showNoRecord_is: false,
       showNoRecord_db: false,
       prevdbVals: [],
@@ -253758,7 +253758,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     filteredAndPaginatedData2: function filteredAndPaginatedData2() {
       return this.filteredData_db();
     }
-  }, (0,vuex__WEBPACK_IMPORTED_MODULE_16__.mapGetters)('year', ['startYear', 'endYear'])), (0,vuex__WEBPACK_IMPORTED_MODULE_16__.mapGetters)('agency', ['agencyID'])), (0,vuex__WEBPACK_IMPORTED_MODULE_16__.mapState)('sel_version', ['selectedVersion'])),
+  }, (0,vuex__WEBPACK_IMPORTED_MODULE_16__.mapGetters)("year", ["startYear", "endYear"])), (0,vuex__WEBPACK_IMPORTED_MODULE_16__.mapGetters)("agency", ["agencyID"])), (0,vuex__WEBPACK_IMPORTED_MODULE_16__.mapState)("sel_version", ["selectedVersion"])),
   mounted: function mounted() {
     var _this2 = this;
     //Get selected agency / years if has selected value initially
@@ -253780,7 +253780,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       _this2.getPropISList();
       _this2.getDBReqList();
     })["catch"](function (error) {
-      console.error('Error fetching initial data:', error);
+      console.error("Error fetching initial data:", error);
     });
   },
   methods: {
@@ -253794,7 +253794,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     },
     //search-filter data
     triggerSearch: function triggerSearch(field) {
-      if (field === 'is') {
+      if (field === "is") {
         this.filteredData_prop();
         this.showNoRecord_is = this.filteredData_prop().length === 0;
       } else {
@@ -253804,11 +253804,11 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     },
     triggerDatePicker: function triggerDatePicker(event) {
       // Find the nearest .date-picker-group container
-      var container = event.target.closest('.date-picker-group');
+      var container = event.target.closest(".date-picker-group");
       if (!container) return;
 
       // Find the input within this container and click it to trigger the date picker
-      var input = container.querySelector('input');
+      var input = container.querySelector("input");
       if (input) input.click();
     },
     updateFilteredDataIS: function updateFilteredDataIS() {
@@ -253831,28 +253831,28 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       }
     },
     toggleExpanded: function toggleExpanded(field) {
-      if (field == 'is') {
+      if (field == "is") {
         this.showSearchInput_is = !this.showSearchInput_is;
         if (!this.showSearchInput_is) {
-          this.searchInput_prop = ''; // Clear search input when hiding
+          this.searchInput_prop = ""; // Clear search input when hiding
         }
       } else {
         this.showSearchInput_db = !this.showSearchInput_db;
         if (!this.showSearchInput_db) {
-          this.searchInput_db = ''; // Clear search input when hiding
+          this.searchInput_db = ""; // Clear search input when hiding
         }
       }
     },
     handleFileSelected_ic: function handleFileSelected_ic(file) {
-      this.file_is = file; // Store the selected file in the parent component 
+      this.file_is = file; // Store the selected file in the parent component
     },
     handleFileSelected_nl: function handleFileSelected_nl(file) {
       this.file_nl = file; // Store the selected file in the parent component
     },
     checkDateTo: function checkDateTo(form, start, end) {
-      var formData = form === 'frmModalProp' ? this.frmModalProp : this.frmModalDR;
-      var errors = form === 'frmModalProp' ? this.errors_prop : this.errors_dr;
-      if (!(form === 'frmModalProp') && !(formData[end] == '')) {
+      var formData = form === "frmModalProp" ? this.frmModalProp : this.frmModalDR;
+      var errors = form === "frmModalProp" ? this.errors_prop : this.errors_dr;
+      if (!(form === "frmModalProp") && !(formData[end] == "")) {
         var validDateRange = this.getValidDateRangeIS();
         for (var i = 0; i < validDateRange.length; i++) {
           var formDataEnd = formData[end];
@@ -253860,24 +253860,24 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
           var rangeStart = parseInt(range.sys_yr_start, 10);
           var rangeEnd = parseInt(range.sys_yr_end, 10);
           if (formDataEnd < rangeStart || formDataEnd > rangeEnd) {
-            errors[end] = ['End Year should be within the valid date range of the IS system/s.'];
+            errors[end] = ["End Year should be within the valid date range of the IS system/s."];
             return;
           } else {
-            errors[end] = [''];
+            errors[end] = [""];
           }
         }
       }
       if (formData[end] < formData[start]) {
-        errors[end] = ['End Year should be later than or equal to Start Year.'];
+        errors[end] = ["End Year should be later than or equal to Start Year."];
       } else {
-        errors[start] = [''];
-        errors[end] = [''];
+        errors[start] = [""];
+        errors[end] = [""];
       }
     },
     checkDateFrom: function checkDateFrom(form, start, end) {
-      var formData = form === 'frmModalProp' ? this.frmModalProp : this.frmModalDR;
-      var errors = form === 'frmModalProp' ? this.errors_prop : this.errors_dr;
-      if (!(form === 'frmModalProp') && !(formData[start] == '')) {
+      var formData = form === "frmModalProp" ? this.frmModalProp : this.frmModalDR;
+      var errors = form === "frmModalProp" ? this.errors_prop : this.errors_dr;
+      if (!(form === "frmModalProp") && !(formData[start] == "")) {
         var validDateRange = this.getValidDateRangeIS();
         // console.log(validDateRange);
         for (var i = 0; i < validDateRange.length; i++) {
@@ -253886,27 +253886,27 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
           var rangeStart = parseInt(range.sys_yr_start, 10);
           var rangeEnd = parseInt(range.sys_yr_end, 10);
           if (formDataStart < rangeStart || formDataStart > rangeEnd) {
-            errors[start] = ['Start Year should be within the valid date range of the IS system/s.'];
+            errors[start] = ["Start Year should be within the valid date range of the IS system/s."];
             return;
           } else {
-            errors[start] = [''];
+            errors[start] = [""];
           }
         }
       }
       if (formData[start] > formData[end]) {
-        errors[start] = ['Start Year should be earlier than or equal to End Year.'];
+        errors[start] = ["Start Year should be earlier than or equal to End Year."];
       } else {
-        errors[start] = [''];
-        errors[end] = [''];
+        errors[start] = [""];
+        errors[end] = [""];
       }
     },
     checkSelectedClass: function checkSelectedClass(value) {
-      if (value !== null && value !== 'null' && value !== '') {
-        this.errors_prop.is_class = [''];
+      if (value !== null && value !== "null" && value !== "") {
+        this.errors_prop.is_class = [""];
         this.frmModalProp.is_class = value;
       } else {
-        this.frmModalProp.is_class = '';
-        this.errors_prop.is_class = ['This field is required.'];
+        this.frmModalProp.is_class = "";
+        this.errors_prop.is_class = ["This field is required."];
       }
     },
     getValidDateRangeIS: function getValidDateRangeIS() {
@@ -254007,7 +254007,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
             case 0:
               // Ensure `value` is an array and has the expected structure
               tempValue = value.map(function (item) {
-                if (item && _typeof(item) === 'object') {
+                if (item && _typeof(item) === "object") {
                   return item.db_name; // Adjust this based on the actual structure of the item
                 }
                 return item; // Return as-is if not an object
@@ -254043,13 +254043,13 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                 _this5.prevdbVals = [];
               } else {
                 sweetalert2__WEBPACK_IMPORTED_MODULE_10___default().fire({
-                  icon: 'success',
-                  title: 'Database Required deleted successfully.',
-                  confirmButtonColor: '#0c6bcb'
+                  icon: "success",
+                  title: "Database Required deleted successfully.",
+                  confirmButtonColor: "#0c6bcb"
                 }).then(function () {
-                  console.log('Deleted');
+                  console.log("Deleted");
                   _this5.prevdbVals = value.map(function (item) {
-                    if (item && _typeof(item) === 'object' && item.db_name) {
+                    if (item && _typeof(item) === "object" && item.db_name) {
                       return {
                         db_name: item.db_name
                       };
@@ -254072,7 +254072,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               _this5.frmModalProp.is_db_required = tempValue;
             case 12:
               if (tempValue.length > 0) {
-                _this5.errors_prop.is_db_required = [''];
+                _this5.errors_prop.is_db_required = [""];
               }
               console.log(_this5.frmModalProp.is_db_required);
             case 14:
@@ -254084,15 +254084,15 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     },
     //check Proposed IS Status
     check_status: function check_status(value) {
-      return this.is_status = value == '1' ? 'For Development' : 'For Enhancement';
+      return this.is_status = value == "1" ? "For Development" : "For Enhancement";
     },
     //check Dev. Strategy
     check_strat: function check_strat(value) {
-      return this.dev_strat = value == '1' ? 'Adopt' : value == '2' ? 'In-House' : value == '3' ? 'Outsource' : 'In-House and Outsource';
+      return this.dev_strat = value == "1" ? "Adopt" : value == "2" ? "In-House" : value == "3" ? "Outsource" : "In-House and Outsource";
     },
     //check DB Status
     check_stat_db: function check_stat_db(value) {
-      return this.db_status = value == '1' ? 'For Build-up' : value == '2' ? 'For Conversion' : 'For Migration';
+      return this.db_status = value == "1" ? "For Build-up" : value == "2" ? "For Conversion" : "For Migration";
     },
     //load database required list
     loadDbReqs: function loadDbReqs() {
@@ -254224,7 +254224,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
           while (1) switch (_context5.prev = _context5.next) {
             case 0:
               _this9.isLoading = true;
-              msg = _this9.editMode === false ? 'added' : 'updated'; //validate values and heck for any empty or invalid inputs
+              msg = _this9.editMode === false ? "added" : "updated"; //validate values and heck for any empty or invalid inputs
               _context5.prev = 2;
               _this9.frmModalProp.is_sched_from = _this9.frmModalProp.is_sched_from ? parseInt(_this9.frmModalProp.is_sched_from) : "";
               _this9.frmModalProp.is_sched_to = _this9.frmModalProp.is_sched_to ? parseInt(_this9.frmModalProp.is_sched_to) : "";
@@ -254234,29 +254234,29 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   formData.append(key, _this9.frmModalProp[key]);
                 }
               }
-              formData.append('agencyID', _this9.agencyID > 0 ? _this9.agencyID : _this9.initialAgencyID);
-              formData.append('ssp_id', _this9.ssp_id);
-              formData.append('verifyStartYear', _this9.startYear > 0 ? _this9.startYear : _this9.startCY > 0 ? _this9.startCY : new Date().getFullYear());
-              formData.append('verifyEndYear', _this9.endYear > 0 ? _this9.endYear : _this9.endCY > 0 ? _this9.endCY : new Date().getFullYear());
+              formData.append("agencyID", _this9.agencyID > 0 ? _this9.agencyID : _this9.initialAgencyID);
+              formData.append("ssp_id", _this9.ssp_id);
+              formData.append("verifyStartYear", _this9.startYear > 0 ? _this9.startYear : _this9.startCY > 0 ? _this9.startCY : new Date().getFullYear());
+              formData.append("verifyEndYear", _this9.endYear > 0 ? _this9.endYear : _this9.endCY > 0 ? _this9.endCY : new Date().getFullYear());
               _context5.next = 13;
-              return axios__WEBPACK_IMPORTED_MODULE_18__["default"].post('/store-proposed-is', formData, {
+              return axios__WEBPACK_IMPORTED_MODULE_18__["default"].post("/store-proposed-is", formData, {
                 headers: {
-                  'Content-Type': 'application/json',
+                  "Content-Type": "application/json",
                   "X-CSRF-TOKEN": _this9.getCSRFToken()
                 }
               });
             case 13:
               response = _context5.sent;
               console.log(response.data);
-              if (response.data.status === 'validation') {
+              if (response.data.status === "validation") {
                 // Update errors object with validation errors
                 _this9.errors_prop = response.data.errors;
               } else {
                 // Success case
                 sweetalert2__WEBPACK_IMPORTED_MODULE_10___default().fire({
-                  icon: 'success',
-                  title: 'Proposed IS ' + msg + ' successfully.',
-                  confirmButtonColor: '#0c6bcb'
+                  icon: "success",
+                  title: "Proposed IS " + msg + " successfully.",
+                  confirmButtonColor: "#0c6bcb"
                 }).then(function () {
                   _this9.closeModal_prop();
                   _this9.isLoading = true;
@@ -254276,11 +254276,11 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               _context5.t0 = _context5["catch"](2);
               // Handle network errors or other unexpected errors
               sweetalert2__WEBPACK_IMPORTED_MODULE_10___default().fire({
-                icon: 'error',
-                title: 'Oops...',
-                text: 'There was a problem with the form submission.'
+                icon: "error",
+                title: "Oops...",
+                text: "There was a problem with the form submission."
               });
-              console.error('There was a problem with the fetch operation:', _context5.t0);
+              console.error("There was a problem with the fetch operation:", _context5.t0);
             case 22:
               _context5.prev = 22;
               _this9.isLoading = false;
@@ -254299,7 +254299,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         return _regeneratorRuntime().wrap(function _callee6$(_context6) {
           while (1) switch (_context6.prev = _context6.next) {
             case 0:
-              msg = _this10.editMode === false ? 'added' : 'updated';
+              msg = _this10.editMode === false ? "added" : "updated";
               _context6.prev = 1;
               _this10.isLoading = true;
               _this10.tagsISServed = _this10.frmModalDR.is_db_served.filter(function (tag) {
@@ -254311,41 +254311,41 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               _this10.frmModalDR.db_sched_to = _this10.frmModalDR.db_sched_to ? parseInt(_this10.frmModalDR.db_sched_to) : "";
               formData = new FormData();
               for (key in _this10.frmModalDR) {
-                if (key == 'is_db_served') {
+                if (key == "is_db_served") {
                   formData.append(key, _this10.tagsISServed);
                 } else {
                   formData.append(key, _this10.frmModalDR[key]);
                 }
               }
               //formData.append('db_id', (this.frmModalDR.db_id > 0) ? this.frmModalDR.db_id : 0);
-              formData.append('agencyID', _this10.agencyID > 0 ? _this10.agencyID : _this10.initialAgencyID);
-              formData.append('ssp_id', _this10.ssp_id);
-              formData.append('verifyStartYear', _this10.startYear > 0 ? _this10.startYear : _this10.startCY > 0 ? _this10.startCY : new Date().getFullYear());
-              formData.append('verifyEndYear', _this10.endYear > 0 ? _this10.endYear : _this10.endCY > 0 ? _this10.endCY : new Date().getFullYear());
+              formData.append("agencyID", _this10.agencyID > 0 ? _this10.agencyID : _this10.initialAgencyID);
+              formData.append("ssp_id", _this10.ssp_id);
+              formData.append("verifyStartYear", _this10.startYear > 0 ? _this10.startYear : _this10.startCY > 0 ? _this10.startCY : new Date().getFullYear());
+              formData.append("verifyEndYear", _this10.endYear > 0 ? _this10.endYear : _this10.endCY > 0 ? _this10.endCY : new Date().getFullYear());
               _context6.next = 14;
-              return axios__WEBPACK_IMPORTED_MODULE_18__["default"].post('/store-db-req', formData, {
+              return axios__WEBPACK_IMPORTED_MODULE_18__["default"].post("/store-db-req", formData, {
                 headers: {
-                  'Content-Type': 'application/json',
+                  "Content-Type": "application/json",
                   "X-CSRF-TOKEN": _this10.getCSRFToken()
                 }
               });
             case 14:
               response = _context6.sent;
               console.log(response.data);
-              if (response.data.status === 'validation') {
+              if (response.data.status === "validation") {
                 // Update errors object with validation errors
                 _this10.errors_dr = response.data.errors;
               } else {
                 // Success case
                 sweetalert2__WEBPACK_IMPORTED_MODULE_10___default().fire({
-                  icon: 'success',
-                  title: 'Database Required ' + msg + ' successfully.',
-                  confirmButtonColor: '#0c6bcb'
+                  icon: "success",
+                  title: "Database Required " + msg + " successfully.",
+                  confirmButtonColor: "#0c6bcb"
                 }).then(function () {
                   //push the nwely added entry to Proposed IS databaswe required field, if any
                   if (_this10.new_added_db > 0) {
                     _this10.frmModalProp.is_db_required.push(_this10.frmModalDR.is_db_name);
-                    _this10.errors_prop.is_db_required = [''];
+                    _this10.errors_prop.is_db_required = [""];
                   }
                   _this10.closeModal_dr();
                   _this10.isLoading = true;
@@ -254362,11 +254362,11 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               _context6.t0 = _context6["catch"](1);
               // Handle network errors or other unexpected errors
               sweetalert2__WEBPACK_IMPORTED_MODULE_10___default().fire({
-                icon: 'error',
-                title: 'Oops...',
-                text: 'There was a problem with the form submission.'
+                icon: "error",
+                title: "Oops...",
+                text: "There was a problem with the form submission."
               });
-              console.error('There was a problem with the fetch operation:', _context6.t0);
+              console.error("There was a problem with the fetch operation:", _context6.t0);
             case 23:
               _context6.prev = 23;
               _this10.isLoading = false;
@@ -254411,22 +254411,22 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               data = _context7.sent;
               // Save received data into state variables
               _this11.ssp_id = (_data$ssp_id = data.ssp_id) !== null && _data$ssp_id !== void 0 ? _data$ssp_id : 0;
-              _this11.file_is_interface_chart = (_data$ssp_isdiagram = data.ssp_isdiagram) !== null && _data$ssp_isdiagram !== void 0 ? _data$ssp_isdiagram : '';
-              _this11.proposed_ntwrk_layout_chart = (_data$ssp_ntwrklayout = data.ssp_ntwrklayout) !== null && _data$ssp_ntwrklayout !== void 0 ? _data$ssp_ntwrklayout : '';
+              _this11.file_is_interface_chart = (_data$ssp_isdiagram = data.ssp_isdiagram) !== null && _data$ssp_isdiagram !== void 0 ? _data$ssp_isdiagram : "";
+              _this11.proposed_ntwrk_layout_chart = (_data$ssp_ntwrklayout = data.ssp_ntwrklayout) !== null && _data$ssp_ntwrklayout !== void 0 ? _data$ssp_ntwrklayout : "";
               // Display images if needed
               _this11.$refs.img_file1.displayImage(_this11.file_is_interface_chart);
               _this11.$refs.img_file2.displayImage(_this11.proposed_ntwrk_layout_chart);
               // Initialize the initial field data for comparison
               _this11.initialField = {
-                file_is_interface_chart: (_data$ssp_isdiagram2 = data.ssp_isdiagram) !== null && _data$ssp_isdiagram2 !== void 0 ? _data$ssp_isdiagram2 : '',
-                proposed_ntwrk_layout_chart: (_data$ssp_ntwrklayout2 = data.ssp_ntwrklayout) !== null && _data$ssp_ntwrklayout2 !== void 0 ? _data$ssp_ntwrklayout2 : ''
+                file_is_interface_chart: (_data$ssp_isdiagram2 = data.ssp_isdiagram) !== null && _data$ssp_isdiagram2 !== void 0 ? _data$ssp_isdiagram2 : "",
+                proposed_ntwrk_layout_chart: (_data$ssp_ntwrklayout2 = data.ssp_ntwrklayout) !== null && _data$ssp_ntwrklayout2 !== void 0 ? _data$ssp_ntwrklayout2 : ""
               };
               _context7.next = 20;
               break;
             case 17:
               _context7.prev = 17;
               _context7.t0 = _context7["catch"](2);
-              console.error('Error fetching data:', _context7.t0);
+              console.error("Error fetching data:", _context7.t0);
             case 20:
               _context7.prev = 20;
               _this11.isLoading = false;
@@ -254442,7 +254442,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     checkAndSaveDraft: function checkAndSaveDraft(field) {
       // Check if the value has changed
       var newValue;
-      if (field === 'file_is_interface_chart') {
+      if (field === "file_is_interface_chart") {
         newValue = this.file_is;
       } else {
         newValue = this.file_nl;
@@ -254465,17 +254465,17 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               startYear = _this12.startYear > 0 ? _this12.startYear : _this12.startCY > 0 ? _this12.startCY : new Date().getFullYear();
               endYear = _this12.endYear > 0 ? _this12.endYear : _this12.endCY > 0 ? _this12.endCY : new Date().getFullYear();
               formData = new FormData(); // Prepare the form data
-              formData.append('agencyID', agencyID);
-              formData.append('sspID', _this12.ssp_id);
-              formData.append('field', field);
-              formData.append('startYear', startYear);
-              formData.append('endYear', endYear);
+              formData.append("agencyID", agencyID);
+              formData.append("sspID", _this12.ssp_id);
+              formData.append("field", field);
+              formData.append("startYear", startYear);
+              formData.append("endYear", endYear);
               // Append the correct field data based on the field being saved
-              updatedValue = updatedValue === undefined || updatedValue === null || updatedValue === '' ? '' : updatedValue;
+              updatedValue = updatedValue === undefined || updatedValue === null || updatedValue === "" ? "" : updatedValue;
               formData.append(field, updatedValue);
               _context8.prev = 11;
               _context8.next = 14;
-              return axios__WEBPACK_IMPORTED_MODULE_18__["default"].post('/save-as-draft-is-strat', formData, {
+              return axios__WEBPACK_IMPORTED_MODULE_18__["default"].post("/save-as-draft-is-strat", formData, {
                 headers: {
                   "X-CSRF-TOKEN": _this12.getCSRFToken()
                 }
@@ -254483,8 +254483,8 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
             case 14:
               response = _context8.sent;
               // Handle autosave success
-              _this12.autosave = response.data['updatedField']; // Assuming `response.data.success` indicates success
-              _this12.ssp_id = response.data['sspID'];
+              _this12.autosave = response.data["updatedField"]; // Assuming `response.data.success` indicates success
+              _this12.ssp_id = response.data["sspID"];
               // Update the initialField with the new value only after saving
               if (_this12.autosave) {
                 _this12.initialField[field] = updatedValue; // Update the initial value after save
@@ -254499,7 +254499,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
             case 21:
               _context8.prev = 21;
               _context8.t0 = _context8["catch"](11);
-              console.error('Error saving draft:', _context8.t0);
+              console.error("Error saving draft:", _context8.t0);
             case 24:
             case "end":
               return _context8.stop();
@@ -254531,7 +254531,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
           // console.log(res.data);
         })["catch"]();
       } catch (error) {
-        console.error('Error fetching data:', error);
+        console.error("Error fetching data:", error);
       } finally {
         this.isLoading = false;
       }
@@ -254560,7 +254560,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
           // console.log(res.data);
         })["catch"]();
       } catch (error) {
-        console.error('Error fetching data:', error);
+        console.error("Error fetching data:", error);
       } finally {
         this.isLoading = false;
       }
@@ -254569,23 +254569,23 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       var _this15 = this;
       // Toggle sorting direction if sorting the same column
       if (this.sortBy === column) {
-        this.sortDir = this.sortDir === 'asc' ? 'desc' : 'asc';
+        this.sortDir = this.sortDir === "asc" ? "desc" : "asc";
       } else {
         // Reset sorting direction when sorting a new column
-        this.sortDir = 'asc';
+        this.sortDir = "asc";
       }
       // Set the column being sorted
       this.sortBy = column;
 
-      // Sorting logic for table data Proposed IS or DB required 
-      var dataTable = tbl === 'is' ? this.tableData_prop : this.tableData_db;
+      // Sorting logic for table data Proposed IS or DB required
+      var dataTable = tbl === "is" ? this.tableData_prop : this.tableData_db;
       dataTable.sort(function (a, b) {
-        var aValue = a[column] || '';
-        var bValue = b[column] || '';
-        return _this15.sortDir === 'asc' ? aValue.localeCompare(bValue) : bValue.localeCompare(aValue);
+        var aValue = a[column] || "";
+        var bValue = b[column] || "";
+        return _this15.sortDir === "asc" ? aValue.localeCompare(bValue) : bValue.localeCompare(aValue);
       });
     },
-    //Save Agency Profile Information  
+    //Save Agency Profile Information
     saveISStrategy: function saveISStrategy() {
       var _this16 = this;
       return _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime().mark(function _callee9() {
@@ -254600,42 +254600,42 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               startYear = _this16.startYear > 0 ? _this16.startYear : _this16.startCY > 0 ? _this16.startCY : new Date().getFullYear();
               endYear = _this16.endYear > 0 ? _this16.endYear : _this16.endCY > 0 ? _this16.endCY : new Date().getFullYear();
               agency = _this16.agencyID > 0 ? _this16.agencyID : _this16.initialAgencyID;
-              formData.append('ssp_id', _this16.ssp_id);
-              formData.append('ssp_startYear', startYear);
-              formData.append('ssp_endYear', endYear);
-              formData.append('ssp_agency', agency);
-              formData.append('file_is_interface_chart', _this16.file_is === undefined || _this16.file_is === null || _this16.file_is === '' ? '' : _this16.file_is);
-              formData.append('proposed_ntwrk_layout_chart', _this16.file_nl === undefined || _this16.file_nl === null || _this16.file_nl === '' ? '' : _this16.file_nl);
-              formData.append('agencyID', agency);
-              formData.append('verifyStartYear', startYear);
-              formData.append('verifyEndYear', endYear);
+              formData.append("ssp_id", _this16.ssp_id);
+              formData.append("ssp_startYear", startYear);
+              formData.append("ssp_endYear", endYear);
+              formData.append("ssp_agency", agency);
+              formData.append("file_is_interface_chart", _this16.file_is === undefined || _this16.file_is === null || _this16.file_is === "" ? "" : _this16.file_is);
+              formData.append("proposed_ntwrk_layout_chart", _this16.file_nl === undefined || _this16.file_nl === null || _this16.file_nl === "" ? "" : _this16.file_nl);
+              formData.append("agencyID", agency);
+              formData.append("verifyStartYear", startYear);
+              formData.append("verifyEndYear", endYear);
               console.log(formData.toString());
               _context9.next = 18;
-              return axios__WEBPACK_IMPORTED_MODULE_18__["default"].post('/store-is-strat', formData, {
+              return axios__WEBPACK_IMPORTED_MODULE_18__["default"].post("/store-is-strat", formData, {
                 headers: {
-                  'Content-Type': 'multipart/form-data',
+                  "Content-Type": "multipart/form-data",
                   "X-CSRF-TOKEN": _this16.getCSRFToken()
                 }
               });
             case 18:
               response = _context9.sent;
               console.log(response.data);
-              if (response.data.status === 'validation') {
+              if (response.data.status === "validation") {
                 // Update errors object with validation errors
                 _this16.errors = response.data.errors;
-              } else if (response.data.status === 'failed') {
+              } else if (response.data.status === "failed") {
                 // Handle other failure cases, if any
                 sweetalert2__WEBPACK_IMPORTED_MODULE_10___default().fire({
-                  icon: 'error',
-                  title: 'Oops...',
+                  icon: "error",
+                  title: "Oops...",
                   text: response.data.error
                 });
               } else {
                 // Success case
                 sweetalert2__WEBPACK_IMPORTED_MODULE_10___default().fire({
-                  icon: 'success',
-                  title: 'IS Strategy saved successfully.',
-                  confirmButtonColor: '#0c6bcb'
+                  icon: "success",
+                  title: "IS Strategy saved successfully.",
+                  confirmButtonColor: "#0c6bcb"
                 }).then(function () {
                   _this16.isLoading = true;
                   _this16.getISStratData();
@@ -254648,11 +254648,11 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               _context9.t0 = _context9["catch"](0);
               // Handle network errors or other unexpected errors
               sweetalert2__WEBPACK_IMPORTED_MODULE_10___default().fire({
-                icon: 'error',
-                title: 'Oops...',
-                text: 'There was a problem with the form submission.'
+                icon: "error",
+                title: "Oops...",
+                text: "There was a problem with the form submission."
               });
-              console.error('There was a problem with the fetch operation:', _context9.t0);
+              console.error("There was a problem with the fetch operation:", _context9.t0);
             case 27:
               _context9.prev = 27;
               _this16.isLoading = false;
@@ -254665,14 +254665,14 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       }))();
     },
     clearError: function clearError(field, frm) {
-      if (frm == 'prop') {
+      if (frm == "prop") {
         // Check if the field is not empty
         if (this.frmModalProp[field]) {
           // Clear error for a specific field
           this.errors_prop[field] = null;
         } else {
           // If the field is empty, show the error message again
-          this.errors_prop[field] = ['This field is required.'];
+          this.errors_prop[field] = ["This field is required."];
         }
       } else {
         // Check if the field is not empty
@@ -254681,23 +254681,23 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
           this.errors_dr[field] = null;
         } else {
           // If the field is empty, show the error message again
-          this.errors_dr[field] = ['This field is required.'];
+          this.errors_dr[field] = ["This field is required."];
         }
       }
     },
     clearErrorChart: function clearErrorChart(field) {
-      if (field === 'is') {
-        if (this.file_is instanceof File && this.file_is.type.startsWith('image/')) {
+      if (field === "is") {
+        if (this.file_is instanceof File && this.file_is.type.startsWith("image/")) {
           // Valid image file
-          this.errors.file_is_interface_chart = [''];
+          this.errors.file_is_interface_chart = [""];
         } else {
           // Not a valid image file
           this.error_msg_is();
         }
       } else {
-        if (this.file_nl instanceof File && this.file_nl.type.startsWith('image/')) {
+        if (this.file_nl instanceof File && this.file_nl.type.startsWith("image/")) {
           // Valid image file
-          this.errors.proposed_ntwrk_layout_chart = [''];
+          this.errors.proposed_ntwrk_layout_chart = [""];
         } else {
           // Not a valid image file
           this.error_msg_nl();
@@ -254706,16 +254706,16 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     },
     error_msg_is: function error_msg_is(value) {
       if (value == true) {
-        this.errors.file_is_interface_chart = ['This field is required.'];
+        this.errors.file_is_interface_chart = ["This field is required."];
       } else {
-        this.errors.file_is_interface_chart = [''];
+        this.errors.file_is_interface_chart = [""];
       }
     },
     error_msg_nl: function error_msg_nl(value) {
       if (value == true) {
-        this.errors.proposed_ntwrk_layout_chart = ['This field is required.'];
+        this.errors.proposed_ntwrk_layout_chart = ["This field is required."];
       } else {
-        this.errors.proposed_ntwrk_layout_chart = [''];
+        this.errors.proposed_ntwrk_layout_chart = [""];
       }
     },
     callDeleteImage: function callDeleteImage() {
@@ -254726,7 +254726,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     //Update record for Proposed IS and Db required
     edit_data: function edit_data(val_id, type) {
       this.editMode = true;
-      if (type == 'is') {
+      if (type == "is") {
         this.isLoading = true;
         this.openModal_prop();
         this.getInfoSys(val_id);
@@ -254759,8 +254759,8 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
             is_sys_owner: item.sys_owner
           };
           //console.log(item.sys_dbname);
-          if (item.sys_dbname && item.sys_dbname != '|') {
-            var db_names = item.sys_dbname.split('|');
+          if (item.sys_dbname && item.sys_dbname != "|") {
+            var db_names = item.sys_dbname.split("|");
             _this17.frmModalProp.is_db_required = db_names.map(function (db) {
               return db;
             });
@@ -254770,7 +254770,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         });
         _this17.isLoading = false;
       })["catch"](function (error) {
-        console.error('Error fetching IS data:', error);
+        console.error("Error fetching IS data:", error);
       });
     },
     //Fetch details information system to be updated
@@ -254794,7 +254794,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
             is_db_ext_users: item.db_ext_user,
             is_db_served: res.data.proposed_is_served.map(function (item) {
               return item.sys_name;
-            }).concat(item.db_infosys ? item.db_infosys.split(',').map(function (tag) {
+            }).concat(item.db_infosys ? item.db_infosys.split(",").map(function (tag) {
               return tag.trim();
             }) : [])
           };
@@ -254805,14 +254805,14 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         //Fetch Proposed IS Served
         _this18.db_is_served = res.data.proposed_is_served;
       })["catch"](function (error) {
-        console.error('Error fetching DB Required data:', error);
+        console.error("Error fetching DB Required data:", error);
       });
     },
     //Delete record for Proposed IS or Database Required
     delRecord: function delRecord(type) {
       var _this19 = this;
-      var msg = type === 'is' ? 'Proposed IS' : 'Database Required';
-      var val_id = type === 'is' ? this.frmModalProp.sys_id : this.frmModalDR.db_id;
+      var msg = type === "is" ? "Proposed IS" : "Database Required";
+      var val_id = type === "is" ? this.frmModalProp.sys_id : this.frmModalDR.db_id;
       sweetalert2__WEBPACK_IMPORTED_MODULE_10___default().fire({
         title: "Are you sure you want to delete this item?",
         icon: "warning",
@@ -254831,7 +254831,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
           if (val_id) {
             _this19.isLoading = true;
             try {
-              fetch('/del-is_strat/' + val_id + '/' + type, {
+              fetch("/del-is_strat/" + val_id + "/" + type, {
                 method: "DELETE",
                 headers: {
                   "Content-Type": "application/json",
@@ -254845,11 +254845,11 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               }).then(function (data) {
                 // Handle success
                 sweetalert2__WEBPACK_IMPORTED_MODULE_10___default().fire({
-                  icon: 'success',
-                  title: msg + ' deleted successfully.',
-                  confirmButtonColor: '#0c6bcb'
+                  icon: "success",
+                  title: msg + " deleted successfully.",
+                  confirmButtonColor: "#0c6bcb"
                 }).then(function () {
-                  if (type == 'is') {
+                  if (type == "is") {
                     _this19.closeModal_prop();
                     _this19.isLoading = true;
                     _this19.loadISList();
@@ -254870,11 +254870,11 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
             } catch (error) {
               // Handle network errors or other unexpected errors
               sweetalert2__WEBPACK_IMPORTED_MODULE_10___default().fire({
-                icon: 'error',
-                title: 'Oops...',
-                text: 'There was a problem with the form submission.'
+                icon: "error",
+                title: "Oops...",
+                text: "There was a problem with the form submission."
               });
-              console.error('There was a problem with the fetch operation:', error);
+              console.error("There was a problem with the fetch operation:", error);
             } finally {
               _this19.isLoading = false;
               console.log("loading1");
@@ -254889,31 +254889,31 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       var now = new Date();
       // Define options for formatting
       var options = {
-        weekday: 'short',
+        weekday: "short",
         // Mon, Tue, etc.
-        day: '2-digit',
+        day: "2-digit",
         // 01, 02, etc.
-        month: 'long',
+        month: "long",
         // January, February, etc.
-        year: 'numeric',
+        year: "numeric",
         // 2024
-        hour: '2-digit',
+        hour: "2-digit",
         // 01, 02, etc.
-        minute: '2-digit',
+        minute: "2-digit",
         // 01, 02, etc.
-        second: '2-digit',
+        second: "2-digit",
         // 01, 02, etc.
         hour12: true // AM/PM format
       };
       // Format date and time separately
-      var dttimeString = now.toLocaleTimeString('en-US', options);
+      var dttimeString = now.toLocaleTimeString("en-US", options);
       // Combine the formatted dateString and timeString
       return "".concat(dttimeString);
     },
     // Function to hide the message after 5 seconds
     hideMessageAfterDelay: function hideMessageAfterDelay(element, delay) {
       setTimeout(function () {
-        element.style.display = 'none';
+        element.style.display = "none";
       }, delay);
     },
     //Update Proposed IS
@@ -254933,22 +254933,22 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                 };
               });
               formData = new FormData();
-              formData.append('type', 'prop_is');
-              formData.append('tableDataIS', JSON.stringify(tableRowValues));
+              formData.append("type", "prop_is");
+              formData.append("tableDataIS", JSON.stringify(tableRowValues));
               _context10.next = 7;
-              return axios__WEBPACK_IMPORTED_MODULE_18__["default"].post('/update-rank', formData, {
+              return axios__WEBPACK_IMPORTED_MODULE_18__["default"].post("/update-rank", formData, {
                 headers: {
-                  'Content-Type': 'multipart/form-data',
+                  "Content-Type": "multipart/form-data",
                   "X-CSRF-TOKEN": _this20.getCSRFToken()
                 }
               });
             case 7:
               response = _context10.sent;
-              if (response.data.status === 'success') {
-                msg = document.getElementById('msg-rank');
+              if (response.data.status === "success") {
+                msg = document.getElementById("msg-rank");
                 currentDateTime = _this20.getCurrentDateTime();
                 msg.innerText = "***Successfully updated Ranking as of: ".concat(currentDateTime, "***");
-                msg.style.display = 'block'; // Ensure the message is visible
+                msg.style.display = "block"; // Ensure the message is visible
                 _this20.proposedISTable.resetTable();
                 _this20.getPropISList();
                 _this20.hideMessageAfterDelay(msg, 3000); // Hide the message after 5 seconds
@@ -254958,7 +254958,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
             case 11:
               _context10.prev = 11;
               _context10.t0 = _context10["catch"](0);
-              console.error('There was a problem with the fetch operation:', _context10.t0);
+              console.error("There was a problem with the fetch operation:", _context10.t0);
             case 14:
             case "end":
               return _context10.stop();
@@ -255024,9 +255024,9 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                 _this21.previsVals = [];
               } else {
                 sweetalert2__WEBPACK_IMPORTED_MODULE_10___default().fire({
-                  icon: 'success',
-                  title: 'Information System/s Served deleted successfully.',
-                  confirmButtonColor: '#0c6bcb'
+                  icon: "success",
+                  title: "Information System/s Served deleted successfully.",
+                  confirmButtonColor: "#0c6bcb"
                 }).then(function () {
                   _this21.frmModalDR.is_db_served = tempValue;
                 });
@@ -255115,13 +255115,13 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       }))();
     },
     getSelCY: function getSelCY() {
-      var globalState = (0,vue__WEBPACK_IMPORTED_MODULE_1__.inject)('globalState');
+      var globalState = (0,vue__WEBPACK_IMPORTED_MODULE_1__.inject)("globalState");
       this.startCY = globalState.globalStartCY;
       this.endCY = globalState.globalEndCY;
     },
     //get initial global value of agency id
     getSelAgency: function getSelAgency() {
-      var globalStateAgency = (0,vue__WEBPACK_IMPORTED_MODULE_1__.inject)('globalStateAgency');
+      var globalStateAgency = (0,vue__WEBPACK_IMPORTED_MODULE_1__.inject)("globalStateAgency");
       this.initialAgencyID = globalStateAgency.globalAgencyID;
     } // async getSelVersion(version) {
     //     this.selVersion = version;
@@ -255138,9 +255138,9 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     filteredData_prop: function filteredData_prop(newVal) {
       this.filteredDataIS = newVal;
     },
-    startYear: 'checkYears',
-    endYear: 'checkYears',
-    agencyID: 'checkAgency'
+    startYear: "checkYears",
+    endYear: "checkYears",
+    agencyID: "checkAgency"
     // selectedVersion(newValue) {
     //     this.getSelVersion(newValue);
     // },
@@ -276121,7 +276121,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     "class": "hover:text-gray-500"
   }, "▼", -1 /* HOISTED */))]), _cache[74] || (_cache[74] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "text-center"
-  }, "NAME OF IS / SUB-SYSTEM", -1 /* HOISTED */))])]), _cache[77] || (_cache[77] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
+  }, " NAME OF IS / SUB-SYSTEM ", -1 /* HOISTED */))])]), _cache[77] || (_cache[77] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
     "class": "mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title"
   }, " STATUS ", -1 /* HOISTED */)), _cache[78] || (_cache[78] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
     "class": "mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title"
@@ -276156,13 +276156,13 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
   }, 8 /* PROPS */, ["modelValue", "onEnd"])) : $setup.proposedISTable.checker.value == true && $setup.proposedISTable.loading_stat.value != '' ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("tr", _hoisted_23, _cache[80] || (_cache[80] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
     colspan: "6",
     "class": "py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2"
-  }, " Loading data...", -1 /* HOISTED */)]))) : $setup.proposedISTable.checker.value == false ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("tr", _hoisted_24, _cache[81] || (_cache[81] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
+  }, " Loading data... ", -1 /* HOISTED */)]))) : $setup.proposedISTable.checker.value == false ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("tr", _hoisted_24, _cache[81] || (_cache[81] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
     colspan: "6",
     "class": "py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2"
-  }, " No data to display.", -1 /* HOISTED */)]))) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])])), [[_directive_infinite_scroll, $setup.proposedISTable.loadMore]]), _cache[83] || (_cache[83] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
+  }, " No data to display. ", -1 /* HOISTED */)]))) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])])), [[_directive_infinite_scroll, $setup.proposedISTable.loadMore]]), _cache[83] || (_cache[83] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
     "class": "text-left text-sm italic d-none",
     id: "msg-rank"
-  }, null, -1 /* HOISTED */)), $data.showNoRecord_is ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_25, "***No record/s found***")) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Database Required "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_26, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_27, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Text "), _cache[85] || (_cache[85] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
+  }, null, -1 /* HOISTED */)), $data.showNoRecord_is ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_25, " ***No record/s found*** ")) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Database Required "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_26, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_27, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Text "), _cache[85] || (_cache[85] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
     "class": "font-bold text-black card-title mt-5 ml-5"
   }, " Database Required ", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Button "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_28, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Input Box "), $data.showSearchInput_db ? (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)(((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("input", {
     key: 0,
@@ -276216,7 +276216,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     "class": "hover:text-gray-500"
   }, "▼", -1 /* HOISTED */))]), _cache[88] || (_cache[88] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "text-center"
-  }, "NAME OF DATABASE", -1 /* HOISTED */))])]), _cache[89] || (_cache[89] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
+  }, " NAME OF DATABASE ", -1 /* HOISTED */))])]), _cache[89] || (_cache[89] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
     "class": "mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title"
   }, " IS SERVED ", -1 /* HOISTED */)), _cache[90] || (_cache[90] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
     "class": "mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title"
@@ -276239,16 +276239,16 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
   }), 128 /* KEYED_FRAGMENT */)) : $setup.databaseTable.checker.value == true && $setup.databaseTable.loading_stat.value != '' ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("tr", _hoisted_43, _cache[92] || (_cache[92] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
     colspan: "4",
     "class": "py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2"
-  }, " Loading data...", -1 /* HOISTED */)]))) : $setup.databaseTable.checker.value == false ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("tr", _hoisted_44, _cache[93] || (_cache[93] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
+  }, " Loading data... ", -1 /* HOISTED */)]))) : $setup.databaseTable.checker.value == false ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("tr", _hoisted_44, _cache[93] || (_cache[93] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
     colspan: "4",
     "class": "py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2"
-  }, " No data to display.", -1 /* HOISTED */)]))) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])])])), [[_directive_infinite_scroll, $setup.databaseTable.loadMore]]), $data.showNoRecord_db ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_45, "***No record/s found***")) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Existing Network Layout "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_46, [_cache[97] || (_cache[97] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
+  }, " No data to display. ", -1 /* HOISTED */)]))) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])])])), [[_directive_infinite_scroll, $setup.databaseTable.loadMore]]), $data.showNoRecord_db ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_45, " ***No record/s found*** ")) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Existing Network Layout "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_46, [_cache[97] || (_cache[97] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
     "class": "font-bold text-black card-title mt-5 ml-5"
   }, " Existing Network Layout ", -1 /* HOISTED */)), _cache[98] || (_cache[98] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("hr", {
     "class": "title-hr ml-5"
   }, null, -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_47, [_cache[95] || (_cache[95] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
     "class": "note-lbl mt-5 ml-5"
-  }, " Present the general design of proposed network architecture showing the retained and proposed infrastructure including the number of data centers, servers and capacity requirements (e.g. bandwidth requirement per site). Use red symbols if for development, blue symbols if for enhancement, black symbols if operational and continuing and green symbols if will be availed from iGovPhil Program and other cross-agency ICT projects. ", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_48, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_FileUpload, {
+  }, " Present the general design of existing network architecture showing the retained and existing infrastructure including the number of data centers, servers and capacity requirements (e.g. bandwidth requirement per site). Use red symbols if for development, blue symbols if for enhancement, black symbols if operational and continuing and green symbols if will be availed from iGovPhil Program and other cross-agency ICT projects. ", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_48, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_FileUpload, {
     disabled: _ctx.isDisabled,
     ref: "img_file2",
     "class": "bg-transparent overflow-hidden",
@@ -276392,7 +276392,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
           'cursor-not-allowed': _ctx.isDisabled
         }]),
         style: {
-          "color": "#0B6687"
+          "color": "#0b6687"
         },
         onClick: _cache[25] || (_cache[25] = function ($event) {
           return !_ctx.isDisabled && $options.addNewDR_field();
@@ -276517,11 +276517,11 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         })
       }, _cache[117] || (_cache[117] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
         value: "1"
-      }, " Adopt ", -1 /* HOISTED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
+      }, "Adopt", -1 /* HOISTED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
         value: "2"
-      }, " In-House ", -1 /* HOISTED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
+      }, "In-House", -1 /* HOISTED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
         value: "3"
-      }, " Outsource ", -1 /* HOISTED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
+      }, "Outsource", -1 /* HOISTED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
         value: "4"
       }, " In-House and Outsource ", -1 /* HOISTED */)]), 544 /* NEED_HYDRATION, NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.frmModalProp.is_dev_strat]]), $data.errors_prop.is_dev_strat ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_86, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_prop.is_dev_strat[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" computing scheme "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_87, [_cache[119] || (_cache[119] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
         "class": "flex flex-row label-text"
@@ -276774,11 +276774,11 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         })
       }, _cache[141] || (_cache[141] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
         value: "1"
-      }, " For Build-up ", -1 /* HOISTED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
+      }, "For Build-up", -1 /* HOISTED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
         value: "2"
       }, " For Conversion ", -1 /* HOISTED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
         value: "3"
-      }, " For Migration ", -1 /* HOISTED */)]), 544 /* NEED_HYDRATION, NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.frmModalDR.is_db_status]]), $data.errors_dr.is_db_status ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_116, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_dr.is_db_status[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" data archiving / storage media "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_117, [_cache[143] || (_cache[143] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+      }, "For Migration", -1 /* HOISTED */)]), 544 /* NEED_HYDRATION, NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.frmModalDR.is_db_status]]), $data.errors_dr.is_db_status ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_116, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_dr.is_db_status[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" data archiving / storage media "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_117, [_cache[143] || (_cache[143] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
         "class": "flex flex-row label-text"
       }, "Data Archiving / Storage Media", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_TextInput, {
         id: "is_db_data_archiving",
