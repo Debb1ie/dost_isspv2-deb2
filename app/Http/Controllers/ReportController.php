@@ -972,11 +972,11 @@ class ReportController extends Controller
     public function pdfPart2A($agency_id, $cyStart, $cyEnd)
     {
         $part2a = DB::table('tblissps AS isp')
-        ->join('tblissp_diagrams AS diagrams', 'isp.ssp_id', '=', 'diagrams.ssp_id')
-        ->select(
-            'diagrams.ssp_isdiagram AS isdiagram',
-            'diagrams.ssp_ntwrklayout AS ntwrk_layout'
-        )
+            ->join('tblissp_diagrams AS diagrams', 'isp.ssp_id', '=', 'diagrams.ssp_id')
+            ->select(
+                'diagrams.ssp_isdiagram AS isdiagram',
+                'diagrams.ssp_ntwrklayout AS ntwrk_layout'
+            )
             ->where('isp.ssp_agn_id', '=', $agency_id)
             ->where(DB::raw('YEAR(isp.ssp_date)'), '>=', $cyStart)
             ->where(DB::raw('YEAR(isp.ssp_date)'), '<=', $cyEnd)
@@ -992,6 +992,10 @@ class ReportController extends Controller
             ->join('tbldost_agencies AS agn', 'sys.sys_agn_id', '=', 'agn.agn_id')
             ->whereNot('sys_yr_start', '>', $cyEnd)
             ->whereNot('sys_yr_end', '<', $cyStart)
+
+            // add another orderBy for 'sys_rank' to sort the NAME OF INFORMATION
+            // SYSTEM / SUB - SYSTEM base on the rank from lowest to highest / slider
+            ->orderBy('sys_rank', 'asc')
             ->select('sys.*');
         if ($user_level == 1) {
             $part2b = $part2b
@@ -1010,14 +1014,14 @@ class ReportController extends Controller
     public function pdfPart2C($agency_id, $cyStart, $cyEnd, $user_level)
     {
         $system = DB::table('tblinfo_systems')
-        ->where('sys_yr_start', '<=', $cyEnd)
+            ->where('sys_yr_start', '<=', $cyEnd)
             ->where('sys_yr_end', '>=', $cyStart)
             ->orderBy('sys_rank', 'asc')
             ->get();  // Ensure we get the results
 
         $database = DB::table('tblinfo_system_databases AS db')
-        ->join('tbldost_agencies AS agn', 'db.db_agn_id', '=', 'agn.agn_id')
-        ->where('db_yr_start', '<=', $cyEnd)
+            ->join('tbldost_agencies AS agn', 'db.db_agn_id', '=', 'agn.agn_id')
+            ->where('db_yr_start', '<=', $cyEnd)
             ->where('db_yr_end', '>=', $cyStart)
             ->select('db.*');
 
