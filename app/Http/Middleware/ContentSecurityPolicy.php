@@ -18,7 +18,7 @@ class ContentSecurityPolicy
         $response = $next($request);
 
         // csp
-        // $response->headers->set('Content-Security-Policy-Report-Only', "default-src 'self'; script-src 'self' https://trusted-scripts.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com https://fonts.bunny.net; frame-ancestors 'self';");
+        $response->headers->set('Content-Security-Policy-Report-Only', "default-src 'self'; script-src 'self' https://trusted-scripts.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com https://fonts.bunny.net; frame-ancestors 'self';");
 
         // anti click jacking, x-content
         $response->headers->set('X-Content-Type-Options', 'nosniff');
