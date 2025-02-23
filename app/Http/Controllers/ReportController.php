@@ -995,7 +995,7 @@ class ReportController extends Controller
 
             // add another orderBy for 'sys_rank' to sort the NAME OF INFORMATION
             // SYSTEM / SUB - SYSTEM base on the rank from lowest to highest / slider
-            ->orderBy('sys_rank', 'asc')
+            // ->orderBy('sys_rank', 'asc')
             ->select('sys.*');
         if ($user_level == 1) {
             $part2b = $part2b
