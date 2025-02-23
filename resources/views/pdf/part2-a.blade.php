@@ -49,7 +49,7 @@
 
         {{-- Proposed Network Diagram Section --}}
         <div style="margin-top: 50px">
-            <b style="margin-left: 50px">Proposed Network Diagram</b>
+            <h3 style="margin-left: 50px">Proposed Network Diagram</h3>
 
             @if ($part2a && $part2a->ntwrk_layout)
                 <div style="text-align: center;">

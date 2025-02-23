@@ -463,7 +463,7 @@
         counter-reset: section 3;
         list-style-type: none;
 
-        margin: 0 0 15px 10px;
+        margin: 0 0 15px 35px;
         padding: 0;
     }
 
