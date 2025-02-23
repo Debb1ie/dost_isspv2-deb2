@@ -1058,7 +1058,8 @@ class ReportController extends Controller
         $part2d = DB::table('tblissps AS isp')
             ->leftJoin('tblissp_diagrams AS diagrams', 'isp.ssp_id', '=', 'diagrams.ssp_id')
             ->select(
-                'diagrams.ssp_ntwrklayout AS ntwrklayout'
+                'diagrams.ssp_ntwrklayout AS ntwrklayout',
+            'diagrams.ssp_existing_ntwrklayout AS existing_ntwrklayout'
             )
             ->where('isp.ssp_agn_id', '=', $agency_id)
             ->where(DB::raw('YEAR(isp.ssp_date)'), '>=', $cyStart)

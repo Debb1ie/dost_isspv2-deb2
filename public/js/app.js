@@ -253673,7 +253673,8 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       //Initial Values for auto save comparison later on
       initialField: {
         file_is_interface_chart: "",
-        proposed_ntwrk_layout_chart: ""
+        proposed_ntwrk_layout_chart: "",
+        existing_ntwrk_layout_chart: "" //add this for initial in existing network layout
       },
       tagsISServed: [],
       file_is: null,
@@ -253681,6 +253682,8 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       ssp_id: 0,
       file_is_interface_chart: "",
       proposed_ntwrk_layout_chart: "",
+      existing_ntwrk_layout_chart: "",
+      // for existing network layout
       errors: {},
       errors_prop: {},
       errors_dr: {},
@@ -253773,6 +253776,11 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       if (_this2.proposed_ntwrk_layout_chart) {
         _this2.file_nl = _this2.proposed_ntwrk_layout_chart;
       }
+
+      //add this for existing network layout
+      if (_this2.existing_ntwrk_layout_chart) {
+        _this2.file_enl = _this2.existing_ntwrk_layout_chart;
+      }
       // Other synchronous operations
       _this2.loadISClass();
       _this2.loadDbReqs();
@@ -253848,6 +253856,9 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     },
     handleFileSelected_nl: function handleFileSelected_nl(file) {
       this.file_nl = file; // Store the selected file in the parent component
+    },
+    handleFileSelected_enl: function handleFileSelected_enl(file) {
+      this.file_enl = file; // Store the selected file in the parent component
     },
     checkDateTo: function checkDateTo(form, start, end) {
       var formData = form === "frmModalProp" ? this.frmModalProp : this.frmModalDR;
@@ -254382,7 +254393,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     getISStratData: function getISStratData() {
       var _this11 = this;
       return _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime().mark(function _callee7() {
-        var start, end, agency, _data$ssp_id, _data$ssp_isdiagram, _data$ssp_ntwrklayout, _data$ssp_isdiagram2, _data$ssp_ntwrklayout2, response, data;
+        var start, end, agency, _data$ssp_id, _data$ssp_isdiagram, _data$ssp_ntwrklayout, _data$ssp_existing_nt, _data$ssp_isdiagram2, _data$ssp_ntwrklayout2, _data$ssp_existing_nt2, response, data;
         return _regeneratorRuntime().wrap(function _callee7$(_context7) {
           while (1) switch (_context7.prev = _context7.next) {
             case 0:
@@ -254413,29 +254424,32 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               _this11.ssp_id = (_data$ssp_id = data.ssp_id) !== null && _data$ssp_id !== void 0 ? _data$ssp_id : 0;
               _this11.file_is_interface_chart = (_data$ssp_isdiagram = data.ssp_isdiagram) !== null && _data$ssp_isdiagram !== void 0 ? _data$ssp_isdiagram : "";
               _this11.proposed_ntwrk_layout_chart = (_data$ssp_ntwrklayout = data.ssp_ntwrklayout) !== null && _data$ssp_ntwrklayout !== void 0 ? _data$ssp_ntwrklayout : "";
+              _this11.existing_ntwrk_layout_chart = (_data$ssp_existing_nt = data.ssp_existing_ntwrklayout) !== null && _data$ssp_existing_nt !== void 0 ? _data$ssp_existing_nt : "";
               // Display images if needed
               _this11.$refs.img_file1.displayImage(_this11.file_is_interface_chart);
               _this11.$refs.img_file2.displayImage(_this11.proposed_ntwrk_layout_chart);
+              _this11.$refs.img_file3.displayImage(_this11.existing_ntwrk_layout_chart);
               // Initialize the initial field data for comparison
               _this11.initialField = {
                 file_is_interface_chart: (_data$ssp_isdiagram2 = data.ssp_isdiagram) !== null && _data$ssp_isdiagram2 !== void 0 ? _data$ssp_isdiagram2 : "",
-                proposed_ntwrk_layout_chart: (_data$ssp_ntwrklayout2 = data.ssp_ntwrklayout) !== null && _data$ssp_ntwrklayout2 !== void 0 ? _data$ssp_ntwrklayout2 : ""
+                proposed_ntwrk_layout_chart: (_data$ssp_ntwrklayout2 = data.ssp_ntwrklayout) !== null && _data$ssp_ntwrklayout2 !== void 0 ? _data$ssp_ntwrklayout2 : "",
+                existing_ntwrk_layout_chart: (_data$ssp_existing_nt2 = data.ssp_existing_ntwrklayout) !== null && _data$ssp_existing_nt2 !== void 0 ? _data$ssp_existing_nt2 : ""
               };
-              _context7.next = 20;
+              _context7.next = 22;
               break;
-            case 17:
-              _context7.prev = 17;
+            case 19:
+              _context7.prev = 19;
               _context7.t0 = _context7["catch"](2);
               console.error("Error fetching data:", _context7.t0);
-            case 20:
-              _context7.prev = 20;
+            case 22:
+              _context7.prev = 22;
               _this11.isLoading = false;
-              return _context7.finish(20);
-            case 23:
+              return _context7.finish(22);
+            case 25:
             case "end":
               return _context7.stop();
           }
-        }, _callee7, null, [[2, 17, 20, 23]]);
+        }, _callee7, null, [[2, 19, 22, 25]]);
       }))();
     },
     //call autosave data per field
@@ -254444,8 +254458,10 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       var newValue;
       if (field === "file_is_interface_chart") {
         newValue = this.file_is;
-      } else {
+      } else if (field === "proposed_ntwrk_layout_chart") {
         newValue = this.file_nl;
+      } else if (field === "existing_ntwrk_layout_chart") {
+        newValue = this.file_enl;
       }
       if (newValue !== this.initialField[field]) {
         // If the value has changed, save the draft
@@ -254606,18 +254622,19 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               formData.append("ssp_agency", agency);
               formData.append("file_is_interface_chart", _this16.file_is === undefined || _this16.file_is === null || _this16.file_is === "" ? "" : _this16.file_is);
               formData.append("proposed_ntwrk_layout_chart", _this16.file_nl === undefined || _this16.file_nl === null || _this16.file_nl === "" ? "" : _this16.file_nl);
+              formData.append("existing_ntwrk_layout_chart", _this16.file_enl === undefined || _this16.file_enl === null || _this16.file_enl === "" ? "" : _this16.file_enl);
               formData.append("agencyID", agency);
               formData.append("verifyStartYear", startYear);
               formData.append("verifyEndYear", endYear);
               console.log(formData.toString());
-              _context9.next = 18;
+              _context9.next = 19;
               return axios__WEBPACK_IMPORTED_MODULE_18__["default"].post("/store-is-strat", formData, {
                 headers: {
                   "Content-Type": "multipart/form-data",
                   "X-CSRF-TOKEN": _this16.getCSRFToken()
                 }
               });
-            case 18:
+            case 19:
               response = _context9.sent;
               console.log(response.data);
               if (response.data.status === "validation") {
@@ -254641,10 +254658,10 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   _this16.getISStratData();
                 });
               }
-              _context9.next = 27;
+              _context9.next = 28;
               break;
-            case 23:
-              _context9.prev = 23;
+            case 24:
+              _context9.prev = 24;
               _context9.t0 = _context9["catch"](0);
               // Handle network errors or other unexpected errors
               sweetalert2__WEBPACK_IMPORTED_MODULE_10___default().fire({
@@ -254653,15 +254670,15 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                 text: "There was a problem with the form submission."
               });
               console.error("There was a problem with the fetch operation:", _context9.t0);
-            case 27:
-              _context9.prev = 27;
+            case 28:
+              _context9.prev = 28;
               _this16.isLoading = false;
-              return _context9.finish(27);
-            case 30:
+              return _context9.finish(28);
+            case 31:
             case "end":
               return _context9.stop();
           }
-        }, _callee9, null, [[0, 23, 27, 30]]);
+        }, _callee9, null, [[0, 24, 28, 31]]);
       }))();
     },
     clearError: function clearError(field, frm) {
@@ -254691,16 +254708,24 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
           // Valid image file
           this.errors.file_is_interface_chart = [""];
         } else {
-          // Not a valid image file
+          // Not a valid image file 
           this.error_msg_is();
         }
-      } else {
+      } else if (field === "nl") {
         if (this.file_nl instanceof File && this.file_nl.type.startsWith("image/")) {
           // Valid image file
           this.errors.proposed_ntwrk_layout_chart = [""];
         } else {
           // Not a valid image file
           this.error_msg_nl();
+        }
+      } else if (field === "enl") {
+        if (this.file_nl instanceof File && this.file_nl.type.startsWith("image/")) {
+          // Valid image file
+          this.errors.existing_ntwrk_layout_chart = [""];
+        } else {
+          // Not a valid image file
+          this.error_msg_enl();
         }
       }
     },
@@ -254718,10 +254743,18 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         this.errors.proposed_ntwrk_layout_chart = [""];
       }
     },
+    error_msg_enl: function error_msg_enl(value) {
+      if (value == true) {
+        this.errors.existing_ntwrk_layout_chart = ["This field is required."];
+      } else {
+        this.errors.existing_ntwrk_layout_chart = [""];
+      }
+    },
     callDeleteImage: function callDeleteImage() {
       // Call deleteImage() from the imported component FileUpload.vue
       this.$refs.img_file1.deleteImage();
       this.$refs.img_file2.deleteImage();
+      this.$refs.img_file3.deleteImage();
     },
     //Update record for Proposed IS and Db required
     edit_data: function edit_data(val_id, type) {
@@ -276250,21 +276283,21 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     "class": "note-lbl mt-5 ml-5"
   }, " Present the general design of existing network architecture showing the retained and existing infrastructure including the number of data centers, servers and capacity requirements (e.g. bandwidth requirement per site). Use red symbols if for development, blue symbols if for enhancement, black symbols if operational and continuing and green symbols if will be availed from iGovPhil Program and other cross-agency ICT projects. ", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_48, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_FileUpload, {
     disabled: _ctx.isDisabled,
-    ref: "img_file2",
+    ref: "img_file3",
     "class": "bg-transparent overflow-hidden",
-    "initial-value": $data.proposed_ntwrk_layout_chart,
-    onFileSelected: $options.handleFileSelected_nl,
-    onErrorMessage: $options.error_msg_nl,
+    "initial-value": $data.existing_ntwrk_layout_chart,
+    onFileSelected: $options.handleFileSelected_enl,
+    onErrorMessage: $options.error_msg_enl,
     onClearError: _cache[13] || (_cache[13] = function ($event) {
-      return $options.clearErrorChart('nl');
+      return $options.clearErrorChart('enl');
     }),
     onMouseleave: _cache[14] || (_cache[14] = function ($event) {
-      return $options.checkAndSaveDraft('proposed_ntwrk_layout_chart');
+      return $options.checkAndSaveDraft('existing_ntwrk_layout_chart');
     })
-  }, null, 8 /* PROPS */, ["disabled", "initial-value", "onFileSelected", "onErrorMessage"]), $data.errors.proposed_ntwrk_layout ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_49, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.proposed_ntwrk_layout[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), $data.autosave ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_50, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+  }, null, 8 /* PROPS */, ["disabled", "initial-value", "onFileSelected", "onErrorMessage"]), $data.errors.existing_ntwrk_layout ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_49, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.existing_ntwrk_layout[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), $data.autosave ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_50, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
     color: "blue",
     icon: "fa-solid fa-circle-info"
-  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.autosave.proposed_ntwrk_layout_chart), 1 /* TEXT */)])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), _cache[96] || (_cache[96] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.autosave.existing_ntwrk_layout_chart), 1 /* TEXT */)])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), _cache[96] || (_cache[96] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "mb-8"
   }, null, -1 /* HOISTED */))])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Proposed Network Layout "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_51, [_cache[101] || (_cache[101] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
     "class": "font-bold text-black card-title mt-5 ml-5"

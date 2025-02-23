@@ -419,21 +419,21 @@
                     <div class="mt-2 mx-5">
                         <FileUpload
                             :disabled="isDisabled"
-                            ref="img_file2"
+                            ref="img_file3"
                             class="bg-transparent overflow-hidden"
-                            :initial-value="proposed_ntwrk_layout_chart"
-                            @file-selected="handleFileSelected_nl"
-                            @error-message="error_msg_nl"
-                            @clear-error="clearErrorChart('nl')"
+                            :initial-value="existing_ntwrk_layout_chart"
+                            @file-selected="handleFileSelected_enl"
+                            @error-message="error_msg_enl"
+                            @clear-error="clearErrorChart('enl')"
                             @mouseleave="
-                                checkAndSaveDraft('proposed_ntwrk_layout_chart')
+                                checkAndSaveDraft('existing_ntwrk_layout_chart')
                             "
                         />
                         <p
-                            v-if="errors.proposed_ntwrk_layout"
+                            v-if="errors.existing_ntwrk_layout"
                             class="text-red-500 text-sm mt-1 text-error"
                         >
-                            {{ errors.proposed_ntwrk_layout[0] }}
+                            {{ errors.existing_ntwrk_layout[0] }}
                         </p>
                     </div>
                     <p
@@ -443,7 +443,7 @@
                         <font-awesome-icon
                             color="blue"
                             icon="fa-solid fa-circle-info"
-                        />{{ autosave.proposed_ntwrk_layout_chart }}
+                        />{{ autosave.existing_ntwrk_layout_chart }}
                     </p>
                     <div class="mb-8"></div>
                 </div>
@@ -1456,6 +1456,7 @@ export default {
             initialField: {
                 file_is_interface_chart: "",
                 proposed_ntwrk_layout_chart: "",
+                existing_ntwrk_layout_chart: "", //add this for initial in existing network layout
             },
             tagsISServed: [],
             file_is: null,
@@ -1463,6 +1464,7 @@ export default {
             ssp_id: 0,
             file_is_interface_chart: "",
             proposed_ntwrk_layout_chart: "",
+            existing_ntwrk_layout_chart: "", // for existing network layout
             errors: {},
             errors_prop: {},
             errors_dr: {},
@@ -1565,6 +1567,11 @@ export default {
                 if (this.proposed_ntwrk_layout_chart) {
                     this.file_nl = this.proposed_ntwrk_layout_chart;
                 }
+
+                //add this for existing network layout
+                if (this.existing_ntwrk_layout_chart){
+                    this.file_enl = this.existing_ntwrk_layout_chart
+                }
                 // Other synchronous operations
                 this.loadISClass();
                 this.loadDbReqs();
@@ -1648,6 +1655,9 @@ export default {
         },
         handleFileSelected_nl(file) {
             this.file_nl = file; // Store the selected file in the parent component
+        },
+        handleFileSelected_enl(file) {
+            this.file_enl = file; // Store the selected file in the parent component
         },
         checkDateTo(form, start, end) {
             const formData =
@@ -2169,15 +2179,20 @@ export default {
                 this.ssp_id = data.ssp_id ?? 0;
                 this.file_is_interface_chart = data.ssp_isdiagram ?? "";
                 this.proposed_ntwrk_layout_chart = data.ssp_ntwrklayout ?? "";
+                this.existing_ntwrk_layout_chart = data.ssp_existing_ntwrklayout ?? "";
                 // Display images if needed
                 this.$refs.img_file1.displayImage(this.file_is_interface_chart);
                 this.$refs.img_file2.displayImage(
                     this.proposed_ntwrk_layout_chart
                 );
+                this.$refs.img_file3.displayImage(
+                    this.existing_ntwrk_layout_chart
+                );
                 // Initialize the initial field data for comparison
                 this.initialField = {
                     file_is_interface_chart: data.ssp_isdiagram ?? "",
                     proposed_ntwrk_layout_chart: data.ssp_ntwrklayout ?? "",
+                    existing_ntwrk_layout_chart: data.ssp_existing_ntwrklayout ?? "",
                 };
             } catch (error) {
                 console.error("Error fetching data:", error);
@@ -2191,9 +2206,12 @@ export default {
             let newValue;
             if (field === "file_is_interface_chart") {
                 newValue = this.file_is;
-            } else {
-                newValue = this.file_nl;
+            } else if (field === "proposed_ntwrk_layout_chart") {
+                newValue = this.file_nl; 
+            } else if (field === "existing_ntwrk_layout_chart") {
+                newValue = this.file_enl;
             }
+
             if (newValue !== this.initialField[field]) {
                 // If the value has changed, save the draft
                 this.saveAsDraft(field, newValue);
@@ -2388,6 +2406,14 @@ export default {
                         ? ""
                         : this.file_nl
                 );
+                formData.append(
+                    "existing_ntwrk_layout_chart",
+                    this.file_enl === undefined ||
+                        this.file_enl === null ||
+                        this.file_enl === ""
+                        ? ""
+                        : this.file_enl
+                );
                 formData.append("agencyID", agency);
                 formData.append("verifyStartYear", startYear);
                 formData.append("verifyEndYear", endYear);
@@ -2465,10 +2491,10 @@ export default {
                     // Valid image file
                     this.errors.file_is_interface_chart = [""];
                 } else {
-                    // Not a valid image file
+                    // Not a valid image file 
                     this.error_msg_is();
                 }
-            } else {
+            } else if (field === "nl") {
                 if (
                     this.file_nl instanceof File &&
                     this.file_nl.type.startsWith("image/")
@@ -2478,6 +2504,17 @@ export default {
                 } else {
                     // Not a valid image file
                     this.error_msg_nl();
+                }
+            } else if (field === "enl") {
+                if (
+                    this.file_nl instanceof File && 
+                    this.file_nl.type.startsWith("image/")
+                ) {
+                    // Valid image file
+                    this.errors.existing_ntwrk_layout_chart = [""];
+                } else {
+                    // Not a valid image file
+                    this.error_msg_enl();
                 }
             }
         },
@@ -2499,10 +2536,20 @@ export default {
                 this.errors.proposed_ntwrk_layout_chart = [""];
             }
         },
+        error_msg_enl(value) {
+            if (value == true) {
+                this.errors.existing_ntwrk_layout_chart = [
+                    "This field is required.",
+                ];
+            } else {
+                this.errors.existing_ntwrk_layout_chart = [""];
+            }
+        },
         callDeleteImage() {
             // Call deleteImage() from the imported component FileUpload.vue
             this.$refs.img_file1.deleteImage();
             this.$refs.img_file2.deleteImage();
+            this.$refs.img_file3.deleteImage();
         },
         //Update record for Proposed IS and Db required
         edit_data: function (val_id, type) {
