@@ -75749,7 +75749,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               sspID = 0;
               axios.defaults.headers.common['X-CSRF-TOKEN'] = _this.getCSRFToken();
               _context.next = 11;
-              return axios.get('/get-revisions/' + agency + '/' + startYear + '/' + endYear + '/' + selectedTab + '/' + sspID);
+              return axios.get('/get-revisions/' + _this.section + '/' + agency + '/' + startYear + '/' + endYear + '/' + selectedTab + '/' + sspID);
             case 11:
               response = _context.sent;
               console.log(response.data);
@@ -75808,7 +75808,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               sspID = 0;
               axios.defaults.headers.common['X-CSRF-TOKEN'] = _this2.getCSRFToken();
               _context2.next = 12;
-              return axios.get('/get-revisions/' + agency + '/' + startYear + '/' + endYear + '/' + selectedTab + '/' + sspID + '/' + revisionNo);
+              return axios.get('/get-revisions/' + _this2.section + '/' + agency + '/' + startYear + '/' + endYear + '/' + selectedTab + '/' + sspID + '/' + revisionNo);
             case 12:
               response = _context2.sent;
               console.log(response.data);

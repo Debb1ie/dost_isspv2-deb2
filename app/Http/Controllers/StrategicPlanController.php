@@ -66,7 +66,7 @@ class StrategicPlanController extends Controller
     }
 
     //Get ISSP Revisions based on selected cycle years per tab
-    public function getRevisions($agencyID, $start, $end, $section, $sspID, $revNo = null){
+    public function getRevisions($mainSection, $agencyID, $start, $end, $section, $sspID, $revNo = null){
         $sections = [];
         $agencyID = $agencyID > 0 ? $agencyID : auth()->user()->usr_agn_id;
         if($sspID > 0){
@@ -79,21 +79,21 @@ class StrategicPlanController extends Controller
         $getLastStatus = $check_status->cnt_status($sspID);
         $get_revision_history = RevisionHistoryModel::where('rev_ssp_id', $sspID);
         if($getLastStatus > 3 || $get_revision_history->get()){
-            if($section == 'Organizational Structure'){
-                $sections = ['Human resources', 'ICT Budget', 'Present ICT Situation', 'Strategic Concerns for ICT Use'];
-            }else if($section == 'IS Strategy'){
-                $sections = ['IS Interface', 'Proposed IS', 'Database Required', 'Network Layout'];
-            }else if($section == 'ICT Projects'){
-                $sections = ['Internal ICT Project', 'GIA ICT Project', 'Cross-Agency ICT Project', 'Internal Resources', 'GIA Resources', 'Cross-Agency Resources', 'Internal PMF', 'GIA PMF', 'Cross-Agency PMF'];
-            }else if($section == 'Resource Requirements'){
-                $sections = ['Office Productivity Resource Requirements', 'Continuing Costs Resource Requirements', 'ICT Organizational Structure', 'Proposed ICT Org. Structure', 'Replacement ICT Org. Structure',
-                    'Existing Permanent Position', 'Existing Contractual Position', 'Proposed Permanent Position', 'Proposed Contractual Position'];
-            }else{
-                $sections = ['Human resources', 'ICT Budget', 'Present ICT Situation', 'Strategic Concerns for ICT Use', 'IS Interface', 'Proposed IS', 'Database Required', 'Network Layout',
-                'Internal ICT Project', 'GIA ICT Project', 'Cross-Agency ICT Project', 'Internal Resources', 'GIA Resources', 'Cross-Agency Resources', 'Internal PMF', 'GIA PMF', 'Cross-Agency PMF',
-                'Office Productivity Resource Requirements', 'Continuing Costs Resource Requirements', 'ICT Organizational Structure', 'Proposed ICT Org. Structure', 'Replacement ICT Org. Structure',
-                    'Existing Permanent Position', 'Existing Contractual Position', 'Proposed Permanent Position', 'Proposed Contractual Position'];
-            }
+            // if($section == 'Organizational Structure'){
+            //     $sections = ['Human resources', 'ICT Budget', 'Present ICT Situation', 'Strategic Concerns for ICT Use'];
+            // }else if($section == 'IS Strategy'){
+            //     $sections = ['IS Interface', 'Proposed IS', 'Database Required', 'Network Layout'];
+            // }else if($section == 'ICT Projects'){
+            //     $sections = ['Internal ICT Project', 'GIA ICT Project', 'Cross-Agency ICT Project', 'Internal Resources', 'GIA Resources', 'Cross-Agency Resources', 'Internal PMF', 'GIA PMF', 'Cross-Agency PMF'];
+            // }else if($section == 'Resource Requirements'){
+            //     $sections = ['Office Productivity Resource Requirements', 'Continuing Costs Resource Requirements', 'ICT Organizational Structure', 'Proposed ICT Org. Structure', 'Replacement ICT Org. Structure',
+            //         'Existing Permanent Position', 'Existing Contractual Position', 'Proposed Permanent Position', 'Proposed Contractual Position'];
+            // }else{
+            //     $sections = ['Human resources', 'ICT Budget', 'Present ICT Situation', 'Strategic Concerns for ICT Use', 'IS Interface', 'Proposed IS', 'Database Required', 'Network Layout',
+            //     'Internal ICT Project', 'GIA ICT Project', 'Cross-Agency ICT Project', 'Internal Resources', 'GIA Resources', 'Cross-Agency Resources', 'Internal PMF', 'GIA PMF', 'Cross-Agency PMF',
+            //     'Office Productivity Resource Requirements', 'Continuing Costs Resource Requirements', 'ICT Organizational Structure', 'Proposed ICT Org. Structure', 'Replacement ICT Org. Structure',
+            //         'Existing Permanent Position', 'Existing Contractual Position', 'Proposed Permanent Position', 'Proposed Contractual Position'];
+            // }
 
             if($revNo > 0){
                 $getRevisions = AuditTrailLogsModel::orderByRaw('DATE_FORMAT(log_date, "%Y-%m-%d") DESC')->orderBy('log_module', "ASC")->join('tblusers', 'tblusers.usr_id', '=', 'tblaudit_trail_logs.log_usr_id')
@@ -101,6 +101,7 @@ class StrategicPlanController extends Controller
                     ->where('rev_no', $revNo)
                     ->where('log_ssp_id', $sspID)
                     ->where('rev_ssp_id', $sspID)
+                    ->where('log_module', 'LIKE', '%' . $mainSection . '%')
                     ->select('tblaudit_trail_logs.*', 'tblusers.usr_fname', 'tblusers.usr_photo', 'rev_no')
                     ->get();
             }else{
@@ -108,6 +109,7 @@ class StrategicPlanController extends Controller
                 ->join('tblrevision_history', 'log_ssp_revision', '=', 'rev_no')
                 ->where('log_ssp_id', $sspID)
                 ->where('rev_ssp_id', $sspID)
+                ->where('log_module', 'LIKE', '%' . $mainSection . '%')
                 ->select('tblaudit_trail_logs.*', 'tblusers.usr_fname', 'tblusers.usr_photo', 'rev_no')
                 ->orderBy('rev_no', 'DESC') // Ensure the latest revision comes first
                 ->orderByRaw('DATE_FORMAT(log_date, "%Y-%m-%d") DESC') // Ensure the latest log date within the revision
@@ -117,9 +119,9 @@ class StrategicPlanController extends Controller
                 $getRevisions = AuditTrailLogsModel::orderByRaw('DATE_FORMAT(log_date, "%Y-%m-%d") DESC')->orderBy('log_module', "ASC")->join('tblusers', 'tblusers.usr_id', '=', 'tblaudit_trail_logs.log_usr_id')
                     ->join('tblrevision_history', 'log_ssp_revision', '=', 'rev_no')
                     ->where('rev_no', $latestRevision->rev_no)
-                    // ->where('rev_no', 3)
                     ->where('log_ssp_id', $sspID)
                     ->where('rev_ssp_id', $sspID)
+                    ->where('log_module', 'LIKE', '%' . $mainSection . '%')
                     ->select('tblaudit_trail_logs.*', 'tblusers.usr_fname', 'tblusers.usr_photo', 'rev_no')
                     ->get();
             }

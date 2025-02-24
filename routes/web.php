@@ -214,7 +214,7 @@ Route::middleware([
         //Get ISSP versions if any
         Route::get('/get-versions/{id}/{start}/{end}', [StrategicPlanController::class, "getVersions"]);
         // Route::get('/get-version-no', [StrategicPlanController::class, "getVersionNo"]);
-        Route::get('/get-revisions/{agencyID}/{start}/{end}/{section}/{sspID}/{revNo?}', [StrategicPlanController::class, "getRevisions"]);
+        Route::get('/get-revisions/{mainSection}/{agencyID}/{start}/{end}/{tabSection}/{sspID}/{revNo?}', [StrategicPlanController::class, "getRevisions"]);
     });
     
     Route::get('/first-login', [DashboardController::class, 'firstLoginPage'])->name('first-login');
