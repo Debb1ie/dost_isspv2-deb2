@@ -77380,17 +77380,17 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     SecondaryButton: _SecondaryButton_vue__WEBPACK_IMPORTED_MODULE_4__["default"],
     TextAreaInput: _TextAreaInput_vue__WEBPACK_IMPORTED_MODULE_5__["default"],
     TextInput: _TextInput_vue__WEBPACK_IMPORTED_MODULE_6__["default"],
-    'v-select': vue_select__WEBPACK_IMPORTED_MODULE_9__["default"],
+    "v-select": vue_select__WEBPACK_IMPORTED_MODULE_9__["default"],
     FileUpload: _FileUpload_vue__WEBPACK_IMPORTED_MODULE_7__["default"]
   },
   mixins: [_mixin_disableFormMixin_js__WEBPACK_IMPORTED_MODULE_1__["default"]],
   props: ["data", "errors", "title"],
   data: function data() {
     return {
-      agn_name: '-',
+      agn_name: "-",
       frmAgency: this.initializeForm(),
       file_oc: null,
-      file_org_chart: '',
+      file_org_chart: "",
       errors: {},
       autosave: false,
       autosave_message: "",
@@ -77415,7 +77415,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       }
     };
   },
-  computed: _objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_10__.mapGetters)('year', ['startYear', 'endYear'])), (0,vuex__WEBPACK_IMPORTED_MODULE_10__.mapGetters)('agency', ['agencyID'])),
+  computed: _objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_10__.mapGetters)("year", ["startYear", "endYear"])), (0,vuex__WEBPACK_IMPORTED_MODULE_10__.mapGetters)("agency", ["agencyID"])),
   methods: {
     getCSRFToken: function getCSRFToken() {
       return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
@@ -77426,13 +77426,13 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     //Validations
     validateNumber: function validateNumber(event, field) {
       if (!this.frmAgency[field]) {
-        this.errors[field] = field === 'oc_no_actual_plntlla_pos' ? ['This field is required.'] : [''];
+        this.errors[field] = field === "oc_no_actual_plntlla_pos" ? ["This field is required."] : [""];
       } else {
-        this.errors[field] = isNaN(this.frmAgency[field]) ? ['This field only accepts numeric values.'] : [''];
+        this.errors[field] = isNaN(this.frmAgency[field]) ? ["This field only accepts numeric values."] : [""];
       }
-      this.frmAgency[field] = event.target.value.replace(/[^\d]/g, '');
+      this.frmAgency[field] = event.target.value.replace(/[^\d]/g, "");
     },
-    //Save Agency Profile Information  
+    //Save Agency Profile Information
     saveAgencyProfile: function saveAgencyProfile() {
       var _this = this;
       return _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime().mark(function _callee() {
@@ -77449,43 +77449,43 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                 formData.append(key, _this.frmAgency[key]);
               }
               agency = _this.agencyID > 0 ? _this.agencyID : _this.initialAgencyID;
-              formData.append('agencyID', agency);
-              formData.append('file_org_chart', _this.file_oc === undefined || _this.file_oc === null || _this.file_oc === '' ? '' : _this.file_oc);
-              formData.append('verifyStartYear', _this.start);
-              formData.append('verifyEndYear', _this.end);
+              formData.append("agencyID", agency);
+              formData.append("file_org_chart", _this.file_oc === undefined || _this.file_oc === null || _this.file_oc === "" ? "" : _this.file_oc);
+              formData.append("verifyStartYear", _this.start);
+              formData.append("verifyEndYear", _this.end);
               _context.next = 11;
-              return axios__WEBPACK_IMPORTED_MODULE_11__["default"].post('/store-agency-profile', formData, {
+              return axios__WEBPACK_IMPORTED_MODULE_11__["default"].post("/store-agency-profile", formData, {
                 headers: {
-                  'Content-Type': 'multipart/form-data',
+                  "Content-Type": "multipart/form-data",
                   "X-CSRF-TOKEN": _this.getCSRFToken()
                 }
               });
             case 11:
               response = _context.sent;
               console.log(response.data);
-              if (response.data.status === 'validation') {
+              if (response.data.status === "validation") {
                 // Update errors object with validation errors
                 _this.errors = response.data.errors;
-              } else if (response.data.status === 'failed') {
+              } else if (response.data.status === "failed") {
                 // Handle other failure cases, if any
                 sweetalert2__WEBPACK_IMPORTED_MODULE_8___default().fire({
-                  icon: 'error',
-                  title: 'Oops...',
+                  icon: "error",
+                  title: "Oops...",
                   text: response.data.error
                 });
-              } else if (response.data.status === 'invalid') {
+              } else if (response.data.status === "invalid") {
                 // Handle other failure cases, if any
                 sweetalert2__WEBPACK_IMPORTED_MODULE_8___default().fire({
-                  icon: 'error',
-                  title: 'Non-existing affiliated Agency!',
+                  icon: "error",
+                  title: "Non-existing affiliated Agency!",
                   text: response.data.error
                 });
               } else {
                 // Success case
                 sweetalert2__WEBPACK_IMPORTED_MODULE_8___default().fire({
-                  icon: 'success',
-                  title: 'Agency Profile saved successfully.',
-                  confirmButtonColor: '#0c6bcb'
+                  icon: "success",
+                  title: "Agency Profile saved successfully.",
+                  confirmButtonColor: "#0c6bcb"
                 }).then(function () {
                   _this.getAgencyProfile();
                 });
@@ -77497,11 +77497,11 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               _context.t0 = _context["catch"](0);
               // Handle network errors or other unexpected errors
               sweetalert2__WEBPACK_IMPORTED_MODULE_8___default().fire({
-                icon: 'error',
-                title: 'Oops...',
-                text: 'There was a problem with the form submission.'
+                icon: "error",
+                title: "Oops...",
+                text: "There was a problem with the form submission."
               });
-              console.error('There was a problem with the fetch operation:', _context.t0);
+              console.error("There was a problem with the fetch operation:", _context.t0);
             case 20:
               _context.prev = 20;
               _this.isLoading = false;
@@ -77520,20 +77520,20 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         this.errors[field] = null;
       } else {
         // If the field is empty, show the error message again
-        this.errors[field] = ['This field is required.'];
+        this.errors[field] = ["This field is required."];
       }
     },
     error_msg: function error_msg(value) {
       if (value == true) {
-        this.errors.file_org_chart = ['This field is required.'];
+        this.errors.file_org_chart = ["This field is required."];
       } else {
-        this.errors.file_org_chart = [''];
+        this.errors.file_org_chart = [""];
       }
     },
     clearErrorChart: function clearErrorChart() {
-      if (this.file_oc instanceof File && this.file_oc.type.startsWith('image/')) {
+      if (this.file_oc instanceof File && this.file_oc.type.startsWith("image/")) {
         // Valid image file
-        this.errors.file_org_chart = [''];
+        this.errors.file_org_chart = [""];
       } else {
         // Not a valid image file
         this.error_msg();
@@ -77566,7 +77566,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               }
               agency = _this2.agencyID > 0 ? _this2.agencyID : _this2.initialAgencyID;
               _context2.next = 6;
-              return axios__WEBPACK_IMPORTED_MODULE_11__["default"].get('/get-agency-profile/' + _this2.start + "/" + _this2.end + "/" + agency);
+              return axios__WEBPACK_IMPORTED_MODULE_11__["default"].get("/get-agency-profile/" + _this2.start + "/" + _this2.end + "/" + agency);
             case 6:
               response = _context2.sent;
               _this2.$page.props.agency_profile1 = response.data.agency_data;
@@ -77577,7 +77577,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                 response.data.agency_focal_persons.forEach(function (item, index) {
                   // Map each item to a new object with desired property names
                   var newItem = {
-                    agn_contact_name: item.usr_fname !== null && item.usr_fname !== 'undefined' ? item.usr_fname + ' ' + (item.usr_mname ? item.usr_mname + ' ' : '') + item.usr_lname + ' ' + (item.usr_sfx ? item.usr_sfx : '') : '',
+                    agn_contact_name: item.usr_fname !== null && item.usr_fname !== "undefined" ? item.usr_fname + " " + (item.usr_mname ? item.usr_mname + " " : "") + item.usr_lname + " " + (item.usr_sfx ? item.usr_sfx : "") : "",
                     agn_contact_email: item.email,
                     agn_contact_number: _this2.trimValues(item.usr_contact)
                   };
@@ -77591,7 +77591,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   agn_contact_number: ""
                 });
               }
-              _this2.errors.oc_no_actual_plntlla_pos = [''];
+              _this2.errors.oc_no_actual_plntlla_pos = [""];
               if (_this2.file_org_chart) {
                 _this2.file_oc = _this2.file_org_chart;
               }
@@ -77600,7 +77600,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
             case 14:
               _context2.prev = 14;
               _context2.t0 = _context2["catch"](0);
-              console.error('There was a problem with the fetch operation:', _context2.t0);
+              console.error("There was a problem with the fetch operation:", _context2.t0);
             case 17:
               _context2.prev = 17;
               _this2.isLoading = false;
@@ -77632,16 +77632,16 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
             case 0:
               agencyID = _this3.agencyID > 0 ? _this3.agencyID : _this3.initialAgencyID;
               formData = new FormData();
-              formData.append('agencyID', agencyID);
-              formData.append('module', module);
-              formData.append('field', field);
-              if (field == 'file_org_chart') {
-                formData.append('file_org_chart', updatedValue === undefined || updatedValue === null || updatedValue === '' ? '' : updatedValue);
+              formData.append("agencyID", agencyID);
+              formData.append("module", module);
+              formData.append("field", field);
+              if (field == "file_org_chart") {
+                formData.append("file_org_chart", updatedValue === undefined || updatedValue === null || updatedValue === "" ? "" : updatedValue);
               } else {
-                formData.append('updatedValue', updatedValue);
+                formData.append("updatedValue", updatedValue);
               }
               _context3.next = 8;
-              return axios__WEBPACK_IMPORTED_MODULE_11__["default"].post('/save-as-draft-agency', formData, {
+              return axios__WEBPACK_IMPORTED_MODULE_11__["default"].post("/save-as-draft-agency", formData, {
                 headers: {
                   "X-CSRF-TOKEN": _this3.getCSRFToken()
                 }
@@ -77655,7 +77655,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                 _this3.autosave_message = "";
               }, 5000);
               //Set the initial value to the latest one
-              _this3.initialField[field] = field == 'file_org_chart' ? updatedValue : _this3.frmAgency[field];
+              _this3.initialField[field] = field == "file_org_chart" ? updatedValue : _this3.frmAgency[field];
             case 13:
             case "end":
               return _context3.stop();
@@ -77668,23 +77668,23 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       // Initialize form with default values or with values from agency_profile1
       this.isLoading = false;
       return {
-        agn_head_name: this.$page.props.agency_profile1 && this.$page.props.agency_profile1.agn_head_fname ? this.$page.props.agency_profile1.agn_head_fname + ' ' + (this.$page.props.agency_profile1.agn_head_mi ? this.$page.props.agency_profile1.agn_head_mi + ' ' : '') + this.$page.props.agency_profile1.agn_head_lname + ' ' + (this.$page.props.agency_profile1.agn_head_sfx ? this.$page.props.agency_profile1.agn_head_sfx : '') : '',
-        agn_isp_name: this.$page.props.agency_profile1 && this.$page.props.agency_profile1.agn_isp_fname ? this.$page.props.agency_profile1.agn_isp_fname + ' ' + (this.$page.props.agency_profile1.agn_isp_mi ? this.$page.props.agency_profile1.agn_isp_mi + ' ' : '') + this.$page.props.agency_profile1.agn_isp_lname + ' ' + (this.$page.props.agency_profile1.agn_isp_sfx ? this.$page.props.agency_profile1.agn_isp_sfx : '') : '',
-        agn_web_link: (_this$$page$props$age = this.$page.props.agency_profile1.agn_website) !== null && _this$$page$props$age !== void 0 ? _this$$page$props$age : '',
-        agn_isp_position: this.$page.props.agency_profile1 && this.$page.props.agency_profile1.agn_isp_position !== null ? this.$page.props.agency_profile1.agn_isp_position : '',
-        agn_isp_email: this.$page.props.agency_profile1 && this.$page.props.agency_profile1.agn_isp_email !== null ? this.$page.props.agency_profile1.agn_isp_email : '',
-        agn_isp_contact: this.$page.props.agency_profile1 && this.$page.props.agency_profile1.agn_isp_contact !== null ? this.$page.props.agency_profile1.agn_isp_contact : '',
-        oc_no_reg_offices: this.$page.props.agency_profile1 && this.$page.props.agency_profile1.agn_regional > 0 ? this.$page.props.agency_profile1.agn_regional : '',
-        oc_no_prov_offices: this.$page.props.agency_profile1 && this.$page.props.agency_profile1.agn_provincial > 0 ? this.$page.props.agency_profile1.agn_provincial : '',
-        oc_no_other_offices: this.$page.props.agency_profile1 && this.$page.props.agency_profile1.agn_other_offices > 0 ? this.$page.props.agency_profile1.agn_other_offices : '',
-        oc_no_actual_plntlla_pos: this.$page.props.agency_profile1 && this.$page.props.agency_profile1.agn_plantilla > 0 ? this.$page.props.agency_profile1.agn_plantilla : ''
+        agn_head_name: this.$page.props.agency_profile1 && this.$page.props.agency_profile1.agn_head_fname ? this.$page.props.agency_profile1.agn_head_fname + " " + (this.$page.props.agency_profile1.agn_head_mi ? this.$page.props.agency_profile1.agn_head_mi + " " : "") + this.$page.props.agency_profile1.agn_head_lname + " " + (this.$page.props.agency_profile1.agn_head_sfx ? this.$page.props.agency_profile1.agn_head_sfx : "") : "",
+        agn_isp_name: this.$page.props.agency_profile1 && this.$page.props.agency_profile1.agn_isp_fname ? this.$page.props.agency_profile1.agn_isp_fname + " " + (this.$page.props.agency_profile1.agn_isp_mi ? this.$page.props.agency_profile1.agn_isp_mi + " " : "") + this.$page.props.agency_profile1.agn_isp_lname + " " + (this.$page.props.agency_profile1.agn_isp_sfx ? this.$page.props.agency_profile1.agn_isp_sfx : "") : "",
+        agn_web_link: (_this$$page$props$age = this.$page.props.agency_profile1.agn_website) !== null && _this$$page$props$age !== void 0 ? _this$$page$props$age : "",
+        agn_isp_position: this.$page.props.agency_profile1 && this.$page.props.agency_profile1.agn_isp_position !== null ? this.$page.props.agency_profile1.agn_isp_position : "",
+        agn_isp_email: this.$page.props.agency_profile1 && this.$page.props.agency_profile1.agn_isp_email !== null ? this.$page.props.agency_profile1.agn_isp_email : "",
+        agn_isp_contact: this.$page.props.agency_profile1 && this.$page.props.agency_profile1.agn_isp_contact !== null ? this.$page.props.agency_profile1.agn_isp_contact : "",
+        oc_no_reg_offices: this.$page.props.agency_profile1 && this.$page.props.agency_profile1.agn_regional > 0 ? this.$page.props.agency_profile1.agn_regional : "",
+        oc_no_prov_offices: this.$page.props.agency_profile1 && this.$page.props.agency_profile1.agn_provincial > 0 ? this.$page.props.agency_profile1.agn_provincial : "",
+        oc_no_other_offices: this.$page.props.agency_profile1 && this.$page.props.agency_profile1.agn_other_offices > 0 ? this.$page.props.agency_profile1.agn_other_offices : "",
+        oc_no_actual_plntlla_pos: this.$page.props.agency_profile1 && this.$page.props.agency_profile1.agn_plantilla > 0 ? this.$page.props.agency_profile1.agn_plantilla : ""
       };
     },
     updateForm: function updateForm() {
       // Update form and file_func_chart with the new data
       this.frmAgency = this.initializeForm();
-      this.agn_name = this.$page.props.agency_profile1 != null && this.$page.props.agency_profile1.agn_name !== null ? this.$page.props.agency_profile1.agn_name : '-';
-      this.file_org_chart = this.$page.props.agency_profile1 != null && this.$page.props.agency_profile1.agn_org_chart !== null ? this.$page.props.agency_profile1.agn_org_chart : '';
+      this.agn_name = this.$page.props.agency_profile1 != null && this.$page.props.agency_profile1.agn_name !== null ? this.$page.props.agency_profile1.agn_name : "-";
+      this.file_org_chart = this.$page.props.agency_profile1 != null && this.$page.props.agency_profile1.agn_org_chart !== null ? this.$page.props.agency_profile1.agn_org_chart : "";
       //this.file_oc = this.file_org_chart;
       if (this.frmAgency.agn_isp_contact) {
         // Split into characters and join with commas
@@ -77705,11 +77705,11 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       // Remove leading and trailing whitespace from originalValues
       var trimmedValues = field.trim();
       // Split into characters and join with commas
-      var value = trimmedValues.replace(/\n/g, ', ');
+      var value = trimmedValues.replace(/\n/g, ", ");
       return value;
     },
     getSelAgency: function getSelAgency() {
-      var globalStateAgency = (0,vue__WEBPACK_IMPORTED_MODULE_0__.inject)('globalStateAgency');
+      var globalStateAgency = (0,vue__WEBPACK_IMPORTED_MODULE_0__.inject)("globalStateAgency");
       this.initialAgencyID = globalStateAgency.globalAgencyID;
     },
     //function to be call if agency changes
@@ -77728,7 +77728,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       this.errors = {};
     },
     getSelCY: function getSelCY() {
-      var globalState = (0,vue__WEBPACK_IMPORTED_MODULE_0__.inject)('globalState');
+      var globalState = (0,vue__WEBPACK_IMPORTED_MODULE_0__.inject)("globalState");
       this.startCY = globalState.globalStartCY;
       this.endCY = globalState.globalEndCY;
     }
@@ -77743,9 +77743,9 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     }
   },
   watch: {
-    agencyID: 'checkAgency',
-    startYear: 'checkYears',
-    endYear: 'checkYears'
+    agencyID: "checkAgency",
+    startYear: "checkYears",
+    endYear: "checkYears"
   }
 });
 
@@ -85013,15 +85013,15 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
   setup: function setup() {
     var store = (0,vuex__WEBPACK_IMPORTED_MODULE_16__.useStore)();
     var startYear = (0,vue__WEBPACK_IMPORTED_MODULE_1__.computed)(function () {
-      return store.getters['year/startYear'];
+      return store.getters["year/startYear"];
     });
     var endYear = (0,vue__WEBPACK_IMPORTED_MODULE_1__.computed)(function () {
-      return store.getters['year/endYear'];
+      return store.getters["year/endYear"];
     });
-    var agencyID = store.getters['agency/agencyID'];
+    var agencyID = store.getters["agency/agencyID"];
     var start = (0,vue__WEBPACK_IMPORTED_MODULE_1__.ref)(null);
     var end = (0,vue__WEBPACK_IMPORTED_MODULE_1__.ref)(null);
-    var globalState = (0,vue__WEBPACK_IMPORTED_MODULE_1__.inject)('globalState');
+    var globalState = (0,vue__WEBPACK_IMPORTED_MODULE_1__.inject)("globalState");
     var startCY = globalState.globalStartCY;
     var endCY = globalState.globalEndCY;
     if (startYear > 0 && endYear > 0) {
@@ -85036,18 +85036,18 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       start.value = new Date().getFullYear();
       end.value = new Date().getFullYear();
     }
-    var globalStateAgency = (0,vue__WEBPACK_IMPORTED_MODULE_1__.inject)('globalStateAgency');
+    var globalStateAgency = (0,vue__WEBPACK_IMPORTED_MODULE_1__.inject)("globalStateAgency");
     var initialAgencyID = globalStateAgency.globalAgencyID;
     agencyID = agencyID > 0 ? agencyID : initialAgencyID;
     var proposedISTable = (0,_composables_tables_js__WEBPACK_IMPORTED_MODULE_15__.useTableData)("/get-is-list/".concat(start.value, "/").concat(end.value, "/").concat(agencyID), null);
-    var databaseTable = (0,_composables_tables_js__WEBPACK_IMPORTED_MODULE_15__.useTableData)("/get-dbreq-list/".concat(start.value, "/").concat(end.value, "/").concat(agencyID), 'db_name');
+    var databaseTable = (0,_composables_tables_js__WEBPACK_IMPORTED_MODULE_15__.useTableData)("/get-dbreq-list/".concat(start.value, "/").concat(end.value, "/").concat(agencyID), "db_name");
     return {
       proposedISTable: proposedISTable,
       databaseTable: databaseTable
     };
   },
   directives: {
-    'infinite-scroll': _vueuse_components__WEBPACK_IMPORTED_MODULE_17__.vInfiniteScroll
+    "infinite-scroll": _vueuse_components__WEBPACK_IMPORTED_MODULE_17__.vInfiniteScroll
   },
   components: {
     InputLabel: _InputLabel_vue__WEBPACK_IMPORTED_MODULE_2__["default"],
@@ -85058,7 +85058,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     TextEditor: _TextEditor_vue__WEBPACK_IMPORTED_MODULE_7__["default"],
     FileUpload: _FileUpload_vue__WEBPACK_IMPORTED_MODULE_8__["default"],
     Modal: _Modal_vue__WEBPACK_IMPORTED_MODULE_9__["default"],
-    'v-select': vue_select__WEBPACK_IMPORTED_MODULE_11__["default"],
+    "v-select": vue_select__WEBPACK_IMPORTED_MODULE_11__["default"],
     VueDatePicker: _vuepic_vue_datepicker__WEBPACK_IMPORTED_MODULE_12__["default"],
     draggable: (vuedraggable__WEBPACK_IMPORTED_MODULE_14___default())
   },
@@ -85118,14 +85118,17 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       //Initial Values for auto save comparison later on
       initialField: {
         file_is_interface_chart: "",
-        proposed_ntwrk_layout_chart: ""
+        proposed_ntwrk_layout_chart: "",
+        existing_ntwrk_layout_chart: "" //add this for initial in existing network layout
       },
       tagsISServed: [],
       file_is: null,
       file_nl: null,
       ssp_id: 0,
-      file_is_interface_chart: '',
-      proposed_ntwrk_layout_chart: '',
+      file_is_interface_chart: "",
+      proposed_ntwrk_layout_chart: "",
+      existing_ntwrk_layout_chart: "",
+      // for existing network layout
       errors: {},
       errors_prop: {},
       errors_dr: {},
@@ -85144,15 +85147,15 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       isClassList: [],
       db_is_served: [],
       filteredDataIS: [],
-      is_status: '',
-      dev_strat: '',
-      db_status: '',
-      sortBy: '',
-      sortDir: 'asc',
+      is_status: "",
+      dev_strat: "",
+      db_status: "",
+      sortBy: "",
+      sortDir: "asc",
       showSearchInput_is: false,
-      searchInput_prop: '',
+      searchInput_prop: "",
       showSearchInput_db: false,
-      searchInput_db: '',
+      searchInput_db: "",
       showNoRecord_is: false,
       showNoRecord_db: false,
       prevdbVals: [],
@@ -85203,7 +85206,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     filteredAndPaginatedData2: function filteredAndPaginatedData2() {
       return this.filteredData_db();
     }
-  }, (0,vuex__WEBPACK_IMPORTED_MODULE_16__.mapGetters)('year', ['startYear', 'endYear'])), (0,vuex__WEBPACK_IMPORTED_MODULE_16__.mapGetters)('agency', ['agencyID'])), (0,vuex__WEBPACK_IMPORTED_MODULE_16__.mapState)('sel_version', ['selectedVersion'])),
+  }, (0,vuex__WEBPACK_IMPORTED_MODULE_16__.mapGetters)("year", ["startYear", "endYear"])), (0,vuex__WEBPACK_IMPORTED_MODULE_16__.mapGetters)("agency", ["agencyID"])), (0,vuex__WEBPACK_IMPORTED_MODULE_16__.mapState)("sel_version", ["selectedVersion"])),
   mounted: function mounted() {
     var _this2 = this;
     //Get selected agency / years if has selected value initially
@@ -85218,6 +85221,11 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       if (_this2.proposed_ntwrk_layout_chart) {
         _this2.file_nl = _this2.proposed_ntwrk_layout_chart;
       }
+
+      //add this for existing network layout
+      if (_this2.existing_ntwrk_layout_chart) {
+        _this2.file_enl = _this2.existing_ntwrk_layout_chart;
+      }
       // Other synchronous operations
       _this2.loadISClass();
       _this2.loadDbReqs();
@@ -85225,7 +85233,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       _this2.getPropISList();
       _this2.getDBReqList();
     })["catch"](function (error) {
-      console.error('Error fetching initial data:', error);
+      console.error("Error fetching initial data:", error);
     });
   },
   methods: {
@@ -85239,7 +85247,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     },
     //search-filter data
     triggerSearch: function triggerSearch(field) {
-      if (field === 'is') {
+      if (field === "is") {
         this.filteredData_prop();
         this.showNoRecord_is = this.filteredData_prop().length === 0;
       } else {
@@ -85249,11 +85257,11 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     },
     triggerDatePicker: function triggerDatePicker(event) {
       // Find the nearest .date-picker-group container
-      var container = event.target.closest('.date-picker-group');
+      var container = event.target.closest(".date-picker-group");
       if (!container) return;
 
       // Find the input within this container and click it to trigger the date picker
-      var input = container.querySelector('input');
+      var input = container.querySelector("input");
       if (input) input.click();
     },
     updateFilteredDataIS: function updateFilteredDataIS() {
@@ -85276,28 +85284,31 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       }
     },
     toggleExpanded: function toggleExpanded(field) {
-      if (field == 'is') {
+      if (field == "is") {
         this.showSearchInput_is = !this.showSearchInput_is;
         if (!this.showSearchInput_is) {
-          this.searchInput_prop = ''; // Clear search input when hiding
+          this.searchInput_prop = ""; // Clear search input when hiding
         }
       } else {
         this.showSearchInput_db = !this.showSearchInput_db;
         if (!this.showSearchInput_db) {
-          this.searchInput_db = ''; // Clear search input when hiding
+          this.searchInput_db = ""; // Clear search input when hiding
         }
       }
     },
     handleFileSelected_ic: function handleFileSelected_ic(file) {
-      this.file_is = file; // Store the selected file in the parent component 
+      this.file_is = file; // Store the selected file in the parent component
     },
     handleFileSelected_nl: function handleFileSelected_nl(file) {
       this.file_nl = file; // Store the selected file in the parent component
     },
+    handleFileSelected_enl: function handleFileSelected_enl(file) {
+      this.file_enl = file; // Store the selected file in the parent component
+    },
     checkDateTo: function checkDateTo(form, start, end) {
-      var formData = form === 'frmModalProp' ? this.frmModalProp : this.frmModalDR;
-      var errors = form === 'frmModalProp' ? this.errors_prop : this.errors_dr;
-      if (!(form === 'frmModalProp') && !(formData[end] == '')) {
+      var formData = form === "frmModalProp" ? this.frmModalProp : this.frmModalDR;
+      var errors = form === "frmModalProp" ? this.errors_prop : this.errors_dr;
+      if (!(form === "frmModalProp") && !(formData[end] == "")) {
         var validDateRange = this.getValidDateRangeIS();
         for (var i = 0; i < validDateRange.length; i++) {
           var formDataEnd = formData[end];
@@ -85305,24 +85316,24 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
           var rangeStart = parseInt(range.sys_yr_start, 10);
           var rangeEnd = parseInt(range.sys_yr_end, 10);
           if (formDataEnd < rangeStart || formDataEnd > rangeEnd) {
-            errors[end] = ['End Year should be within the valid date range of the IS system/s.'];
+            errors[end] = ["End Year should be within the valid date range of the IS system/s."];
             return;
           } else {
-            errors[end] = [''];
+            errors[end] = [""];
           }
         }
       }
       if (formData[end] < formData[start]) {
-        errors[end] = ['End Year should be later than or equal to Start Year.'];
+        errors[end] = ["End Year should be later than or equal to Start Year."];
       } else {
-        errors[start] = [''];
-        errors[end] = [''];
+        errors[start] = [""];
+        errors[end] = [""];
       }
     },
     checkDateFrom: function checkDateFrom(form, start, end) {
-      var formData = form === 'frmModalProp' ? this.frmModalProp : this.frmModalDR;
-      var errors = form === 'frmModalProp' ? this.errors_prop : this.errors_dr;
-      if (!(form === 'frmModalProp') && !(formData[start] == '')) {
+      var formData = form === "frmModalProp" ? this.frmModalProp : this.frmModalDR;
+      var errors = form === "frmModalProp" ? this.errors_prop : this.errors_dr;
+      if (!(form === "frmModalProp") && !(formData[start] == "")) {
         var validDateRange = this.getValidDateRangeIS();
         // console.log(validDateRange);
         for (var i = 0; i < validDateRange.length; i++) {
@@ -85331,27 +85342,27 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
           var rangeStart = parseInt(range.sys_yr_start, 10);
           var rangeEnd = parseInt(range.sys_yr_end, 10);
           if (formDataStart < rangeStart || formDataStart > rangeEnd) {
-            errors[start] = ['Start Year should be within the valid date range of the IS system/s.'];
+            errors[start] = ["Start Year should be within the valid date range of the IS system/s."];
             return;
           } else {
-            errors[start] = [''];
+            errors[start] = [""];
           }
         }
       }
       if (formData[start] > formData[end]) {
-        errors[start] = ['Start Year should be earlier than or equal to End Year.'];
+        errors[start] = ["Start Year should be earlier than or equal to End Year."];
       } else {
-        errors[start] = [''];
-        errors[end] = [''];
+        errors[start] = [""];
+        errors[end] = [""];
       }
     },
     checkSelectedClass: function checkSelectedClass(value) {
-      if (value !== null && value !== 'null' && value !== '') {
-        this.errors_prop.is_class = [''];
+      if (value !== null && value !== "null" && value !== "") {
+        this.errors_prop.is_class = [""];
         this.frmModalProp.is_class = value;
       } else {
-        this.frmModalProp.is_class = '';
-        this.errors_prop.is_class = ['This field is required.'];
+        this.frmModalProp.is_class = "";
+        this.errors_prop.is_class = ["This field is required."];
       }
     },
     getValidDateRangeIS: function getValidDateRangeIS() {
@@ -85452,7 +85463,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
             case 0:
               // Ensure `value` is an array and has the expected structure
               tempValue = value.map(function (item) {
-                if (item && _typeof(item) === 'object') {
+                if (item && _typeof(item) === "object") {
                   return item.db_name; // Adjust this based on the actual structure of the item
                 }
                 return item; // Return as-is if not an object
@@ -85488,13 +85499,13 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                 _this5.prevdbVals = [];
               } else {
                 sweetalert2__WEBPACK_IMPORTED_MODULE_10___default().fire({
-                  icon: 'success',
-                  title: 'Database Required deleted successfully.',
-                  confirmButtonColor: '#0c6bcb'
+                  icon: "success",
+                  title: "Database Required deleted successfully.",
+                  confirmButtonColor: "#0c6bcb"
                 }).then(function () {
-                  console.log('Deleted');
+                  console.log("Deleted");
                   _this5.prevdbVals = value.map(function (item) {
-                    if (item && _typeof(item) === 'object' && item.db_name) {
+                    if (item && _typeof(item) === "object" && item.db_name) {
                       return {
                         db_name: item.db_name
                       };
@@ -85517,7 +85528,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               _this5.frmModalProp.is_db_required = tempValue;
             case 12:
               if (tempValue.length > 0) {
-                _this5.errors_prop.is_db_required = [''];
+                _this5.errors_prop.is_db_required = [""];
               }
               console.log(_this5.frmModalProp.is_db_required);
             case 14:
@@ -85529,15 +85540,15 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     },
     //check Proposed IS Status
     check_status: function check_status(value) {
-      return this.is_status = value == '1' ? 'For Development' : 'For Enhancement';
+      return this.is_status = value == "1" ? "For Development" : "For Enhancement";
     },
     //check Dev. Strategy
     check_strat: function check_strat(value) {
-      return this.dev_strat = value == '1' ? 'Adopt' : value == '2' ? 'In-House' : value == '3' ? 'Outsource' : 'In-House and Outsource';
+      return this.dev_strat = value == "1" ? "Adopt" : value == "2" ? "In-House" : value == "3" ? "Outsource" : "In-House and Outsource";
     },
     //check DB Status
     check_stat_db: function check_stat_db(value) {
-      return this.db_status = value == '1' ? 'For Build-up' : value == '2' ? 'For Conversion' : 'For Migration';
+      return this.db_status = value == "1" ? "For Build-up" : value == "2" ? "For Conversion" : "For Migration";
     },
     //load database required list
     loadDbReqs: function loadDbReqs() {
@@ -85669,7 +85680,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
           while (1) switch (_context5.prev = _context5.next) {
             case 0:
               _this9.isLoading = true;
-              msg = _this9.editMode === false ? 'added' : 'updated'; //validate values and heck for any empty or invalid inputs
+              msg = _this9.editMode === false ? "added" : "updated"; //validate values and heck for any empty or invalid inputs
               _context5.prev = 2;
               _this9.frmModalProp.is_sched_from = _this9.frmModalProp.is_sched_from ? parseInt(_this9.frmModalProp.is_sched_from) : "";
               _this9.frmModalProp.is_sched_to = _this9.frmModalProp.is_sched_to ? parseInt(_this9.frmModalProp.is_sched_to) : "";
@@ -85679,29 +85690,29 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   formData.append(key, _this9.frmModalProp[key]);
                 }
               }
-              formData.append('agencyID', _this9.agencyID > 0 ? _this9.agencyID : _this9.initialAgencyID);
-              formData.append('ssp_id', _this9.ssp_id);
-              formData.append('verifyStartYear', _this9.startYear > 0 ? _this9.startYear : _this9.startCY > 0 ? _this9.startCY : new Date().getFullYear());
-              formData.append('verifyEndYear', _this9.endYear > 0 ? _this9.endYear : _this9.endCY > 0 ? _this9.endCY : new Date().getFullYear());
+              formData.append("agencyID", _this9.agencyID > 0 ? _this9.agencyID : _this9.initialAgencyID);
+              formData.append("ssp_id", _this9.ssp_id);
+              formData.append("verifyStartYear", _this9.startYear > 0 ? _this9.startYear : _this9.startCY > 0 ? _this9.startCY : new Date().getFullYear());
+              formData.append("verifyEndYear", _this9.endYear > 0 ? _this9.endYear : _this9.endCY > 0 ? _this9.endCY : new Date().getFullYear());
               _context5.next = 13;
-              return axios__WEBPACK_IMPORTED_MODULE_18__["default"].post('/store-proposed-is', formData, {
+              return axios__WEBPACK_IMPORTED_MODULE_18__["default"].post("/store-proposed-is", formData, {
                 headers: {
-                  'Content-Type': 'application/json',
+                  "Content-Type": "application/json",
                   "X-CSRF-TOKEN": _this9.getCSRFToken()
                 }
               });
             case 13:
               response = _context5.sent;
               console.log(response.data);
-              if (response.data.status === 'validation') {
+              if (response.data.status === "validation") {
                 // Update errors object with validation errors
                 _this9.errors_prop = response.data.errors;
               } else {
                 // Success case
                 sweetalert2__WEBPACK_IMPORTED_MODULE_10___default().fire({
-                  icon: 'success',
-                  title: 'Proposed IS ' + msg + ' successfully.',
-                  confirmButtonColor: '#0c6bcb'
+                  icon: "success",
+                  title: "Proposed IS " + msg + " successfully.",
+                  confirmButtonColor: "#0c6bcb"
                 }).then(function () {
                   _this9.closeModal_prop();
                   _this9.isLoading = true;
@@ -85721,11 +85732,11 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               _context5.t0 = _context5["catch"](2);
               // Handle network errors or other unexpected errors
               sweetalert2__WEBPACK_IMPORTED_MODULE_10___default().fire({
-                icon: 'error',
-                title: 'Oops...',
-                text: 'There was a problem with the form submission.'
+                icon: "error",
+                title: "Oops...",
+                text: "There was a problem with the form submission."
               });
-              console.error('There was a problem with the fetch operation:', _context5.t0);
+              console.error("There was a problem with the fetch operation:", _context5.t0);
             case 22:
               _context5.prev = 22;
               _this9.isLoading = false;
@@ -85744,7 +85755,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         return _regeneratorRuntime().wrap(function _callee6$(_context6) {
           while (1) switch (_context6.prev = _context6.next) {
             case 0:
-              msg = _this10.editMode === false ? 'added' : 'updated';
+              msg = _this10.editMode === false ? "added" : "updated";
               _context6.prev = 1;
               _this10.isLoading = true;
               _this10.tagsISServed = _this10.frmModalDR.is_db_served.filter(function (tag) {
@@ -85756,41 +85767,41 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               _this10.frmModalDR.db_sched_to = _this10.frmModalDR.db_sched_to ? parseInt(_this10.frmModalDR.db_sched_to) : "";
               formData = new FormData();
               for (key in _this10.frmModalDR) {
-                if (key == 'is_db_served') {
+                if (key == "is_db_served") {
                   formData.append(key, _this10.tagsISServed);
                 } else {
                   formData.append(key, _this10.frmModalDR[key]);
                 }
               }
               //formData.append('db_id', (this.frmModalDR.db_id > 0) ? this.frmModalDR.db_id : 0);
-              formData.append('agencyID', _this10.agencyID > 0 ? _this10.agencyID : _this10.initialAgencyID);
-              formData.append('ssp_id', _this10.ssp_id);
-              formData.append('verifyStartYear', _this10.startYear > 0 ? _this10.startYear : _this10.startCY > 0 ? _this10.startCY : new Date().getFullYear());
-              formData.append('verifyEndYear', _this10.endYear > 0 ? _this10.endYear : _this10.endCY > 0 ? _this10.endCY : new Date().getFullYear());
+              formData.append("agencyID", _this10.agencyID > 0 ? _this10.agencyID : _this10.initialAgencyID);
+              formData.append("ssp_id", _this10.ssp_id);
+              formData.append("verifyStartYear", _this10.startYear > 0 ? _this10.startYear : _this10.startCY > 0 ? _this10.startCY : new Date().getFullYear());
+              formData.append("verifyEndYear", _this10.endYear > 0 ? _this10.endYear : _this10.endCY > 0 ? _this10.endCY : new Date().getFullYear());
               _context6.next = 14;
-              return axios__WEBPACK_IMPORTED_MODULE_18__["default"].post('/store-db-req', formData, {
+              return axios__WEBPACK_IMPORTED_MODULE_18__["default"].post("/store-db-req", formData, {
                 headers: {
-                  'Content-Type': 'application/json',
+                  "Content-Type": "application/json",
                   "X-CSRF-TOKEN": _this10.getCSRFToken()
                 }
               });
             case 14:
               response = _context6.sent;
               console.log(response.data);
-              if (response.data.status === 'validation') {
+              if (response.data.status === "validation") {
                 // Update errors object with validation errors
                 _this10.errors_dr = response.data.errors;
               } else {
                 // Success case
                 sweetalert2__WEBPACK_IMPORTED_MODULE_10___default().fire({
-                  icon: 'success',
-                  title: 'Database Required ' + msg + ' successfully.',
-                  confirmButtonColor: '#0c6bcb'
+                  icon: "success",
+                  title: "Database Required " + msg + " successfully.",
+                  confirmButtonColor: "#0c6bcb"
                 }).then(function () {
                   //push the nwely added entry to Proposed IS databaswe required field, if any
                   if (_this10.new_added_db > 0) {
                     _this10.frmModalProp.is_db_required.push(_this10.frmModalDR.is_db_name);
-                    _this10.errors_prop.is_db_required = [''];
+                    _this10.errors_prop.is_db_required = [""];
                   }
                   _this10.closeModal_dr();
                   _this10.isLoading = true;
@@ -85807,11 +85818,11 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               _context6.t0 = _context6["catch"](1);
               // Handle network errors or other unexpected errors
               sweetalert2__WEBPACK_IMPORTED_MODULE_10___default().fire({
-                icon: 'error',
-                title: 'Oops...',
-                text: 'There was a problem with the form submission.'
+                icon: "error",
+                title: "Oops...",
+                text: "There was a problem with the form submission."
               });
-              console.error('There was a problem with the fetch operation:', _context6.t0);
+              console.error("There was a problem with the fetch operation:", _context6.t0);
             case 23:
               _context6.prev = 23;
               _this10.isLoading = false;
@@ -85827,7 +85838,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     getISStratData: function getISStratData() {
       var _this11 = this;
       return _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime().mark(function _callee7() {
-        var start, end, agency, _data$ssp_id, _data$ssp_isdiagram, _data$ssp_ntwrklayout, _data$ssp_isdiagram2, _data$ssp_ntwrklayout2, response, data;
+        var start, end, agency, _data$ssp_id, _data$ssp_isdiagram, _data$ssp_ntwrklayout, _data$ssp_existing_nt, _data$ssp_isdiagram2, _data$ssp_ntwrklayout2, _data$ssp_existing_nt2, response, data;
         return _regeneratorRuntime().wrap(function _callee7$(_context7) {
           while (1) switch (_context7.prev = _context7.next) {
             case 0:
@@ -85856,41 +85867,46 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               data = _context7.sent;
               // Save received data into state variables
               _this11.ssp_id = (_data$ssp_id = data.ssp_id) !== null && _data$ssp_id !== void 0 ? _data$ssp_id : 0;
-              _this11.file_is_interface_chart = (_data$ssp_isdiagram = data.ssp_isdiagram) !== null && _data$ssp_isdiagram !== void 0 ? _data$ssp_isdiagram : '';
-              _this11.proposed_ntwrk_layout_chart = (_data$ssp_ntwrklayout = data.ssp_ntwrklayout) !== null && _data$ssp_ntwrklayout !== void 0 ? _data$ssp_ntwrklayout : '';
+              _this11.file_is_interface_chart = (_data$ssp_isdiagram = data.ssp_isdiagram) !== null && _data$ssp_isdiagram !== void 0 ? _data$ssp_isdiagram : "";
+              _this11.proposed_ntwrk_layout_chart = (_data$ssp_ntwrklayout = data.ssp_ntwrklayout) !== null && _data$ssp_ntwrklayout !== void 0 ? _data$ssp_ntwrklayout : "";
+              _this11.existing_ntwrk_layout_chart = (_data$ssp_existing_nt = data.ssp_existing_ntwrklayout) !== null && _data$ssp_existing_nt !== void 0 ? _data$ssp_existing_nt : "";
               // Display images if needed
               _this11.$refs.img_file1.displayImage(_this11.file_is_interface_chart);
               _this11.$refs.img_file2.displayImage(_this11.proposed_ntwrk_layout_chart);
+              _this11.$refs.img_file3.displayImage(_this11.existing_ntwrk_layout_chart);
               // Initialize the initial field data for comparison
               _this11.initialField = {
-                file_is_interface_chart: (_data$ssp_isdiagram2 = data.ssp_isdiagram) !== null && _data$ssp_isdiagram2 !== void 0 ? _data$ssp_isdiagram2 : '',
-                proposed_ntwrk_layout_chart: (_data$ssp_ntwrklayout2 = data.ssp_ntwrklayout) !== null && _data$ssp_ntwrklayout2 !== void 0 ? _data$ssp_ntwrklayout2 : ''
+                file_is_interface_chart: (_data$ssp_isdiagram2 = data.ssp_isdiagram) !== null && _data$ssp_isdiagram2 !== void 0 ? _data$ssp_isdiagram2 : "",
+                proposed_ntwrk_layout_chart: (_data$ssp_ntwrklayout2 = data.ssp_ntwrklayout) !== null && _data$ssp_ntwrklayout2 !== void 0 ? _data$ssp_ntwrklayout2 : "",
+                existing_ntwrk_layout_chart: (_data$ssp_existing_nt2 = data.ssp_existing_ntwrklayout) !== null && _data$ssp_existing_nt2 !== void 0 ? _data$ssp_existing_nt2 : ""
               };
-              _context7.next = 20;
+              _context7.next = 22;
               break;
-            case 17:
-              _context7.prev = 17;
+            case 19:
+              _context7.prev = 19;
               _context7.t0 = _context7["catch"](2);
-              console.error('Error fetching data:', _context7.t0);
-            case 20:
-              _context7.prev = 20;
+              console.error("Error fetching data:", _context7.t0);
+            case 22:
+              _context7.prev = 22;
               _this11.isLoading = false;
-              return _context7.finish(20);
-            case 23:
+              return _context7.finish(22);
+            case 25:
             case "end":
               return _context7.stop();
           }
-        }, _callee7, null, [[2, 17, 20, 23]]);
+        }, _callee7, null, [[2, 19, 22, 25]]);
       }))();
     },
     //call autosave data per field
     checkAndSaveDraft: function checkAndSaveDraft(field) {
       // Check if the value has changed
       var newValue;
-      if (field === 'file_is_interface_chart') {
+      if (field === "file_is_interface_chart") {
         newValue = this.file_is;
-      } else {
+      } else if (field === "proposed_ntwrk_layout_chart") {
         newValue = this.file_nl;
+      } else if (field === "existing_ntwrk_layout_chart") {
+        newValue = this.file_enl;
       }
       if (newValue !== this.initialField[field]) {
         // If the value has changed, save the draft
@@ -85910,17 +85926,17 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               startYear = _this12.startYear > 0 ? _this12.startYear : _this12.startCY > 0 ? _this12.startCY : new Date().getFullYear();
               endYear = _this12.endYear > 0 ? _this12.endYear : _this12.endCY > 0 ? _this12.endCY : new Date().getFullYear();
               formData = new FormData(); // Prepare the form data
-              formData.append('agencyID', agencyID);
-              formData.append('sspID', _this12.ssp_id);
-              formData.append('field', field);
-              formData.append('startYear', startYear);
-              formData.append('endYear', endYear);
+              formData.append("agencyID", agencyID);
+              formData.append("sspID", _this12.ssp_id);
+              formData.append("field", field);
+              formData.append("startYear", startYear);
+              formData.append("endYear", endYear);
               // Append the correct field data based on the field being saved
-              updatedValue = updatedValue === undefined || updatedValue === null || updatedValue === '' ? '' : updatedValue;
+              updatedValue = updatedValue === undefined || updatedValue === null || updatedValue === "" ? "" : updatedValue;
               formData.append(field, updatedValue);
               _context8.prev = 11;
               _context8.next = 14;
-              return axios__WEBPACK_IMPORTED_MODULE_18__["default"].post('/save-as-draft-is-strat', formData, {
+              return axios__WEBPACK_IMPORTED_MODULE_18__["default"].post("/save-as-draft-is-strat", formData, {
                 headers: {
                   "X-CSRF-TOKEN": _this12.getCSRFToken()
                 }
@@ -85928,8 +85944,8 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
             case 14:
               response = _context8.sent;
               // Handle autosave success
-              _this12.autosave = response.data['updatedField']; // Assuming `response.data.success` indicates success
-              _this12.ssp_id = response.data['sspID'];
+              _this12.autosave = response.data["updatedField"]; // Assuming `response.data.success` indicates success
+              _this12.ssp_id = response.data["sspID"];
               // Update the initialField with the new value only after saving
               if (_this12.autosave) {
                 _this12.initialField[field] = updatedValue; // Update the initial value after save
@@ -85944,7 +85960,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
             case 21:
               _context8.prev = 21;
               _context8.t0 = _context8["catch"](11);
-              console.error('Error saving draft:', _context8.t0);
+              console.error("Error saving draft:", _context8.t0);
             case 24:
             case "end":
               return _context8.stop();
@@ -85976,7 +85992,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
           // console.log(res.data);
         })["catch"]();
       } catch (error) {
-        console.error('Error fetching data:', error);
+        console.error("Error fetching data:", error);
       } finally {
         this.isLoading = false;
       }
@@ -86005,7 +86021,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
           // console.log(res.data);
         })["catch"]();
       } catch (error) {
-        console.error('Error fetching data:', error);
+        console.error("Error fetching data:", error);
       } finally {
         this.isLoading = false;
       }
@@ -86014,23 +86030,23 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       var _this15 = this;
       // Toggle sorting direction if sorting the same column
       if (this.sortBy === column) {
-        this.sortDir = this.sortDir === 'asc' ? 'desc' : 'asc';
+        this.sortDir = this.sortDir === "asc" ? "desc" : "asc";
       } else {
         // Reset sorting direction when sorting a new column
-        this.sortDir = 'asc';
+        this.sortDir = "asc";
       }
       // Set the column being sorted
       this.sortBy = column;
 
-      // Sorting logic for table data Proposed IS or DB required 
-      var dataTable = tbl === 'is' ? this.tableData_prop : this.tableData_db;
+      // Sorting logic for table data Proposed IS or DB required
+      var dataTable = tbl === "is" ? this.tableData_prop : this.tableData_db;
       dataTable.sort(function (a, b) {
-        var aValue = a[column] || '';
-        var bValue = b[column] || '';
-        return _this15.sortDir === 'asc' ? aValue.localeCompare(bValue) : bValue.localeCompare(aValue);
+        var aValue = a[column] || "";
+        var bValue = b[column] || "";
+        return _this15.sortDir === "asc" ? aValue.localeCompare(bValue) : bValue.localeCompare(aValue);
       });
     },
-    //Save Agency Profile Information  
+    //Save Agency Profile Information
     saveISStrategy: function saveISStrategy() {
       var _this16 = this;
       return _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime().mark(function _callee9() {
@@ -86045,79 +86061,80 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               startYear = _this16.startYear > 0 ? _this16.startYear : _this16.startCY > 0 ? _this16.startCY : new Date().getFullYear();
               endYear = _this16.endYear > 0 ? _this16.endYear : _this16.endCY > 0 ? _this16.endCY : new Date().getFullYear();
               agency = _this16.agencyID > 0 ? _this16.agencyID : _this16.initialAgencyID;
-              formData.append('ssp_id', _this16.ssp_id);
-              formData.append('ssp_startYear', startYear);
-              formData.append('ssp_endYear', endYear);
-              formData.append('ssp_agency', agency);
-              formData.append('file_is_interface_chart', _this16.file_is === undefined || _this16.file_is === null || _this16.file_is === '' ? '' : _this16.file_is);
-              formData.append('proposed_ntwrk_layout_chart', _this16.file_nl === undefined || _this16.file_nl === null || _this16.file_nl === '' ? '' : _this16.file_nl);
-              formData.append('agencyID', agency);
-              formData.append('verifyStartYear', startYear);
-              formData.append('verifyEndYear', endYear);
+              formData.append("ssp_id", _this16.ssp_id);
+              formData.append("ssp_startYear", startYear);
+              formData.append("ssp_endYear", endYear);
+              formData.append("ssp_agency", agency);
+              formData.append("file_is_interface_chart", _this16.file_is === undefined || _this16.file_is === null || _this16.file_is === "" ? "" : _this16.file_is);
+              formData.append("proposed_ntwrk_layout_chart", _this16.file_nl === undefined || _this16.file_nl === null || _this16.file_nl === "" ? "" : _this16.file_nl);
+              formData.append("existing_ntwrk_layout_chart", _this16.file_enl === undefined || _this16.file_enl === null || _this16.file_enl === "" ? "" : _this16.file_enl);
+              formData.append("agencyID", agency);
+              formData.append("verifyStartYear", startYear);
+              formData.append("verifyEndYear", endYear);
               console.log(formData.toString());
-              _context9.next = 18;
-              return axios__WEBPACK_IMPORTED_MODULE_18__["default"].post('/store-is-strat', formData, {
+              _context9.next = 19;
+              return axios__WEBPACK_IMPORTED_MODULE_18__["default"].post("/store-is-strat", formData, {
                 headers: {
-                  'Content-Type': 'multipart/form-data',
+                  "Content-Type": "multipart/form-data",
                   "X-CSRF-TOKEN": _this16.getCSRFToken()
                 }
               });
-            case 18:
+            case 19:
               response = _context9.sent;
               console.log(response.data);
-              if (response.data.status === 'validation') {
+              if (response.data.status === "validation") {
                 // Update errors object with validation errors
                 _this16.errors = response.data.errors;
-              } else if (response.data.status === 'failed') {
+              } else if (response.data.status === "failed") {
                 // Handle other failure cases, if any
                 sweetalert2__WEBPACK_IMPORTED_MODULE_10___default().fire({
-                  icon: 'error',
-                  title: 'Oops...',
+                  icon: "error",
+                  title: "Oops...",
                   text: response.data.error
                 });
               } else {
                 // Success case
                 sweetalert2__WEBPACK_IMPORTED_MODULE_10___default().fire({
-                  icon: 'success',
-                  title: 'IS Strategy saved successfully.',
-                  confirmButtonColor: '#0c6bcb'
+                  icon: "success",
+                  title: "IS Strategy saved successfully.",
+                  confirmButtonColor: "#0c6bcb"
                 }).then(function () {
                   _this16.isLoading = true;
                   _this16.getISStratData();
                 });
               }
-              _context9.next = 27;
+              _context9.next = 28;
               break;
-            case 23:
-              _context9.prev = 23;
+            case 24:
+              _context9.prev = 24;
               _context9.t0 = _context9["catch"](0);
               // Handle network errors or other unexpected errors
               sweetalert2__WEBPACK_IMPORTED_MODULE_10___default().fire({
-                icon: 'error',
-                title: 'Oops...',
-                text: 'There was a problem with the form submission.'
+                icon: "error",
+                title: "Oops...",
+                text: "There was a problem with the form submission."
               });
-              console.error('There was a problem with the fetch operation:', _context9.t0);
-            case 27:
-              _context9.prev = 27;
+              console.error("There was a problem with the fetch operation:", _context9.t0);
+            case 28:
+              _context9.prev = 28;
               _this16.isLoading = false;
-              return _context9.finish(27);
-            case 30:
+              return _context9.finish(28);
+            case 31:
             case "end":
               return _context9.stop();
           }
-        }, _callee9, null, [[0, 23, 27, 30]]);
+        }, _callee9, null, [[0, 24, 28, 31]]);
       }))();
     },
     clearError: function clearError(field, frm) {
-      if (frm == 'prop') {
+      if (frm == "prop") {
         // Check if the field is not empty
         if (this.frmModalProp[field]) {
           // Clear error for a specific field
           this.errors_prop[field] = null;
         } else {
           // If the field is empty, show the error message again
-          this.errors_prop[field] = ['This field is required.'];
+          this.errors_prop[field] = ["This field is required."];
         }
       } else {
         // Check if the field is not empty
@@ -86126,52 +86143,68 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
           this.errors_dr[field] = null;
         } else {
           // If the field is empty, show the error message again
-          this.errors_dr[field] = ['This field is required.'];
+          this.errors_dr[field] = ["This field is required."];
         }
       }
     },
     clearErrorChart: function clearErrorChart(field) {
-      if (field === 'is') {
-        if (this.file_is instanceof File && this.file_is.type.startsWith('image/')) {
+      if (field === "is") {
+        if (this.file_is instanceof File && this.file_is.type.startsWith("image/")) {
           // Valid image file
-          this.errors.file_is_interface_chart = [''];
+          this.errors.file_is_interface_chart = [""];
         } else {
-          // Not a valid image file
+          // Not a valid image file 
           this.error_msg_is();
         }
-      } else {
-        if (this.file_nl instanceof File && this.file_nl.type.startsWith('image/')) {
+      } else if (field === "nl") {
+        if (this.file_nl instanceof File && this.file_nl.type.startsWith("image/")) {
           // Valid image file
-          this.errors.proposed_ntwrk_layout_chart = [''];
+          this.errors.proposed_ntwrk_layout_chart = [""];
         } else {
           // Not a valid image file
           this.error_msg_nl();
+        }
+      } else if (field === "enl") {
+        if (this.file_nl instanceof File && this.file_nl.type.startsWith("image/")) {
+          // Valid image file
+          this.errors.existing_ntwrk_layout_chart = [""];
+        } else {
+          // Not a valid image file
+          this.error_msg_enl();
         }
       }
     },
     error_msg_is: function error_msg_is(value) {
       if (value == true) {
-        this.errors.file_is_interface_chart = ['This field is required.'];
+        this.errors.file_is_interface_chart = ["This field is required."];
       } else {
-        this.errors.file_is_interface_chart = [''];
+        this.errors.file_is_interface_chart = [""];
       }
     },
     error_msg_nl: function error_msg_nl(value) {
       if (value == true) {
-        this.errors.proposed_ntwrk_layout_chart = ['This field is required.'];
+        this.errors.proposed_ntwrk_layout_chart = ["This field is required."];
       } else {
-        this.errors.proposed_ntwrk_layout_chart = [''];
+        this.errors.proposed_ntwrk_layout_chart = [""];
+      }
+    },
+    error_msg_enl: function error_msg_enl(value) {
+      if (value == true) {
+        this.errors.existing_ntwrk_layout_chart = ["This field is required."];
+      } else {
+        this.errors.existing_ntwrk_layout_chart = [""];
       }
     },
     callDeleteImage: function callDeleteImage() {
       // Call deleteImage() from the imported component FileUpload.vue
       this.$refs.img_file1.deleteImage();
       this.$refs.img_file2.deleteImage();
+      this.$refs.img_file3.deleteImage();
     },
     //Update record for Proposed IS and Db required
     edit_data: function edit_data(val_id, type) {
       this.editMode = true;
-      if (type == 'is') {
+      if (type == "is") {
         this.isLoading = true;
         this.openModal_prop();
         this.getInfoSys(val_id);
@@ -86204,8 +86237,8 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
             is_sys_owner: item.sys_owner
           };
           //console.log(item.sys_dbname);
-          if (item.sys_dbname && item.sys_dbname != '|') {
-            var db_names = item.sys_dbname.split('|');
+          if (item.sys_dbname && item.sys_dbname != "|") {
+            var db_names = item.sys_dbname.split("|");
             _this17.frmModalProp.is_db_required = db_names.map(function (db) {
               return db;
             });
@@ -86215,7 +86248,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         });
         _this17.isLoading = false;
       })["catch"](function (error) {
-        console.error('Error fetching IS data:', error);
+        console.error("Error fetching IS data:", error);
       });
     },
     //Fetch details information system to be updated
@@ -86239,7 +86272,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
             is_db_ext_users: item.db_ext_user,
             is_db_served: res.data.proposed_is_served.map(function (item) {
               return item.sys_name;
-            }).concat(item.db_infosys ? item.db_infosys.split(',').map(function (tag) {
+            }).concat(item.db_infosys ? item.db_infosys.split(",").map(function (tag) {
               return tag.trim();
             }) : [])
           };
@@ -86250,14 +86283,14 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         //Fetch Proposed IS Served
         _this18.db_is_served = res.data.proposed_is_served;
       })["catch"](function (error) {
-        console.error('Error fetching DB Required data:', error);
+        console.error("Error fetching DB Required data:", error);
       });
     },
     //Delete record for Proposed IS or Database Required
     delRecord: function delRecord(type) {
       var _this19 = this;
-      var msg = type === 'is' ? 'Proposed IS' : 'Database Required';
-      var val_id = type === 'is' ? this.frmModalProp.sys_id : this.frmModalDR.db_id;
+      var msg = type === "is" ? "Proposed IS" : "Database Required";
+      var val_id = type === "is" ? this.frmModalProp.sys_id : this.frmModalDR.db_id;
       sweetalert2__WEBPACK_IMPORTED_MODULE_10___default().fire({
         title: "Are you sure you want to delete this item?",
         icon: "warning",
@@ -86276,7 +86309,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
           if (val_id) {
             _this19.isLoading = true;
             try {
-              fetch('/del-is_strat/' + val_id + '/' + type, {
+              fetch("/del-is_strat/" + val_id + "/" + type, {
                 method: "DELETE",
                 headers: {
                   "Content-Type": "application/json",
@@ -86290,11 +86323,11 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               }).then(function (data) {
                 // Handle success
                 sweetalert2__WEBPACK_IMPORTED_MODULE_10___default().fire({
-                  icon: 'success',
-                  title: msg + ' deleted successfully.',
-                  confirmButtonColor: '#0c6bcb'
+                  icon: "success",
+                  title: msg + " deleted successfully.",
+                  confirmButtonColor: "#0c6bcb"
                 }).then(function () {
-                  if (type == 'is') {
+                  if (type == "is") {
                     _this19.closeModal_prop();
                     _this19.isLoading = true;
                     _this19.loadISList();
@@ -86315,11 +86348,11 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
             } catch (error) {
               // Handle network errors or other unexpected errors
               sweetalert2__WEBPACK_IMPORTED_MODULE_10___default().fire({
-                icon: 'error',
-                title: 'Oops...',
-                text: 'There was a problem with the form submission.'
+                icon: "error",
+                title: "Oops...",
+                text: "There was a problem with the form submission."
               });
-              console.error('There was a problem with the fetch operation:', error);
+              console.error("There was a problem with the fetch operation:", error);
             } finally {
               _this19.isLoading = false;
               console.log("loading1");
@@ -86334,31 +86367,31 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       var now = new Date();
       // Define options for formatting
       var options = {
-        weekday: 'short',
+        weekday: "short",
         // Mon, Tue, etc.
-        day: '2-digit',
+        day: "2-digit",
         // 01, 02, etc.
-        month: 'long',
+        month: "long",
         // January, February, etc.
-        year: 'numeric',
+        year: "numeric",
         // 2024
-        hour: '2-digit',
+        hour: "2-digit",
         // 01, 02, etc.
-        minute: '2-digit',
+        minute: "2-digit",
         // 01, 02, etc.
-        second: '2-digit',
+        second: "2-digit",
         // 01, 02, etc.
         hour12: true // AM/PM format
       };
       // Format date and time separately
-      var dttimeString = now.toLocaleTimeString('en-US', options);
+      var dttimeString = now.toLocaleTimeString("en-US", options);
       // Combine the formatted dateString and timeString
       return "".concat(dttimeString);
     },
     // Function to hide the message after 5 seconds
     hideMessageAfterDelay: function hideMessageAfterDelay(element, delay) {
       setTimeout(function () {
-        element.style.display = 'none';
+        element.style.display = "none";
       }, delay);
     },
     //Update Proposed IS
@@ -86378,22 +86411,22 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                 };
               });
               formData = new FormData();
-              formData.append('type', 'prop_is');
-              formData.append('tableDataIS', JSON.stringify(tableRowValues));
+              formData.append("type", "prop_is");
+              formData.append("tableDataIS", JSON.stringify(tableRowValues));
               _context10.next = 7;
-              return axios__WEBPACK_IMPORTED_MODULE_18__["default"].post('/update-rank', formData, {
+              return axios__WEBPACK_IMPORTED_MODULE_18__["default"].post("/update-rank", formData, {
                 headers: {
-                  'Content-Type': 'multipart/form-data',
+                  "Content-Type": "multipart/form-data",
                   "X-CSRF-TOKEN": _this20.getCSRFToken()
                 }
               });
             case 7:
               response = _context10.sent;
-              if (response.data.status === 'success') {
-                msg = document.getElementById('msg-rank');
+              if (response.data.status === "success") {
+                msg = document.getElementById("msg-rank");
                 currentDateTime = _this20.getCurrentDateTime();
                 msg.innerText = "***Successfully updated Ranking as of: ".concat(currentDateTime, "***");
-                msg.style.display = 'block'; // Ensure the message is visible
+                msg.style.display = "block"; // Ensure the message is visible
                 _this20.proposedISTable.resetTable();
                 _this20.getPropISList();
                 _this20.hideMessageAfterDelay(msg, 3000); // Hide the message after 5 seconds
@@ -86403,7 +86436,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
             case 11:
               _context10.prev = 11;
               _context10.t0 = _context10["catch"](0);
-              console.error('There was a problem with the fetch operation:', _context10.t0);
+              console.error("There was a problem with the fetch operation:", _context10.t0);
             case 14:
             case "end":
               return _context10.stop();
@@ -86469,9 +86502,9 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                 _this21.previsVals = [];
               } else {
                 sweetalert2__WEBPACK_IMPORTED_MODULE_10___default().fire({
-                  icon: 'success',
-                  title: 'Information System/s Served deleted successfully.',
-                  confirmButtonColor: '#0c6bcb'
+                  icon: "success",
+                  title: "Information System/s Served deleted successfully.",
+                  confirmButtonColor: "#0c6bcb"
                 }).then(function () {
                   _this21.frmModalDR.is_db_served = tempValue;
                 });
@@ -86560,13 +86593,13 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       }))();
     },
     getSelCY: function getSelCY() {
-      var globalState = (0,vue__WEBPACK_IMPORTED_MODULE_1__.inject)('globalState');
+      var globalState = (0,vue__WEBPACK_IMPORTED_MODULE_1__.inject)("globalState");
       this.startCY = globalState.globalStartCY;
       this.endCY = globalState.globalEndCY;
     },
     //get initial global value of agency id
     getSelAgency: function getSelAgency() {
-      var globalStateAgency = (0,vue__WEBPACK_IMPORTED_MODULE_1__.inject)('globalStateAgency');
+      var globalStateAgency = (0,vue__WEBPACK_IMPORTED_MODULE_1__.inject)("globalStateAgency");
       this.initialAgencyID = globalStateAgency.globalAgencyID;
     } // async getSelVersion(version) {
     //     this.selVersion = version;
@@ -86583,9 +86616,9 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     filteredData_prop: function filteredData_prop(newVal) {
       this.filteredDataIS = newVal;
     },
-    startYear: 'checkYears',
-    endYear: 'checkYears',
-    agencyID: 'checkAgency'
+    startYear: "checkYears",
+    endYear: "checkYears",
+    agencyID: "checkAgency"
     // selectedVersion(newValue) {
     //     this.getSelVersion(newValue);
     // },
@@ -90203,7 +90236,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     return {
       form: this.initializeForm(),
       file_fic: null,
-      file_func_chart: '',
+      file_func_chart: "",
       errors: {},
       autosave: {},
       //Successfully saved draft as of current date & time
@@ -90222,7 +90255,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       }
     };
   },
-  computed: _objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_8__.mapGetters)('year', ['startYear', 'endYear'])), (0,vuex__WEBPACK_IMPORTED_MODULE_8__.mapGetters)('agency', ['agencyID'])),
+  computed: _objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_8__.mapGetters)("year", ["startYear", "endYear"])), (0,vuex__WEBPACK_IMPORTED_MODULE_8__.mapGetters)("agency", ["agencyID"])),
   methods: {
     getCSRFToken: function getCSRFToken() {
       return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
@@ -90230,7 +90263,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     handleFileSelected: function handleFileSelected(file) {
       this.file_fic = file; // Store the selected file in the parent component
     },
-    //Save Agency Profile Information  
+    //Save Agency Profile Information
     saveVisionMission: function saveVisionMission() {
       var _this = this;
       return _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime().mark(function _callee() {
@@ -90245,12 +90278,12 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                 formData.append(key, _this.form[key]);
               }
               agency = _this.agencyID > 0 ? _this.agencyID : _this.initialAgencyID;
-              formData.append('agencyID', agency);
-              formData.append('file_func_chart', _this.file_fic === undefined || _this.file_fic === null || _this.file_fic === '' ? '' : _this.file_fic);
-              formData.append('verifyStartYear', _this.start);
-              formData.append('verifyEndYear', _this.end);
+              formData.append("agencyID", agency);
+              formData.append("file_func_chart", _this.file_fic === undefined || _this.file_fic === null || _this.file_fic === "" ? "" : _this.file_fic);
+              formData.append("verifyStartYear", _this.start);
+              formData.append("verifyEndYear", _this.end);
               _context.next = 11;
-              return axios__WEBPACK_IMPORTED_MODULE_9__["default"].post('/store-vision-mission', formData, {
+              return axios__WEBPACK_IMPORTED_MODULE_9__["default"].post("/store-vision-mission", formData, {
                 headers: {
                   "X-CSRF-TOKEN": _this.getCSRFToken()
                 }
@@ -90258,29 +90291,29 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
             case 11:
               response = _context.sent;
               console.log(response.data);
-              if (response.data.status === 'validation') {
+              if (response.data.status === "validation") {
                 // Update errors object with validation errors
                 _this.errors = response.data.errors;
-              } else if (response.data.status === 'failed') {
+              } else if (response.data.status === "failed") {
                 // Handle other failure cases, if any
                 sweetalert2__WEBPACK_IMPORTED_MODULE_7___default().fire({
-                  icon: 'error',
-                  title: 'Oops...',
+                  icon: "error",
+                  title: "Oops...",
                   text: response.data.error
                 });
-              } else if (response.data.status === 'invalid') {
+              } else if (response.data.status === "invalid") {
                 // Handle other failure cases, if any
                 sweetalert2__WEBPACK_IMPORTED_MODULE_7___default().fire({
-                  icon: 'error',
-                  title: 'Non-existing affiliated Agency!',
+                  icon: "error",
+                  title: "Non-existing affiliated Agency!",
                   text: response.data.error
                 });
               } else {
                 // Success case
                 sweetalert2__WEBPACK_IMPORTED_MODULE_7___default().fire({
-                  icon: 'success',
-                  title: 'Agency Mandate saved successfully.',
-                  confirmButtonColor: '#0c6bcb'
+                  icon: "success",
+                  title: "Agency Mandate saved successfully.",
+                  confirmButtonColor: "#0c6bcb"
                 }).then(function () {
                   _this.getVisionMission();
                 });
@@ -90292,11 +90325,11 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               _context.t0 = _context["catch"](0);
               // Handle network errors or other unexpected errors
               sweetalert2__WEBPACK_IMPORTED_MODULE_7___default().fire({
-                icon: 'error',
-                title: 'Oops...',
-                text: 'There was a problem with the form submission.'
+                icon: "error",
+                title: "Oops...",
+                text: "There was a problem with the form submission."
               });
-              console.error('There was a problem with the fetch operation:', _context.t0);
+              console.error("There was a problem with the fetch operation:", _context.t0);
             case 20:
               _context.prev = 20;
               _this.isLoading = false;
@@ -90315,20 +90348,20 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         this.errors[field] = null;
       } else {
         // If the field is empty, show the error message again
-        this.errors[field] = ['This field is required.'];
+        this.errors[field] = ["This field is required."];
       }
     },
     error_msg: function error_msg(value) {
       if (value == true) {
-        this.errors.file_func_chart = ['This field is required.'];
+        this.errors.file_func_chart = ["This field is required."];
       } else {
-        this.errors.file_func_chart = [''];
+        this.errors.file_func_chart = [""];
       }
     },
     clearErrorChart: function clearErrorChart() {
-      if (this.file_fic instanceof File && this.file_fic.type.startsWith('image/')) {
+      if (this.file_fic instanceof File && this.file_fic.type.startsWith("image/")) {
         // Valid image file
-        this.errors.file_func_chart = [''];
+        this.errors.file_func_chart = [""];
       } else {
         // Not a valid image file
         this.error_msg();
@@ -90358,16 +90391,16 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
             case 0:
               agencyID = _this2.agencyID > 0 ? _this2.agencyID : _this2.initialAgencyID;
               formData = new FormData();
-              formData.append('agencyID', agencyID);
-              formData.append('module', module);
-              formData.append('field', field);
-              if (field == 'file_func_chart') {
-                formData.append('file_func_chart', updatedValue === undefined || updatedValue === null || updatedValue === '' ? '' : updatedValue);
+              formData.append("agencyID", agencyID);
+              formData.append("module", module);
+              formData.append("field", field);
+              if (field == "file_func_chart") {
+                formData.append("file_func_chart", updatedValue === undefined || updatedValue === null || updatedValue === "" ? "" : updatedValue);
               } else {
-                formData.append('updatedValue', updatedValue);
+                formData.append("updatedValue", updatedValue);
               }
               _context2.next = 8;
-              return axios__WEBPACK_IMPORTED_MODULE_9__["default"].post('/save-as-draft-agency', formData, {
+              return axios__WEBPACK_IMPORTED_MODULE_9__["default"].post("/save-as-draft-agency", formData, {
                 headers: {
                   "X-CSRF-TOKEN": _this2.getCSRFToken()
                 }
@@ -90379,7 +90412,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                 _this2.autosave = "";
               }, 5000);
               //Set the initial value to the latest one
-              _this2.initialField[field] = field == 'file_func_chart' ? updatedValue : _this2.form[field];
+              _this2.initialField[field] = field == "file_func_chart" ? updatedValue : _this2.form[field];
             case 12:
             case "end":
               return _context2.stop();
@@ -90410,7 +90443,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               }
               agency = _this3.agencyID > 0 ? _this3.agencyID : _this3.initialAgencyID;
               _context3.next = 6;
-              return axios__WEBPACK_IMPORTED_MODULE_9__["default"].get('/get-vision-mission/' + _this3.start + "/" + _this3.end + "/" + agency);
+              return axios__WEBPACK_IMPORTED_MODULE_9__["default"].get("/get-vision-mission/" + _this3.start + "/" + _this3.end + "/" + agency);
             case 6:
               response = _context3.sent;
               _this3.$page.props.agency_profile2 = response.data;
@@ -90420,7 +90453,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
             case 11:
               _context3.prev = 11;
               _context3.t0 = _context3["catch"](0);
-              console.error('There was a problem with the fetch operation:', _context3.t0);
+              console.error("There was a problem with the fetch operation:", _context3.t0);
             case 14:
               _context3.prev = 14;
               _this3.isLoading = false;
@@ -90436,16 +90469,16 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       // Initialize form with default values or with values from agency_profile2
       this.isLoading = false;
       return {
-        agn_legal_basis: this.$page.props.agency_profile2 && this.$page.props.agency_profile2.agn_mndt_legal ? this.$page.props.agency_profile2.agn_mndt_legal : '',
-        agn_functions: this.$page.props.agency_profile2 && this.$page.props.agency_profile2.agn_mndt_func ? this.$page.props.agency_profile2.agn_mndt_func : '',
-        agn_vision: this.$page.props.agency_profile2 && this.$page.props.agency_profile2.agn_vision ? this.$page.props.agency_profile2.agn_vision : '',
-        agn_mission: this.$page.props.agency_profile2 && this.$page.props.agency_profile2.agn_mission ? this.$page.props.agency_profile2.agn_mission : ''
+        agn_legal_basis: this.$page.props.agency_profile2 && this.$page.props.agency_profile2.agn_mndt_legal ? this.$page.props.agency_profile2.agn_mndt_legal : "",
+        agn_functions: this.$page.props.agency_profile2 && this.$page.props.agency_profile2.agn_mndt_func ? this.$page.props.agency_profile2.agn_mndt_func : "",
+        agn_vision: this.$page.props.agency_profile2 && this.$page.props.agency_profile2.agn_vision ? this.$page.props.agency_profile2.agn_vision : "",
+        agn_mission: this.$page.props.agency_profile2 && this.$page.props.agency_profile2.agn_mission ? this.$page.props.agency_profile2.agn_mission : ""
       };
     },
     updateForm: function updateForm() {
       // Update form and file_func_chart with the new data
       this.form = this.initializeForm();
-      this.file_func_chart = this.$page.props.agency_profile2 && this.$page.props.agency_profile2.agn_func_chart ? this.$page.props.agency_profile2.agn_func_chart : '';
+      this.file_func_chart = this.$page.props.agency_profile2 && this.$page.props.agency_profile2.agn_func_chart ? this.$page.props.agency_profile2.agn_func_chart : "";
       this.initialValues();
     },
     initialValues: function initialValues() {
@@ -90458,11 +90491,11 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       };
     },
     getSelAgency: function getSelAgency() {
-      var globalStateAgency = (0,vue__WEBPACK_IMPORTED_MODULE_0__.inject)('globalStateAgency');
+      var globalStateAgency = (0,vue__WEBPACK_IMPORTED_MODULE_0__.inject)("globalStateAgency");
       this.initialAgencyID = globalStateAgency.globalAgencyID;
     },
     getSelCY: function getSelCY() {
-      var globalState = (0,vue__WEBPACK_IMPORTED_MODULE_0__.inject)('globalState');
+      var globalState = (0,vue__WEBPACK_IMPORTED_MODULE_0__.inject)("globalState");
       this.startCY = globalState.globalStartCY;
       this.endCY = globalState.globalEndCY;
     },
@@ -90492,9 +90525,9 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     }
   },
   watch: {
-    startYear: 'checkYears',
-    endYear: 'checkYears',
-    agencyID: 'checkAgency'
+    startYear: "checkYears",
+    endYear: "checkYears",
+    agencyID: "checkAgency"
   }
 });
 
@@ -96983,15 +97016,18 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     onSubmit: _cache[20] || (_cache[20] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.withModifiers)(function () {
       return _ctx.submit && _ctx.submit.apply(_ctx, arguments);
     }, ["prevent"]))
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" A. Regional Office Details "), _ctx.$page.props.agency_profile1 !== undefined ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_2, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", _hoisted_3, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" *Name of Agency* "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.agn_name) + " ", 1 /* TEXT */), _cache[21] || (_cache[21] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("hr", {
-    "class": "title-hr"
-  }, null, -1 /* HOISTED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_4, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_5, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" A. Regional Office Details "), _ctx.$page.props.agency_profile1 !== undefined ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_2, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", _hoisted_3, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" *Name of Agency* "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.agn_name), 1 /* TEXT */)]), _cache[26] || (_cache[26] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("hr", {
+    "class": "mx-5 w-20 title-hr",
+    style: {
+      "height": "3px !important"
+    }
+  }, null, -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_4, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_5, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
     icon: "fa-solid fa-circle",
     "class": "text-sm",
     color: "#0C6787"
-  }), _cache[23] || (_cache[23] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+  }), _cache[22] || (_cache[22] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
     "class": "ml-4 profile-label"
-  }, "Agency Head", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_6, [_cache[22] || (_cache[22] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("hr", {
+  }, "Agency Head", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_6, [_cache[21] || (_cache[21] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("hr", {
     "class": "ml-1 vertical-hr"
   }, null, -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_TextInput, {
     id: "agn_head_fname",
@@ -97001,15 +97037,15 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return $data.frmAgency.agn_head_name = $event;
     }),
     readonly: ""
-  }, null, 8 /* PROPS */, ["modelValue"])])]), _cache[26] || (_cache[26] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }, null, 8 /* PROPS */, ["modelValue"])])]), _cache[25] || (_cache[25] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "w-16"
   }, null, -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_7, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
     icon: "fa-solid fa-circle",
     "class": "text-sm",
     color: "#0C6787"
-  }), _cache[25] || (_cache[25] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+  }), _cache[24] || (_cache[24] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
     "class": "ml-4 profile-label"
-  }, "Agency Official Website Link", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_8, [_cache[24] || (_cache[24] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("hr", {
+  }, "Agency Official Website Link", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_8, [_cache[23] || (_cache[23] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("hr", {
     "class": "ml-1 vertical-hr"
   }, null, -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_TextInput, {
     id: "agn_head_fname",
@@ -97023,12 +97059,12 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     "class": "mb-6"
   }, null, -1 /* HOISTED */))])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" A.1. Focal Person/s "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_9, [_cache[36] || (_cache[36] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
     "class": "font-bold text-black card-title mt-5 ml-5"
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Focal Person/s "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("hr", {
-    "class": "title-hr"
-  })], -1 /* HOISTED */)), ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($data.get_focal_persons, function (item, index) {
+  }, " Focal Person/s ", -1 /* HOISTED */)), _cache[37] || (_cache[37] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("hr", {
+    "class": "mx-5 w-20 title-hr"
+  }, null, -1 /* HOISTED */)), ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($data.get_focal_persons, function (item, index) {
     return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", {
       "class": "flex justify-between mt-8 mx-5",
-      key: index
+      key: item.agn_contact_email || index
     }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_10, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
       icon: "fa-solid fa-circle",
       "class": "text-sm",
@@ -97088,19 +97124,19 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         return item.agn_contact_number = $event;
       }
     }, null, 8 /* PROPS */, ["modelValue", "onUpdate:modelValue"])])])])]);
-  }), 128 /* KEYED_FRAGMENT */)), _cache[37] || (_cache[37] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }), 128 /* KEYED_FRAGMENT */)), _cache[38] || (_cache[38] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "mb-6"
-  }, null, -1 /* HOISTED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" B. IS Planner "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_18, [_cache[48] || (_cache[48] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
+  }, null, -1 /* HOISTED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" B. IS Planner "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_18, [_cache[49] || (_cache[49] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
     "class": "font-bold text-black card-title mt-5 ml-5"
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" IS Planner "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("hr", {
-    "class": "title-hr"
-  })], -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_19, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_20, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+  }, " IS Planner ", -1 /* HOISTED */)), _cache[50] || (_cache[50] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("hr", {
+    "class": "mx-5 w-20 title-hr"
+  }, null, -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_19, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_20, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
     icon: "fa-solid fa-circle",
     "class": "text-sm",
     color: "#0C6787"
-  }), _cache[39] || (_cache[39] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+  }), _cache[40] || (_cache[40] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
     "class": "ml-4 profile-label"
-  }, "Designated IS Planner", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_21, [_cache[38] || (_cache[38] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("hr", {
+  }, "Designated IS Planner", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_21, [_cache[39] || (_cache[39] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("hr", {
     "class": "ml-1 vertical-hr"
   }, null, -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_TextInput, {
     id: "agn_head_fname",
@@ -97110,15 +97146,15 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return $data.frmAgency.agn_isp_name = $event;
     }),
     readonly: ""
-  }, null, 8 /* PROPS */, ["modelValue"])])]), _cache[42] || (_cache[42] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }, null, 8 /* PROPS */, ["modelValue"])])]), _cache[43] || (_cache[43] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "w-16"
   }, null, -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_22, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
     icon: "fa-solid fa-circle",
     "class": "text-sm",
     color: "#0C6787"
-  }), _cache[41] || (_cache[41] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+  }), _cache[42] || (_cache[42] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
     "class": "ml-4 profile-label"
-  }, "Email Address", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_23, [_cache[40] || (_cache[40] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("hr", {
+  }, "Email Address", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_23, [_cache[41] || (_cache[41] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("hr", {
     "class": "ml-1 vertical-hr"
   }, null, -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_24, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
     "class": "absolute top-1/2 transform -translate-y-1/2 ml-4",
@@ -97135,9 +97171,9 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     icon: "fa-solid fa-circle",
     "class": "text-sm",
     color: "#0C6787"
-  }), _cache[44] || (_cache[44] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+  }), _cache[45] || (_cache[45] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
     "class": "ml-4 profile-label"
-  }, "Plantilla Position", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_27, [_cache[43] || (_cache[43] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("hr", {
+  }, "Plantilla Position", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_27, [_cache[44] || (_cache[44] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("hr", {
     "class": "ml-1 vertical-hr"
   }, null, -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_TextInput, {
     id: "agn_head_fname",
@@ -97147,15 +97183,15 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return $data.frmAgency.agn_isp_position = $event;
     }),
     readonly: ""
-  }, null, 8 /* PROPS */, ["modelValue"])])]), _cache[47] || (_cache[47] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }, null, 8 /* PROPS */, ["modelValue"])])]), _cache[48] || (_cache[48] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "w-16"
   }, null, -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_28, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
     icon: "fa-solid fa-circle",
     "class": "text-sm",
     color: "#0C6787"
-  }), _cache[46] || (_cache[46] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+  }), _cache[47] || (_cache[47] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
     "class": "ml-4 profile-label"
-  }, "Contact Number", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_29, [_cache[45] || (_cache[45] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("hr", {
+  }, "Contact Number", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_29, [_cache[46] || (_cache[46] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("hr", {
     "class": "ml-1 vertical-hr"
   }, null, -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_30, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
     "class": "absolute top-1/2 transform -translate-y-1/2 ml-4",
@@ -97168,13 +97204,13 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return $data.frmAgency.agn_isp_contact = $event;
     }),
     readonly: ""
-  }, null, 8 /* PROPS */, ["modelValue"])])])])]), _cache[49] || (_cache[49] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }, null, 8 /* PROPS */, ["modelValue"])])])])]), _cache[51] || (_cache[51] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "mb-6"
-  }, null, -1 /* HOISTED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" C. Organizational Chart "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_31, [_cache[58] || (_cache[58] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
-    "class": "font-bold text-black card-title mt-5 ml-5"
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Organizational Chart "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("hr", {
-    "class": "title-hr"
-  })], -1 /* HOISTED */)), _cache[59] || (_cache[59] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
+  }, null, -1 /* HOISTED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" C. Organizational Chart "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_31, [_cache[60] || (_cache[60] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
+    "class": "font-bold text-black card-title mt-5 mx-5"
+  }, " Organizational Chart ", -1 /* HOISTED */)), _cache[61] || (_cache[61] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("hr", {
+    "class": "mx-5 w-20 title-hr"
+  }, null, -1 /* HOISTED */)), _cache[62] || (_cache[62] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
     "class": "note-lbl mt-5 ml-5"
   }, " Indicate the number of regional offices, provincial offices, and other offices, if any. Indicate the total number of actual plantilla positions. ", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_32, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_FileUpload, {
     ref: "img_file",
@@ -97187,7 +97223,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     onMouseleave: _cache[6] || (_cache[6] = function ($event) {
       return $options.checkAndSaveDraft('agency', 'file_org_chart');
     })
-  }, null, 8 /* PROPS */, ["initial-value", "disabled", "onFileSelected", "onErrorMessage", "onClearError"]), $data.errors.file_org_chart ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_33, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.file_org_chart[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_34, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_35, [_cache[50] || (_cache[50] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+  }, null, 8 /* PROPS */, ["initial-value", "disabled", "onFileSelected", "onErrorMessage", "onClearError"]), $data.errors.file_org_chart ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_33, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.file_org_chart[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_34, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_35, [_cache[52] || (_cache[52] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
     "class": "flex flex-row label-text"
   }, "No. of Regional/Extension Offices", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_36, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     onInput: _cache[7] || (_cache[7] = function ($event) {
@@ -97201,9 +97237,9 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     onBlur: _cache[9] || (_cache[9] = function ($event) {
       return $options.checkAndSaveDraft('agency', 'oc_no_reg_offices');
     })
-  }, null, 40 /* PROPS, NEED_HYDRATION */, _hoisted_37), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.frmAgency.oc_no_reg_offices]])]), $data.errors.oc_no_reg_offices ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_38, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.oc_no_reg_offices[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), _cache[55] || (_cache[55] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }, null, 40 /* PROPS, NEED_HYDRATION */, _hoisted_37), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.frmAgency.oc_no_reg_offices]])]), $data.errors.oc_no_reg_offices ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_38, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.oc_no_reg_offices[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), _cache[57] || (_cache[57] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "w-16"
-  }, null, -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_39, [_cache[51] || (_cache[51] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+  }, null, -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_39, [_cache[53] || (_cache[53] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
     "class": "flex flex-row label-text"
   }, "No. of Provincial Offices", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_40, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     onInput: _cache[10] || (_cache[10] = function ($event) {
@@ -97217,9 +97253,9 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     onBlur: _cache[12] || (_cache[12] = function ($event) {
       return $options.checkAndSaveDraft('agency', 'oc_no_prov_offices');
     })
-  }, null, 40 /* PROPS, NEED_HYDRATION */, _hoisted_41), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.frmAgency.oc_no_prov_offices]])]), $data.errors.oc_no_prov_offices ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_42, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.oc_no_prov_offices[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), _cache[56] || (_cache[56] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }, null, 40 /* PROPS, NEED_HYDRATION */, _hoisted_41), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.frmAgency.oc_no_prov_offices]])]), $data.errors.oc_no_prov_offices ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_42, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.oc_no_prov_offices[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), _cache[58] || (_cache[58] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "w-16"
-  }, null, -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_43, [_cache[52] || (_cache[52] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+  }, null, -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_43, [_cache[54] || (_cache[54] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
     "class": "flex flex-row label-text"
   }, "No. of Other Offices", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_44, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     onInput: _cache[13] || (_cache[13] = function ($event) {
@@ -97234,9 +97270,9 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     onBlur: _cache[15] || (_cache[15] = function ($event) {
       return $options.checkAndSaveDraft('agency', 'oc_no_other_offices');
     })
-  }, null, 40 /* PROPS, NEED_HYDRATION */, _hoisted_45), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.frmAgency.oc_no_other_offices]])]), $data.errors.oc_no_other_offices ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_46, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.oc_no_other_offices[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), _cache[57] || (_cache[57] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }, null, 40 /* PROPS, NEED_HYDRATION */, _hoisted_45), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.frmAgency.oc_no_other_offices]])]), $data.errors.oc_no_other_offices ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_46, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.oc_no_other_offices[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), _cache[59] || (_cache[59] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "w-16"
-  }, null, -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_47, [_cache[53] || (_cache[53] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+  }, null, -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_47, [_cache[55] || (_cache[55] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
     "class": "flex flex-row label-text"
   }, "No. of Actual Plantilla Positions", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_48, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     onInput: _cache[16] || (_cache[16] = function ($event) {
@@ -97250,7 +97286,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     onBlur: _cache[18] || (_cache[18] = function ($event) {
       return $options.checkAndSaveDraft('agency', 'oc_no_actual_plntlla_pos');
     })
-  }, null, 40 /* PROPS, NEED_HYDRATION */, _hoisted_49), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.frmAgency.oc_no_actual_plntlla_pos]])]), $data.errors.oc_no_actual_plntlla_pos ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_50, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.oc_no_actual_plntlla_pos[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), _cache[54] || (_cache[54] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }, null, 40 /* PROPS, NEED_HYDRATION */, _hoisted_49), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.frmAgency.oc_no_actual_plntlla_pos]])]), $data.errors.oc_no_actual_plntlla_pos ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_50, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.oc_no_actual_plntlla_pos[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), _cache[56] || (_cache[56] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "mb-8"
   }, null, -1 /* HOISTED */))])]), $data.autosave ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_51, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
     color: "blue",
@@ -97264,7 +97300,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return $options.saveAgencyProfile && $options.saveAgencyProfile.apply($options, arguments);
     }),
     disabled: _ctx.isDisabled
-  }, " Save ", 10 /* CLASS, PROPS */, _hoisted_54)])])], 32 /* NEED_HYDRATION */), $data.isLoading == true ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_55, _cache[60] || (_cache[60] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }, " Save ", 10 /* CLASS, PROPS */, _hoisted_54)])])], 32 /* NEED_HYDRATION */), $data.isLoading == true ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_55, _cache[63] || (_cache[63] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "loadingio-spinner-ellipsis-2by998twmg8"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "ldio-yzaezf3dcmj"
@@ -107168,229 +107204,246 @@ var _hoisted_50 = {
   "class": "text-gray-500 text-sm italic ml-6"
 };
 var _hoisted_51 = {
-  "class": "flex flex-row justify-end mt-12"
+  "class": "bg-white rounded-pnl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] mt-12"
 };
 var _hoisted_52 = {
-  "class": "flex flex-row gap-3"
+  "class": "mt-6"
 };
-var _hoisted_53 = ["disabled"];
+var _hoisted_53 = {
+  "class": "mt-2 mx-5"
+};
 var _hoisted_54 = {
-  "class": "rounded-pnl sm\\:max-w-4xl overflow-auto"
+  key: 0,
+  "class": "text-red-500 text-sm mt-1 text-error"
 };
 var _hoisted_55 = {
-  "class": "font-bold rounded-t-md modal-title px-5 pt-5 pb-3 flex justify-between"
+  key: 0,
+  "class": "text-gray-500 text-sm italic ml-6"
 };
 var _hoisted_56 = {
-  "class": "m-3 text-gray-700"
+  "class": "flex flex-row justify-end mt-12"
 };
 var _hoisted_57 = {
-  "class": "mt-6 mx-5"
+  "class": "flex flex-row gap-3"
 };
-var _hoisted_58 = {
-  "class": "mt-6 mx-5"
-};
+var _hoisted_58 = ["disabled"];
 var _hoisted_59 = {
-  key: 0,
-  "class": "text-red-500 text-sm text-error"
+  "class": "rounded-pnl sm\\:max-w-4xl overflow-auto"
 };
 var _hoisted_60 = {
-  "class": "mt-6 mx-5"
+  "class": "font-bold rounded-t-md modal-title px-5 pt-5 pb-3 flex justify-between"
 };
 var _hoisted_61 = {
-  key: 0,
-  "class": "text-red-500 text-sm text-error"
+  "class": "m-3 text-gray-700"
 };
 var _hoisted_62 = {
   "class": "mt-6 mx-5"
 };
 var _hoisted_63 = {
-  "class": "flex justify-left gap-2"
+  "class": "mt-6 mx-5"
 };
 var _hoisted_64 = {
+  key: 0,
+  "class": "text-red-500 text-sm text-error"
+};
+var _hoisted_65 = {
+  "class": "mt-6 mx-5"
+};
+var _hoisted_66 = {
+  key: 0,
+  "class": "text-red-500 text-sm text-error"
+};
+var _hoisted_67 = {
+  "class": "mt-6 mx-5"
+};
+var _hoisted_68 = {
+  "class": "flex justify-left gap-2"
+};
+var _hoisted_69 = {
   type: "button",
   title: "Add New Database"
 };
-var _hoisted_65 = {
-  key: 0,
-  "class": "text-red-500 text-sm text-error"
-};
-var _hoisted_66 = {
-  "class": "mt-5 mx-5"
-};
-var _hoisted_67 = {
-  key: 0,
-  "class": "text-red-500 text-sm text-error"
-};
-var _hoisted_68 = {
-  "class": "mt-5 mx-5"
-};
-var _hoisted_69 = {
-  "class": "flex justify-between gap-6 pb-4"
-};
 var _hoisted_70 = {
-  "class": "flex-grow md:flex-shrink-0 w-30 relative"
+  key: 0,
+  "class": "text-red-500 text-sm text-error"
 };
 var _hoisted_71 = {
-  "class": "relative date-picker-group"
+  "class": "mt-5 mx-5"
 };
 var _hoisted_72 = {
   key: 0,
   "class": "text-red-500 text-sm text-error"
 };
 var _hoisted_73 = {
-  "class": "flex-grow md:flex-shrink-0 relative"
+  "class": "mt-5 mx-5"
 };
 var _hoisted_74 = {
-  "class": "relative date-picker-group"
+  "class": "flex justify-between gap-6 pb-4"
 };
 var _hoisted_75 = {
-  key: 0,
-  "class": "text-red-500 text-sm text-error"
+  "class": "flex-grow md:flex-shrink-0 w-30 relative"
 };
 var _hoisted_76 = {
-  "class": "mt-5 mx-5"
+  "class": "relative date-picker-group"
 };
 var _hoisted_77 = {
-  "class": "flex justify-left gap-6 pb-4"
+  key: 0,
+  "class": "text-red-500 text-sm text-error"
 };
 var _hoisted_78 = {
-  "class": "flex-grow md:w-3\\/8"
+  "class": "flex-grow md:flex-shrink-0 relative"
 };
 var _hoisted_79 = {
-  key: 0,
-  "class": "text-red-500 text-sm text-error"
+  "class": "relative date-picker-group"
 };
 var _hoisted_80 = {
-  "class": "flex-grow md:w-3\\/6"
+  key: 0,
+  "class": "text-red-500 text-sm text-error"
 };
 var _hoisted_81 = {
-  key: 0,
-  "class": "text-red-500 text-sm text-error"
+  "class": "mt-5 mx-5"
 };
 var _hoisted_82 = {
-  "class": "flex-grow md:w-3\\/8"
+  "class": "flex justify-left gap-6 pb-4"
 };
 var _hoisted_83 = {
-  key: 0,
-  "class": "text-red-500 text-sm text-error"
+  "class": "flex-grow md:w-3\\/8"
 };
 var _hoisted_84 = {
-  "class": "mt-5 mx-5"
+  key: 0,
+  "class": "text-red-500 text-sm text-error"
 };
 var _hoisted_85 = {
-  "class": "mt-5 mx-5"
+  "class": "flex-grow md:w-3\\/6"
 };
 var _hoisted_86 = {
-  "class": "mt-5 mx-5"
+  key: 0,
+  "class": "text-red-500 text-sm text-error"
 };
 var _hoisted_87 = {
-  key: 0,
-  "class": "text-red-500 text-sm text-error"
+  "class": "flex-grow md:w-3\\/8"
 };
 var _hoisted_88 = {
-  "class": "mt-8 flex flex-row justify-end"
+  key: 0,
+  "class": "text-red-500 text-sm text-error"
 };
 var _hoisted_89 = {
-  "class": "flex flex-row gap-1"
+  "class": "mt-5 mx-5"
 };
 var _hoisted_90 = {
-  "class": "rounded-pnl sm\\:max-w-4xl overflow-auto"
+  "class": "mt-5 mx-5"
 };
 var _hoisted_91 = {
-  "class": "font-bold rounded-t-md modal-title px-5 pt-5 pb-3 flex justify-between"
+  "class": "mt-5 mx-5"
 };
 var _hoisted_92 = {
-  "class": "m-3 text-gray-700"
+  key: 0,
+  "class": "text-red-500 text-sm text-error"
 };
 var _hoisted_93 = {
-  "class": "mt-6 mx-5"
+  "class": "mt-8 flex flex-row justify-end"
 };
 var _hoisted_94 = {
-  key: 0,
-  "class": "text-red-500 text-sm text-error"
+  "class": "flex flex-row gap-1"
 };
 var _hoisted_95 = {
-  "class": "mt-5 mx-5"
+  "class": "rounded-pnl sm\\:max-w-4xl overflow-auto"
 };
 var _hoisted_96 = {
-  key: 0,
-  "class": "text-red-500 text-sm text-error"
+  "class": "font-bold rounded-t-md modal-title px-5 pt-5 pb-3 flex justify-between"
 };
 var _hoisted_97 = {
-  "class": "mt-5 mx-5"
+  "class": "m-3 text-gray-700"
 };
 var _hoisted_98 = {
-  "class": "relative"
+  "class": "mt-6 mx-5"
 };
 var _hoisted_99 = {
-  "class": "item-container"
+  key: 0,
+  "class": "text-red-500 text-sm text-error"
 };
 var _hoisted_100 = {
   "class": "mt-5 mx-5"
 };
 var _hoisted_101 = {
-  "class": "flex justify-between gap-6 pb-4"
+  key: 0,
+  "class": "text-red-500 text-sm text-error"
 };
 var _hoisted_102 = {
-  "class": "flex-grow md:flex-shrink-0 w-30 relative"
+  "class": "mt-5 mx-5"
 };
 var _hoisted_103 = {
-  "class": "relative date-picker-group"
+  "class": "relative"
 };
 var _hoisted_104 = {
-  key: 0,
-  "class": "text-red-500 text-sm text-error"
+  "class": "item-container"
 };
 var _hoisted_105 = {
-  "class": "flex-grow md:flex-shrink-0 relative"
+  "class": "mt-5 mx-5"
 };
 var _hoisted_106 = {
-  "class": "relative date-picker-group"
+  "class": "flex justify-between gap-6 pb-4"
 };
 var _hoisted_107 = {
-  key: 0,
-  "class": "text-red-500 text-sm text-error"
+  "class": "flex-grow md:flex-shrink-0 w-30 relative"
 };
 var _hoisted_108 = {
-  "class": "mt-6 mx-5"
+  "class": "relative date-picker-group"
 };
 var _hoisted_109 = {
-  "class": "flex justify-left gap-6 pb-4"
+  key: 0,
+  "class": "text-red-500 text-sm text-error"
 };
 var _hoisted_110 = {
-  "class": "md:w-3\\/8"
+  "class": "flex-grow md:flex-shrink-0 relative"
 };
 var _hoisted_111 = {
-  key: 0,
-  "class": "text-red-500 text-sm text-error"
+  "class": "relative date-picker-group"
 };
 var _hoisted_112 = {
-  "class": "flex-grow md:w-3\\/8"
+  key: 0,
+  "class": "text-red-500 text-sm text-error"
 };
 var _hoisted_113 = {
-  key: 0,
-  "class": "text-red-500 text-sm text-error"
+  "class": "mt-6 mx-5"
 };
 var _hoisted_114 = {
-  "class": "mt-5 mx-5"
+  "class": "flex justify-left gap-6 pb-4"
 };
 var _hoisted_115 = {
+  "class": "md:w-3\\/8"
+};
+var _hoisted_116 = {
   key: 0,
   "class": "text-red-500 text-sm text-error"
 };
-var _hoisted_116 = {
-  "class": "mt-5 mx-5"
-};
 var _hoisted_117 = {
-  "class": "mt-5 mx-5"
+  "class": "flex-grow md:w-3\\/8"
 };
 var _hoisted_118 = {
-  "class": "mt-8 flex flex-row justify-end"
+  key: 0,
+  "class": "text-red-500 text-sm text-error"
 };
 var _hoisted_119 = {
-  "class": "flex flex-row gap-1"
+  "class": "mt-5 mx-5"
 };
 var _hoisted_120 = {
+  key: 0,
+  "class": "text-red-500 text-sm text-error"
+};
+var _hoisted_121 = {
+  "class": "mt-5 mx-5"
+};
+var _hoisted_122 = {
+  "class": "mt-5 mx-5"
+};
+var _hoisted_123 = {
+  "class": "mt-8 flex flex-row justify-end"
+};
+var _hoisted_124 = {
+  "class": "flex flex-row gap-1"
+};
+var _hoisted_125 = {
   key: 0,
   "class": "loading-screen"
 };
@@ -107408,14 +107461,14 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
   var _directive_infinite_scroll = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveDirective)("infinite-scroll");
   var _directive_disable_all = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveDirective)("disable-all");
   return (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)(((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_1, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("form", {
-    onSubmit: _cache[16] || (_cache[16] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.withModifiers)(function () {
+    onSubmit: _cache[18] || (_cache[18] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.withModifiers)(function () {
       return _ctx.submit && _ctx.submit.apply(_ctx, arguments);
     }, ["prevent"]))
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" IS Interface "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_2, [_cache[64] || (_cache[64] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" IS Interface "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_2, [_cache[66] || (_cache[66] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
     "class": "font-bold text-black card-title mt-5 ml-5"
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" IS Interface "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("hr", {
-    "class": "title-hr"
-  })], -1 /* HOISTED */)), _cache[65] || (_cache[65] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
+  }, " IS Interface ", -1 /* HOISTED */)), _cache[67] || (_cache[67] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("hr", {
+    "class": "title-hr ml-5"
+  }, null, -1 /* HOISTED */)), _cache[68] || (_cache[68] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
     "class": "note-lbl mt-5 ml-5"
   }, " Present the general design of all ISs showing subsystems, linkages, source of data or information and databases. Use red symbols for ISs that are for development, blue symbols for ISs that are for enhancement, black symbols for ISs that are operational and green symbols for ISs/applications that will be availed from iGovPhil Program and other cross-agency ICT projects. ", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_3, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_FileUpload, {
     disabled: _ctx.isDisabled,
@@ -107433,9 +107486,9 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
   }, null, 8 /* PROPS */, ["disabled", "initial-value", "onFileSelected", "onErrorMessage"]), $data.errors.file_is_interface_chart ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_4, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.file_is_interface_chart[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), $data.autosave ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_5, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
     color: "blue",
     icon: "fa-solid fa-circle-info"
-  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.autosave.file_is_interface_chart), 1 /* TEXT */)])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), _cache[66] || (_cache[66] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.autosave.file_is_interface_chart), 1 /* TEXT */)])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), _cache[69] || (_cache[69] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "mb-8"
-  }, null, -1 /* HOISTED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Proposed Information Systems "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_6, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_7, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Text "), _cache[68] || (_cache[68] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
+  }, null, -1 /* HOISTED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Proposed Information Systems "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_6, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_7, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Text "), _cache[71] || (_cache[71] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
     "class": "font-bold text-black card-title mt-5 ml-5"
   }, " Proposed Information Systems ", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Button "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_8, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Input Box "), $data.showSearchInput_is ? (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)(((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("input", {
     key: 0,
@@ -107467,14 +107520,15 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
     icon: "fa-solid fa-plus pr",
     color: "#ffffff"
-  }), _cache[67] || (_cache[67] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Add New "))], 10 /* CLASS, PROPS */, _hoisted_9)])]), _cache[79] || (_cache[79] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("hr", {
+  }), _cache[70] || (_cache[70] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Add New "))], 10 /* CLASS, PROPS */, _hoisted_9)])]), _cache[82] || (_cache[82] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("hr", {
     "class": "title-hr ml-5",
     style: {
-      "margin-top": "-6px"
+      "margin-top": "-6px",
+      "height": "3px !important"
     }
-  }, null, -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)(((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_10, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("table", _hoisted_11, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("thead", _hoisted_12, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" columns (head) "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tr", _hoisted_13, [_cache[72] || (_cache[72] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
+  }, null, -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)(((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_10, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("table", _hoisted_11, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("thead", _hoisted_12, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" columns (head) "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tr", _hoisted_13, [_cache[75] || (_cache[75] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
     "class": "d-none"
-  }, null, -1 /* HOISTED */)), _cache[73] || (_cache[73] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
+  }, null, -1 /* HOISTED */)), _cache[76] || (_cache[76] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
     "class": "sys_id"
   }, null, -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_14, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_15, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "flex flex-col gap-0 mr-1",
@@ -107484,20 +107538,20 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     onClick: _cache[6] || (_cache[6] = function ($event) {
       return $setup.proposedISTable.sortColumn('sys_name');
     })
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Render both up and down arrows "), _cache[69] || (_cache[69] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Render both up and down arrows "), _cache[72] || (_cache[72] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
     style: {
       "margin-bottom": "-8px"
     },
     "class": "hover:text-gray-500"
-  }, "▲", -1 /* HOISTED */)), _cache[70] || (_cache[70] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+  }, "▲", -1 /* HOISTED */)), _cache[73] || (_cache[73] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
     "class": "hover:text-gray-500"
-  }, "▼", -1 /* HOISTED */))]), _cache[71] || (_cache[71] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }, "▼", -1 /* HOISTED */))]), _cache[74] || (_cache[74] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "text-center"
-  }, "NAME OF IS / SUB-SYSTEM", -1 /* HOISTED */))])]), _cache[74] || (_cache[74] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
+  }, " NAME OF IS / SUB-SYSTEM ", -1 /* HOISTED */))])]), _cache[77] || (_cache[77] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
     "class": "mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title"
-  }, " STATUS ", -1 /* HOISTED */)), _cache[75] || (_cache[75] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
+  }, " STATUS ", -1 /* HOISTED */)), _cache[78] || (_cache[78] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
     "class": "mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title"
-  }, " DEV. STRATEGY ", -1 /* HOISTED */)), _cache[76] || (_cache[76] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
+  }, " DEV. STRATEGY ", -1 /* HOISTED */)), _cache[79] || (_cache[79] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
     "class": "mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title"
   }, " SYSTEM OWNER ", -1 /* HOISTED */))])]), $setup.proposedISTable.data.value.length > 0 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)(_component_draggable, {
     key: 0,
@@ -107525,16 +107579,16 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       })]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <td class=\"border text-center\">{{ index + 1 }}</td> "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_19, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(element.sys_name), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_20, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.check_status(element.sys_status)), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_21, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.check_strat(element.sys_strategy)), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_22, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(element.sys_owner), 1 /* TEXT */)], 8 /* PROPS */, _hoisted_16)];
     }),
     _: 1 /* STABLE */
-  }, 8 /* PROPS */, ["modelValue", "onEnd"])) : $setup.proposedISTable.checker.value == true && $setup.proposedISTable.loading_stat.value != '' ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("tr", _hoisted_23, _cache[77] || (_cache[77] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
+  }, 8 /* PROPS */, ["modelValue", "onEnd"])) : $setup.proposedISTable.checker.value == true && $setup.proposedISTable.loading_stat.value != '' ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("tr", _hoisted_23, _cache[80] || (_cache[80] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
     colspan: "6",
     "class": "py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2"
-  }, " Loading data...", -1 /* HOISTED */)]))) : $setup.proposedISTable.checker.value == false ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("tr", _hoisted_24, _cache[78] || (_cache[78] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
+  }, " Loading data... ", -1 /* HOISTED */)]))) : $setup.proposedISTable.checker.value == false ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("tr", _hoisted_24, _cache[81] || (_cache[81] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
     colspan: "6",
     "class": "py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2"
-  }, " No data to display.", -1 /* HOISTED */)]))) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])])), [[_directive_infinite_scroll, $setup.proposedISTable.loadMore]]), _cache[80] || (_cache[80] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
+  }, " No data to display. ", -1 /* HOISTED */)]))) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])])), [[_directive_infinite_scroll, $setup.proposedISTable.loadMore]]), _cache[83] || (_cache[83] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
     "class": "text-left text-sm italic d-none",
     id: "msg-rank"
-  }, null, -1 /* HOISTED */)), $data.showNoRecord_is ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_25, "***No record/s found***")) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Database Required "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_26, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_27, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Text "), _cache[82] || (_cache[82] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
+  }, null, -1 /* HOISTED */)), $data.showNoRecord_is ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_25, " ***No record/s found*** ")) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Database Required "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_26, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_27, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Text "), _cache[85] || (_cache[85] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
     "class": "font-bold text-black card-title mt-5 ml-5"
   }, " Database Required ", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Button "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_28, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Input Box "), $data.showSearchInput_db ? (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)(((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("input", {
     key: 0,
@@ -107566,7 +107620,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
     icon: "fa-solid fa-plus pr",
     color: "#ffffff"
-  }), _cache[81] || (_cache[81] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Add New "))], 10 /* CLASS, PROPS */, _hoisted_29)])]), _cache[91] || (_cache[91] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("hr", {
+  }), _cache[84] || (_cache[84] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Add New "))], 10 /* CLASS, PROPS */, _hoisted_29)])]), _cache[94] || (_cache[94] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("hr", {
     "class": "title-hr ml-5",
     style: {
       "margin-top": "-6px"
@@ -107579,20 +107633,20 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     onClick: _cache[12] || (_cache[12] = function ($event) {
       return $setup.databaseTable.sortColumn('db_name');
     })
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Render both up and down arrows "), _cache[83] || (_cache[83] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Render both up and down arrows "), _cache[86] || (_cache[86] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
     style: {
       "margin-bottom": "-8px"
     },
     "class": "hover:text-gray-500"
-  }, "▲", -1 /* HOISTED */)), _cache[84] || (_cache[84] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+  }, "▲", -1 /* HOISTED */)), _cache[87] || (_cache[87] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
     "class": "hover:text-gray-500"
-  }, "▼", -1 /* HOISTED */))]), _cache[85] || (_cache[85] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }, "▼", -1 /* HOISTED */))]), _cache[88] || (_cache[88] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "text-center"
-  }, "NAME OF DATABASE", -1 /* HOISTED */))])]), _cache[86] || (_cache[86] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
+  }, " NAME OF DATABASE ", -1 /* HOISTED */))])]), _cache[89] || (_cache[89] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
     "class": "mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title"
-  }, " IS SERVED ", -1 /* HOISTED */)), _cache[87] || (_cache[87] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
+  }, " IS SERVED ", -1 /* HOISTED */)), _cache[90] || (_cache[90] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
     "class": "mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title"
-  }, " STATUS ", -1 /* HOISTED */)), _cache[88] || (_cache[88] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
+  }, " STATUS ", -1 /* HOISTED */)), _cache[91] || (_cache[91] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
     "class": "mx-5 py-2 pl-5 text-left border-r-2 border-white thead-title"
   }, " OWNER ", -1 /* HOISTED */))])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tbody", _hoisted_36, [$setup.databaseTable.data.value.length > 0 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
     key: 0
@@ -107608,53 +107662,77 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     }), function (item) {
       return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("li", _hoisted_40, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(item.trim()), 1 /* TEXT */);
     }), 256 /* UNKEYED_FRAGMENT */))])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_41, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.check_stat_db(row.db_status)), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_42, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(row.db_owner), 1 /* TEXT */)], 8 /* PROPS */, _hoisted_37);
-  }), 128 /* KEYED_FRAGMENT */)) : $setup.databaseTable.checker.value == true && $setup.databaseTable.loading_stat.value != '' ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("tr", _hoisted_43, _cache[89] || (_cache[89] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
+  }), 128 /* KEYED_FRAGMENT */)) : $setup.databaseTable.checker.value == true && $setup.databaseTable.loading_stat.value != '' ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("tr", _hoisted_43, _cache[92] || (_cache[92] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
     colspan: "4",
     "class": "py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2"
-  }, " Loading data...", -1 /* HOISTED */)]))) : $setup.databaseTable.checker.value == false ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("tr", _hoisted_44, _cache[90] || (_cache[90] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
+  }, " Loading data... ", -1 /* HOISTED */)]))) : $setup.databaseTable.checker.value == false ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("tr", _hoisted_44, _cache[93] || (_cache[93] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
     colspan: "4",
     "class": "py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2"
-  }, " No data to display.", -1 /* HOISTED */)]))) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])])])), [[_directive_infinite_scroll, $setup.databaseTable.loadMore]]), $data.showNoRecord_db ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_45, "***No record/s found***")) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Network Layout "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_46, [_cache[94] || (_cache[94] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
+  }, " No data to display. ", -1 /* HOISTED */)]))) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])])])), [[_directive_infinite_scroll, $setup.databaseTable.loadMore]]), $data.showNoRecord_db ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_45, " ***No record/s found*** ")) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Existing Network Layout "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_46, [_cache[97] || (_cache[97] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
     "class": "font-bold text-black card-title mt-5 ml-5"
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Network Layout "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("hr", {
-    "class": "title-hr"
-  })], -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_47, [_cache[92] || (_cache[92] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
+  }, " Existing Network Layout ", -1 /* HOISTED */)), _cache[98] || (_cache[98] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("hr", {
+    "class": "title-hr ml-5"
+  }, null, -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_47, [_cache[95] || (_cache[95] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
     "class": "note-lbl mt-5 ml-5"
-  }, " Present the general design of proposed network architecture showing the retained and proposed infrastructure including the number of data centers, servers and capacity requirements (e.g. bandwidth requirement per site). Use red symbols if for development, blue symbols if for enhancement, black symbols if operational and continuing and green symbols if will be availed from iGovPhil Program and other cross-agency ICT projects. ", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_48, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_FileUpload, {
+  }, " Present the general design of existing network architecture showing the retained and existing infrastructure including the number of data centers, servers and capacity requirements (e.g. bandwidth requirement per site). Use red symbols if for development, blue symbols if for enhancement, black symbols if operational and continuing and green symbols if will be availed from iGovPhil Program and other cross-agency ICT projects. ", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_48, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_FileUpload, {
+    disabled: _ctx.isDisabled,
+    ref: "img_file3",
+    "class": "bg-transparent overflow-hidden",
+    "initial-value": $data.existing_ntwrk_layout_chart,
+    onFileSelected: $options.handleFileSelected_enl,
+    onErrorMessage: $options.error_msg_enl,
+    onClearError: _cache[13] || (_cache[13] = function ($event) {
+      return $options.clearErrorChart('enl');
+    }),
+    onMouseleave: _cache[14] || (_cache[14] = function ($event) {
+      return $options.checkAndSaveDraft('existing_ntwrk_layout_chart');
+    })
+  }, null, 8 /* PROPS */, ["disabled", "initial-value", "onFileSelected", "onErrorMessage"]), $data.errors.existing_ntwrk_layout ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_49, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.existing_ntwrk_layout[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), $data.autosave ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_50, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+    color: "blue",
+    icon: "fa-solid fa-circle-info"
+  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.autosave.existing_ntwrk_layout_chart), 1 /* TEXT */)])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), _cache[96] || (_cache[96] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+    "class": "mb-8"
+  }, null, -1 /* HOISTED */))])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Proposed Network Layout "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_51, [_cache[101] || (_cache[101] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
+    "class": "font-bold text-black card-title mt-5 ml-5"
+  }, " Proposed Network Layout ", -1 /* HOISTED */)), _cache[102] || (_cache[102] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("hr", {
+    "class": "title-hr ml-5"
+  }, null, -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_52, [_cache[99] || (_cache[99] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
+    "class": "note-lbl mt-5 ml-5"
+  }, " Present the general design of proposed network architecture showing the retained and proposed infrastructure including the number of data centers, servers and capacity requirements (e.g. bandwidth requirement per site). Use red symbols if for development, blue symbols if for enhancement, black symbols if operational and continuing and green symbols if will be availed from iGovPhil Program and other cross-agency ICT projects. ", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_53, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_FileUpload, {
     disabled: _ctx.isDisabled,
     ref: "img_file2",
     "class": "bg-transparent overflow-hidden",
     "initial-value": $data.proposed_ntwrk_layout_chart,
     onFileSelected: $options.handleFileSelected_nl,
     onErrorMessage: $options.error_msg_nl,
-    onClearError: _cache[13] || (_cache[13] = function ($event) {
+    onClearError: _cache[15] || (_cache[15] = function ($event) {
       return $options.clearErrorChart('nl');
     }),
-    onMouseleave: _cache[14] || (_cache[14] = function ($event) {
+    onMouseleave: _cache[16] || (_cache[16] = function ($event) {
       return $options.checkAndSaveDraft('proposed_ntwrk_layout_chart');
     })
-  }, null, 8 /* PROPS */, ["disabled", "initial-value", "onFileSelected", "onErrorMessage"]), $data.errors.proposed_ntwrk_layout_chart ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_49, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.proposed_ntwrk_layout_chart[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), $data.autosave ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_50, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+  }, null, 8 /* PROPS */, ["disabled", "initial-value", "onFileSelected", "onErrorMessage"]), $data.errors.proposed_ntwrk_layout_chart ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_54, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.proposed_ntwrk_layout_chart[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), $data.autosave ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_55, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
     color: "blue",
     icon: "fa-solid fa-circle-info"
-  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.autosave.proposed_ntwrk_layout_chart), 1 /* TEXT */)])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), _cache[93] || (_cache[93] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.autosave.proposed_ntwrk_layout_chart), 1 /* TEXT */)])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), _cache[100] || (_cache[100] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "mb-8"
-  }, null, -1 /* HOISTED */))])]), _cache[95] || (_cache[95] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }, null, -1 /* HOISTED */))])]), _cache[103] || (_cache[103] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "mb-6"
-  }, null, -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_51, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_52, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+  }, null, -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_56, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_57, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
     type: "button",
     "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)([{
       'cursor-not-allowed': _ctx.isDisabled
     }, "inline-flex items-center px-10 py-3 bg-white border border-black rounded-lg font-semibold text-sm text-black capitalize tracking-widest hover:bg-gray-300 focus:bg-gray-300 active:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 transition ease-in-out duration-150"]),
     disabled: _ctx.isDisabled,
-    onClick: _cache[15] || (_cache[15] = function () {
+    onClick: _cache[17] || (_cache[17] = function () {
       return $options.saveISStrategy && $options.saveISStrategy.apply($options, arguments);
     })
-  }, " Save ", 10 /* CLASS, PROPS */, _hoisted_53)])])], 32 /* NEED_HYDRATION */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" modal for proposed IS "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_Modal, {
+  }, " Save ", 10 /* CLASS, PROPS */, _hoisted_58)])])], 32 /* NEED_HYDRATION */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" modal for proposed IS "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_Modal, {
     show: $data.isOpen_prop
   }, {
     "default": (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(function () {
-      return [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)(((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_54, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", _hoisted_55, [_cache[96] || (_cache[96] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Proposed IS ")), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
-        onClick: _cache[17] || (_cache[17] = function ($event) {
+      return [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)(((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_59, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", _hoisted_60, [_cache[104] || (_cache[104] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Proposed IS ")), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+        onClick: _cache[19] || (_cache[19] = function ($event) {
           return $options.closeModal_prop();
         }),
         "class": "never-disable"
@@ -107664,25 +107742,25 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         style: {
           "color": "#000"
         }
-      })])])])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" form "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_56, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("form", {
-        onSubmit: _cache[42] || (_cache[42] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.withModifiers)(function () {
+      })])])])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" form "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_61, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("form", {
+        onSubmit: _cache[44] || (_cache[44] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.withModifiers)(function () {
           return _ctx.submit && _ctx.submit.apply(_ctx, arguments);
         }, ["prevent"]))
-      }, [_cache[121] || (_cache[121] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+      }, [_cache[129] || (_cache[129] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
         "class": "border-b border-gray-400"
-      }, null, -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_57, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+      }, null, -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_62, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
         type: "hidden",
-        "onUpdate:modelValue": _cache[18] || (_cache[18] = function ($event) {
+        "onUpdate:modelValue": _cache[20] || (_cache[20] = function ($event) {
           return $data.frmModalProp.sys_id = $event;
         })
-      }, null, 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.frmModalProp.sys_id]]), _cache[97] || (_cache[97] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+      }, null, 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.frmModalProp.sys_id]]), _cache[105] || (_cache[105] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
         "class": "flex flex-row label-text"
       }, "Parent Information System", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
         disabled: _ctx.isDisabled,
         "class": "my-1 block border-gray-400 w-full rounded-md",
         id: "is_parent_name",
         modelValue: $data.frmModalProp.is_parent_name,
-        "onUpdate:modelValue": _cache[19] || (_cache[19] = function ($event) {
+        "onUpdate:modelValue": _cache[21] || (_cache[21] = function ($event) {
           return $data.frmModalProp.is_parent_name = $event;
         }),
         options: $data.islistArray,
@@ -107691,7 +107769,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
           return sys_name.sys_id;
         },
         placeholder: "Select Parent IS"
-      }, null, 8 /* PROPS */, ["disabled", "modelValue", "options", "reduce"])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_58, [_cache[98] || (_cache[98] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+      }, null, 8 /* PROPS */, ["disabled", "modelValue", "options", "reduce"])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_63, [_cache[106] || (_cache[106] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
         "class": "flex flex-row label-text"
       }, "Name of Information System / Sub-System", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_TextInput, {
         id: "is_name",
@@ -107699,17 +107777,17 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         "class": "my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none",
         required: "",
         modelValue: $data.frmModalProp.is_name,
-        "onUpdate:modelValue": _cache[20] || (_cache[20] = function ($event) {
+        "onUpdate:modelValue": _cache[22] || (_cache[22] = function ($event) {
           return $data.frmModalProp.is_name = $event;
         }),
-        onInput: _cache[21] || (_cache[21] = function ($event) {
+        onInput: _cache[23] || (_cache[23] = function ($event) {
           return $options.clearError('is_name', 'prop');
         })
-      }, null, 8 /* PROPS */, ["modelValue"]), $data.errors_prop.is_name ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_59, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_prop.is_name[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_60, [_cache[99] || (_cache[99] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+      }, null, 8 /* PROPS */, ["modelValue"]), $data.errors_prop.is_name ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_64, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_prop.is_name[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_65, [_cache[107] || (_cache[107] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
         "class": "flex flex-row label-text"
       }, "IS Classification", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
         disabled: _ctx.isDisabled,
-        "onUpdate:modelValue": [$options.checkSelectedClass, _cache[22] || (_cache[22] = function ($event) {
+        "onUpdate:modelValue": [$options.checkSelectedClass, _cache[24] || (_cache[24] = function ($event) {
           return $data.frmModalProp.is_class = $event;
         })],
         "class": "my-1 block border-gray-400 w-full rounded-md",
@@ -107721,9 +107799,9 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
           return cls_desc.cls_id;
         },
         placeholder: "Select IS Classification"
-      }, null, 8 /* PROPS */, ["disabled", "onUpdate:modelValue", "modelValue", "options", "reduce"]), $data.errors_prop.is_class ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_61, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_prop.is_class[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_62, [_cache[100] || (_cache[100] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+      }, null, 8 /* PROPS */, ["disabled", "onUpdate:modelValue", "modelValue", "options", "reduce"]), $data.errors_prop.is_class ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_66, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_prop.is_class[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_67, [_cache[108] || (_cache[108] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
         "class": "flex flex-row label-text"
-      }, "Database Required", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_63, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
+      }, "Database Required", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_68, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
         disabled: _ctx.isDisabled,
         multiple: "",
         "onUpdate:modelValue": $options.checkSelectedValue,
@@ -107734,21 +107812,21 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         label: "db_name",
         placeholder: "Select Database",
         required: ""
-      }, null, 8 /* PROPS */, ["disabled", "onUpdate:modelValue", "modelValue", "options"]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", _hoisted_64, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+      }, null, 8 /* PROPS */, ["disabled", "onUpdate:modelValue", "modelValue", "options"]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", _hoisted_69, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
         icon: "fa-solid fa-circle-plus",
         "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(["mt-1", {
           'cursor-not-allowed': _ctx.isDisabled
         }]),
         style: {
-          "color": "#0B6687"
+          "color": "#0b6687"
         },
-        onClick: _cache[23] || (_cache[23] = function ($event) {
+        onClick: _cache[25] || (_cache[25] = function ($event) {
           return !_ctx.isDisabled && $options.addNewDR_field();
         }),
         disabled: _ctx.isDisabled
-      }, null, 8 /* PROPS */, ["class", "disabled"])])]), $data.errors_prop.is_db_required ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_65, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_prop.is_db_required[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_66, [_cache[101] || (_cache[101] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+      }, null, 8 /* PROPS */, ["class", "disabled"])])]), $data.errors_prop.is_db_required ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_70, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_prop.is_db_required[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_71, [_cache[109] || (_cache[109] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
         "class": "flex flex-row label-text"
-      }, "Description", -1 /* HOISTED */)), _cache[102] || (_cache[102] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
+      }, "Description", -1 /* HOISTED */)), _cache[110] || (_cache[110] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
         "class": "note-lbl mt-2"
       }, " Describe IS in terms of its salient features, functionalities, and major information generated. ", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_TextAreaInput, {
         id: "is_description",
@@ -107757,17 +107835,17 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         "class": "mt-2 block w-full border-1 border-gray-400 rounded-md bxs-none",
         required: "",
         modelValue: $data.frmModalProp.is_description,
-        "onUpdate:modelValue": _cache[24] || (_cache[24] = function ($event) {
+        "onUpdate:modelValue": _cache[26] || (_cache[26] = function ($event) {
           return $data.frmModalProp.is_description = $event;
         }),
-        onInput: _cache[25] || (_cache[25] = function ($event) {
+        onInput: _cache[27] || (_cache[27] = function ($event) {
           return $options.clearError('is_description', 'prop');
         })
-      }, null, 8 /* PROPS */, ["modelValue"]), $data.errors_prop.is_description ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_67, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_prop.is_description[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_68, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_69, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" isp "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_70, [_cache[103] || (_cache[103] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+      }, null, 8 /* PROPS */, ["modelValue"]), $data.errors_prop.is_description ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_72, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_prop.is_description[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_73, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_74, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" isp "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_75, [_cache[111] || (_cache[111] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
         "class": "flex flex-row label-text"
-      }, "Implementation Schedule", -1 /* HOISTED */)), _cache[104] || (_cache[104] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
+      }, "Implementation Schedule", -1 /* HOISTED */)), _cache[112] || (_cache[112] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
         "class": "note-lbl mt-2"
-      }, " Indicate the year you intend to develop the IS, sub-system or module. ", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_71, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_VueDatePicker, {
+      }, " Indicate the year you intend to develop the IS, sub-system or module. ", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_76, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_VueDatePicker, {
         startDate: $data.startDate,
         config: $data.datepickerConfig,
         "text-input": "",
@@ -107775,12 +107853,12 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         "hide-input-icon": "",
         "auto-apply": "",
         modelValue: $data.frmModalProp.is_sched_from,
-        "onUpdate:modelValue": _cache[26] || (_cache[26] = function ($event) {
+        "onUpdate:modelValue": _cache[28] || (_cache[28] = function ($event) {
           return $data.frmModalProp.is_sched_from = $event;
         }),
         "class": "mt-2 my-1 block w-72 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]",
         ref: "datepicker",
-        onClosed: _cache[27] || (_cache[27] = function ($event) {
+        onClosed: _cache[29] || (_cache[29] = function ($event) {
           return $options.checkDateFrom('frmModalProp', 'is_sched_from', 'is_sched_to');
         }),
         disabled: _ctx.isDisabled,
@@ -107797,13 +107875,13 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         icon: "fa-solid fa-calendar-days",
         "class": "input-slot-image absolute right-0 top-0 mr-2 mt-2 cursor-pointer",
         onClick: $options.triggerDatePicker
-      }, null, 8 /* PROPS */, ["onClick"])]), $data.errors_prop.is_sched_from ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_72, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_prop.is_sched_from[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" internet bandwidth "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_73, [_cache[105] || (_cache[105] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+      }, null, 8 /* PROPS */, ["onClick"])]), $data.errors_prop.is_sched_from ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_77, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_prop.is_sched_from[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" internet bandwidth "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_78, [_cache[113] || (_cache[113] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
         "class": "flex flex-row gap-2"
       }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
         "class": "flex flex-row label-text text-white"
-      }, "-")], -1 /* HOISTED */)), _cache[106] || (_cache[106] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
+      }, "-")], -1 /* HOISTED */)), _cache[114] || (_cache[114] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
         "class": "note-lbl mt-2 text-white"
-      }, "-", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_74, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_VueDatePicker, {
+      }, "-", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_79, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_VueDatePicker, {
         startDate: $data.startDate,
         config: $data.datepickerConfig,
         "text-input": "",
@@ -107811,12 +107889,12 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         "hide-input-icon": "",
         "auto-apply": "",
         modelValue: $data.frmModalProp.is_sched_to,
-        "onUpdate:modelValue": _cache[28] || (_cache[28] = function ($event) {
+        "onUpdate:modelValue": _cache[30] || (_cache[30] = function ($event) {
           return $data.frmModalProp.is_sched_to = $event;
         }),
         "class": "mt-2 my-1 block w-72 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]",
         ref: "datepicker",
-        onClosed: _cache[29] || (_cache[29] = function ($event) {
+        onClosed: _cache[31] || (_cache[31] = function ($event) {
           return $options.checkDateTo('frmModalProp', 'is_sched_from', 'is_sched_to');
         }),
         disabled: _ctx.isDisabled,
@@ -107833,60 +107911,60 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         icon: "fa-solid fa-calendar-days",
         "class": "input-slot-image absolute right-0 top-0 mr-2 mt-2 cursor-pointer",
         onClick: $options.triggerDatePicker
-      }, null, 8 /* PROPS */, ["onClick"])]), $data.errors_prop.is_sched_to ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_75, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_prop.is_sched_to[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_76, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_77, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" status "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_78, [_cache[108] || (_cache[108] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+      }, null, 8 /* PROPS */, ["onClick"])]), $data.errors_prop.is_sched_to ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_80, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_prop.is_sched_to[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_81, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_82, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" status "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_83, [_cache[116] || (_cache[116] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
         "class": "flex flex-row label-text"
       }, "Status", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("select", {
         name: "is_status",
         id: "is_status",
         "class": "my-1 block w-72 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]",
         placeholder: "Select Status",
-        "onUpdate:modelValue": _cache[30] || (_cache[30] = function ($event) {
+        "onUpdate:modelValue": _cache[32] || (_cache[32] = function ($event) {
           return $data.frmModalProp.is_status = $event;
         }),
-        onChange: _cache[31] || (_cache[31] = function ($event) {
+        onChange: _cache[33] || (_cache[33] = function ($event) {
           return $options.clearError('is_status', 'prop');
         })
-      }, _cache[107] || (_cache[107] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
+      }, _cache[115] || (_cache[115] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
         value: "1"
       }, " For Development ", -1 /* HOISTED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
         value: "2"
-      }, " For Enhancement ", -1 /* HOISTED */)]), 544 /* NEED_HYDRATION, NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.frmModalProp.is_status]]), $data.errors_prop.is_status ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_79, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_prop.is_status[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" development strategy "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_80, [_cache[110] || (_cache[110] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+      }, " For Enhancement ", -1 /* HOISTED */)]), 544 /* NEED_HYDRATION, NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.frmModalProp.is_status]]), $data.errors_prop.is_status ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_84, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_prop.is_status[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" development strategy "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_85, [_cache[118] || (_cache[118] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
         "class": "flex flex-row label-text"
       }, "Development Strategy", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("select", {
         name: "is_dev_strat",
         id: "is_dev_strat",
         "class": "my-1 block w-72 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]",
         placeholder: "Select Strategy",
-        "onUpdate:modelValue": _cache[32] || (_cache[32] = function ($event) {
+        "onUpdate:modelValue": _cache[34] || (_cache[34] = function ($event) {
           return $data.frmModalProp.is_dev_strat = $event;
         }),
-        onChange: _cache[33] || (_cache[33] = function ($event) {
+        onChange: _cache[35] || (_cache[35] = function ($event) {
           return $options.clearError('is_dev_strat', 'prop');
         })
-      }, _cache[109] || (_cache[109] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
+      }, _cache[117] || (_cache[117] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
         value: "1"
-      }, " Adopt ", -1 /* HOISTED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
+      }, "Adopt", -1 /* HOISTED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
         value: "2"
-      }, " In-House ", -1 /* HOISTED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
+      }, "In-House", -1 /* HOISTED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
         value: "3"
-      }, " Outsource ", -1 /* HOISTED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
+      }, "Outsource", -1 /* HOISTED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
         value: "4"
-      }, " In-House and Outsource ", -1 /* HOISTED */)]), 544 /* NEED_HYDRATION, NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.frmModalProp.is_dev_strat]]), $data.errors_prop.is_dev_strat ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_81, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_prop.is_dev_strat[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" computing scheme "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_82, [_cache[111] || (_cache[111] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+      }, " In-House and Outsource ", -1 /* HOISTED */)]), 544 /* NEED_HYDRATION, NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.frmModalProp.is_dev_strat]]), $data.errors_prop.is_dev_strat ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_86, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_prop.is_dev_strat[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" computing scheme "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_87, [_cache[119] || (_cache[119] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
         "class": "flex flex-row label-text"
       }, "Computing Scheme", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_TextInput, {
         id: "is_comp_scheme",
         type: "text",
         "class": "my-1 block w-72 h-10 border-gray-400 w-full rounded-md",
         modelValue: $data.frmModalProp.is_comp_scheme,
-        "onUpdate:modelValue": _cache[34] || (_cache[34] = function ($event) {
+        "onUpdate:modelValue": _cache[36] || (_cache[36] = function ($event) {
           return $data.frmModalProp.is_comp_scheme = $event;
         }),
-        onInput: _cache[35] || (_cache[35] = function ($event) {
+        onInput: _cache[37] || (_cache[37] = function ($event) {
           return $options.clearError('is_comp_scheme', 'prop');
         })
-      }, null, 8 /* PROPS */, ["modelValue"]), $data.errors_prop.is_comp_scheme ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_83, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_prop.is_comp_scheme[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_84, [_cache[112] || (_cache[112] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+      }, null, 8 /* PROPS */, ["modelValue"]), $data.errors_prop.is_comp_scheme ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_88, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_prop.is_comp_scheme[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_89, [_cache[120] || (_cache[120] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
         "class": "flex flex-row label-text"
-      }, "Internal Users", -1 /* HOISTED */)), _cache[113] || (_cache[113] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
+      }, "Internal Users", -1 /* HOISTED */)), _cache[121] || (_cache[121] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
         "class": "note-lbl mt-2"
       }, " Indicate the specific office/group/unit within the organization that specifically use the IS. ", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_TextInput, {
         id: "is_int_users",
@@ -107894,12 +107972,12 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         "class": "mt-2 my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none",
         required: "",
         modelValue: $data.frmModalProp.is_int_users,
-        "onUpdate:modelValue": _cache[36] || (_cache[36] = function ($event) {
+        "onUpdate:modelValue": _cache[38] || (_cache[38] = function ($event) {
           return $data.frmModalProp.is_int_users = $event;
         })
-      }, null, 8 /* PROPS */, ["modelValue"])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_85, [_cache[114] || (_cache[114] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+      }, null, 8 /* PROPS */, ["modelValue"])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_90, [_cache[122] || (_cache[122] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
         "class": "flex flex-row label-text"
-      }, "External Users", -1 /* HOISTED */)), _cache[115] || (_cache[115] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
+      }, "External Users", -1 /* HOISTED */)), _cache[123] || (_cache[123] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
         "class": "note-lbl mt-2"
       }, " Indicate all entities that are outside of the organization but make use of the system. ", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_TextInput, {
         id: "is_ext_users",
@@ -107907,12 +107985,12 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         "class": "mt-2 my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none",
         required: "",
         modelValue: $data.frmModalProp.is_ext_users,
-        "onUpdate:modelValue": _cache[37] || (_cache[37] = function ($event) {
+        "onUpdate:modelValue": _cache[39] || (_cache[39] = function ($event) {
           return $data.frmModalProp.is_ext_users = $event;
         })
-      }, null, 8 /* PROPS */, ["modelValue"])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_86, [_cache[116] || (_cache[116] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+      }, null, 8 /* PROPS */, ["modelValue"])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_91, [_cache[124] || (_cache[124] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
         "class": "flex flex-row label-text"
-      }, "System Owner", -1 /* HOISTED */)), _cache[117] || (_cache[117] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
+      }, "System Owner", -1 /* HOISTED */)), _cache[125] || (_cache[125] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
         "class": "note-lbl mt-2"
       }, " Indicate the organizational unit for which the IS was developed (owner) and for which it is accountable for its continuous maintenance and administration. ", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_TextInput, {
         id: "is_sys_owner",
@@ -107920,32 +107998,32 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         "class": "mt-2 my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none",
         required: "",
         modelValue: $data.frmModalProp.is_sys_owner,
-        "onUpdate:modelValue": _cache[38] || (_cache[38] = function ($event) {
+        "onUpdate:modelValue": _cache[40] || (_cache[40] = function ($event) {
           return $data.frmModalProp.is_sys_owner = $event;
         }),
-        onInput: _cache[39] || (_cache[39] = function ($event) {
+        onInput: _cache[41] || (_cache[41] = function ($event) {
           return $options.clearError('is_sys_owner', 'prop');
         })
-      }, null, 8 /* PROPS */, ["modelValue"]), $data.errors_prop.is_sys_owner ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_87, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_prop.is_sys_owner[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), _cache[122] || (_cache[122] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+      }, null, 8 /* PROPS */, ["modelValue"]), $data.errors_prop.is_sys_owner ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_92, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_prop.is_sys_owner[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), _cache[130] || (_cache[130] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
         "class": "border-b border-gray-400 mt-8"
-      }, null, -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" save, delete and update button "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_88, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_SecondaryButton, {
+      }, null, -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" save, delete and update button "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_93, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_SecondaryButton, {
         "class": "border-btn text-base no_spacing",
-        onClick: _cache[40] || (_cache[40] = function ($event) {
+        onClick: _cache[42] || (_cache[42] = function ($event) {
           return $options.closeModal_prop();
         })
       }, {
         "default": (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(function () {
-          return _cache[118] || (_cache[118] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)("Cancel")]);
+          return _cache[126] || (_cache[126] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)("Cancel")]);
         }),
         _: 1 /* STABLE */
-      })], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, !$data.editMode]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_89, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_SecondaryButton, {
+      })], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, !$data.editMode]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_94, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_SecondaryButton, {
         "class": "border-btn text-base no_spacing",
-        onClick: _cache[41] || (_cache[41] = function ($event) {
+        onClick: _cache[43] || (_cache[43] = function ($event) {
           return $options.delRecord('is');
         })
       }, {
         "default": (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(function () {
-          return _cache[119] || (_cache[119] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Delete ")]);
+          return _cache[127] || (_cache[127] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Delete ")]);
         }),
         _: 1 /* STABLE */
       })], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, $data.editMode]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_PrimaryButton, {
@@ -107954,7 +108032,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         onClick: $options.saveModProp
       }, {
         "default": (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(function () {
-          return _cache[120] || (_cache[120] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Save ")]);
+          return _cache[128] || (_cache[128] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Save ")]);
         }),
         _: 1 /* STABLE */
       }, 8 /* PROPS */, ["onClick"])])], 32 /* NEED_HYDRATION */)])])), [[_directive_disable_all, _ctx.isDisabled]])];
@@ -107964,8 +108042,8 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     show: $data.isOpen_dr
   }, {
     "default": (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(function () {
-      return [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)(((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_90, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", _hoisted_91, [_cache[123] || (_cache[123] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Database Required ")), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
-        onClick: _cache[43] || (_cache[43] = function ($event) {
+      return [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)(((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_95, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", _hoisted_96, [_cache[131] || (_cache[131] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Database Required ")), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+        onClick: _cache[45] || (_cache[45] = function ($event) {
           return $options.closeModal_dr();
         }),
         "class": "never-disable"
@@ -107975,18 +108053,18 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         style: {
           "color": "#000"
         }
-      })])])])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" form "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_92, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("form", {
-        onSubmit: _cache[63] || (_cache[63] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.withModifiers)(function () {
+      })])])])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" form "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_97, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("form", {
+        onSubmit: _cache[65] || (_cache[65] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.withModifiers)(function () {
           return _ctx.submit && _ctx.submit.apply(_ctx, arguments);
         }, ["prevent"]))
       }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
         type: "hidden",
-        "onUpdate:modelValue": _cache[44] || (_cache[44] = function ($event) {
+        "onUpdate:modelValue": _cache[46] || (_cache[46] = function ($event) {
           return $data.frmModalDR.db_id = $event;
         })
-      }, null, 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.frmModalDR.db_id]]), _cache[145] || (_cache[145] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+      }, null, 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.frmModalDR.db_id]]), _cache[153] || (_cache[153] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
         "class": "border-b border-gray-400"
-      }, null, -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_93, [_cache[124] || (_cache[124] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+      }, null, -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_98, [_cache[132] || (_cache[132] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
         "class": "flex flex-row label-text"
       }, "Name of Database", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_TextInput, {
         id: "is_db_name",
@@ -107994,15 +108072,15 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         "class": "my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none",
         required: "",
         modelValue: $data.frmModalDR.is_db_name,
-        "onUpdate:modelValue": _cache[45] || (_cache[45] = function ($event) {
+        "onUpdate:modelValue": _cache[47] || (_cache[47] = function ($event) {
           return $data.frmModalDR.is_db_name = $event;
         }),
-        onInput: _cache[46] || (_cache[46] = function ($event) {
+        onInput: _cache[48] || (_cache[48] = function ($event) {
           return $options.clearError('is_db_name', 'db');
         })
-      }, null, 8 /* PROPS */, ["modelValue"]), $data.errors_dr.is_db_name ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_94, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_dr.is_db_name[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_95, [_cache[125] || (_cache[125] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+      }, null, 8 /* PROPS */, ["modelValue"]), $data.errors_dr.is_db_name ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_99, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_dr.is_db_name[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_100, [_cache[133] || (_cache[133] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
         "class": "flex flex-row label-text"
-      }, "Description", -1 /* HOISTED */)), _cache[126] || (_cache[126] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
+      }, "Description", -1 /* HOISTED */)), _cache[134] || (_cache[134] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
         "class": "note-lbl mt-2"
       }, " Describe database in terms of its purpose and content in general. Provide samples of datasets. ", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_TextAreaInput, {
         id: "is_db_description",
@@ -108011,17 +108089,17 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         "class": "mt-2 block w-full border-1 border-gray-400 rounded-md bxs-none",
         required: "",
         modelValue: $data.frmModalDR.is_db_description,
-        "onUpdate:modelValue": _cache[47] || (_cache[47] = function ($event) {
+        "onUpdate:modelValue": _cache[49] || (_cache[49] = function ($event) {
           return $data.frmModalDR.is_db_description = $event;
         }),
-        onInput: _cache[48] || (_cache[48] = function ($event) {
+        onInput: _cache[50] || (_cache[50] = function ($event) {
           return $options.clearError('is_db_description', 'db');
         })
-      }, null, 8 /* PROPS */, ["modelValue"]), $data.errors_dr.is_db_description ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_96, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_dr.is_db_description[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_97, [_cache[127] || (_cache[127] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+      }, null, 8 /* PROPS */, ["modelValue"]), $data.errors_dr.is_db_description ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_101, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_dr.is_db_description[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_102, [_cache[135] || (_cache[135] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
         "class": "flex flex-row label-text"
-      }, "Information System/s Served", -1 /* HOISTED */)), _cache[128] || (_cache[128] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
+      }, "Information System/s Served", -1 /* HOISTED */)), _cache[136] || (_cache[136] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
         "class": "note-lbl mt-2"
-      }, " Identify the IS that will make use of the database identified. Press \"Enter\" to add record. ", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Display list of IS under this Database when in Edit Mode  "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_98, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_99, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($data.db_is_served, function (item, index) {
+      }, " Identify the IS that will make use of the database identified. Press \"Enter\" to add record. ", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Display list of IS under this Database when in Edit Mode  "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_103, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_104, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($data.db_is_served, function (item, index) {
         return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("span", {
           key: index,
           "class": "span-is-served text-sm item-pos"
@@ -108037,11 +108115,11 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         modelValue: $data.frmModalDR.is_db_served,
         noDrop: true,
         "onUpdate:modelValue": $options.handleNewTag
-      }), null, 16 /* FULL_PROPS */, ["disabled", "modelValue", "onUpdate:modelValue"])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_100, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_101, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Year From "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_102, [_cache[129] || (_cache[129] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+      }), null, 16 /* FULL_PROPS */, ["disabled", "modelValue", "onUpdate:modelValue"])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_105, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_106, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Year From "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_107, [_cache[137] || (_cache[137] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
         "class": "flex flex-row label-text"
-      }, "Implementation Schedule", -1 /* HOISTED */)), _cache[130] || (_cache[130] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
+      }, "Implementation Schedule", -1 /* HOISTED */)), _cache[138] || (_cache[138] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
         "class": "note-lbl mt-2"
-      }, " Indicate the year you intend to develop the IS, sub-system or module. ", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_103, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_VueDatePicker, {
+      }, " Indicate the year you intend to develop the IS, sub-system or module. ", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_108, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_VueDatePicker, {
         startDate: $data.startDate,
         config: $data.datepickerConfig,
         "text-input": "",
@@ -108049,12 +108127,12 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         "hide-input-icon": "",
         "auto-apply": "",
         modelValue: $data.frmModalDR.db_sched_from,
-        "onUpdate:modelValue": _cache[49] || (_cache[49] = function ($event) {
+        "onUpdate:modelValue": _cache[51] || (_cache[51] = function ($event) {
           return $data.frmModalDR.db_sched_from = $event;
         }),
         "class": "mt-2 my-1 block w-72 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]",
         ref: "datepicker",
-        onClosed: _cache[50] || (_cache[50] = function ($event) {
+        onClosed: _cache[52] || (_cache[52] = function ($event) {
           return $options.checkDateFrom('frmModalDR', 'db_sched_from', 'db_sched_to');
         }),
         disabled: _ctx.isDisabled,
@@ -108071,13 +108149,13 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         icon: "fa-solid fa-calendar-days",
         "class": "input-slot-image absolute right-0 top-0 mr-2 mt-2 cursor-pointer",
         onClick: $options.triggerDatePicker
-      }, null, 8 /* PROPS */, ["onClick"])]), $data.errors_dr.db_sched_from ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_104, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_dr.db_sched_from[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Year To "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_105, [_cache[131] || (_cache[131] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+      }, null, 8 /* PROPS */, ["onClick"])]), $data.errors_dr.db_sched_from ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_109, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_dr.db_sched_from[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Year To "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_110, [_cache[139] || (_cache[139] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
         "class": "flex flex-row gap-2"
       }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
         "class": "flex flex-row label-text text-white"
-      }, "-")], -1 /* HOISTED */)), _cache[132] || (_cache[132] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
+      }, "-")], -1 /* HOISTED */)), _cache[140] || (_cache[140] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
         "class": "note-lbl mt-2 text-white"
-      }, "-", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_106, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_VueDatePicker, {
+      }, "-", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_111, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_VueDatePicker, {
         startDate: $data.startDate,
         config: $data.datepickerConfig,
         "text-input": "",
@@ -108085,12 +108163,12 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         "hide-input-icon": "",
         "auto-apply": "",
         modelValue: $data.frmModalDR.db_sched_to,
-        "onUpdate:modelValue": _cache[51] || (_cache[51] = function ($event) {
+        "onUpdate:modelValue": _cache[53] || (_cache[53] = function ($event) {
           return $data.frmModalDR.db_sched_to = $event;
         }),
         "class": "mt-2 my-1 block w-72 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]",
         ref: "datepicker",
-        onClosed: _cache[52] || (_cache[52] = function ($event) {
+        onClosed: _cache[54] || (_cache[54] = function ($event) {
           return $options.checkDateTo('frmModalDR', 'db_sched_from', 'db_sched_to');
         }),
         disabled: _ctx.isDisabled,
@@ -108107,41 +108185,41 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         icon: "fa-solid fa-calendar-days",
         "class": "input-slot-image absolute right-0 top-0 mr-2 mt-2 cursor-pointer",
         onClick: $options.triggerDatePicker
-      }, null, 8 /* PROPS */, ["onClick"])]), $data.errors_dr.db_sched_to ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_107, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_dr.db_sched_to[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_108, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_109, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" status "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_110, [_cache[134] || (_cache[134] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+      }, null, 8 /* PROPS */, ["onClick"])]), $data.errors_dr.db_sched_to ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_112, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_dr.db_sched_to[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_113, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_114, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" status "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_115, [_cache[142] || (_cache[142] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
         "class": "flex flex-row label-text"
       }, "Status", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("select", {
         name: "is_db_status",
         id: "is_db_status",
         "class": "my-1 block w-72 h-10 border-gray-400 rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]",
         placeholder: "Select Status",
-        "onUpdate:modelValue": _cache[53] || (_cache[53] = function ($event) {
+        "onUpdate:modelValue": _cache[55] || (_cache[55] = function ($event) {
           return $data.frmModalDR.is_db_status = $event;
         }),
-        onChange: _cache[54] || (_cache[54] = function ($event) {
+        onChange: _cache[56] || (_cache[56] = function ($event) {
           return $options.clearError('is_db_status', 'db');
         })
-      }, _cache[133] || (_cache[133] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
+      }, _cache[141] || (_cache[141] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
         value: "1"
-      }, " For Build-up ", -1 /* HOISTED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
+      }, "For Build-up", -1 /* HOISTED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
         value: "2"
       }, " For Conversion ", -1 /* HOISTED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
         value: "3"
-      }, " For Migration ", -1 /* HOISTED */)]), 544 /* NEED_HYDRATION, NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.frmModalDR.is_db_status]]), $data.errors_dr.is_db_status ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_111, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_dr.is_db_status[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" data archiving / storage media "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_112, [_cache[135] || (_cache[135] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+      }, "For Migration", -1 /* HOISTED */)]), 544 /* NEED_HYDRATION, NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.frmModalDR.is_db_status]]), $data.errors_dr.is_db_status ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_116, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_dr.is_db_status[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" data archiving / storage media "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_117, [_cache[143] || (_cache[143] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
         "class": "flex flex-row label-text"
       }, "Data Archiving / Storage Media", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_TextInput, {
         id: "is_db_data_archiving",
         type: "text",
         "class": "my-1 block w-72 h-10 border-gray-400 w-full rounded-md",
         modelValue: $data.frmModalDR.is_db_data_archiving,
-        "onUpdate:modelValue": _cache[55] || (_cache[55] = function ($event) {
+        "onUpdate:modelValue": _cache[57] || (_cache[57] = function ($event) {
           return $data.frmModalDR.is_db_data_archiving = $event;
         }),
-        onInput: _cache[56] || (_cache[56] = function ($event) {
+        onInput: _cache[58] || (_cache[58] = function ($event) {
           return $options.clearError('is_db_data_archiving', 'db');
         })
-      }, null, 8 /* PROPS */, ["modelValue"]), $data.errors_dr.is_db_data_archiving ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_113, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_dr.is_db_data_archiving[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_114, [_cache[136] || (_cache[136] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+      }, null, 8 /* PROPS */, ["modelValue"]), $data.errors_dr.is_db_data_archiving ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_118, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_dr.is_db_data_archiving[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_119, [_cache[144] || (_cache[144] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
         "class": "flex flex-row label-text"
-      }, "Owner", -1 /* HOISTED */)), _cache[137] || (_cache[137] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
+      }, "Owner", -1 /* HOISTED */)), _cache[145] || (_cache[145] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
         "class": "note-lbl mt-2"
       }, " Indicate the organizational unit that will manage the database. ", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_TextInput, {
         id: "is_db_owner",
@@ -108149,56 +108227,56 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         "class": "mt-2 my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none",
         required: "",
         modelValue: $data.frmModalDR.is_db_owner,
-        "onUpdate:modelValue": _cache[57] || (_cache[57] = function ($event) {
+        "onUpdate:modelValue": _cache[59] || (_cache[59] = function ($event) {
           return $data.frmModalDR.is_db_owner = $event;
         }),
-        onInput: _cache[58] || (_cache[58] = function ($event) {
+        onInput: _cache[60] || (_cache[60] = function ($event) {
           return $options.clearError('is_db_owner', 'db');
         })
-      }, null, 8 /* PROPS */, ["modelValue"]), $data.errors_dr.is_db_owner ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_115, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_dr.is_db_owner[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_116, [_cache[138] || (_cache[138] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+      }, null, 8 /* PROPS */, ["modelValue"]), $data.errors_dr.is_db_owner ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_120, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_dr.is_db_owner[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_121, [_cache[146] || (_cache[146] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
         "class": "flex flex-row label-text"
-      }, "Internal Users", -1 /* HOISTED */)), _cache[139] || (_cache[139] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
+      }, "Internal Users", -1 /* HOISTED */)), _cache[147] || (_cache[147] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
         "class": "note-lbl mt-2"
       }, " Indicate the specific office/group/unit within the organization that specifically uses the database. ", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_TextInput, {
         id: "is_db_int_users",
         type: "text",
         "class": "mt-2 my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none",
         modelValue: $data.frmModalDR.is_db_int_users,
-        "onUpdate:modelValue": _cache[59] || (_cache[59] = function ($event) {
+        "onUpdate:modelValue": _cache[61] || (_cache[61] = function ($event) {
           return $data.frmModalDR.is_db_int_users = $event;
         })
-      }, null, 8 /* PROPS */, ["modelValue"])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_117, [_cache[140] || (_cache[140] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+      }, null, 8 /* PROPS */, ["modelValue"])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_122, [_cache[148] || (_cache[148] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
         "class": "flex flex-row label-text"
-      }, "External Users", -1 /* HOISTED */)), _cache[141] || (_cache[141] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
+      }, "External Users", -1 /* HOISTED */)), _cache[149] || (_cache[149] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
         "class": "note-lbl mt-2"
       }, " Indicate all entities that are outside of the organization but make use of the database. ", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_TextInput, {
         id: "is_db_ext_users",
         type: "text",
         "class": "mt-2 my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none",
         modelValue: $data.frmModalDR.is_db_ext_users,
-        "onUpdate:modelValue": _cache[60] || (_cache[60] = function ($event) {
+        "onUpdate:modelValue": _cache[62] || (_cache[62] = function ($event) {
           return $data.frmModalDR.is_db_ext_users = $event;
         })
-      }, null, 8 /* PROPS */, ["modelValue"])]), _cache[146] || (_cache[146] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+      }, null, 8 /* PROPS */, ["modelValue"])]), _cache[154] || (_cache[154] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
         "class": "border-b border-gray-400 mt-8"
-      }, null, -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" save, delete and update button "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_118, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_SecondaryButton, {
+      }, null, -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" save, delete and update button "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_123, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_SecondaryButton, {
         "class": "border-btn text-base no_spacing never-disable",
-        onClick: _cache[61] || (_cache[61] = function ($event) {
+        onClick: _cache[63] || (_cache[63] = function ($event) {
           return $options.closeModal_dr();
         })
       }, {
         "default": (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(function () {
-          return _cache[142] || (_cache[142] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)("Cancel")]);
+          return _cache[150] || (_cache[150] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)("Cancel")]);
         }),
         _: 1 /* STABLE */
-      })], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, !$data.editMode]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_119, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_SecondaryButton, {
+      })], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, !$data.editMode]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_124, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_SecondaryButton, {
         "class": "border-btn text-base no_spacing",
-        onClick: _cache[62] || (_cache[62] = function ($event) {
+        onClick: _cache[64] || (_cache[64] = function ($event) {
           return $options.delRecord('db');
         })
       }, {
         "default": (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(function () {
-          return _cache[143] || (_cache[143] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Delete ")]);
+          return _cache[151] || (_cache[151] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Delete ")]);
         }),
         _: 1 /* STABLE */
       })], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, $data.editMode]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_PrimaryButton, {
@@ -108207,13 +108285,13 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         onClick: $options.saveModDR
       }, {
         "default": (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(function () {
-          return _cache[144] || (_cache[144] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Save ")]);
+          return _cache[152] || (_cache[152] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Save ")]);
         }),
         _: 1 /* STABLE */
       }, 8 /* PROPS */, ["onClick"])])], 32 /* NEED_HYDRATION */)])])), [[_directive_disable_all, _ctx.isDisabled]])];
     }),
     _: 1 /* STABLE */
-  }, 8 /* PROPS */, ["show"]), $data.isLoading == true ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_120, _cache[147] || (_cache[147] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }, 8 /* PROPS */, ["show"]), $data.isLoading == true ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_125, _cache[155] || (_cache[155] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "loadingio-spinner-ellipsis-2by998twmg8"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "ldio-yzaezf3dcmj"
@@ -108561,9 +108639,12 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     }, ["prevent"]))
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Human resource "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_2, [_cache[40] || (_cache[40] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
     "class": "font-bold text-black card-title mt-4 ml-5"
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Human Resources "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("hr", {
-    "class": "title-hr"
-  })], -1 /* HOISTED */)), _cache[41] || (_cache[41] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
+  }, " Human Resources ", -1 /* HOISTED */)), _cache[41] || (_cache[41] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("hr", {
+    "class": "title-hr ml-5",
+    style: {
+      "height": "3px !important"
+    }
+  }, null, -1 /* HOISTED */)), _cache[42] || (_cache[42] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
     "class": "note-lbl mt-4 ml-5"
   }, " Indicate the total number of employees including those on part-time or full-time basis, regular, contractual, and casual employees and those assigned to regional/extension, provincial, and other offices. ", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_3, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" table "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("table", _hoisted_4, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("thead", _hoisted_5, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" columns (head) "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tr", _hoisted_6, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_7, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", _hoisted_8, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.agn_name), 1 /* TEXT */)]), _cache[30] || (_cache[30] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
     "class": "mx-5 p-3 text-center text-white border-r-2 border-white"
@@ -108674,13 +108755,13 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
   }, " TOTAL NUMBER OF EMPLOYEES ", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" total male "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_31, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.totalEmp.totalMaleElement), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" total female "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_32, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.totalEmp.totalFemaleElement), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" total overall "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_33, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.totalEmp.totalEmployeesElement), 1 /* TEXT */)])])])]), $data.autosave.autosave_msg_hr ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_34, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
     color: "blue",
     icon: "fa-solid fa-circle-info"
-  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.autosave.autosave_msg_hr), 1 /* TEXT */)])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), _cache[42] || (_cache[42] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.autosave.autosave_msg_hr), 1 /* TEXT */)])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), _cache[43] || (_cache[43] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "mb-6"
-  }, null, -1 /* HOISTED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Current Annual ICT Budget "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_35, [_cache[45] || (_cache[45] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
+  }, null, -1 /* HOISTED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Current Annual ICT Budget "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_35, [_cache[46] || (_cache[46] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
     "class": "font-bold text-black card-title mt-5 ml-5"
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Current Annual ICT Budget "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("hr", {
-    "class": "title-hr"
-  })], -1 /* HOISTED */)), _cache[46] || (_cache[46] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
+  }, " Current Annual ICT Budget ", -1 /* HOISTED */)), _cache[47] || (_cache[47] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("hr", {
+    "class": "title-hr ml-5"
+  }, null, -1 /* HOISTED */)), _cache[48] || (_cache[48] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
     "class": "note-lbl mt-5 ml-5"
   }, " Indicate the Total Annual ICT Budget for the current fiscal year. Other possible sources of funds should be indicated separately. ", -1 /* HOISTED */)), ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($data.budget, function (item, index) {
     return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", {
@@ -108691,7 +108772,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       "onUpdate:modelValue": function onUpdateModelValue($event) {
         return item.budget_fnd_time = $event;
       }
-    }, null, 8 /* PROPS */, _hoisted_38), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, item.budget_fnd_time]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" source fund  "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_39, [_cache[43] || (_cache[43] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+    }, null, 8 /* PROPS */, _hoisted_38), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, item.budget_fnd_time]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" source fund  "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_39, [_cache[44] || (_cache[44] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
       "class": "flex flex-row label-text"
     }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)("Source of Funds  "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
       "class": "text-red-500"
@@ -108713,7 +108794,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         key: fundIndex,
         value: fund.fnd_id
       }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(fund.fnd_name), 9 /* TEXT, PROPS */, _hoisted_41);
-    }), 128 /* KEYED_FRAGMENT */))], 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_40), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, item.budget_src_fund]]), $data.errors["budget.".concat(index, ".budget_src_fund")] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_42, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors["budget.".concat(index, ".budget_src_fund")][0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" amount "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_43, [_cache[44] || (_cache[44] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+    }), 128 /* KEYED_FRAGMENT */))], 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_40), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, item.budget_src_fund]]), $data.errors["budget.".concat(index, ".budget_src_fund")] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_42, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors["budget.".concat(index, ".budget_src_fund")][0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" amount "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_43, [_cache[45] || (_cache[45] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
       "class": "flex flex-row label-text"
     }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)("Amount  "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
       "class": "text-red-500"
@@ -108762,13 +108843,13 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
   }), 128 /* KEYED_FRAGMENT */)), $data.autosave.autosave_msg_budget ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_47, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
     color: "blue",
     icon: "fa-solid fa-circle-info"
-  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.autosave.autosave_msg_budget), 1 /* TEXT */)])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), _cache[47] || (_cache[47] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.autosave.autosave_msg_budget), 1 /* TEXT */)])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), _cache[49] || (_cache[49] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "mb-6"
-  }, null, -1 /* HOISTED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Present ICT Situation "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_48, [_cache[48] || (_cache[48] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
+  }, null, -1 /* HOISTED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Present ICT Situation "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_48, [_cache[50] || (_cache[50] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
     "class": "font-bold text-black card-title mt-5 ml-5"
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Present ICT Situation (Strategic Challenges) "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("hr", {
-    "class": "title-hr"
-  })], -1 /* HOISTED */)), _cache[49] || (_cache[49] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
+  }, " Present ICT Situation (Strategic Challenges) ", -1 /* HOISTED */)), _cache[51] || (_cache[51] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("hr", {
+    "class": "title-hr ml-5"
+  }, null, -1 /* HOISTED */)), _cache[52] || (_cache[52] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
     "class": "note-lbl mt-5 ml-5"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Briefly describe in narrative form the current level of computerization of the agency in terms of: "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", null, "(1) mission critical/frontline services"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(", "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", null, "(2) office automation"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(", and "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", null, "(3) web presence"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(". Agency should be able to assess the extent of ICT use with- in the organization, indicate percentage (%) of computer literacy, and computer ratio/density. The narrative description presents the macro view of business operations and ICT situation e.g inter-agency applications, interoperability, standards, etc. ")], -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" text editor "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_49, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_TextEditor, {
     modelValue: $data.formOrgStructure.present_ict_situation,
@@ -108784,9 +108865,9 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
   }, null, 8 /* PROPS */, ["modelValue", "onUpdate:modelValue", "readonly"]), $data.errors.present_ict_situation ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_50, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.present_ict_situation[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), $data.autosave.autosave_msg_pis ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_51, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
     color: "blue",
     icon: "fa-solid fa-circle-info"
-  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.autosave.autosave_msg_pis), 1 /* TEXT */)])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), _cache[50] || (_cache[50] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.autosave.autosave_msg_pis), 1 /* TEXT */)])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), _cache[53] || (_cache[53] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "mb-6"
-  }, null, -1 /* HOISTED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Strategic Concerns for ICt Use "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_52, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_53, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Text "), _cache[52] || (_cache[52] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
+  }, null, -1 /* HOISTED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Strategic Concerns for ICt Use "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_52, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_53, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Text "), _cache[55] || (_cache[55] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
     "class": "font-bold text-black card-title mt-5 ml-5"
   }, " Strategic Concerns for ICT Use ", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Button "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_54, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Input Box "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <input @input=\"mfoTable.search(searchInput)\" v-if=\"showSearchInput\" type=\"text\" v-model=\"searchInput\" placeholder=\"Search...\" class=\"never-disable mt-4 mr-1 border border-gray-400 rounded px-3 py-1 transition-width duration-300 search-input\" />\n                        <font-awesome-icon icon=\"fa-solid fa-magnifying-glass\" color=\"#0C6787\" class=\"text-xl mt-4 mr-3\" @click=\"toggleExpanded('is')\"/> "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
     type: "button",
@@ -108800,10 +108881,11 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
     icon: "fa-solid fa-plus pr",
     color: "#ffffff"
-  }), _cache[51] || (_cache[51] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Add New "))], 10 /* CLASS, PROPS */, _hoisted_55)])]), _cache[61] || (_cache[61] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("hr", {
+  }), _cache[54] || (_cache[54] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Add New "))], 10 /* CLASS, PROPS */, _hoisted_55)])]), _cache[64] || (_cache[64] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("hr", {
     "class": "title-hr ml-5",
     style: {
-      "margin-top": "-6px"
+      "margin-top": "-6px",
+      "height": "3px !important"
     }
   }, null, -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)(((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_56, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("table", _hoisted_57, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("thead", _hoisted_58, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" columns (head) "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tr", _hoisted_59, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_60, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_61, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "flex flex-col gap-0 mr-1",
@@ -108813,20 +108895,20 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     onClick: _cache[21] || (_cache[21] = function ($event) {
       return $setup.mfoTable.sortColumn('mfo_desc');
     })
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Render both up and down arrows "), _cache[53] || (_cache[53] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Render both up and down arrows "), _cache[56] || (_cache[56] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
     style: {
       "margin-bottom": "-8px"
     },
     "class": "hover:text-gray-500"
-  }, "▲", -1 /* HOISTED */)), _cache[54] || (_cache[54] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+  }, "▲", -1 /* HOISTED */)), _cache[57] || (_cache[57] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
     "class": "hover:text-gray-500"
-  }, "▼", -1 /* HOISTED */))]), _cache[55] || (_cache[55] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }, "▼", -1 /* HOISTED */))]), _cache[58] || (_cache[58] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "text-left"
-  }, "MAJOR FINAL OUTPUT (MFO)", -1 /* HOISTED */))])]), _cache[56] || (_cache[56] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
+  }, "MAJOR FINAL OUTPUT (MFO)", -1 /* HOISTED */))])]), _cache[59] || (_cache[59] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
     "class": "mx-5 py-2 border-r-2 border-white thead-title text-center"
-  }, " CRITICAL MANAGEMENT / OPERATING / BUSINESS SYSTEMS ", -1 /* HOISTED */)), _cache[57] || (_cache[57] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
+  }, " CRITICAL MANAGEMENT / OPERATING / BUSINESS SYSTEMS ", -1 /* HOISTED */)), _cache[60] || (_cache[60] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
     "class": "mx-5 py-2 border-r-2 border-white thead-title text-center"
-  }, " PROBLEMS ", -1 /* HOISTED */)), _cache[58] || (_cache[58] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
+  }, " PROBLEMS ", -1 /* HOISTED */)), _cache[61] || (_cache[61] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
     "class": "mx-5 py-2 border-r-2 border-white thead-title text-center"
   }, " INTENDED USE OF ICT ", -1 /* HOISTED */))])]), $setup.mfoTable.data.value.length > 0 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("tbody", _hoisted_62, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($setup.mfoTable.data.value, function (row) {
     return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("tr", {
@@ -108842,13 +108924,13 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         innerHTML: $options.formatText(item2)
       }, null, 8 /* PROPS */, _hoisted_70)]);
     }), 256 /* UNKEYED_FRAGMENT */))])])], 8 /* PROPS */, _hoisted_63);
-  }), 128 /* KEYED_FRAGMENT */))])) : $setup.mfoTable.checker.value == true && $setup.mfoTable.loading_stat.value != '' ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("tr", _hoisted_71, _cache[59] || (_cache[59] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
+  }), 128 /* KEYED_FRAGMENT */))])) : $setup.mfoTable.checker.value == true && $setup.mfoTable.loading_stat.value != '' ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("tr", _hoisted_71, _cache[62] || (_cache[62] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
     colspan: "4",
     "class": "py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2"
-  }, " Loading data...", -1 /* HOISTED */)]))) : $setup.mfoTable.checker.value == false ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("tr", _hoisted_72, _cache[60] || (_cache[60] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
+  }, " Loading data...", -1 /* HOISTED */)]))) : $setup.mfoTable.checker.value == false ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("tr", _hoisted_72, _cache[63] || (_cache[63] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
     colspan: "4",
     "class": "py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2"
-  }, " No data to display.", -1 /* HOISTED */)]))) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])])), [[_directive_infinite_scroll, $setup.mfoTable.loadMore]]), $data.showNoRecord ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_73, "***No record/s found***")) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), _cache[62] || (_cache[62] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }, " No data to display.", -1 /* HOISTED */)]))) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])])), [[_directive_infinite_scroll, $setup.mfoTable.loadMore]]), $data.showNoRecord ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_73, "***No record/s found***")) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), _cache[65] || (_cache[65] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "mb-6"
   }, null, -1 /* HOISTED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_74, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_75, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Save button "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
     type: "button",
@@ -108863,7 +108945,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     show: $data.isOpen
   }, {
     "default": (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(function () {
-      return [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)(((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_77, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", _hoisted_78, [_cache[63] || (_cache[63] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Strategic Concerns for ICT Use ")), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+      return [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)(((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_77, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", _hoisted_78, [_cache[66] || (_cache[66] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Strategic Concerns for ICT Use ")), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
         onClick: _cache[24] || (_cache[24] = function ($event) {
           return $options.closeModal();
         }),
@@ -108874,11 +108956,11 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         style: {
           "color": "#000"
         }
-      })])])])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_79, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("form", null, [_cache[72] || (_cache[72] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+      })])])])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_79, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("form", null, [_cache[75] || (_cache[75] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
         "class": "border-b border-gray-400"
-      }, null, -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_80, [_cache[64] || (_cache[64] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+      }, null, -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_80, [_cache[67] || (_cache[67] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
         "class": "flex flex-row label-text"
-      }, "Major Final Output (MFO) / Organizational Outcome", -1 /* HOISTED */)), _cache[65] || (_cache[65] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
+      }, "Major Final Output (MFO) / Organizational Outcome", -1 /* HOISTED */)), _cache[68] || (_cache[68] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
         "class": "note-lbl mt-2"
       }, " List each MFO which can be enhanced or facilitated by the adoption of ICT in case the MFO approved by DBM is too broad ", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
         clearable: false,
@@ -108894,9 +108976,9 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         options: $data.MFOsArray,
         label: "mfo_desc",
         placeholder: "Select MFO"
-      }, null, 8 /* PROPS */, ["disabled", "onUpdate:modelValue", "modelValue", "options"]), $data.errors_mod.major_final_output ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_81, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_mod.major_final_output[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_82, [_cache[66] || (_cache[66] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+      }, null, 8 /* PROPS */, ["disabled", "onUpdate:modelValue", "modelValue", "options"]), $data.errors_mod.major_final_output ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_81, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_mod.major_final_output[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_82, [_cache[69] || (_cache[69] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
         "class": "flex flex-row label-text"
-      }, "Critical Management / Operating / Business Systems", -1 /* HOISTED */)), _cache[67] || (_cache[67] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
+      }, "Critical Management / Operating / Business Systems", -1 /* HOISTED */)), _cache[70] || (_cache[70] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
         "class": "note-lbl mt-2"
       }, " Describe the actual business operations/activities performed by the organization in relation to MFO ", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_TextAreaInput, {
         id: "critical_mngt",
@@ -108910,7 +108992,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         onInput: _cache[27] || (_cache[27] = function ($event) {
           return $options.onInputChange($event, 'critical_mngt', 'mod');
         })
-      }, null, 8 /* PROPS */, ["modelValue"]), $data.errors_mod.critical_mngt ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_83, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_mod.critical_mngt[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_84, [_cache[68] || (_cache[68] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+      }, null, 8 /* PROPS */, ["modelValue"]), $data.errors_mod.critical_mngt ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_83, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_mod.critical_mngt[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_84, [_cache[71] || (_cache[71] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
         "class": "flex space-x-4"
       }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
         "class": "flex-1 ml-4"
@@ -108991,7 +109073,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
             return !_ctx.isDisabled && $options.removeICT_Use(index, item.con_id, 'ict_use');
           }
         }, null, 8 /* PROPS */, ["class", "onClick"])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])])]);
-      }), 128 /* KEYED_FRAGMENT */))]), _cache[73] || (_cache[73] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+      }), 128 /* KEYED_FRAGMENT */))]), _cache[76] || (_cache[76] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
         "class": "border-b border-gray-400 mt-8"
       }, null, -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" save and update button "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_95, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_SecondaryButton, {
         "class": "border-btn text-base no_spacing never-disable",
@@ -109000,7 +109082,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         })
       }, {
         "default": (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(function () {
-          return _cache[69] || (_cache[69] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)("Cancel")]);
+          return _cache[72] || (_cache[72] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)("Cancel")]);
         }),
         _: 1 /* STABLE */
       })], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, !$data.editMode]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_96, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_SecondaryButton, {
@@ -109010,7 +109092,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         })
       }, {
         "default": (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(function () {
-          return _cache[70] || (_cache[70] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Delete ")]);
+          return _cache[73] || (_cache[73] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Delete ")]);
         }),
         _: 1 /* STABLE */
       })], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, $data.editMode]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_PrimaryButton, {
@@ -109019,13 +109101,13 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         onClick: $options.saveStratConcerns
       }, {
         "default": (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(function () {
-          return _cache[71] || (_cache[71] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Save ")]);
+          return _cache[74] || (_cache[74] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Save ")]);
         }),
         _: 1 /* STABLE */
       }, 8 /* PROPS */, ["onClick"])])])])])), [[_directive_disable_all, _ctx.isDisabled]])];
     }),
     _: 1 /* STABLE */
-  }, 8 /* PROPS */, ["show"]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" loading screen "), $data.isLoading == true ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_97, _cache[74] || (_cache[74] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }, 8 /* PROPS */, ["show"]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" loading screen "), $data.isLoading == true ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_97, _cache[77] || (_cache[77] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "loadingio-spinner-ellipsis-2by998twmg8"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "ldio-yzaezf3dcmj"
@@ -109168,218 +109250,219 @@ var _hoisted_45 = {
 var _hoisted_46 = {
   "class": "w-full mt-4"
 };
-var _hoisted_47 = ["onUpdate:modelValue"];
-var _hoisted_48 = {
+var _hoisted_47 = {
+  "class": "hidden"
+};
+var _hoisted_48 = ["onUpdate:modelValue"];
+var _hoisted_49 = {
   "class": "text-center w-1/8 border-gray-300 border-2 p-0"
 };
-var _hoisted_49 = {
+var _hoisted_50 = {
   key: 0,
   "class": "text-left text-red-500 text-sm mt-1 text-error ml-2"
 };
-var _hoisted_50 = {
+var _hoisted_51 = {
   "class": "text-center w-1/8 border-gray-300 border-2"
 };
-var _hoisted_51 = ["onUpdate:modelValue", "readonly", "onBlur", "onInput"];
-var _hoisted_52 = {
-  key: 0,
-  "class": "text-red-500 text-sm mt-1 text-error"
-};
+var _hoisted_52 = ["onUpdate:modelValue", "readonly", "onBlur", "onInput"];
 var _hoisted_53 = {
-  "class": "text-center w-1/8 border-gray-300 border-2"
-};
-var _hoisted_54 = ["onUpdate:modelValue", "readonly", "onBlur", "onInput"];
-var _hoisted_55 = {
   key: 0,
   "class": "text-red-500 text-sm mt-1 text-error"
 };
+var _hoisted_54 = {
+  "class": "text-center w-1/8 border-gray-300 border-2"
+};
+var _hoisted_55 = ["onUpdate:modelValue", "readonly", "onBlur", "onInput"];
 var _hoisted_56 = {
   key: 0,
-  "class": "text-center"
+  "class": "text-red-500 text-sm mt-1 text-error"
 };
 var _hoisted_57 = {
-  key: 1,
+  key: 0,
   "class": "text-center"
 };
 var _hoisted_58 = {
-  "class": "mx-5 p-3 text-black"
+  key: 1,
+  "class": "text-center"
 };
 var _hoisted_59 = {
-  "class": "bg-gray-300 border-2 py-3 px-5 text-center text-black font-bold"
+  "class": "mx-5 p-3 text-black"
 };
 var _hoisted_60 = {
+  "class": "bg-gray-300 border-2 py-3 px-5 text-center text-black font-bold"
+};
+var _hoisted_61 = {
   key: 0,
   "class": "text-gray-500 text-sm italic ml-2 mt-1"
 };
-var _hoisted_61 = ["onUpdate:modelValue"];
 var _hoisted_62 = {
+  "class": "hidden"
+};
+var _hoisted_63 = ["onUpdate:modelValue"];
+var _hoisted_64 = {
   "class": "text-center w-1/8 border-gray-300 border-2 p-0"
 };
-var _hoisted_63 = {
+var _hoisted_65 = {
   key: 0,
   "class": "text-left text-red-500 text-sm mt-1 text-error ml-2"
 };
-var _hoisted_64 = {
-  "class": "text-center w-1/8 border-gray-300 border-2"
-};
-var _hoisted_65 = ["onUpdate:modelValue", "readonly", "onBlur", "onInput"];
 var _hoisted_66 = {
-  key: 0,
-  "class": "text-red-500 text-sm mt-1 text-error"
-};
-var _hoisted_67 = {
   "class": "text-center w-1/8 border-gray-300 border-2"
 };
-var _hoisted_68 = ["onUpdate:modelValue", "readonly", "onBlur", "onInput"];
-var _hoisted_69 = {
+var _hoisted_67 = ["onUpdate:modelValue", "readonly", "onBlur", "onInput"];
+var _hoisted_68 = {
   key: 0,
   "class": "text-red-500 text-sm mt-1 text-error"
 };
-var _hoisted_70 = {
+var _hoisted_69 = {
+  "class": "text-center w-1/8 border-gray-300 border-2"
+};
+var _hoisted_70 = ["onUpdate:modelValue", "readonly", "onBlur", "onInput"];
+var _hoisted_71 = {
+  key: 0,
+  "class": "text-red-500 text-sm mt-1 text-error"
+};
+var _hoisted_72 = {
   key: 0,
   "class": "text-center"
 };
-var _hoisted_71 = {
+var _hoisted_73 = {
   key: 1,
   "class": "text-center"
 };
-var _hoisted_72 = {
+var _hoisted_74 = {
   "class": "mx-5 p-3 text-black"
 };
-var _hoisted_73 = {
+var _hoisted_75 = {
   "class": "bg-gray-300 border-2 py-3 px-5 text-center text-black font-bold"
 };
-var _hoisted_74 = {
+var _hoisted_76 = {
   key: 1,
   "class": "text-gray-500 text-sm italic ml-2 mt-1"
 };
-var _hoisted_75 = {
+var _hoisted_77 = {
   "class": "bg-white text-sm px-5 py-5 pb-0 mt-4"
 };
-var _hoisted_76 = {
+var _hoisted_78 = {
   key: 0,
   "class": "text-red-500 text-sm mt-1 text-error"
 };
-var _hoisted_77 = {
+var _hoisted_79 = {
   key: 1,
   "class": "text-gray-500 text-sm italic mt-1"
 };
-var _hoisted_78 = {
+var _hoisted_80 = {
   "class": "w-full mt-4"
 };
-var _hoisted_79 = ["onUpdate:modelValue"];
-var _hoisted_80 = {
+var _hoisted_81 = {
   "class": "text-center w-1/8 border-gray-300 border-2 p-0"
 };
-var _hoisted_81 = {
+var _hoisted_82 = {
   key: 0,
   "class": "text-left text-red-500 text-sm mt-1 text-error ml-2"
 };
-var _hoisted_82 = {
+var _hoisted_83 = {
   "class": "text-center w-1/8 border-gray-300 border-2"
 };
-var _hoisted_83 = ["onUpdate:modelValue", "readonly", "onBlur", "onInput"];
-var _hoisted_84 = {
-  key: 0,
-  "class": "text-red-500 text-sm mt-1 text-error"
-};
+var _hoisted_84 = ["onUpdate:modelValue", "readonly", "onBlur", "onInput"];
 var _hoisted_85 = {
-  "class": "text-center w-1/8 border-gray-300 border-2"
-};
-var _hoisted_86 = ["onUpdate:modelValue", "readonly", "onBlur", "onInput"];
-var _hoisted_87 = {
   key: 0,
   "class": "text-red-500 text-sm mt-1 text-error"
 };
+var _hoisted_86 = {
+  "class": "text-center w-1/8 border-gray-300 border-2"
+};
+var _hoisted_87 = ["onUpdate:modelValue", "readonly", "onBlur", "onInput"];
 var _hoisted_88 = {
   key: 0,
-  "class": "text-center"
+  "class": "text-red-500 text-sm mt-1 text-error"
 };
 var _hoisted_89 = {
-  key: 1,
+  key: 0,
   "class": "text-center"
 };
 var _hoisted_90 = {
-  "class": "mx-5 p-3 text-black"
+  key: 1,
+  "class": "text-center"
 };
 var _hoisted_91 = {
-  "class": "bg-gray-300 border-2 py-3 px-5 text-center text-black font-bold"
+  "class": "mx-5 p-3 text-black"
 };
 var _hoisted_92 = {
+  "class": "bg-gray-300 border-2 py-3 px-5 text-center text-black font-bold"
+};
+var _hoisted_93 = {
   key: 0,
   "class": "text-gray-500 text-sm italic ml-2 mt-1"
 };
-var _hoisted_93 = ["onUpdate:modelValue"];
 var _hoisted_94 = {
+  "class": "hidden"
+};
+var _hoisted_95 = ["onUpdate:modelValue"];
+var _hoisted_96 = {
   "class": "text-center w-1/8 border-gray-300 border-2 p-0"
 };
-var _hoisted_95 = {
+var _hoisted_97 = {
   key: 0,
   "class": "text-left text-red-500 text-sm mt-1 text-error ml-2"
 };
-var _hoisted_96 = {
-  "class": "text-center w-1/8 border-gray-300 border-2"
-};
-var _hoisted_97 = ["onUpdate:modelValue", "readonly", "onBlur", "onInput"];
 var _hoisted_98 = {
-  key: 0,
-  "class": "text-red-500 text-sm mt-1 text-error"
-};
-var _hoisted_99 = {
   "class": "text-center w-1/8 border-gray-300 border-2"
 };
-var _hoisted_100 = ["onUpdate:modelValue", "readonly", "onBlur", "onInput"];
-var _hoisted_101 = {
+var _hoisted_99 = ["onUpdate:modelValue", "readonly", "onBlur", "onInput"];
+var _hoisted_100 = {
   key: 0,
   "class": "text-red-500 text-sm mt-1 text-error"
 };
-var _hoisted_102 = {
+var _hoisted_101 = {
+  "class": "text-center w-1/8 border-gray-300 border-2"
+};
+var _hoisted_102 = ["onUpdate:modelValue", "readonly", "onBlur", "onInput"];
+var _hoisted_103 = {
+  key: 0,
+  "class": "text-red-500 text-sm mt-1 text-error"
+};
+var _hoisted_104 = {
   key: 0,
   "class": "text-center"
 };
-var _hoisted_103 = {
+var _hoisted_105 = {
   key: 1,
   "class": "text-center"
 };
-var _hoisted_104 = {
+var _hoisted_106 = {
   "class": "mx-5 p-3 text-black"
 };
-var _hoisted_105 = {
+var _hoisted_107 = {
   "class": "bg-gray-300 border-2 py-3 px-5 text-center text-black font-bold"
 };
-var _hoisted_106 = {
+var _hoisted_108 = {
   key: 1,
   "class": "text-gray-500 text-sm italic ml-2 mt-1"
 };
-var _hoisted_107 = {
+var _hoisted_109 = {
   "class": "bg-white text-sm px-5 py-5 pb-0 mt-4 mb-8"
 };
-var _hoisted_108 = {
+var _hoisted_110 = {
   key: 0,
   "class": "text-red-500 text-sm mt-1 text-error"
 };
-var _hoisted_109 = {
+var _hoisted_111 = {
   key: 1,
   "class": "text-gray-500 text-sm italic mt-1"
 };
-var _hoisted_110 = {
+var _hoisted_112 = {
   "class": "flex flex-row justify-end mt-12"
 };
-var _hoisted_111 = ["disabled"];
-var _hoisted_112 = {
+var _hoisted_113 = ["disabled"];
+var _hoisted_114 = {
   "class": "rounded-pnl sm\\:max-w-4xl overflow-auto"
 };
-var _hoisted_113 = {
+var _hoisted_115 = {
   "class": "font-bold rounded-t-md modal-title px-5 pt-5 pb-3 flex justify-between"
 };
-var _hoisted_114 = {
-  "class": "m-3 text-gray-700"
-};
-var _hoisted_115 = {
-  "class": "mt-6 mx-5"
-};
 var _hoisted_116 = {
-  key: 0,
-  "class": "text-red-500 text-sm text-error"
+  "class": "m-3 text-gray-700"
 };
 var _hoisted_117 = {
   "class": "mt-6 mx-5"
@@ -109399,32 +109482,32 @@ var _hoisted_121 = {
   "class": "mt-6 mx-5"
 };
 var _hoisted_122 = {
-  "class": "flex space-x-4 mt-4"
+  key: 0,
+  "class": "text-red-500 text-sm text-error"
 };
 var _hoisted_123 = {
-  "class": "w-40 pl-14"
+  "class": "mt-6 mx-5"
 };
 var _hoisted_124 = {
+  "class": "flex space-x-4 mt-4"
+};
+var _hoisted_125 = {
+  "class": "w-40 pl-14"
+};
+var _hoisted_126 = {
   "class": "font-bold text-lg",
   style: {
     "color": "#0B6687"
   }
 };
-var _hoisted_125 = {
+var _hoisted_127 = {
   "class": "flex space-x-4"
 };
-var _hoisted_126 = {
-  "class": "flex-1"
-};
-var _hoisted_127 = {
-  "class": "relative"
-};
 var _hoisted_128 = {
-  key: 0,
-  "class": "text-red-500 text-sm mt-1 text-error"
+  "class": "flex-1"
 };
 var _hoisted_129 = {
-  "class": "flex-1"
+  "class": "relative"
 };
 var _hoisted_130 = {
   key: 0,
@@ -109438,48 +109521,48 @@ var _hoisted_132 = {
   "class": "text-red-500 text-sm mt-1 text-error"
 };
 var _hoisted_133 = {
-  "class": "w-7 flex items-center justify-center h-auto"
+  "class": "flex-1"
 };
 var _hoisted_134 = {
-  key: 0
+  key: 0,
+  "class": "text-red-500 text-sm mt-1 text-error"
 };
 var _hoisted_135 = {
-  key: 1
+  "class": "w-7 flex items-center justify-center h-auto"
 };
 var _hoisted_136 = {
-  "class": "footer flex justify-between items-center px-4 py-2"
+  key: 0
 };
 var _hoisted_137 = {
-  "class": "footer-start"
+  key: 1
 };
 var _hoisted_138 = {
-  key: 0,
-  "class": "text-red-500 text-sm text-error"
+  "class": "footer flex justify-between items-center px-4 py-2"
 };
 var _hoisted_139 = {
-  "class": "footer-end"
+  "class": "footer-start"
 };
 var _hoisted_140 = {
-  "class": "mt-8 flex flex-row justify-end"
-};
-var _hoisted_141 = {
-  "class": "flex flex-row gap-1"
-};
-var _hoisted_142 = {
-  "class": "rounded-pnl sm\\:max-w-4xl overflow-auto"
-};
-var _hoisted_143 = {
-  "class": "font-bold rounded-t-md modal-title px-5 pt-5 pb-3 flex justify-between"
-};
-var _hoisted_144 = {
-  "class": "m-3 text-gray-700"
-};
-var _hoisted_145 = {
-  "class": "mt-6 mx-5"
-};
-var _hoisted_146 = {
   key: 0,
   "class": "text-red-500 text-sm text-error"
+};
+var _hoisted_141 = {
+  "class": "footer-end"
+};
+var _hoisted_142 = {
+  "class": "mt-8 flex flex-row justify-end"
+};
+var _hoisted_143 = {
+  "class": "flex flex-row gap-1"
+};
+var _hoisted_144 = {
+  "class": "rounded-pnl sm\\:max-w-4xl overflow-auto"
+};
+var _hoisted_145 = {
+  "class": "font-bold rounded-t-md modal-title px-5 pt-5 pb-3 flex justify-between"
+};
+var _hoisted_146 = {
+  "class": "m-3 text-gray-700"
 };
 var _hoisted_147 = {
   "class": "mt-6 mx-5"
@@ -109491,14 +109574,14 @@ var _hoisted_148 = {
 var _hoisted_149 = {
   "class": "mt-6 mx-5"
 };
-var _hoisted_150 = ["disabled"];
-var _hoisted_151 = {
+var _hoisted_150 = {
   key: 0,
   "class": "text-red-500 text-sm text-error"
 };
-var _hoisted_152 = {
+var _hoisted_151 = {
   "class": "mt-6 mx-5"
 };
+var _hoisted_152 = ["disabled"];
 var _hoisted_153 = {
   key: 0,
   "class": "text-red-500 text-sm text-error"
@@ -109507,32 +109590,32 @@ var _hoisted_154 = {
   "class": "mt-6 mx-5"
 };
 var _hoisted_155 = {
-  "class": "flex space-x-4 mt-4"
+  key: 0,
+  "class": "text-red-500 text-sm text-error"
 };
 var _hoisted_156 = {
-  "class": "w-40 pl-14"
+  "class": "mt-6 mx-5"
 };
 var _hoisted_157 = {
+  "class": "flex space-x-4 mt-4"
+};
+var _hoisted_158 = {
+  "class": "w-40 pl-14"
+};
+var _hoisted_159 = {
   "class": "font-bold text-lg",
   style: {
     "color": "#0B6687"
   }
 };
-var _hoisted_158 = {
+var _hoisted_160 = {
   "class": "flex space-x-4"
 };
-var _hoisted_159 = {
-  "class": "flex-1"
-};
-var _hoisted_160 = {
-  "class": "relative"
-};
 var _hoisted_161 = {
-  key: 0,
-  "class": "text-red-500 text-sm mt-1 text-error"
+  "class": "flex-1"
 };
 var _hoisted_162 = {
-  "class": "flex-1"
+  "class": "relative"
 };
 var _hoisted_163 = {
   key: 0,
@@ -109546,34 +109629,41 @@ var _hoisted_165 = {
   "class": "text-red-500 text-sm mt-1 text-error"
 };
 var _hoisted_166 = {
-  "class": "w-7 flex items-center justify-center h-auto"
+  "class": "flex-1"
 };
 var _hoisted_167 = {
-  key: 0
+  key: 0,
+  "class": "text-red-500 text-sm mt-1 text-error"
 };
 var _hoisted_168 = {
-  key: 1
+  "class": "w-7 flex items-center justify-center h-auto"
 };
 var _hoisted_169 = {
-  "class": "footer flex justify-between items-center px-4 py-2"
+  key: 0
 };
 var _hoisted_170 = {
-  "class": "footer-start"
+  key: 1
 };
 var _hoisted_171 = {
+  "class": "footer flex justify-between items-center px-4 py-2"
+};
+var _hoisted_172 = {
+  "class": "footer-start"
+};
+var _hoisted_173 = {
   key: 0,
   "class": "text-red-500 text-sm text-error"
 };
-var _hoisted_172 = {
+var _hoisted_174 = {
   "class": "footer-end"
 };
-var _hoisted_173 = {
+var _hoisted_175 = {
   "class": "mt-8 flex flex-row justify-end"
 };
-var _hoisted_174 = {
+var _hoisted_176 = {
   "class": "flex flex-row gap-1"
 };
-var _hoisted_175 = {
+var _hoisted_177 = {
   key: 0,
   "class": "loading-screen"
 };
@@ -109798,9 +109888,9 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(total === "0.00" ? '-' : $options.formatCurrency(total)), 1 /* TEXT */);
   }), 128 /* KEYED_FRAGMENT */))])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)], 64 /* STABLE_FRAGMENT */))])])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" ict organizational structure "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_41, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_42, [_cache[77] || (_cache[77] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
     "class": "font-bold text-black card-title mt-5 ml-5"
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" ICT ORGANIZATIONAL STRUCTURE "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("hr", {
-    "class": "title-hr"
-  })], -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" existing ict organizational structure "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_43, [_cache[58] || (_cache[58] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("strong", {
+  }, " ICT ORGANIZATIONAL STRUCTURE ", -1 /* HOISTED */)), _cache[78] || (_cache[78] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("hr", {
+    "class": "title-hr ml-5"
+  }, null, -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" existing ict organizational structure "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_43, [_cache[58] || (_cache[58] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("strong", {
     "class": "py-3 text-base mt-4"
   }, "Existing ICT Organizational Structure ", -1 /* HOISTED */)), _cache[59] || (_cache[59] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
     "class": "text-red-700"
@@ -109844,12 +109934,12 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("tr", {
       key: index,
       "class": "mx-5 p-3"
-    }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+    }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_47, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
       type: "hidden",
       "onUpdate:modelValue": function onUpdateModelValue($event) {
         return item.prmnt_pos_id = $event;
       }
-    }, null, 8 /* PROPS */, _hoisted_47), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, item.prmnt_pos_id]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_48, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" v-select dropdown "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
+    }, null, 8 /* PROPS */, _hoisted_48), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, item.prmnt_pos_id]])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_49, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" v-select dropdown "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
       clearable: false,
       options: $data.listPositions,
       modelValue: item.prmnt_pos_desc,
@@ -109865,7 +109955,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       reduce: function reduce(label) {
         return label.value;
       }
-    }, null, 8 /* PROPS */, ["options", "modelValue", "onUpdate:modelValue", "disabled", "reduce"]), $data.errors_pos["exist_permanent_pos.".concat(index, ".prmnt_pos_desc")] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_49, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_pos["exist_permanent_pos.".concat(index, ".prmnt_pos_desc")][0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_50, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+    }, null, 8 /* PROPS */, ["options", "modelValue", "onUpdate:modelValue", "disabled", "reduce"]), $data.errors_pos["exist_permanent_pos.".concat(index, ".prmnt_pos_desc")] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_50, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_pos["exist_permanent_pos.".concat(index, ".prmnt_pos_desc")][0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_51, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
       "onUpdate:modelValue": function onUpdateModelValue($event) {
         return item.prmnt_pos_sg = $event;
       },
@@ -109880,7 +109970,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       onInput: function onInput($event) {
         return $options.handleInput($event, item, "exist_permanent_pos.".concat(index, ".prmnt_pos_sg"), 'prmnt_pos_sg', 'pos', index);
       }
-    }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_51), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, item.prmnt_pos_sg]]), $data.errors_pos["exist_permanent_pos.".concat(index, ".prmnt_pos_sg")] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_52, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_pos["exist_permanent_pos.".concat(index, ".prmnt_pos_sg")][0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_53, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+    }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_52), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, item.prmnt_pos_sg]]), $data.errors_pos["exist_permanent_pos.".concat(index, ".prmnt_pos_sg")] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_53, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_pos["exist_permanent_pos.".concat(index, ".prmnt_pos_sg")][0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_54, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
       "onUpdate:modelValue": function onUpdateModelValue($event) {
         return item.prmnt_pos_personnel = $event;
       },
@@ -109895,7 +109985,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       onInput: function onInput($event) {
         return $options.handleInput($event, item, "exist_permanent_pos.".concat(index, ".prmnt_pos_personnel"), 'prmnt_pos_personnel', 'pos', index);
       }
-    }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_54), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, item.prmnt_pos_personnel]]), $data.errors_pos["exist_permanent_pos.".concat(index, ".prmnt_pos_personnel")] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_55, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_pos["exist_permanent_pos.".concat(index, ".prmnt_pos_personnel")][0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Button add and minus "), index === $data.exist_permanent_pos.length - 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("td", _hoisted_56, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+    }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_55), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, item.prmnt_pos_personnel]]), $data.errors_pos["exist_permanent_pos.".concat(index, ".prmnt_pos_personnel")] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_56, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_pos["exist_permanent_pos.".concat(index, ".prmnt_pos_personnel")][0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Button add and minus "), index === $data.exist_permanent_pos.length - 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("td", _hoisted_57, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
       icon: "fa-solid fa-circle-plus",
       "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(['text-xl mt-4', {
         'cursor-pointer': !_ctx.isDisabled,
@@ -109907,7 +109997,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       onClick: function onClick($event) {
         return !_ctx.isDisabled && $options.addRowPermanent(index, 'existing_permanent');
       }
-    }, null, 8 /* PROPS */, ["class", "onClick"])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), index < $data.exist_permanent_pos.length - 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("td", _hoisted_57, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+    }, null, 8 /* PROPS */, ["class", "onClick"])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), index < $data.exist_permanent_pos.length - 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("td", _hoisted_58, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
       icon: "fa-solid fa-circle-minus",
       "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(['text-xl mt-4', {
         'cursor-pointer': !_ctx.isDisabled,
@@ -109920,7 +110010,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         return !_ctx.isDisabled && $options.removeRowPosition(index, item.prmnt_pos_id, 'existing_permanent');
       }
     }, null, 8 /* PROPS */, ["class", "onClick"])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]);
-  }), 128 /* KEYED_FRAGMENT */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Total Existing Permanent Positions "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tr", _hoisted_58, [_cache[48] || (_cache[48] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
+  }), 128 /* KEYED_FRAGMENT */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Total Existing Permanent Positions "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tr", _hoisted_59, [_cache[48] || (_cache[48] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
     "class": "d-none"
   }, null, -1 /* HOISTED */)), _cache[49] || (_cache[49] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
     "class": "bg-gray-300 border-2 py-3 px-5"
@@ -109928,7 +110018,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     "class": "bg-gray-300 border-2 py-3 px-5 mr-2 text-right text-black font-bold"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", {
     "class": "uppercase"
-  }, "Total:")], -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_59, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.totalExistingPermanent), 1 /* TEXT */), _cache[51] || (_cache[51] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", null, null, -1 /* HOISTED */))]), $data.autosave.autosave_msg_exist_prmnt ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_60, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+  }, "Total:")], -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_60, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.totalExistingPermanent), 1 /* TEXT */), _cache[51] || (_cache[51] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", null, null, -1 /* HOISTED */))]), $data.autosave.autosave_msg_exist_prmnt ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_61, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
     color: "blue",
     icon: "fa-solid fa-circle-info"
   }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.autosave.autosave_msg_exist_prmnt), 1 /* TEXT */)])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), _cache[57] || (_cache[57] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tr", {
@@ -109951,12 +110041,12 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("tr", {
       key: index,
       "class": "mx-5 p-3"
-    }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+    }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_62, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
       type: "hidden",
       "onUpdate:modelValue": function onUpdateModelValue($event) {
         return item.cos_pos_id = $event;
       }
-    }, null, 8 /* PROPS */, _hoisted_61), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, item.cos_pos_id]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_62, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" v-select dropdown "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
+    }, null, 8 /* PROPS */, _hoisted_63), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, item.cos_pos_id]])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_64, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" v-select dropdown "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
       clearable: false,
       options: $data.listPositions,
       modelValue: item.cos_pos_desc,
@@ -109972,7 +110062,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       reduce: function reduce(label) {
         return label.value;
       }
-    }, null, 8 /* PROPS */, ["options", "modelValue", "onUpdate:modelValue", "disabled", "reduce"]), $data.errors_pos["exist_contractual_pos.".concat(index, ".cos_pos_desc")] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_63, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_pos["exist_contractual_pos.".concat(index, ".cos_pos_desc")][0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_64, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+    }, null, 8 /* PROPS */, ["options", "modelValue", "onUpdate:modelValue", "disabled", "reduce"]), $data.errors_pos["exist_contractual_pos.".concat(index, ".cos_pos_desc")] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_65, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_pos["exist_contractual_pos.".concat(index, ".cos_pos_desc")][0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_66, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
       "onUpdate:modelValue": function onUpdateModelValue($event) {
         return item.cos_pos_sg = $event;
       },
@@ -109987,7 +110077,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       onInput: function onInput($event) {
         return $options.handleInput($event, item, "exist_contractual_pos.".concat(index, ".cos_pos_sg"), 'cos_pos_sg', 'pos', index);
       }
-    }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_65), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, item.cos_pos_sg]]), $data.errors_pos["exist_contractual_pos.".concat(index, ".cos_pos_sg")] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_66, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_pos["exist_contractual_pos.".concat(index, ".cos_pos_sg")][0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_67, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+    }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_67), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, item.cos_pos_sg]]), $data.errors_pos["exist_contractual_pos.".concat(index, ".cos_pos_sg")] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_68, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_pos["exist_contractual_pos.".concat(index, ".cos_pos_sg")][0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_69, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
       "onUpdate:modelValue": function onUpdateModelValue($event) {
         return item.cos_pos_personnel = $event;
       },
@@ -110002,7 +110092,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       onInput: function onInput($event) {
         return $options.handleInput($event, item, "exist_contractual_pos.".concat(index, ".cos_pos_personnel"), 'cos_pos_personnel', 'pos', index);
       }
-    }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_68), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, item.cos_pos_personnel]]), $data.errors_pos["exist_contractual_pos.".concat(index, ".cos_pos_personnel")] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_69, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_pos["exist_contractual_pos.".concat(index, ".cos_pos_personnel")][0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Button add and minus "), index === $data.exist_contractual_pos.length - 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("td", _hoisted_70, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+    }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_70), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, item.cos_pos_personnel]]), $data.errors_pos["exist_contractual_pos.".concat(index, ".cos_pos_personnel")] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_71, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_pos["exist_contractual_pos.".concat(index, ".cos_pos_personnel")][0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Button add and minus "), index === $data.exist_contractual_pos.length - 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("td", _hoisted_72, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
       icon: "fa-solid fa-circle-plus",
       "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(['text-xl mt-4', {
         'cursor-pointer': !_ctx.isDisabled,
@@ -110014,7 +110104,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       onClick: function onClick($event) {
         return !_ctx.isDisabled && $options.addRowContractual(index, 'existing_contractual');
       }
-    }, null, 8 /* PROPS */, ["class", "onClick"])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), index < $data.exist_contractual_pos.length - 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("td", _hoisted_71, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+    }, null, 8 /* PROPS */, ["class", "onClick"])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), index < $data.exist_contractual_pos.length - 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("td", _hoisted_73, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
       icon: "fa-solid fa-circle-minus",
       "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(['text-xl mt-4', {
         'cursor-pointer': !_ctx.isDisabled,
@@ -110027,7 +110117,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         return !_ctx.isDisabled && $options.removeRowPosition(index, item.cos_pos_id, 'existing_contractual');
       }
     }, null, 8 /* PROPS */, ["class", "onClick"])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]);
-  }), 128 /* KEYED_FRAGMENT */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Total Existing Contractual Positions "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tr", _hoisted_72, [_cache[52] || (_cache[52] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
+  }), 128 /* KEYED_FRAGMENT */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Total Existing Contractual Positions "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tr", _hoisted_74, [_cache[52] || (_cache[52] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
     "class": "d-none"
   }, null, -1 /* HOISTED */)), _cache[53] || (_cache[53] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
     "class": "bg-gray-300 border-2 py-3 px-5"
@@ -110035,10 +110125,10 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     "class": "bg-gray-300 border-2 py-3 px-5 mr-2 text-right text-black font-bold"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", {
     "class": "uppercase"
-  }, "Total:")], -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_73, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.totalExistingContractual), 1 /* TEXT */), _cache[55] || (_cache[55] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", null, null, -1 /* HOISTED */))]), $data.autosave.autosave_msg_exist_cos ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_74, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+  }, "Total:")], -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_75, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.totalExistingContractual), 1 /* TEXT */), _cache[55] || (_cache[55] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", null, null, -1 /* HOISTED */))]), $data.autosave.autosave_msg_exist_cos ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_76, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
     color: "blue",
     icon: "fa-solid fa-circle-info"
-  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.autosave.autosave_msg_exist_cos), 1 /* TEXT */)])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" proposed ict organizational structure "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_75, [_cache[71] || (_cache[71] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("strong", {
+  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.autosave.autosave_msg_exist_cos), 1 /* TEXT */)])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" proposed ict organizational structure "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_77, [_cache[71] || (_cache[71] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("strong", {
     "class": "py-3 text-base mt-4"
   }, "Proposed ICT Organizational Structure ", -1 /* HOISTED */)), _cache[72] || (_cache[72] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
     "class": "text-red-700"
@@ -110057,10 +110147,10 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     onMouseleave: _cache[12] || (_cache[12] = function ($event) {
       return $options.checkAndSaveDraft2('proposed_ict_org_struct_upload');
     })
-  }, null, 8 /* PROPS */, ["disabled", "initial-value", "onFileSelected", "onErrorMessage"]), $data.errors.proposed_ict_org_struct_upload ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_76, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.proposed_ict_org_struct_upload[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), $data.autosave.proposed_ict_org_struct_upload ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_77, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+  }, null, 8 /* PROPS */, ["disabled", "initial-value", "onFileSelected", "onErrorMessage"]), $data.errors.proposed_ict_org_struct_upload ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_78, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.proposed_ict_org_struct_upload[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), $data.autosave.proposed_ict_org_struct_upload ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_79, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
     color: "blue",
     icon: "fa-solid fa-circle-info"
-  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.autosave.proposed_ict_org_struct_upload), 1 /* TEXT */)])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("table", _hoisted_78, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tbody", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" columns (head) "), _cache[69] || (_cache[69] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tr", {
+  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.autosave.proposed_ict_org_struct_upload), 1 /* TEXT */)])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("table", _hoisted_80, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tbody", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" columns (head) "), _cache[69] || (_cache[69] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tr", {
     "class": "mx-5 p-3 text-white"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
     "class": "d-none col-5"
@@ -110080,14 +110170,9 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     "class": "col-5"
   })], -1 /* HOISTED */)), ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($data.prop_permanent_pos, function (item, index) {
     return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("tr", {
-      key: index,
+      key: 'prop-perm-' + index,
       "class": "mx-5 p-3"
-    }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
-      type: "hidden",
-      "onUpdate:modelValue": function onUpdateModelValue($event) {
-        return item.prmnt_pos_id2 = $event;
-      }
-    }, null, 8 /* PROPS */, _hoisted_79), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, item.prmnt_pos_id2]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_80, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" v-select dropdown "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
+    }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_81, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" v-select dropdown "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
       clearable: false,
       options: $data.listPositions,
       modelValue: item.prmnt_pos_desc2,
@@ -110103,7 +110188,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       reduce: function reduce(label) {
         return label.value;
       }
-    }, null, 8 /* PROPS */, ["options", "modelValue", "onUpdate:modelValue", "disabled", "reduce"]), $data.errors_pos["prop_permanent_pos.".concat(index, ".prmnt_pos_desc2")] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_81, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_pos["prop_permanent_pos.".concat(index, ".prmnt_pos_desc2")][0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_82, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+    }, null, 8 /* PROPS */, ["options", "modelValue", "onUpdate:modelValue", "disabled", "reduce"]), $data.errors_pos["prop_permanent_pos.".concat(index, ".prmnt_pos_desc2")] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_82, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_pos["prop_permanent_pos.".concat(index, ".prmnt_pos_desc2")][0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_83, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
       "onUpdate:modelValue": function onUpdateModelValue($event) {
         return item.prmnt_pos_sg2 = $event;
       },
@@ -110118,7 +110203,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       onInput: function onInput($event) {
         return $options.handleInput($event, item, "prop_permanent_pos.".concat(index, ".prmnt_pos_sg2"), 'prmnt_pos_sg2', 'pos', index);
       }
-    }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_83), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, item.prmnt_pos_sg2]]), $data.errors_pos["prop_permanent_pos.".concat(index, ".prmnt_pos_sg2")] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_84, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_pos["prop_permanent_pos.".concat(index, ".prmnt_pos_sg2")][0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_85, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+    }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_84), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, item.prmnt_pos_sg2]]), $data.errors_pos["prop_permanent_pos.".concat(index, ".prmnt_pos_sg2")] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_85, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_pos["prop_permanent_pos.".concat(index, ".prmnt_pos_sg2")][0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_86, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
       "onUpdate:modelValue": function onUpdateModelValue($event) {
         return item.prmnt_pos_personnel2 = $event;
       },
@@ -110133,7 +110218,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       onInput: function onInput($event) {
         return $options.handleInput($event, item, "prop_permanent_pos.".concat(index, ".prmnt_pos_personnel2"), 'prmnt_pos_personnel2', 'pos', index);
       }
-    }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_86), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, item.prmnt_pos_personnel2]]), $data.errors_pos["prop_permanent_pos.".concat(index, ".prmnt_pos_personnel2")] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_87, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_pos["prop_permanent_pos.".concat(index, ".prmnt_pos_personnel2")][0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Button add and minus "), index === $data.prop_permanent_pos.length - 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("td", _hoisted_88, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+    }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_87), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, item.prmnt_pos_personnel2]]), $data.errors_pos["prop_permanent_pos.".concat(index, ".prmnt_pos_personnel2")] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_88, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_pos["prop_permanent_pos.".concat(index, ".prmnt_pos_personnel2")][0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Button add and minus "), index === $data.prop_permanent_pos.length - 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("td", _hoisted_89, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
       icon: "fa-solid fa-circle-plus",
       "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(['text-xl mt-4', {
         'cursor-pointer': !_ctx.isDisabled,
@@ -110145,7 +110230,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       onClick: function onClick($event) {
         return !_ctx.isDisabled && $options.addRowPermanent(index, 'proposed_permanent');
       }
-    }, null, 8 /* PROPS */, ["class", "onClick"])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), index < $data.prop_permanent_pos.length - 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("td", _hoisted_89, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+    }, null, 8 /* PROPS */, ["class", "onClick"])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), index < $data.prop_permanent_pos.length - 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("td", _hoisted_90, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
       icon: "fa-solid fa-circle-minus",
       "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(['text-xl mt-4', {
         'cursor-pointer': !_ctx.isDisabled,
@@ -110158,7 +110243,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         return !_ctx.isDisabled && $options.removeRowPosition(index, item.prmnt_pos_id2, 'proposed_permanent');
       }
     }, null, 8 /* PROPS */, ["class", "onClick"])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]);
-  }), 128 /* KEYED_FRAGMENT */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Total Proposed Permanent Positions "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tr", _hoisted_90, [_cache[61] || (_cache[61] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
+  }), 128 /* KEYED_FRAGMENT */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Total Proposed Permanent Positions "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tr", _hoisted_91, [_cache[61] || (_cache[61] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
     "class": "d-none"
   }, null, -1 /* HOISTED */)), _cache[62] || (_cache[62] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
     "class": "bg-gray-300 border-2 py-3 px-5"
@@ -110166,7 +110251,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     "class": "bg-gray-300 border-2 py-3 px-5 mr-2 text-right text-black font-bold"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", {
     "class": "uppercase"
-  }, "Total:")], -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_91, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.totalPropPermanent), 1 /* TEXT */), _cache[64] || (_cache[64] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", null, null, -1 /* HOISTED */))]), $data.autosave.autosave_msg_prop_prmnt ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_92, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+  }, "Total:")], -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_92, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.totalPropPermanent), 1 /* TEXT */), _cache[64] || (_cache[64] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", null, null, -1 /* HOISTED */))]), $data.autosave.autosave_msg_prop_prmnt ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_93, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
     color: "blue",
     icon: "fa-solid fa-circle-info"
   }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.autosave.autosave_msg_prop_prmnt), 1 /* TEXT */)])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), _cache[70] || (_cache[70] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tr", {
@@ -110185,16 +110270,16 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     "class": "bg-sidebar border-2 py-3 px-5 text-center text-white font-bold"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", {
     "class": "uppercase"
-  }, "No. of Personnel")]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td")], -1 /* HOISTED */)), ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($data.prop_contractual_pos, function (item, index) {
+  }, "No. of Personnel")])], -1 /* HOISTED */)), ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($data.prop_contractual_pos, function (item, index) {
     return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("tr", {
       key: index,
       "class": "mx-5 p-3"
-    }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+    }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_94, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
       type: "hidden",
       "onUpdate:modelValue": function onUpdateModelValue($event) {
         return item.cos_pos_id2 = $event;
       }
-    }, null, 8 /* PROPS */, _hoisted_93), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, item.cos_pos_id2]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_94, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" v-select dropdown "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
+    }, null, 8 /* PROPS */, _hoisted_95), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, item.cos_pos_id2]])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_96, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" v-select dropdown "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
       clearable: false,
       options: $data.listPositions,
       modelValue: item.cos_pos_desc2,
@@ -110210,7 +110295,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       reduce: function reduce(label) {
         return label.value;
       }
-    }, null, 8 /* PROPS */, ["options", "modelValue", "onUpdate:modelValue", "disabled", "reduce"]), $data.errors_pos["prop_contractual_pos.".concat(index, ".cos_pos_desc2")] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_95, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_pos["prop_contractual_pos.".concat(index, ".cos_pos_desc2")][0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_96, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+    }, null, 8 /* PROPS */, ["options", "modelValue", "onUpdate:modelValue", "disabled", "reduce"]), $data.errors_pos["prop_contractual_pos.".concat(index, ".cos_pos_desc2")] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_97, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_pos["prop_contractual_pos.".concat(index, ".cos_pos_desc2")][0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_98, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
       "onUpdate:modelValue": function onUpdateModelValue($event) {
         return item.cos_pos_sg2 = $event;
       },
@@ -110225,7 +110310,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       onInput: function onInput($event) {
         return $options.handleInput($event, item, "prop_contractual_pos.".concat(index, ".cos_pos_sg2"), 'cos_pos_sg2', 'pos', index);
       }
-    }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_97), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, item.cos_pos_sg2]]), $data.errors_pos["prop_contractual_pos.".concat(index, ".cos_pos_sg2")] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_98, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_pos["prop_contractual_pos.".concat(index, ".cos_pos_sg2")][0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_99, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+    }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_99), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, item.cos_pos_sg2]]), $data.errors_pos["prop_contractual_pos.".concat(index, ".cos_pos_sg2")] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_100, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_pos["prop_contractual_pos.".concat(index, ".cos_pos_sg2")][0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_101, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
       "onUpdate:modelValue": function onUpdateModelValue($event) {
         return item.cos_pos_personnel2 = $event;
       },
@@ -110240,7 +110325,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       onInput: function onInput($event) {
         return $options.handleInput($event, item, "prop_contractual_pos.".concat(index, ".cos_pos_personnel2"), 'cos_pos_personnel2', 'pos', index);
       }
-    }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_100), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, item.cos_pos_personnel2]]), $data.errors_pos["prop_contractual_pos.".concat(index, ".cos_pos_personnel2")] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_101, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_pos["prop_contractual_pos.".concat(index, ".cos_pos_personnel2")][0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Button add and minus "), index === $data.prop_contractual_pos.length - 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("td", _hoisted_102, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+    }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_102), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, item.cos_pos_personnel2]]), $data.errors_pos["prop_contractual_pos.".concat(index, ".cos_pos_personnel2")] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_103, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_pos["prop_contractual_pos.".concat(index, ".cos_pos_personnel2")][0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Button add and minus "), index === $data.prop_contractual_pos.length - 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("td", _hoisted_104, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
       icon: "fa-solid fa-circle-plus",
       "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(['text-xl mt-4', {
         'cursor-pointer': !_ctx.isDisabled,
@@ -110252,7 +110337,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       onClick: function onClick($event) {
         return !_ctx.isDisabled && $options.addRowContractual(index, 'proposed_contractual');
       }
-    }, null, 8 /* PROPS */, ["class", "onClick"])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), index < $data.prop_contractual_pos.length - 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("td", _hoisted_103, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+    }, null, 8 /* PROPS */, ["class", "onClick"])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), index < $data.prop_contractual_pos.length - 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("td", _hoisted_105, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
       icon: "fa-solid fa-circle-minus",
       "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(['text-xl mt-4', {
         'cursor-pointer': !_ctx.isDisabled,
@@ -110265,7 +110350,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         return !_ctx.isDisabled && $options.removeRowPosition(index, item.cos_pos_id2, 'proposed_contractual');
       }
     }, null, 8 /* PROPS */, ["class", "onClick"])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]);
-  }), 128 /* KEYED_FRAGMENT */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Total Proposed Contractual Positions "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tr", _hoisted_104, [_cache[65] || (_cache[65] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
+  }), 128 /* KEYED_FRAGMENT */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Total Proposed Contractual Positions "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tr", _hoisted_106, [_cache[65] || (_cache[65] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
     "class": "d-none"
   }, null, -1 /* HOISTED */)), _cache[66] || (_cache[66] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
     "class": "bg-gray-300 border-2 py-3 px-5"
@@ -110273,10 +110358,10 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     "class": "bg-gray-300 border-2 py-3 px-5 mr-2 text-right text-black font-bold"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", {
     "class": "uppercase"
-  }, "Total:")], -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_105, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.totalPropContractual), 1 /* TEXT */), _cache[68] || (_cache[68] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", null, null, -1 /* HOISTED */))]), $data.autosave.autosave_msg_prop_cos ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_106, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+  }, "Total:")], -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_107, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.totalPropContractual), 1 /* TEXT */), _cache[68] || (_cache[68] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", null, null, -1 /* HOISTED */))]), $data.autosave.autosave_msg_prop_cos ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_108, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
     color: "blue",
     icon: "fa-solid fa-circle-info"
-  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.autosave.autosave_msg_prop_cos), 1 /* TEXT */)])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" placement of the proposed ict organizational structure in the agency organizational chart "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_107, [_cache[74] || (_cache[74] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("strong", {
+  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.autosave.autosave_msg_prop_cos), 1 /* TEXT */)])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" placement of the proposed ict organizational structure in the agency organizational chart "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_109, [_cache[74] || (_cache[74] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("strong", {
     "class": "py-3 text-base mt-4"
   }, "Placement of the Proposed ICT Organizational Structure in the Agency Organizational Structure ", -1 /* HOISTED */)), _cache[75] || (_cache[75] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
     "class": "text-red-700"
@@ -110295,12 +110380,12 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     onMouseleave: _cache[14] || (_cache[14] = function ($event) {
       return $options.checkAndSaveDraft3('placement_ict_org_struct_upload');
     })
-  }, null, 8 /* PROPS */, ["disabled", "initial-value", "onFileSelected", "onErrorMessage"]), $data.errors.placement_ict_org_struct_upload ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_108, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.placement_ict_org_struct_upload[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), $data.autosave.placement_ict_org_struct_upload ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_109, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+  }, null, 8 /* PROPS */, ["disabled", "initial-value", "onFileSelected", "onErrorMessage"]), $data.errors.placement_ict_org_struct_upload ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_110, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.placement_ict_org_struct_upload[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), $data.autosave.placement_ict_org_struct_upload ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_111, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
     color: "blue",
     icon: "fa-solid fa-circle-info"
-  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.autosave.placement_ict_org_struct_upload), 1 /* TEXT */)])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])])]), _cache[78] || (_cache[78] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.autosave.placement_ict_org_struct_upload), 1 /* TEXT */)])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])])]), _cache[79] || (_cache[79] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "mb-6"
-  }, null, -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_110, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Save button "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+  }, null, -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_112, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Save button "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
     type: "button",
     "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)([{
       'cursor-not-allowed': _ctx.isDisabled
@@ -110309,11 +110394,11 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     onClick: _cache[15] || (_cache[15] = function () {
       return $options.saveICTStructure && $options.saveICTStructure.apply($options, arguments);
     })
-  }, " Save ", 10 /* CLASS, PROPS */, _hoisted_111)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Add Office Productivity "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_Modal, {
+  }, " Save ", 10 /* CLASS, PROPS */, _hoisted_113)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Add Office Productivity "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_Modal, {
     show: $data.isOpen_add_op
   }, {
     "default": (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(function () {
-      return [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)(((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_112, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", _hoisted_113, [_cache[79] || (_cache[79] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", null, "Resource Requirements", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+      return [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)(((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_114, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", _hoisted_115, [_cache[80] || (_cache[80] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", null, "Resource Requirements", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
         onClick: _cache[16] || (_cache[16] = function ($event) {
           return $options.closeModal();
         }),
@@ -110324,11 +110409,11 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         style: {
           "color": "#000"
         }
-      })])])])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_114, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("form", null, [_cache[95] || (_cache[95] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+      })])])])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_116, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("form", null, [_cache[96] || (_cache[96] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
         "class": "border-b border-gray-400"
-      }, null, -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_115, [_cache[80] || (_cache[80] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+      }, null, -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_117, [_cache[81] || (_cache[81] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
         "class": "flex flex-row label-text mb-1"
-      }, "ICT Item", -1 /* HOISTED */)), _cache[81] || (_cache[81] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
+      }, "ICT Item", -1 /* HOISTED */)), _cache[82] || (_cache[82] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
         "class": "text-xs text-gray-500 mb-2"
       }, "Indicate the ICT item to be dsiplayed", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
         options: $data.ictOptions,
@@ -110342,9 +110427,9 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         "class": "my-1 block border-gray-400 w-full rounded-md",
         id: "rr_ict_item",
         label: "label"
-      }, null, 8 /* PROPS */, ["options", "modelValue", "disabled"]), $data.errors.rr_ict_item ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_116, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.rr_ict_item[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_117, [_cache[83] || (_cache[83] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+      }, null, 8 /* PROPS */, ["options", "modelValue", "disabled"]), $data.errors.rr_ict_item ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_118, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.rr_ict_item[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_119, [_cache[84] || (_cache[84] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
         "class": "flex flex-row label-text mb-1"
-      }, "Allotment Class", -1 /* HOISTED */)), _cache[84] || (_cache[84] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
+      }, "Allotment Class", -1 /* HOISTED */)), _cache[85] || (_cache[85] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
         "class": "text-xs text-gray-500 mb-2"
       }, "Classify the item into Allotment Class", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("select", {
         name: "rr_allot_class",
@@ -110354,13 +110439,13 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         "onUpdate:modelValue": _cache[19] || (_cache[19] = function ($event) {
           return $data.frmResReq.rr_allot_class = $event;
         })
-      }, _cache[82] || (_cache[82] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
+      }, _cache[83] || (_cache[83] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
         value: "1"
       }, " Capital Outlay ", -1 /* HOISTED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
         value: "2"
-      }, " Maintenance and Other Operating Expenses ", -1 /* HOISTED */)]), 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.frmResReq.rr_allot_class]]), $data.errors.rr_allot_class ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_118, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.rr_allot_class[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_119, [_cache[85] || (_cache[85] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+      }, " Maintenance and Other Operating Expenses ", -1 /* HOISTED */)]), 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.frmResReq.rr_allot_class]]), $data.errors.rr_allot_class ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_120, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.rr_allot_class[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_121, [_cache[86] || (_cache[86] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
         "class": "flex flex-row label-text mb-1"
-      }, "Office", -1 /* HOISTED */)), _cache[86] || (_cache[86] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
+      }, "Office", -1 /* HOISTED */)), _cache[87] || (_cache[87] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
         "class": "text-xs text-gray-500 mb-2"
       }, "Indicate the location where the ICT items will be displayed ", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
         modelValue: $data.frmResReq.rr_office,
@@ -110374,13 +110459,13 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         "class": "my-1 block border-gray-400 w-full rounded-md",
         id: "rr_office",
         label: "label"
-      }, null, 8 /* PROPS */, ["modelValue", "options", "disabled"]), $data.errors.rr_office ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_120, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.rr_office[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_121, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_122, [_cache[88] || (_cache[88] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+      }, null, 8 /* PROPS */, ["modelValue", "options", "disabled"]), $data.errors.rr_office ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_122, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.rr_office[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_123, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_124, [_cache[89] || (_cache[89] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
         "class": "flex-1"
       }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
         "class": "flex flex-row label-text mb-1"
       }, "Proposed Number of Units to be Deployed per Year"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
         "class": "text-xs text-gray-500 mb-1"
-      }, "Specfiy the number of units to be deployed")], -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_123, [_cache[87] || (_cache[87] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Total: ")), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_124, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.formatCurrency($data.totalCost)), 1 /* TEXT */)])]), _cache[89] || (_cache[89] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+      }, "Specfiy the number of units to be deployed")], -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_125, [_cache[88] || (_cache[88] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Total: ")), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_126, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.formatCurrency($data.totalCost)), 1 /* TEXT */)])]), _cache[90] || (_cache[90] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
         "class": "flex space-x-4 mt-4"
       }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
         "class": "flex-1"
@@ -110400,7 +110485,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", {
           key: index,
           "class": "mt-1"
-        }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_125, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_126, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_127, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <VueDatePicker text-input v-model=\"frmModICT.ict_yr_from\" year-picker hide-input-icon class=\"mt-2 my-1 block w-72 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]\"  "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_VueDatePicker, {
+        }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_127, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_128, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_129, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <VueDatePicker text-input v-model=\"frmModICT.ict_yr_from\" year-picker hide-input-icon class=\"mt-2 my-1 block w-72 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]\"  "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_VueDatePicker, {
           config: $data.datepickerConfig,
           "text-input": "",
           "year-picker": "",
@@ -110427,7 +110512,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
             })];
           }),
           _: 2 /* DYNAMIC */
-        }, 1032 /* PROPS, DYNAMIC_SLOTS */, ["config", "year-range", "min-date", "max-date", "modelValue", "onUpdate:modelValue", "onClosed"]), $data.errors["units.".concat(index, ".rr_prop_year")] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_128, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors["units.".concat(index, ".rr_prop_year")][0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_129, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_TextInput, {
+        }, 1032 /* PROPS, DYNAMIC_SLOTS */, ["config", "year-range", "min-date", "max-date", "modelValue", "onUpdate:modelValue", "onClosed"]), $data.errors["units.".concat(index, ".rr_prop_year")] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_130, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors["units.".concat(index, ".rr_prop_year")][0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_131, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_TextInput, {
           modelValue: item.rr_prop_unit,
           "onUpdate:modelValue": function onUpdateModelValue($event) {
             return item.rr_prop_unit = $event;
@@ -110436,7 +110521,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
             return $options.handleInput($event, item, "units.".concat(index, ".rr_prop_unit"), 'rr_prop_unit', 'frm', index);
           },
           "class": "border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-white block w-full rounded-md"
-        }, null, 8 /* PROPS */, ["modelValue", "onUpdate:modelValue", "onInput"]), $data.errors["units.".concat(index, ".rr_prop_unit")] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_130, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors["units.".concat(index, ".rr_prop_unit")][0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_131, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_TextInput, {
+        }, null, 8 /* PROPS */, ["modelValue", "onUpdate:modelValue", "onInput"]), $data.errors["units.".concat(index, ".rr_prop_unit")] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_132, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors["units.".concat(index, ".rr_prop_unit")][0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_133, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_TextInput, {
           modelValue: item.rr_prop_cost,
           "onUpdate:modelValue": function onUpdateModelValue($event) {
             return item.rr_prop_cost = $event;
@@ -110447,7 +110532,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
             return $options.handleInput($event, item, "units.".concat(index, ".rr_prop_cost"), 'rr_prop_cost', 'frm');
           },
           readonly: ""
-        }, null, 8 /* PROPS */, ["modelValue", "onUpdate:modelValue", "onInput"]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" @blur=\"formatAmount(item, 'rr_prop_cost')\" "), $data.errors["units.".concat(index, ".rr_prop_cost")] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_132, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors["units.".concat(index, ".rr_prop_cost")][0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_133, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Button add and minus "), index === $data.units.length - 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_134, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+        }, null, 8 /* PROPS */, ["modelValue", "onUpdate:modelValue", "onInput"]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" @blur=\"formatAmount(item, 'rr_prop_cost')\" "), $data.errors["units.".concat(index, ".rr_prop_cost")] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_134, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors["units.".concat(index, ".rr_prop_cost")][0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_135, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Button add and minus "), index === $data.units.length - 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_136, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
           icon: "fa-solid fa-circle-plus",
           "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(['text-xl', {
             'cursor-pointer': !_ctx.isDisabled,
@@ -110459,7 +110544,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
           onClick: function onClick($event) {
             return !_ctx.isDisabled && $options.addRowUnit(index);
           }
-        }, null, 8 /* PROPS */, ["class", "onClick"])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), index < $data.units.length - 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_135, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+        }, null, 8 /* PROPS */, ["class", "onClick"])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), index < $data.units.length - 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_137, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
           icon: "fa-solid fa-circle-minus",
           "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(['text-xl', {
             'cursor-pointer': !_ctx.isDisabled,
@@ -110472,18 +110557,18 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
             return !_ctx.isDisabled && $options.removeRowUnit(index);
           }
         }, null, 8 /* PROPS */, ["class", "onClick"])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])])]);
-      }), 128 /* KEYED_FRAGMENT */)), _cache[90] || (_cache[90] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+      }), 128 /* KEYED_FRAGMENT */)), _cache[91] || (_cache[91] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
         "class": "mb-6"
-      }, null, -1 /* HOISTED */))]), _cache[96] || (_cache[96] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+      }, null, -1 /* HOISTED */))]), _cache[97] || (_cache[97] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
         "class": "border-b border-gray-400 mt-8"
-      }, null, -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" save and update button "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_136, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_137, [$data.errors.ict_exist ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_138, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.ict_exist[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" style=\"margin-right:0 !important\" "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_139, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_140, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_SecondaryButton, {
+      }, null, -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" save and update button "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_138, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_139, [$data.errors.ict_exist ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_140, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.ict_exist[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" style=\"margin-right:0 !important\" "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_141, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_142, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_SecondaryButton, {
         "class": "border-btn text-base mr-2 never-disable",
         onClick: _cache[22] || (_cache[22] = function ($event) {
           return $options.closeModal();
         })
       }, {
         "default": (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(function () {
-          return _cache[91] || (_cache[91] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)("Cancel ")]);
+          return _cache[92] || (_cache[92] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)("Cancel ")]);
         }),
         _: 1 /* STABLE */
       }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_PrimaryButton, {
@@ -110492,17 +110577,17 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         onClick: $options.saveResourceRequirements
       }, {
         "default": (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(function () {
-          return _cache[92] || (_cache[92] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Save ")]);
+          return _cache[93] || (_cache[93] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Save ")]);
         }),
         _: 1 /* STABLE */
-      }, 8 /* PROPS */, ["onClick"]), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, !$data.editMode]])], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, !$data.editMode]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_141, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_SecondaryButton, {
+      }, 8 /* PROPS */, ["onClick"]), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, !$data.editMode]])], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, !$data.editMode]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_143, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_SecondaryButton, {
         "class": "border-btn text-base",
         onClick: _cache[23] || (_cache[23] = function ($event) {
           return $options.delResReq();
         })
       }, {
         "default": (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(function () {
-          return _cache[93] || (_cache[93] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Delete ")]);
+          return _cache[94] || (_cache[94] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Delete ")]);
         }),
         _: 1 /* STABLE */
       }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_PrimaryButton, {
@@ -110511,7 +110596,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         onClick: $options.saveResourceRequirements
       }, {
         "default": (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(function () {
-          return _cache[94] || (_cache[94] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Update ")]);
+          return _cache[95] || (_cache[95] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Update ")]);
         }),
         _: 1 /* STABLE */
       }, 8 /* PROPS */, ["onClick"])], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, $data.editMode]])])])])])])])), [[_directive_disable_all, _ctx.isDisabled]])];
@@ -110521,7 +110606,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     show: $data.isOpen_add_cc
   }, {
     "default": (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(function () {
-      return [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)(((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_142, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", _hoisted_143, [_cache[97] || (_cache[97] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", null, "Continuing Costs", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+      return [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)(((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_144, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", _hoisted_145, [_cache[98] || (_cache[98] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", null, "Continuing Costs", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
         onClick: _cache[24] || (_cache[24] = function ($event) {
           return $options.closeModal();
         }),
@@ -110532,14 +110617,14 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         style: {
           "color": "#000"
         }
-      })])])])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_144, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("form", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
+      })])])])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_146, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("form", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
         type: "hidden",
         "onUpdate:modelValue": _cache[25] || (_cache[25] = function ($event) {
           return $data.frmResReq.rr_id = $event;
         })
-      }, null, 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.frmResReq.rr_id]]), _cache[114] || (_cache[114] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+      }, null, 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.frmResReq.rr_id]]), _cache[115] || (_cache[115] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
         "class": "border-b border-gray-400"
-      }, null, -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <div class=\"mt-6 mx-5\">\n                            <span class=\"flex flex-row label-text mb-1\">Classification</span>\n                            <v-select :options=\"classificationOptions\" v-model=\"frmResReq.rr_classification\" :disabled=\"isDisabled\"\n                                class=\"my-1 block border-gray-400 w-full rounded-md\" id=\"rr_classif\" label=\"label\"\n                                @update:modelValue=\"(value) => handleSelectChange(value, 'rr_classif')\" \n                                >\n                            </v-select>\n                            <p v-if=\"errors.rr_classif\" class=\"text-red-500 text-sm text-error\">{{ errors.rr_classif[0]\n                                }}</p>\n                        </div> "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <div v-if=\"frmResReq.rr_classification && frmResReq.rr_classification.value == 1\"\n                            class=\"mt-6 mx-5\">\n                            <span class=\"flex flex-row label-text mb-1\">Name of Ongoing ICT Project</span>\n                            <v-select :options=\"ongoingProjOptions\" v-model=\"frmResReq.rr_ongoing_proj\" :disabled=\"isDisabled\"\n                                class=\"my-1 block border-gray-400 w-full rounded-md\" id=\"rr_ongoing_proj\" label=\"label\"\n                                @update:modelValue=\"(value) => handleSelectChange(value, 'rr_ongoing_proj')\" \n                                >\n                            </v-select>\n                            <p v-if=\"errors.rr_ongoing_proj\" class=\"text-red-500 text-sm text-error\">{{\n                                errors.rr_ongoing_proj[0] }}</p>\n                        </div>\n                        <div v-else-if=\"frmResReq.rr_classification && frmResReq.rr_classification.value == 2\"\n                            class=\"mt-6 mx-5\">\n                            <span class=\"flex flex-row label-text mb-1\">Name of Information System / Sub-System</span>\n                            <v-select :options=\"infoSysOptions\" v-model=\"frmResReq.rr_system\" :disabled=\"isDisabled\"\n                                class=\"my-1 block border-gray-400 w-full rounded-md\" id=\"rr_system\" label=\"label\"\n                                @update:modelValue=\"(value) => handleSelectChange(value, 'rr_system')\" \n                                >\n                            </v-select>\n                            <p v-if=\"errors.rr_system\" class=\"text-red-500 text-sm text-error\">{{ errors.rr_system[0] }}\n                            </p>\n                        </div>\n                        <div v-else-if=\"frmResReq.rr_classification && frmResReq.rr_classification.value == 3\"\n                            class=\"mt-6 mx-5\">\n                            <span class=\"flex flex-row label-text mb-1\">Name of Database</span>\n                            <v-select :options=\"infoDbaseOptions\" v-model=\"frmResReq.rr_database\" :disabled=\"isDisabled\"\n                                class=\"my-1 block border-gray-400 w-full rounded-md\" id=\"rr_database\" label=\"label\"\n                                @update:modelValue=\"(value) => handleSelectChange(value, 'rr_database')\" \n                                >\n                            </v-select>\n                            <p v-if=\"errors.rr_database\" class=\"text-red-500 text-sm text-error\">{{\n                                errors.rr_database[0] }}</p>\n                        </div> "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_145, [_cache[98] || (_cache[98] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+      }, null, -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <div class=\"mt-6 mx-5\">\n                            <span class=\"flex flex-row label-text mb-1\">Classification</span>\n                            <v-select :options=\"classificationOptions\" v-model=\"frmResReq.rr_classification\" :disabled=\"isDisabled\"\n                                class=\"my-1 block border-gray-400 w-full rounded-md\" id=\"rr_classif\" label=\"label\"\n                                @update:modelValue=\"(value) => handleSelectChange(value, 'rr_classif')\" \n                                >\n                            </v-select>\n                            <p v-if=\"errors.rr_classif\" class=\"text-red-500 text-sm text-error\">{{ errors.rr_classif[0]\n                                }}</p>\n                        </div> "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <div v-if=\"frmResReq.rr_classification && frmResReq.rr_classification.value == 1\"\n                            class=\"mt-6 mx-5\">\n                            <span class=\"flex flex-row label-text mb-1\">Name of Ongoing ICT Project</span>\n                            <v-select :options=\"ongoingProjOptions\" v-model=\"frmResReq.rr_ongoing_proj\" :disabled=\"isDisabled\"\n                                class=\"my-1 block border-gray-400 w-full rounded-md\" id=\"rr_ongoing_proj\" label=\"label\"\n                                @update:modelValue=\"(value) => handleSelectChange(value, 'rr_ongoing_proj')\" \n                                >\n                            </v-select>\n                            <p v-if=\"errors.rr_ongoing_proj\" class=\"text-red-500 text-sm text-error\">{{\n                                errors.rr_ongoing_proj[0] }}</p>\n                        </div>\n                        <div v-else-if=\"frmResReq.rr_classification && frmResReq.rr_classification.value == 2\"\n                            class=\"mt-6 mx-5\">\n                            <span class=\"flex flex-row label-text mb-1\">Name of Information System / Sub-System</span>\n                            <v-select :options=\"infoSysOptions\" v-model=\"frmResReq.rr_system\" :disabled=\"isDisabled\"\n                                class=\"my-1 block border-gray-400 w-full rounded-md\" id=\"rr_system\" label=\"label\"\n                                @update:modelValue=\"(value) => handleSelectChange(value, 'rr_system')\" \n                                >\n                            </v-select>\n                            <p v-if=\"errors.rr_system\" class=\"text-red-500 text-sm text-error\">{{ errors.rr_system[0] }}\n                            </p>\n                        </div>\n                        <div v-else-if=\"frmResReq.rr_classification && frmResReq.rr_classification.value == 3\"\n                            class=\"mt-6 mx-5\">\n                            <span class=\"flex flex-row label-text mb-1\">Name of Database</span>\n                            <v-select :options=\"infoDbaseOptions\" v-model=\"frmResReq.rr_database\" :disabled=\"isDisabled\"\n                                class=\"my-1 block border-gray-400 w-full rounded-md\" id=\"rr_database\" label=\"label\"\n                                @update:modelValue=\"(value) => handleSelectChange(value, 'rr_database')\" \n                                >\n                            </v-select>\n                            <p v-if=\"errors.rr_database\" class=\"text-red-500 text-sm text-error\">{{\n                                errors.rr_database[0] }}</p>\n                        </div> "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_147, [_cache[99] || (_cache[99] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
         "class": "flex flex-row label-text mb-1"
       }, "Name of IS/Database/ICT Project", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_TextInput, {
         id: "res_ict_ongoing",
@@ -110554,9 +110639,9 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
           return $options.clearError('res_ict_ongoing');
         }),
         disabled: _ctx.isDisabled
-      }, null, 8 /* PROPS */, ["modelValue", "disabled"]), $data.errors.res_ict_ongoing ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_146, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.res_ict_ongoing[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_147, [_cache[99] || (_cache[99] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+      }, null, 8 /* PROPS */, ["modelValue", "disabled"]), $data.errors.res_ict_ongoing ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_148, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.res_ict_ongoing[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_149, [_cache[100] || (_cache[100] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
         "class": "flex flex-row label-text mb-1"
-      }, "ICT Item", -1 /* HOISTED */)), _cache[100] || (_cache[100] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
+      }, "ICT Item", -1 /* HOISTED */)), _cache[101] || (_cache[101] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
         "class": "text-xs text-gray-500 mb-2"
       }, "Indicate the ICT item to be dsiplayed.", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
         options: $data.ictOptions,
@@ -110570,9 +110655,9 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         "class": "my-1 block border-gray-400 w-full rounded-md",
         id: "rr_ict_item",
         label: "label"
-      }, null, 8 /* PROPS */, ["options", "modelValue", "disabled"]), $data.errors.rr_ict_item ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_148, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.rr_ict_item[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_149, [_cache[102] || (_cache[102] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+      }, null, 8 /* PROPS */, ["options", "modelValue", "disabled"]), $data.errors.rr_ict_item ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_150, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.rr_ict_item[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_151, [_cache[103] || (_cache[103] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
         "class": "flex flex-row label-text mb-1"
-      }, "Allotment Class", -1 /* HOISTED */)), _cache[103] || (_cache[103] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
+      }, "Allotment Class", -1 /* HOISTED */)), _cache[104] || (_cache[104] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
         "class": "text-xs text-gray-500 mb-2"
       }, "Classify the item into Allotment Class", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("select", {
         name: "rr_allot_class",
@@ -110582,13 +110667,13 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         "onUpdate:modelValue": _cache[30] || (_cache[30] = function ($event) {
           return $data.frmResReq.rr_allot_class = $event;
         })
-      }, _cache[101] || (_cache[101] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
+      }, _cache[102] || (_cache[102] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
         value: "1"
       }, " Capital Outlay ", -1 /* HOISTED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("option", {
         value: "2"
-      }, " Maintenance and Other Operating Expenses ", -1 /* HOISTED */)]), 8 /* PROPS */, _hoisted_150), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.frmResReq.rr_allot_class]]), $data.errors.rr_allot_class ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_151, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.rr_allot_class[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_152, [_cache[104] || (_cache[104] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+      }, " Maintenance and Other Operating Expenses ", -1 /* HOISTED */)]), 8 /* PROPS */, _hoisted_152), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelSelect, $data.frmResReq.rr_allot_class]]), $data.errors.rr_allot_class ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_153, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.rr_allot_class[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_154, [_cache[105] || (_cache[105] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
         "class": "flex flex-row label-text mb-1"
-      }, "Office", -1 /* HOISTED */)), _cache[105] || (_cache[105] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
+      }, "Office", -1 /* HOISTED */)), _cache[106] || (_cache[106] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
         "class": "text-xs text-gray-500 mb-2"
       }, "Indicate the location where the ICT items will be displayed. ", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
         modelValue: $data.frmResReq.rr_office,
@@ -110602,13 +110687,13 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         "class": "my-1 block border-gray-400 w-full rounded-md",
         id: "rr_office",
         label: "label"
-      }, null, 8 /* PROPS */, ["modelValue", "options", "disabled"]), $data.errors.rr_office ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_153, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.rr_office[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_154, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_155, [_cache[107] || (_cache[107] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+      }, null, 8 /* PROPS */, ["modelValue", "options", "disabled"]), $data.errors.rr_office ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_155, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.rr_office[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_156, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_157, [_cache[108] || (_cache[108] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
         "class": "flex-1"
       }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
         "class": "flex flex-row label-text mb-1"
       }, "Proposed Number of Units to be Deployed per Year"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
         "class": "text-xs text-gray-500 mb-1"
-      }, "Specfiy the number of units to be deployed")], -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_156, [_cache[106] || (_cache[106] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Total: ")), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_157, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.formatCurrency($data.totalCost)), 1 /* TEXT */)])]), _cache[108] || (_cache[108] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+      }, "Specfiy the number of units to be deployed")], -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_158, [_cache[107] || (_cache[107] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Total: ")), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_159, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.formatCurrency($data.totalCost)), 1 /* TEXT */)])]), _cache[109] || (_cache[109] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
         "class": "flex space-x-4 mt-4"
       }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
         "class": "flex-1"
@@ -110628,7 +110713,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", {
           key: index,
           "class": "mt-1"
-        }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_158, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_159, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_160, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <VueDatePicker text-input v-model=\"frmModICT.ict_yr_from\" year-picker hide-input-icon class=\"mt-2 my-1 block w-72 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]\"  "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_VueDatePicker, {
+        }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_160, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_161, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_162, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <VueDatePicker text-input v-model=\"frmModICT.ict_yr_from\" year-picker hide-input-icon class=\"mt-2 my-1 block w-72 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]\"  "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_VueDatePicker, {
           config: $data.datepickerConfig,
           "text-input": "",
           "year-picker": "",
@@ -110655,7 +110740,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
             })];
           }),
           _: 2 /* DYNAMIC */
-        }, 1032 /* PROPS, DYNAMIC_SLOTS */, ["config", "year-range", "min-date", "max-date", "modelValue", "onUpdate:modelValue", "onClosed"]), $data.errors["units.".concat(index, ".rr_prop_year")] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_161, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors["units.".concat(index, ".rr_prop_year")][0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_162, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_TextInput, {
+        }, 1032 /* PROPS, DYNAMIC_SLOTS */, ["config", "year-range", "min-date", "max-date", "modelValue", "onUpdate:modelValue", "onClosed"]), $data.errors["units.".concat(index, ".rr_prop_year")] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_163, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors["units.".concat(index, ".rr_prop_year")][0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_164, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_TextInput, {
           modelValue: item.rr_prop_unit,
           "onUpdate:modelValue": function onUpdateModelValue($event) {
             return item.rr_prop_unit = $event;
@@ -110664,7 +110749,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
             return $options.handleInput($event, item, "units.".concat(index, ".rr_prop_unit"), 'rr_prop_unit', 'frm', index);
           },
           "class": "border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-white block w-full rounded-md"
-        }, null, 8 /* PROPS */, ["modelValue", "onUpdate:modelValue", "onInput"]), $data.errors["units.".concat(index, ".rr_prop_unit")] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_163, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors["units.".concat(index, ".rr_prop_unit")][0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_164, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_TextInput, {
+        }, null, 8 /* PROPS */, ["modelValue", "onUpdate:modelValue", "onInput"]), $data.errors["units.".concat(index, ".rr_prop_unit")] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_165, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors["units.".concat(index, ".rr_prop_unit")][0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_166, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_TextInput, {
           modelValue: item.rr_prop_cost,
           "onUpdate:modelValue": function onUpdateModelValue($event) {
             return item.rr_prop_cost = $event;
@@ -110675,7 +110760,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
             return $options.handleInput($event, item, "units.".concat(index, ".rr_prop_cost"), 'rr_prop_cost', 'frm');
           },
           readonly: ""
-        }, null, 8 /* PROPS */, ["modelValue", "onUpdate:modelValue", "onInput"]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" @blur=\"formatAmount(item, 'rr_prop_cost')\" "), $data.errors["units.".concat(index, ".rr_prop_cost")] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_165, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors["units.".concat(index, ".rr_prop_cost")][0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_166, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Button add and minus "), index === $data.units.length - 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_167, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+        }, null, 8 /* PROPS */, ["modelValue", "onUpdate:modelValue", "onInput"]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" @blur=\"formatAmount(item, 'rr_prop_cost')\" "), $data.errors["units.".concat(index, ".rr_prop_cost")] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_167, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors["units.".concat(index, ".rr_prop_cost")][0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_168, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Button add and minus "), index === $data.units.length - 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_169, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
           icon: "fa-solid fa-circle-plus",
           "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(['text-xl', {
             'cursor-pointer': !_ctx.isDisabled,
@@ -110687,7 +110772,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
           onClick: function onClick($event) {
             return !_ctx.isDisabled && $options.addRowUnit(index);
           }
-        }, null, 8 /* PROPS */, ["class", "onClick"])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), index < $data.units.length - 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_168, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+        }, null, 8 /* PROPS */, ["class", "onClick"])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), index < $data.units.length - 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_170, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
           icon: "fa-solid fa-circle-minus",
           "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(['text-xl', {
             'cursor-pointer': !_ctx.isDisabled,
@@ -110700,18 +110785,18 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
             return !_ctx.isDisabled && $options.removeRowUnit(index);
           }
         }, null, 8 /* PROPS */, ["class", "onClick"])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])])]);
-      }), 128 /* KEYED_FRAGMENT */)), _cache[109] || (_cache[109] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+      }), 128 /* KEYED_FRAGMENT */)), _cache[110] || (_cache[110] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
         "class": "mb-6"
-      }, null, -1 /* HOISTED */))]), _cache[115] || (_cache[115] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+      }, null, -1 /* HOISTED */))]), _cache[116] || (_cache[116] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
         "class": "border-b border-gray-400 mt-8"
-      }, null, -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" save and update button "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_169, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_170, [$data.errors.ict_exist ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_171, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.ict_exist[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_172, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_173, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_SecondaryButton, {
+      }, null, -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" save and update button "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_171, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_172, [$data.errors.ict_exist ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_173, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.ict_exist[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_174, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_175, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_SecondaryButton, {
         "class": "border-btn text-base mr-2 never-disable",
         onClick: _cache[33] || (_cache[33] = function ($event) {
           return $options.closeModal();
         })
       }, {
         "default": (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(function () {
-          return _cache[110] || (_cache[110] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)("Cancel ")]);
+          return _cache[111] || (_cache[111] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)("Cancel ")]);
         }),
         _: 1 /* STABLE */
       }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_PrimaryButton, {
@@ -110720,17 +110805,17 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         onClick: $options.saveResourceRequirements
       }, {
         "default": (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(function () {
-          return _cache[111] || (_cache[111] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Save ")]);
+          return _cache[112] || (_cache[112] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Save ")]);
         }),
         _: 1 /* STABLE */
-      }, 8 /* PROPS */, ["onClick"]), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, !$data.editMode]])], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, !$data.editMode]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_174, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_SecondaryButton, {
+      }, 8 /* PROPS */, ["onClick"]), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, !$data.editMode]])], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, !$data.editMode]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_176, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_SecondaryButton, {
         "class": "border-btn text-base",
         onClick: _cache[34] || (_cache[34] = function ($event) {
           return $options.delResReq();
         })
       }, {
         "default": (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(function () {
-          return _cache[112] || (_cache[112] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Delete ")]);
+          return _cache[113] || (_cache[113] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Delete ")]);
         }),
         _: 1 /* STABLE */
       }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_PrimaryButton, {
@@ -110739,13 +110824,13 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         onClick: $options.saveResourceRequirements
       }, {
         "default": (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(function () {
-          return _cache[113] || (_cache[113] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Update ")]);
+          return _cache[114] || (_cache[114] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Update ")]);
         }),
         _: 1 /* STABLE */
       }, 8 /* PROPS */, ["onClick"])], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, $data.editMode]])])])])])])])), [[_directive_disable_all, _ctx.isDisabled]])];
     }),
     _: 1 /* STABLE */
-  }, 8 /* PROPS */, ["show"]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" loading screen "), $data.isLoading == true ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_175, _cache[116] || (_cache[116] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }, 8 /* PROPS */, ["show"]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" loading screen "), $data.isLoading == true ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_177, _cache[117] || (_cache[117] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "loadingio-spinner-ellipsis-2by998twmg8"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "ldio-yzaezf3dcmj"
@@ -111352,9 +111437,9 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     }, ["prevent"]))
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" A. Mandate "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_2, [_cache[17] || (_cache[17] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
     "class": "font-bold text-black card-title mt-5 ml-5"
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Mandate "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("hr", {
-    "class": "title-hr"
-  })], -1 /* HOISTED */)), _cache[18] || (_cache[18] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
+  }, "Mandate", -1 /* HOISTED */)), _cache[18] || (_cache[18] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("hr", {
+    "class": "title-hr ml-5"
+  }, null, -1 /* HOISTED */)), _cache[19] || (_cache[19] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
     "class": "note-lbl mt-5 ml-5"
   }, " State the legal basis for the creation of the organization and should likewise describe the major functions as indicated/mandated in the legal basis. ", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_3, [_cache[15] || (_cache[15] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
     "class": "flex flex-row label-text"
@@ -111400,15 +111485,18 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
   }, null, 8 /* PROPS */, ["modelValue", "readonly"]), $data.errors.agn_functions ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_7, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.agn_functions[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), $data.autosave.agn_functions ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_8, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
     color: "blue",
     icon: "fa-solid fa-circle-info"
-  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.autosave.agn_functions), 1 /* TEXT */)])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), _cache[19] || (_cache[19] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.autosave.agn_functions), 1 /* TEXT */)])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), _cache[20] || (_cache[20] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "mb-8"
-  }, null, -1 /* HOISTED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" B. Vision Statement "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_9, [_cache[21] || (_cache[21] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
+  }, null, -1 /* HOISTED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" B. Vision Statement "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_9, [_cache[22] || (_cache[22] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
     "class": "font-bold text-black card-title mt-5 ml-5"
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Vision Statement "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("hr", {
-    "class": "title-hr"
-  })], -1 /* HOISTED */)), _cache[22] || (_cache[22] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
+  }, " Vision Statement ", -1 /* HOISTED */)), _cache[23] || (_cache[23] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("hr", {
+    "class": "title-hr ml-5",
+    style: {
+      "height": "3px !important"
+    }
+  }, null, -1 /* HOISTED */)), _cache[24] || (_cache[24] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
     "class": "note-lbl mt-5 ml-5"
-  }, " State the wishful projection of the organization into the future; a statement of what your organization wants to become; an intuitive picture of an end state. ", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_10, [_cache[20] || (_cache[20] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+  }, " State the wishful projection of the organization into the future; a statement of what your organization wants to become; an intuitive picture of an end state. ", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_10, [_cache[21] || (_cache[21] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
     "class": "flex flex-row label-text"
   }, "Vision Statement  ", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_TextAreaInput, {
     id: "agn_vision",
@@ -111430,15 +111518,15 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
   }, null, 8 /* PROPS */, ["modelValue", "readonly"]), $data.errors.agn_vision ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_11, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.agn_vision[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), $data.autosave.agn_vision ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_12, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
     color: "blue",
     icon: "fa-solid fa-circle-info"
-  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.autosave.agn_vision), 1 /* TEXT */)])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), _cache[23] || (_cache[23] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.autosave.agn_vision), 1 /* TEXT */)])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), _cache[25] || (_cache[25] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "mb-8"
-  }, null, -1 /* HOISTED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" C. Mission Statement "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_13, [_cache[25] || (_cache[25] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
+  }, null, -1 /* HOISTED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" C. Mission Statement "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_13, [_cache[27] || (_cache[27] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
     "class": "font-bold text-black card-title mt-5 ml-5"
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Mission Statement "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("hr", {
-    "class": "title-hr"
-  })], -1 /* HOISTED */)), _cache[26] || (_cache[26] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
+  }, " Mission Statement ", -1 /* HOISTED */)), _cache[28] || (_cache[28] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("hr", {
+    "class": "title-hr ml-5"
+  }, null, -1 /* HOISTED */)), _cache[29] || (_cache[29] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
     "class": "note-lbl mt-5 ml-5"
-  }, " State the organization’s scope and operations that assert its basic purpose, specify its principal products/services that set it apart/distinguish it from others. ", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_14, [_cache[24] || (_cache[24] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+  }, " State the organization’s scope and operations that assert its basic purpose, specify its principal products/services that set it apart/distinguish it from others. ", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_14, [_cache[26] || (_cache[26] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
     "class": "flex flex-row label-text"
   }, "Mission Statement  ", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_TextAreaInput, {
     id: "agn_mission",
@@ -111460,13 +111548,16 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
   }, null, 8 /* PROPS */, ["modelValue", "readonly"]), $data.errors.agn_mission ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_15, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.agn_mission[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), $data.autosave.agn_mission ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_16, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
     color: "blue",
     icon: "fa-solid fa-circle-info"
-  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.autosave.agn_mission), 1 /* TEXT */)])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), _cache[27] || (_cache[27] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.autosave.agn_mission), 1 /* TEXT */)])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), _cache[30] || (_cache[30] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "mb-8"
-  }, null, -1 /* HOISTED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" D. Functional Interface Chart "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_17, [_cache[28] || (_cache[28] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
+  }, null, -1 /* HOISTED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" D. Functional Interface Chart "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_17, [_cache[31] || (_cache[31] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
     "class": "font-bold text-black card-title mt-5 ml-5"
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Agency and its Environment (Functional Interface Chart) "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("hr", {
-    "class": "title-hr"
-  })], -1 /* HOISTED */)), _cache[29] || (_cache[29] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
+  }, " Agency and its Environment (Functional Interface Chart) ", -1 /* HOISTED */)), _cache[32] || (_cache[32] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("hr", {
+    "class": "title-hr ml-5",
+    style: {
+      "height": "3px !important"
+    }
+  }, null, -1 /* HOISTED */)), _cache[33] || (_cache[33] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
     "class": "note-lbl mt-5 ml-5"
   }, " Illustrate the agency and its clientele, stakeholders, beneficiaries, and other organizations/institutions whether in government , private or non-government institutions that greatly help/contribute in the attainment of the agency’s MFOs. ", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_18, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_FileUpload, {
     ref: "img_file",
@@ -111482,7 +111573,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
   }, null, 8 /* PROPS */, ["disabled", "initial-value", "onFileSelected", "onErrorMessage", "onClearError"]), $data.errors.file_func_chart ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_19, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.file_func_chart[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), $data.autosave.file_func_chart ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_20, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
     color: "blue",
     icon: "fa-solid fa-circle-info"
-  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.autosave.file_func_chart), 1 /* TEXT */)])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), _cache[30] || (_cache[30] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.autosave.file_func_chart), 1 /* TEXT */)])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), _cache[34] || (_cache[34] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "mb-8"
   }, null, -1 /* HOISTED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_21, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_22, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
     type: "button",
@@ -111493,7 +111584,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return $options.saveVisionMission && $options.saveVisionMission.apply($options, arguments);
     }),
     disabled: _ctx.isDisabled
-  }, " Save ", 10 /* CLASS, PROPS */, _hoisted_23)])]), $data.isLoading == true ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_24, _cache[31] || (_cache[31] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }, " Save ", 10 /* CLASS, PROPS */, _hoisted_23)])]), $data.isLoading == true ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_24, _cache[35] || (_cache[35] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "loadingio-spinner-ellipsis-2by998twmg8"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "ldio-yzaezf3dcmj"

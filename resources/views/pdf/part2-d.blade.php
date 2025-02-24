@@ -1,27 +1,27 @@
 {{-- Page Number --}}
 @php
-    if(!isset($pages)){
+    if (!isset($pages)) {
         $pages = 1;
     }
 @endphp
 <!-- <div class="pagenum">Page {{ $pageCount++ }} of {{ $pages }}</div> -->
-    @if($is_generate_all == false)
+@if ($is_generate_all == false)
     {{-- Header --}}
-        <div class="header">
-            <div class="logo">
-                @include('pdf.logo')
-            </div>
-            <div class="title">
-                <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
-                <h3> {{ $header['cy'] }} </h3>
-            </div>
-            <!-- <hr> -->
+    <div class="header">
+        <div class="logo">
+            @include('pdf.logo')
         </div>
-    @else
-        <div class="header-container-cover t-c">
-            @include('pdf.cover-logo')
+        <div class="title">
+            <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
+            <h3> {{ $header['cy'] }} </h3>
         </div>
-    @endif
+        <!-- <hr> -->
+    </div>
+@else
+    <div class="header-container-cover t-c">
+        @include('pdf.cover-logo')
+    </div>
+@endif
 
 {{-- Body --}}
 <div class="container">
@@ -31,19 +31,41 @@
     </div>
     {{-- Content --}}
     <div class="message-body">
-        <ol class="D">
-            <li>
-                <b>NETWORK LAYOUT</b>
-            </li>
-        </ol>
-        @if ($part2d && $part2d->ntwrklayout)
+        @if ($part2d)
+            <!-- Existing Network Layout -->
+            <ol class="D">
+                <li><b>NETWORK LAYOUT (Existing Network Layout)</b></li>
+            </ol>
+
             <div style="text-align: center;">
-                <img class="chart" src="{{public_path('storage/file_uploads/' . $part2d->ntwrklayout)}}" alt="Network Layout">
+                @if (!empty($part2d->existing_ntwrklayout))
+                    <img class="chart" src="{{ public_path('storage/file_uploads/' . $part2d->existing_ntwrklayout) }}"
+                        alt="Existing Network Layout">
+                @else
+                    <h3 class="t-c">No entry found in the database</h3>
+                @endif
+            </div>
+
+            <div style="page-break-after: always;"></div>
+
+            <!-- Proposed Network Layout -->
+            <ol class="D">
+                <li><b>NETWORK LAYOUT (Proposed Network Layout)</b></li>
+            </ol>
+
+            <div style="text-align: center;">
+                @if (!empty($part2d->ntwrklayout))
+                    <img class="chart" src="{{ public_path('storage/file_uploads/' . $part2d->ntwrklayout) }}"
+                        alt="Proposed Network Layout">
+                @else
+                    <h3 class="t-c">No entry found in the database</h3>
+                @endif
             </div>
         @else
-            <div style="margin-bottom: 100px"></div>
-            <h3 class="t-c">No entry found on the database</h3>
-            <div style="margin-bottom: 250px"></div>
+            <div style="margin-bottom: 100px;"></div>
+            <h3 class="t-c">No entry found in the database</h3>
+            <div style="margin-bottom: 250px;"></div>
         @endif
     </div>
+
 </div>

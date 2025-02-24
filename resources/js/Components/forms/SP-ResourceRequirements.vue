@@ -271,8 +271,8 @@
                 <div class="border-gray-300 border-2 border-x-2 mb-6 rounded-2xl pb-3 overflow-hidden">
                     <p class="font-bold text-black card-title mt-5 ml-5">
                         ICT ORGANIZATIONAL STRUCTURE
-                        <hr class="title-hr" />
                     </p>
+                    <hr class="title-hr ml-5" />
                     <!-- existing ict organizational structure -->
                     <div class="bg-white text-sm px-5 py-5 pb-0">
 
@@ -305,7 +305,9 @@
                                     <td class="col-5"></td>
                                 </tr>
                                 <tr v-for="(item, index) in exist_permanent_pos" :key="index" class="mx-5 p-3">
-                                    <input type="hidden" v-model="item.prmnt_pos_id"/>
+                                    <td class="hidden">
+                                        <input type="hidden" v-model="item.prmnt_pos_id"/>
+                                    </td>
                                     <td class="text-center w-1/8 border-gray-300 border-2 p-0">
                                         <!-- v-select dropdown -->
                                         <v-select 
@@ -378,7 +380,9 @@
                                     <td></td>
                                 </tr>
                                 <tr v-for="(item, index) in exist_contractual_pos" :key="index" class="mx-5 p-3">
-                                    <input type="hidden" v-model="item.cos_pos_id"/>
+                                    <td class="hidden">
+                                        <input type="hidden" v-model="item.cos_pos_id"/>
+                                    </td>
                                     <td class="text-center w-1/8 border-gray-300 border-2 p-0">
                                         <!-- v-select dropdown -->
                                             <v-select 
@@ -471,8 +475,7 @@
                                     </td>
                                     <td class="col-5"></td>
                                 </tr>
-                                <tr v-for="(item, index) in prop_permanent_pos" :key="index" class="mx-5 p-3">
-                                    <input type="hidden" v-model="item.prmnt_pos_id2"/>
+                                <tr v-for="(item, index) in prop_permanent_pos" :key="'prop-perm-' + index" class="mx-5 p-3">
                                     <td class="text-center w-1/8 border-gray-300 border-2 p-0">
                                         <!-- v-select dropdown -->
                                         <v-select 
@@ -542,10 +545,11 @@
                                     <td class="bg-sidebar border-2 py-3 px-5 text-center text-white font-bold">
                                         <b class="uppercase">No. of Personnel</b>
                                     </td>
-                                    <td></td>
                                 </tr>
                                 <tr v-for="(item, index) in prop_contractual_pos" :key="index" class="mx-5 p-3">
-                                    <input type="hidden" v-model="item.cos_pos_id2"/>
+                                    <td class="hidden">
+                                        <input type="hidden" v-model="item.cos_pos_id2"/>
+                                    </td>
                                     <td class="text-center w-1/8 border-gray-300 border-2 p-0">
                                         <!-- v-select dropdown -->
                                         <v-select 
