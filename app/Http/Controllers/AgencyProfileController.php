@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
@@ -10,17 +11,18 @@ use App\Models\AgencyProfileModel;
 use App\Models\VisionMissionStatement;
 use App\Models\ISPStatusModel;
 use App\Models\AuditTrailLogsModel;
-use App\Http\Controllers\AgencyProfileController;
+// use App\Http\Controllers\AgencyProfileController;
 use Carbon\Carbon;
 
 class AgencyProfileController extends Controller
 {
     public function index()
-    { 
+    {
         return Inertia::render('AgencyProfilePage', ['agency_profile1' => [], 'agency_profile2' => []]);
     }
 
-    public function getAgencies(){
+    public function getAgencies()
+    {
         //Get list of agencies, default by status = Active
         $agn_list = AgencyProfileModel::orderBy('agn_name', 'ASC')->where('agn_isActive', 1)->get();
 
@@ -31,20 +33,23 @@ class AgencyProfileController extends Controller
      * get agency id and name for default value in filter agency in side menu
      *
      * @return The JSON response containing the agency details.
-     */         
-    
-    public function getAgencyID(){
+     */
+
+    public function getAgencyID()
+    {
         $output = AgencyProfileModel::select('agn_id', 'agn_code', 'agn_name')->where('agn_id', auth()->user()->usr_agn_id)->get();
         return response()->json($output);
     }
 
-    public function getAgencyIDFromAdmin($id){
+    public function getAgencyIDFromAdmin($id)
+    {
         $output = AgencyProfileModel::select('agn_id', 'agn_code', 'agn_name')->where('agn_id', $id);
         return response()->json($output);
     }
 
-    public function saveAgencyProfile(Request $request) {
-        try {   
+    public function saveAgencyProfile(Request $request)
+    {
+        try {
             $messages = [
                 'required' => 'This field is required.',
             ];
@@ -52,8 +57,8 @@ class AgencyProfileController extends Controller
                 'file_org_chart' => 'required',
                 'oc_no_actual_plntlla_pos' => 'required',
             ], $messages);
-    
-    
+
+
             if ($validator->fails()) {
                 return response()->json(['status' => 'validation', 'errors' => $validator->errors()]);
             }
@@ -62,43 +67,43 @@ class AgencyProfileController extends Controller
             $agencyID =  $data['agencyID'] > 0 ? $data['agencyID'] : auth()->user()->usr_agn_id;
             if (auth()->user()->usr_id) {
                 //Check if affiliated agency of the user is existing or not
-                if(AgencyProfileModel::where('agn_id', $agencyID)->count() > 0){
+                if (AgencyProfileModel::where('agn_id', $agencyID)->count() > 0) {
                     $timestamp = Carbon::now();
                     //Check if request is add or edit
 
                     //Save Agency Profile Part 1
                     $agencyProfile = AgencyProfileModel::where('agn_id', $agencyID)
-                    ->update([
-                        'agn_plantilla' => $data['oc_no_actual_plntlla_pos'] ?? 0,
-                        'agn_regional' => $data['oc_no_reg_offices'] ?? 0,
-                        'agn_provincial' => $data['oc_no_prov_offices'] ?? 0,
-                        'agn_other_offices' => $data['oc_no_other_offices'] ?? 0,
-                    ]);
+                        ->update([
+                            'agn_plantilla' => $data['oc_no_actual_plntlla_pos'] ?? 0,
+                            'agn_regional' => $data['oc_no_reg_offices'] ?? 0,
+                            'agn_provincial' => $data['oc_no_prov_offices'] ?? 0,
+                            'agn_other_offices' => $data['oc_no_other_offices'] ?? 0,
+                        ]);
 
                     //Set Org & Functional charts
                     if ($request->hasFile('file_org_chart')) {
                         $originalFile1 = $request->file('file_org_chart');
                         //$modifiedFilename1 = $originalFile1->getClientOriginalName();
                         $modifiedFilename1 = $originalFile1->getClientOriginalName();
-                        $originalFile1->storeAs('public/file_uploads/', $modifiedFilename1); 
+                        $originalFile1->storeAs('public/file_uploads/', $modifiedFilename1);
                         $data['file_org_chart'] = $modifiedFilename1;
                     } else {
-                        if($data['file_org_chart'] != ''){
+                        if ($data['file_org_chart'] != '') {
                             $data['file_org_chart'] = $data['file_org_chart'];
-                        }else{
+                        } else {
                             $data['file_org_chart'] = "";
                         }
                     }
-                    
+
                     //Save Agency Profile additional information
                     $cnt_rec = VisionMissionStatement::where('agn_id', $agencyID)->count();
 
-                    if($cnt_rec > 0){
+                    if ($cnt_rec > 0) {
                         $visMis = VisionMissionStatement::where('agn_id', $agencyID)
-                        ->update([
-                            'agn_org_chart' => $data['file_org_chart'],
-                        ]);
-                    }else{
+                            ->update([
+                                'agn_org_chart' => $data['file_org_chart'],
+                            ]);
+                    } else {
                         $visMis = VisionMissionStatement::create([
                             'agn_id' => $agencyID,
                             'agn_mndt_legal' => '',
@@ -110,22 +115,23 @@ class AgencyProfileController extends Controller
                             'agn_ict_orgchart' => '',
                         ]);
                     }
-                    
+
                     return response()->json(['status' => 'success', 'data' => null]);
-                }else{
+                } else {
                     return response()->json(['status' => 'invalid', 'error' => "Please contact System Administrator or update your affiliated Agency instead."]);
-                } 
+                }
             }
-        }catch (Exception $e) {
+        } catch (Exception $e) {
             // Rollback database changes
             DB::rollBack();
-            
-            return response()->json(['status' => 'failed', 'error' =>  "An error occured. ".$e->getMessage()]);
+
+            return response()->json(['status' => 'failed', 'error' =>  "An error occured. " . $e->getMessage()]);
         }
     }
 
-    public function saveVisionMission(Request $request) {
-        try {   
+    public function saveVisionMission(Request $request)
+    {
+        try {
             $messages = [
                 'required' => 'This field is required.',
             ];
@@ -136,8 +142,8 @@ class AgencyProfileController extends Controller
                 'agn_mission' => 'required',
                 'file_func_chart' => 'required',
             ], $messages);
-    
-    
+
+
             if ($validator->fails()) {
                 return response()->json(['status' => 'validation', 'errors' => $validator->errors()]);
             }
@@ -146,33 +152,33 @@ class AgencyProfileController extends Controller
             $agencyID =  $data['agencyID'] > 0 ? $data['agencyID'] : auth()->user()->usr_agn_id;
             if (auth()->user()->usr_id) {
                 //Check if affiliated agency of the user is existing or not
-                if(AgencyProfileModel::where('agn_id', $agencyID)->count() > 0){
+                if (AgencyProfileModel::where('agn_id', $agencyID)->count() > 0) {
                     if ($request->hasFile('file_func_chart')) {
                         $originalFile2 = $request->file('file_func_chart');
                         //$modifiedFilename1 = $originalFile2->getClientOriginalName();
                         $modifiedFilename2 = $originalFile2->getClientOriginalName();
-                        $originalFile2->storeAs('public/file_uploads/', $modifiedFilename2); 
+                        $originalFile2->storeAs('public/file_uploads/', $modifiedFilename2);
                         $data['file_func_chart'] = $modifiedFilename2;
                     } else {
-                        if($data['file_func_chart'] != ''){
+                        if ($data['file_func_chart'] != '') {
                             $data['file_func_chart'] = $data['file_func_chart'];
-                        }else{
+                        } else {
                             $data['file_func_chart'] = "";
                         }
                     }
                     //Update Agency Profile additional information
                     $cnt_rec = VisionMissionStatement::where('agn_id', $agencyID)->count();
-    
-                    if($cnt_rec > 0){
+
+                    if ($cnt_rec > 0) {
                         $visMis = VisionMissionStatement::where('agn_id', $agencyID)
-                        ->update([
-                            'agn_mndt_legal' => $data['agn_legal_basis'],
-                            'agn_mndt_func' => $data['agn_functions'],
-                            'agn_vision' => $data['agn_vision'],
-                            'agn_mission' => $data['agn_mission'],
-                            'agn_func_chart' => $data['file_func_chart'],
-                        ]);
-                    }else{
+                            ->update([
+                                'agn_mndt_legal' => $data['agn_legal_basis'],
+                                'agn_mndt_func' => $data['agn_functions'],
+                                'agn_vision' => $data['agn_vision'],
+                                'agn_mission' => $data['agn_mission'],
+                                'agn_func_chart' => $data['file_func_chart'],
+                            ]);
+                    } else {
                         $visMis = VisionMissionStatement::create([
                             'agn_id' => $agencyID,
                             'agn_mndt_legal' => $data['agn_legal_basis'],
@@ -186,19 +192,20 @@ class AgencyProfileController extends Controller
                     }
 
                     return response()->json(['status' => 'success', 'data' => null]);
-                }else{
+                } else {
                     return response()->json(['status' => 'invalid', 'error' => "Please contact System Administrator or update your affiliated Agency instead."]);
-                }  
+                }
             }
-        }catch (Exception $e) {
+        } catch (Exception $e) {
             // Rollback database changes
             DB::rollBack();
-            
-            return response()->json(['status' => 'failed', 'error' =>  "An error occured. ".$e->getMessage()]);
+
+            return response()->json(['status' => 'failed', 'error' =>  "An error occured. " . $e->getMessage()]);
         }
     }
 
-    public function getAgencyProfile($start, $end, $agencyID){
+    public function getAgencyProfile($start, $end, $agencyID)
+    {
         $agencyID = $agencyID > 0 ? $agencyID : auth()->user()->usr_agn_id;
         $ssp_rec = DB::table('tblissps')->select('ssp_id')->where('ssp_agn_id', $agencyID)->whereBetween('ssp_date', [$start . '-01-01', $end . '-12-31'])->orderBy('ssp_date', 'DESC')->first();
         //get agency details
@@ -206,63 +213,68 @@ class AgencyProfileController extends Controller
             ->where('agn.agn_id', $agencyID)
             ->first();
         //check user validation to view
-        if(auth()->user()->usr_level != 2 && auth()->user()->usr_level != 3){
-            if(!$ssp_rec || ($ssp_rec && $this->check_access($this->cnt_status($ssp_rec->ssp_id)))){
+        if (auth()->user()->usr_level != 2 && auth()->user()->usr_level != 3) {
+            if (!$ssp_rec || ($ssp_rec && $this->check_access($this->cnt_status($ssp_rec->ssp_id)))) {
                 $get_data->agn_org_chart = "";
                 $get_data->agn_other_offices = 0;
                 $get_data->agn_plantilla = 0;
                 $get_data->agn_provincial = 0;
                 $get_data->agn_regional = 0;
             }
-        } 
+        }
         //get agency focal persons
         $get_focals = User::orderBy('usr_id', 'ASC')->where('usr_agn_id', $agencyID)->where('usr_level', 3)->get();
         return response()->json(['agency_data' => $get_data, 'agency_focal_persons' => $get_focals]);
     }
 
-    public function getVisionMission($start, $end, $agencyID){
+    public function getVisionMission($start, $end, $agencyID)
+    {
         $agencyID = $agencyID > 0 ? $agencyID : auth()->user()->usr_agn_id;
         $ssp_rec = DB::table('tblissps')->select('ssp_id')->where('ssp_agn_id', $agencyID)->whereBetween('ssp_date', [$start . '-01-01', $end . '-12-31'])->orderBy('ssp_date', 'DESC')->first();
         $get_data = VisionMissionStatement::where('agn_id', $agencyID)->first();
-        if(auth()->user()->usr_level != 2 && auth()->user()->usr_level != 3){
-            if(!$ssp_rec || ($ssp_rec && $this->check_access($this->cnt_status($ssp_rec->ssp_id)))){
+        if (auth()->user()->usr_level != 2 && auth()->user()->usr_level != 3) {
+            if (!$ssp_rec || ($ssp_rec && $this->check_access($this->cnt_status($ssp_rec->ssp_id)))) {
                 $get_data = [];
             }
         }
         return response()->json($get_data);
     }
 
-    public function getAgencyCode($id){
-        $get_agn_code = AgencyProfileModel::select('agn_code')->where('agn_id', $id)->first(); 
+    public function getAgencyCode($id)
+    {
+        $get_agn_code = AgencyProfileModel::select('agn_code')->where('agn_id', $id)->first();
         return response()->json($get_agn_code);
     }
 
-     //Check access level
-    public static function check_access($stat){
-        if(auth()->user()->usr_level == 1){ //admin
-            if($stat <= 3){
+    //Check access level
+    public static function check_access($stat)
+    {
+        if (auth()->user()->usr_level == 1) { //admin
+            if ($stat <= 3) {
                 return true;
             }
-        }else if(auth()->user()->usr_level == 4){ //Office Planner
-            if($stat == 1){
+        } else if (auth()->user()->usr_level == 4) { //Office Planner
+            if ($stat == 1) {
                 return true;
             }
         }
         return false;
     }
-    public static function cnt_status($ssp_id){
+    public static function cnt_status($ssp_id)
+    {
         $get_record = ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_ssp_id', $ssp_id)->first();
         $sts_stage = $get_record ? $get_record->sts_stage : 1;
         return $sts_stage;
     }
 
     //Auto save as draft per field
-    public function saveAsDraftAgency(Request $request){
+    public function saveAsDraftAgency(Request $request)
+    {
         $agencyID = $request->agencyID > 0 ? $request->agencyID : auth()->user()->usr_agn_id;
         $module = $request->module;
         $field = $request->field;
         //Update the record from the database based on teh field given
-        if($module == "agency"){
+        if ($module == "agency") {
             $fieldMappings = [
                 "oc_no_reg_offices" => "agn_regional",
                 "oc_no_prov_offices" => "agn_provincial",
@@ -270,63 +282,63 @@ class AgencyProfileController extends Controller
                 "oc_no_actual_plntlla_pos" => "agn_plantilla",
                 "file_org_chart" => "agn_org_chart",
             ];
-            $table_field = $fieldMappings[$field] ?? $field; 
+            $table_field = $fieldMappings[$field] ?? $field;
             // Perform the update if a valid field is found
-            if($field == 'file_org_chart'){
-                if($request->hasFile('file_org_chart')) {
+            if ($field == 'file_org_chart') {
+                if ($request->hasFile('file_org_chart')) {
                     $originalFile = $request->file('file_org_chart');
                     $modifiedFilename = $originalFile->getClientOriginalName();
-                    $originalFile->storeAs('public/file_uploads/', $modifiedFilename); 
+                    $originalFile->storeAs('public/file_uploads/', $modifiedFilename);
                     $updatedValue = $modifiedFilename;
-    
+
                     VisionMissionStatement::where('agn_id', $agencyID)
-                    ->update([
-                        $table_field => $updatedValue
-                    ]);
-                }else{
+                        ->update([
+                            $table_field => $updatedValue
+                        ]);
+                } else {
                     $updatedValue = $request->file_org_chart;
                 }
-            }else {
+            } else {
                 $updatedValue = $request->updatedValue;
                 AgencyProfileModel::where('agn_id', $agencyID)
                     ->update([
                         $table_field => $updatedValue
-                ]);
+                    ]);
             }
 
-             //return the response
+            //return the response
             $updatedField = "Successfully saved as draft as of: " . Carbon::now()->format('M d, Y | h:i A');
-        }else{
+        } else {
             $fieldMappings = [
                 "agn_legal_basis" => "agn_mndt_legal",
                 "agn_functions" => "agn_mndt_func",
                 "file_func_chart" => "agn_func_chart",
             ];
-            $table_field = $fieldMappings[$field] ?? $field; 
+            $table_field = $fieldMappings[$field] ?? $field;
             // Perform the update if a valid field is found
-            if($field == 'file_func_chart'){
+            if ($field == 'file_func_chart') {
                 if ($request->hasFile('file_func_chart')) {
                     $originalFile2 = $request->file('file_func_chart');
                     $modifiedFilename2 = $originalFile2->getClientOriginalName();
-                    $originalFile2->storeAs('public/file_uploads/', $modifiedFilename2); 
+                    $originalFile2->storeAs('public/file_uploads/', $modifiedFilename2);
                     $updatedValue = $modifiedFilename2;
-                }else {
+                } else {
                     $updatedValue = $request->file_func_chart;
                 }
-            }else{
+            } else {
                 $updatedValue = $request->updatedValue;
             }
             VisionMissionStatement::where('agn_id', $agencyID)
-            ->update([
-                $table_field => $updatedValue
-            ]);
+                ->update([
+                    $table_field => $updatedValue
+                ]);
 
             //return the response
             $updatedField = [
                 $field => "Successfully saved as draft as of: " . Carbon::now()->format('M d, Y | h:i A'),
             ];
         }
-       
+
         return response()->json($updatedField);
     }
 }

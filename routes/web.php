@@ -44,7 +44,7 @@ use Inertia\Inertia;
 // });
 
 Route::get('/', function () {
-    return redirect('/login');
+    return Inertia::render('Auth/Login');
 });
 
 Route::middleware([
@@ -210,6 +210,7 @@ Route::middleware([
         Route::delete('/del-user/{id}', [UserAccountController::class, "deleteUser"]);
         Route::get('/auto-suggest-user/{query}', [UserAccountController::class, "getSuggestedNames"]);
         Route::post('/send-invite-confirmation', [UserAccountController::class, 'sendInviteConfirmation']);
+
 
         //Get ISSP versions if any
         Route::get('/get-versions/{id}/{start}/{end}', [StrategicPlanController::class, "getVersions"]);
