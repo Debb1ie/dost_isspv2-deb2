@@ -276364,7 +276364,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         "class": "flex flex-row label-text"
       }, "Parent Information System", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_v_select, {
         disabled: _ctx.isDisabled,
-        "class": "my-1 block border-gray-400 w-full rounded-md",
+        "class": "my-1 block w-full rounded-md vs-input",
         id: "is_parent_name",
         modelValue: $data.frmModalProp.is_parent_name,
         "onUpdate:modelValue": _cache[21] || (_cache[21] = function ($event) {
@@ -276381,7 +276381,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       }, "Name of Information System / Sub-System", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_TextInput, {
         id: "is_name",
         type: "text",
-        "class": "my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none",
+        "class": "my-1 block w-72 h-10 vs-input w-full rounded-md bxs-none",
         required: "",
         modelValue: $data.frmModalProp.is_name,
         "onUpdate:modelValue": _cache[22] || (_cache[22] = function ($event) {
@@ -276397,7 +276397,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         "onUpdate:modelValue": [$options.checkSelectedClass, _cache[24] || (_cache[24] = function ($event) {
           return $data.frmModalProp.is_class = $event;
         })],
-        "class": "my-1 block border-gray-400 w-full rounded-md",
+        "class": "my-1 block vs-input w-full rounded-md",
         id: "sys_class",
         modelValue: $data.frmModalProp.is_class,
         options: $data.isClassList,
@@ -276412,7 +276412,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         disabled: _ctx.isDisabled,
         multiple: "",
         "onUpdate:modelValue": $options.checkSelectedValue,
-        "class": "my-1 block border-gray-400 w-full rounded-md",
+        "class": "my-1 block vs-input w-full rounded-md",
         id: "is_db_required",
         modelValue: $data.frmModalProp.is_db_required,
         options: $data.dbreqsArray,
@@ -303182,7 +303182,7 @@ __webpack_require__.r(__webpack_exports__);
 var ___CSS_LOADER_EXPORT___ = _node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_0___default()(function(i){return i[1]});
 ___CSS_LOADER_EXPORT___.i(_node_modules_css_loader_dist_cjs_js_clonedRuleSet_9_use_1_node_modules_vue_select_dist_vue_select_css__WEBPACK_IMPORTED_MODULE_1__["default"]);
 // Module
-___CSS_LOADER_EXPORT___.push([module.id, "\n", ""]);
+___CSS_LOADER_EXPORT___.push([module.id, "\n.vs-input {\n    border: 1px solid #d4d3d7 !important;\n}\n.vs-input:hover {\n    border-color: #9c9a9e !important;\n}\n.vs__dropdown-toggle {\n    border: none !important;\n    border-radius: 6px;\n}\n.vs__selected-options {\n    padding: 2px 8px;\n}\n.vs__search {\n    padding: 4px 0;\n}\n", ""]);
 // Exports
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (___CSS_LOADER_EXPORT___);
 

@@ -557,7 +557,7 @@
                             >
                             <v-select
                                 :disabled="isDisabled"
-                                class="my-1 block border-gray-400 w-full rounded-md"
+                                class="my-1 block w-full rounded-md vs-input"
                                 id="is_parent_name"
                                 v-model="frmModalProp.is_parent_name"
                                 :options="islistArray"
@@ -573,7 +573,7 @@
                             <TextInput
                                 id="is_name"
                                 type="text"
-                                class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md bxs-none"
+                                class="my-1 block w-72 h-10 vs-input w-full rounded-md bxs-none"
                                 required
                                 v-model="frmModalProp.is_name"
                                 @input="clearError('is_name', 'prop')"
@@ -592,7 +592,7 @@
                             <v-select
                                 :disabled="isDisabled"
                                 @update:modelValue="checkSelectedClass"
-                                class="my-1 block border-gray-400 w-full rounded-md"
+                                class="my-1 block vs-input w-full rounded-md"
                                 id="sys_class"
                                 v-model="frmModalProp.is_class"
                                 :options="isClassList"
@@ -616,7 +616,7 @@
                                     :disabled="isDisabled"
                                     multiple
                                     @update:modelValue="checkSelectedValue"
-                                    class="my-1 block border-gray-400 w-full rounded-md"
+                                    class="my-1 block vs-input w-full rounded-md"
                                     id="is_db_required"
                                     :modelValue="frmModalProp.is_db_required"
                                     :options="dbreqsArray"
@@ -1318,6 +1318,23 @@
 </template>
 <style>
 @import "vue-select/dist/vue-select.css";
+
+.vs-input {
+    border: 1px solid #d4d3d7 !important;
+}
+.vs-input:hover {
+    border-color: #9c9a9e !important;
+}
+.vs__dropdown-toggle {
+    border: none !important;
+    border-radius: 6px;
+}
+.vs__selected-options {
+    padding: 2px 8px;
+}
+.vs__search {
+    padding: 4px 0;
+}
 </style>
 <script>
 import disableMixin from "../mixin/disableFormMixin.js";
