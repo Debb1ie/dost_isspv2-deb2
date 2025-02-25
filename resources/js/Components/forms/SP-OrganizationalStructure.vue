@@ -349,7 +349,7 @@
                             <p class="note-lbl mt-2">
                                 List each MFO which can be enhanced or facilitated by the adoption of ICT in case the MFO approved by DBM is too broad
                             </p>
-                                <v-select :clearable="false" :disabled="isDisabled" single taggable push-tags @update:modelValue="checkSelectedValue" class="my-1 block border-gray-400 w-full rounded-md" v-model="major_final_output" :options="MFOsArray"
+                                <v-select :clearable="false" :disabled="isDisabled" single taggable push-tags @update:modelValue="checkSelectedValue" class="my-1 block vs-input w-full rounded-md" v-model="major_final_output" :options="MFOsArray"
                                     label="mfo_desc" placeholder="Select MFO"></v-select>
                                 <p v-if="errors_mod.major_final_output" class="text-red-500 text-sm text-error">{{ errors_mod.major_final_output[0] }}</p>
                         </div>
@@ -440,6 +440,13 @@
 </template>
 <style>
 @import "vue-select/dist/vue-select.css";
+
+.vs-input {
+    border: 1px solid #d4d3d7 !important;
+}
+.vs-input:hover {
+    border-color: #9c9a9e !important;
+}
 </style>
 <script>
 import disableMixin from "../mixin/disableFormMixin.js"; 
