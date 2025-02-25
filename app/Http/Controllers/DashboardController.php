@@ -57,7 +57,9 @@ class DashboardController extends Controller
         //Define tables and required fields
         $get_issp = HumanResourceModel::where('ssp_agn_id', $user_agn_id)->whereBetween('ssp_date', [$start.'-01-01', $end.'-12-31'])->orderBy('ssp_date', 'DESC')->first();
         $year = $get_issp->ssp_date;
-        $cnt_status = $get_issp ? ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_ssp_id', $get_issp->ssp_id)->first() : null;
+
+        // $cnt_status = $get_issp ? ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_ssp_id', $get_issp->ssp_id)->first() : null;
+       
         $tables = [
             'tbldost_agencies' => [
                 'table_name' => 'Agency Profile', 
@@ -69,7 +71,7 @@ class DashboardController extends Controller
                 'id_field' => 'agn_id', // Dynamic ID field for this table
                 'fields' => ['agn_mndt_legal' => 'Legal Basis', 'agn_mndt_func' => 'Functions', 'agn_vision' => 'Vision Statement', 
                             'agn_mission' => 'Mission Statement', 'agn_func_chart' => 'Functional Interface Chart', 
-                            'agn_org_chart' => 'Organizational Chart', 'agn_ict_orgchart' => 'Existing ICT Organizational Structure']
+                            'agn_org_chart' => 'Organizational Chart', 'agn_ict_orgchart' => 'Existing ICT Organizational Structure',]
             ],
             //With ssp_id and year
             'tblissps' => [
@@ -87,8 +89,9 @@ class DashboardController extends Controller
             'tblissp_diagrams' => [
                 'table_name' => 'ISSP Diagrams', 
                 'id_field' => 'ssp_id', // Dynamic ID field for this table
-                'fields' => ['ssp_ict_situation' => 'Present ICT Situation', 'ssp_isdiagram' => 'IS Interface Chart', 'ssp_ntwrklayout' => 'Netrwork Layout', 
-                            'ssp_ict_orgchart' => 'Proposed ICT Organizational Structure', 'ssp_ict_orgplcmnt' => 'Proposed ICT Organizational Structure Replacement']
+                'fields' => ['ssp_ict_situation' => 'Present ICT Situation', 'ssp_isdiagram' => 'IS Interface Chart', 'ssp_ntwrklayout' => 'Proposed Network Layout', 
+                            'ssp_ict_orgchart' => 'Proposed ICT Organizational Structure', 'ssp_ict_orgplcmnt' => 'Proposed ICT Organizational Structure Replacement',
+                            'ssp_existing_ntwrklayout' => 'Existing Network Layout']
             ],
             'tblinfo_systems' => [
                 'table_name' => 'Proposed IS', 
@@ -229,7 +232,7 @@ class DashboardController extends Controller
             $revision_no =  $get_issp->ssp_revision ? substr($get_issp->ssp_revision, 0, -5) : null;
             $get_issp->ssp_revision = $revision_no > 0 ? $revision_no . '-done' : null;
             $get_issp->save();
-            //Save revision history
+            // Save revision history
             RevisionHistoryModel::updateOrCreate(
                 ['rev_ssp_id' => $get_issp->ssp_id, 'rev_no' => $revision_no],
                 [
@@ -241,6 +244,7 @@ class DashboardController extends Controller
             //Save Logs
             $log->save_logs('Updated ISSP record Status to: ' . $status);
     
+            
             return response()->json(['status' => 'success', 'data' => null]);
         }else{
             //dd($errors);
@@ -682,27 +686,30 @@ class DashboardController extends Controller
 
     public function getStatus($start, $end, $agnId = null) 
     {
-        
-        //Get status details and notifications
-        $get_rec = HumanResourceModel::where('ssp_agn_id', $agnId)->whereBetween('ssp_date', [$start . '-01-01', $end . '-12-31'])
-                    ->orderBy('ssp_date', 'DESC')->first();
-        if($get_rec){
-            $get_status = ISPStatusModel::where('sts_agn_id', $agnId)->where('sts_ssp_id', $get_rec->ssp_id)->orderBy('sts_time', 'DESC')->first();
-            $result = DB::table('tblissp_status')
-                ->select('sts_agn_id', DB::raw("CONCAT(DATE_FORMAT(DATE(sts_time), '%M %d, %Y'), ' | ', TIME_FORMAT(sts_time, '%I:%i %p')) AS formatted_date"), 'sts_stage', 'sts_remarks')
-                ->where('sts_agn_id', $agnId)
-                ->where('sts_ssp_id', $get_rec->ssp_id)
-                ->whereNotNull('sts_remarks')
-                ->where('sts_remarks', '!=', '')
-                ->orderBy('sts_time', 'desc')
-                ->limit(1)
-                ->get();
-        }else{
-            $get_status = [];
-            $result = [];
+        try{
+            //Get status details and notifications
+            $get_rec = HumanResourceModel::where('ssp_agn_id', $agnId)->whereBetween('ssp_date', [$start . '-01-01', $end . '-12-31'])
+                        ->orderBy('ssp_date', 'DESC')->first();
+            if($get_rec){
+                $get_status = ISPStatusModel::where('sts_agn_id', $agnId)->where('sts_ssp_id', $get_rec->ssp_id)->orderBy('sts_time', 'DESC')->first();
+                $result = DB::table('tblissp_status')
+                    ->select('sts_agn_id', DB::raw("CONCAT(DATE_FORMAT(DATE(sts_time), '%M %d, %Y'), ' | ', TIME_FORMAT(sts_time, '%I:%i %p')) AS formatted_date"), 'sts_stage', 'sts_remarks')
+                    ->where('sts_agn_id', $agnId)
+                    ->where('sts_ssp_id', $get_rec->ssp_id)
+                    ->whereNotNull('sts_remarks')
+                    ->where('sts_remarks', '!=', '')
+                    ->orderBy('sts_time', 'desc')
+                    ->limit(1)
+                    ->get();
+            }else{
+                $get_status = [];
+                $result = [];
+            }
+    
+            return response()->json(['get_status' => $get_status, 'result' => $result]);
+        }catch(Exception $e){
+            return response()->json(['error' => $e->getMessage()], 500);
         }
-
-        return response()->json(['get_status' => $get_status, 'result' => $result]);
         
     }
 

@@ -729,7 +729,7 @@ export default {
         fetchStatus(start, end, agency) {
             axios.get("/get-status/" + start + "/" + end + "/" + agency)
                 .then(response => {
-                    // let data =  response.data
+                    let data =  response.data
                     // console.log(data);
                     // if(data.result.length > 0){
                         //get issp status details
@@ -744,14 +744,19 @@ export default {
                 });
         },
         async updateRecord(status){
+            console.log("🚀 ~ updateRecord ~ status:", status)
             this.isLoading = true;
             try {
-                const response  = await axios.post('/update-status/' + status + "/" + this.start + "/" + this.end, {
-                    headers: {
-                        "X-CSRF-TOKEN": this.getCSRFToken(),
+                const response  = await axios.post('/update-status/' + status + "/" + this.start + "/" + this.end, 
+                    // {}, // Empty object if no body payload is needed
+                    {
+                        headers: {
+                            "X-CSRF-TOKEN": this.getCSRFToken(),
+                        }
                     }
-                });
-                console.log(response);
+                );
+
+                // console.log('token' + this.getCSRFToken());
                 if (response.data.status === 'error') {
                     // Update errors object with validation errors
                     Swal.fire({
@@ -772,6 +777,7 @@ export default {
                     });
                 }
             } catch (error) {
+                console.error('Error Message:', error.message);
                 // Handle network errors or other unexpected errors
                 Swal.fire({
                     icon: 'error',

@@ -92445,7 +92445,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     fetchStatus: function fetchStatus(start, end, agency) {
       var _this8 = this;
       axios__WEBPACK_IMPORTED_MODULE_10__["default"].get("/get-status/" + start + "/" + end + "/" + agency).then(function (response) {
-        // let data =  response.data
+        var data = response.data;
         // console.log(data);
         // if(data.result.length > 0){
         //get issp status details
@@ -92465,17 +92465,20 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         return _regeneratorRuntime().wrap(function _callee$(_context) {
           while (1) switch (_context.prev = _context.next) {
             case 0:
+              console.log("🚀 ~ updateRecord ~ status:", status);
               _this9.isLoading = true;
-              _context.prev = 1;
-              _context.next = 4;
-              return axios__WEBPACK_IMPORTED_MODULE_10__["default"].post('/update-status/' + status + "/" + _this9.start + "/" + _this9.end, {
+              _context.prev = 2;
+              _context.next = 5;
+              return axios__WEBPACK_IMPORTED_MODULE_10__["default"].post('/update-status/' + status + "/" + _this9.start + "/" + _this9.end,
+              // {}, // Empty object if no body payload is needed
+              {
                 headers: {
                   "X-CSRF-TOKEN": _this9.getCSRFToken()
                 }
               });
-            case 4:
+            case 5:
               response = _context.sent;
-              console.log(response);
+              // console.log('token' + this.getCSRFToken());
               if (response.data.status === 'error') {
                 // Update errors object with validation errors
                 sweetalert2__WEBPACK_IMPORTED_MODULE_3___default().fire({
@@ -92495,11 +92498,12 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   window.location.reload();
                 });
               }
-              _context.next = 13;
+              _context.next = 14;
               break;
             case 9:
               _context.prev = 9;
-              _context.t0 = _context["catch"](1);
+              _context.t0 = _context["catch"](2);
+              console.error('Error Message:', _context.t0.message);
               // Handle network errors or other unexpected errors
               sweetalert2__WEBPACK_IMPORTED_MODULE_3___default().fire({
                 icon: 'error',
@@ -92507,15 +92511,15 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                 text: 'There was a problem with the form submission.'
               });
               console.error('There was a problem with the fetch operation:', _context.t0);
-            case 13:
-              _context.prev = 13;
+            case 14:
+              _context.prev = 14;
               _this9.isLoading = false;
-              return _context.finish(13);
-            case 16:
+              return _context.finish(14);
+            case 17:
             case "end":
               return _context.stop();
           }
-        }, _callee, null, [[1, 9, 13, 16]]);
+        }, _callee, null, [[2, 9, 14, 17]]);
       }))();
     },
     loadData: function loadData() {
