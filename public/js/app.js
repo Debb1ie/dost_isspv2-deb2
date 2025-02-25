@@ -254463,8 +254463,18 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       } else if (field === "existing_ntwrk_layout_chart") {
         newValue = this.file_enl;
       }
+
+      // Check if the new value is a valid image file
+      if (newValue instanceof File) {
+        var validImageTypes = ["image/png", "image/jpeg", "image/jpg"];
+        if (!validImageTypes.includes(newValue.type)) {
+          // If the file is not a valid image type, show an error and return
+          return;
+        }
+      }
+
+      // If the value has changed and the file is valid, save the draft
       if (newValue !== this.initialField[field]) {
-        // If the value has changed, save the draft
         this.saveAsDraft(field, newValue);
       } else {
         this.autosave = false;
@@ -254708,7 +254718,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
           // Valid image file
           this.errors.file_is_interface_chart = [""];
         } else {
-          // Not a valid image file 
+          // Not a valid image file
           this.error_msg_is();
         }
       } else if (field === "nl") {

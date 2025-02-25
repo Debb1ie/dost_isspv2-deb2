@@ -1586,8 +1586,8 @@ export default {
                 }
 
                 //add this for existing network layout
-                if (this.existing_ntwrk_layout_chart){
-                    this.file_enl = this.existing_ntwrk_layout_chart
+                if (this.existing_ntwrk_layout_chart) {
+                    this.file_enl = this.existing_ntwrk_layout_chart;
                 }
                 // Other synchronous operations
                 this.loadISClass();
@@ -2196,7 +2196,8 @@ export default {
                 this.ssp_id = data.ssp_id ?? 0;
                 this.file_is_interface_chart = data.ssp_isdiagram ?? "";
                 this.proposed_ntwrk_layout_chart = data.ssp_ntwrklayout ?? "";
-                this.existing_ntwrk_layout_chart = data.ssp_existing_ntwrklayout ?? "";
+                this.existing_ntwrk_layout_chart =
+                    data.ssp_existing_ntwrklayout ?? "";
                 // Display images if needed
                 this.$refs.img_file1.displayImage(this.file_is_interface_chart);
                 this.$refs.img_file2.displayImage(
@@ -2209,7 +2210,8 @@ export default {
                 this.initialField = {
                     file_is_interface_chart: data.ssp_isdiagram ?? "",
                     proposed_ntwrk_layout_chart: data.ssp_ntwrklayout ?? "",
-                    existing_ntwrk_layout_chart: data.ssp_existing_ntwrklayout ?? "",
+                    existing_ntwrk_layout_chart:
+                        data.ssp_existing_ntwrklayout ?? "",
                 };
             } catch (error) {
                 console.error("Error fetching data:", error);
@@ -2224,13 +2226,26 @@ export default {
             if (field === "file_is_interface_chart") {
                 newValue = this.file_is;
             } else if (field === "proposed_ntwrk_layout_chart") {
-                newValue = this.file_nl; 
+                newValue = this.file_nl;
             } else if (field === "existing_ntwrk_layout_chart") {
                 newValue = this.file_enl;
             }
 
+            // Check if the new value is a valid image file
+            if (newValue instanceof File) {
+                const validImageTypes = [
+                    "image/png",
+                    "image/jpeg",
+                    "image/jpg",
+                ];
+                if (!validImageTypes.includes(newValue.type)) {
+                    // If the file is not a valid image type, show an error and return
+                    return;
+                }
+            }
+
+            // If the value has changed and the file is valid, save the draft
             if (newValue !== this.initialField[field]) {
-                // If the value has changed, save the draft
                 this.saveAsDraft(field, newValue);
             } else {
                 this.autosave = false;
@@ -2508,7 +2523,7 @@ export default {
                     // Valid image file
                     this.errors.file_is_interface_chart = [""];
                 } else {
-                    // Not a valid image file 
+                    // Not a valid image file
                     this.error_msg_is();
                 }
             } else if (field === "nl") {
@@ -2524,7 +2539,7 @@ export default {
                 }
             } else if (field === "enl") {
                 if (
-                    this.file_nl instanceof File && 
+                    this.file_nl instanceof File &&
                     this.file_nl.type.startsWith("image/")
                 ) {
                     // Valid image file
