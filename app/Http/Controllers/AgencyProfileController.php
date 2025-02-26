@@ -11,6 +11,8 @@ use App\Models\AgencyProfileModel;
 use App\Models\VisionMissionStatement;
 use App\Models\ISPStatusModel;
 use App\Models\AuditTrailLogsModel;
+use App\Models\HumanResourceModel;
+use App\Models\RevisionHistoryModel;
 // use App\Http\Controllers\AgencyProfileController;
 use Carbon\Carbon;
 
@@ -273,6 +275,16 @@ class AgencyProfileController extends Controller
         $agencyID = $request->agencyID > 0 ? $request->agencyID : auth()->user()->usr_agn_id;
         $module = $request->module;
         $field = $request->field;
+        $start = $request->start;
+        $end = $request->end;
+
+        
+        // $get_issp = HumanResourceModel::orderBy('ssp_date', 'DESC')->where('ssp_agn_id', $agencyID)->whereBetween('ssp_date', [$start.'-01-01', $end.'-12-31'])->select('ssp_id','ssp_revision')->first();
+        // $sspID = $get_issp->ssp_id;
+
+        // check if has revision
+        // $rev_no = RevisionHistoryModel::where('rev_ssp_id', $sspID);
+
         //Update the record from the database based on teh field given
         if ($module == "agency") {
             $fieldMappings = [

@@ -737,7 +737,7 @@ class OrgStructureController extends Controller
                     return response()->json(['status' => 'invalid', 'error' => "Please contact System Administrator or update your affiliated Agency instead."]);
                 }   
             } 
-        }catch (Exception $e) {
+        }catch (\Exception $e) {
             // Rollback database changes
             DB::rollBack();
             
@@ -1109,7 +1109,7 @@ class OrgStructureController extends Controller
                     return response()->json(['status' => 'invalid', 'error' => "Please contact System Administrator or update your affiliated Agency instead."]);
                 }
             }
-        }catch (Exception $e) {
+        }catch (\Exception $e) {
             // Rollback database changes
             DB::rollBack();
             
@@ -1158,7 +1158,7 @@ class OrgStructureController extends Controller
                 ]
             );
             return response()->json(['status' => 'success', 'data' => null]);
-        }catch (Exception $e) {
+        }catch (\Exception $e) {
             // Rollback database changes
             DB::rollBack();
             

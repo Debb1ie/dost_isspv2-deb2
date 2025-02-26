@@ -729,7 +729,7 @@ export default {
         fetchStatus(start, end, agency) {
             axios.get("/get-status/" + start + "/" + end + "/" + agency)
                 .then(response => {
-                    let data =  response.data
+                    // let data =  response.data
                     // console.log(data);
                     // if(data.result.length > 0){
                         //get issp status details

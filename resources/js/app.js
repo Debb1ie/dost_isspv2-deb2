@@ -99,7 +99,10 @@ import {
     faFilter,
     faBell,
     faFilePen,
-    faInbox
+    faInbox,
+    faArrowsRotate,
+    faFloppyDisk
+    
 } from "@fortawesome/free-solid-svg-icons";
     
 library.add(
@@ -181,7 +184,9 @@ library.add(
     faFilter,
     faBell,
     faFilePen,
-    faInbox
+    faInbox,
+    faArrowsRotate,
+    faFloppyDisk
 );
 
 const appName =

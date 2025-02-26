@@ -389,14 +389,19 @@
                         >
                             {{ errors.oc_no_actual_plntlla_pos[0] }}
                         </p>
-                        <div class="mb-8"></div>
+                        <div class="mb-3"></div>
                     </div>
                 </div>
-                <p v-if="autosave" class="text-gray-500 text-sm italic ml-6">
-                    <font-awesome-icon
+                <p v-if="autosave" class="text-gray-500 font-semibold text-sm ml-6">
+                    <font-awesome-icon v-if="autosave_message_loading"
                         color="blue"
-                        icon="fa-solid fa-circle-info"
-                    />{{ autosave_message }}
+                        icon="fa-solid fa-arrows-rotate"
+                    /> {{ autosave_message_loading }}
+
+                    <font-awesome-icon v-if="autosave_message"
+                        color="blue"
+                        icon="fa-solid fa-floppy-disk"
+                    /> {{ autosave_message }}
                 </p>
             </div>
             <div class="flex flex-row justify-end mt-12">
@@ -464,6 +469,7 @@ export default {
             errors: {},
             autosave: false,
             autosave_message: "",
+            autosave_message_loading: "",
             positionApiArray: [],
             get_focal_persons: [
                 {
@@ -519,6 +525,7 @@ export default {
         //Save Agency Profile Information
         async saveAgencyProfile() {
             try {
+                console.log(this.start, this.end);
                 //append the 2 image files
                 // Create a FormData object
                 this.isLoading = true;
@@ -717,12 +724,21 @@ export default {
             }
         },
         async saveAsDraft(module, field, updatedValue) {
+            
+            console.log(this.start, this.end);
+            this.autosave = true;
+            // display saving label
+            this.autosave_message_loading = 'Saving...';
+            this.autosave_message = "";
+
             let agencyID =
                 this.agencyID > 0 ? this.agencyID : this.initialAgencyID;
             const formData = new FormData();
             formData.append("agencyID", agencyID);
             formData.append("module", module);
             formData.append("field", field);
+            formData.append("start", this.start);
+            formData.append("end", this.end);
             if (field == "file_org_chart") {
                 formData.append(
                     "file_org_chart",
@@ -744,12 +760,20 @@ export default {
                     },
                 }
             );
-            this.autosave = true;
-            this.autosave_message = response.data;
+            
+            // display saved label
+            setTimeout(() => {
+                // this.autosave_message = response.data;
+                this.autosave_message = "Saved.";
+                this.autosave_message_loading = "";
+            }, 3000);
+
+            // hide saved label
             setTimeout(() => {
                 this.autosave = false;
                 this.autosave_message = "";
-            }, 5000);
+            }, 7000);
+
             //Set the initial value to the latest one
             this.initialField[field] =
                 field == "file_org_chart"
