@@ -72,15 +72,19 @@
                     >
                         {{ errors.agn_functions[0] }}
                     </p>
-                    <p
-                        v-if="autosave.agn_functions"
-                        class="text-gray-500 text-sm italic"
-                    >
-                        <font-awesome-icon
+
+                    <p class="text-gray-500 font-semibold text-sm mt-1">
+                        <font-awesome-icon v-if="autosave_loading.agn_functions"
                             color="blue"
-                            icon="fa-solid fa-circle-info"
-                        />{{ autosave.agn_functions }}
+                            icon="fa-solid fa-arrows-rotate"
+                        /> {{ autosave_loading.agn_functions }}
+
+                        <font-awesome-icon v-if="autosave.agn_functions"
+                            color="blue"
+                            icon="fa-solid fa-floppy-disk"
+                        /> {{ autosave.agn_functions }}
                     </p>
+
                 </div>
                 <div class="mb-8"></div>
             </div>
@@ -118,14 +122,17 @@
                     >
                         {{ errors.agn_vision[0] }}
                     </p>
-                    <p
-                        v-if="autosave.agn_vision"
-                        class="text-gray-500 text-sm italic"
-                    >
-                        <font-awesome-icon
+
+                    <p class="text-gray-500 font-semibold text-sm mt-1">
+                        <font-awesome-icon v-if="autosave_loading.agn_vision"
                             color="blue"
-                            icon="fa-solid fa-circle-info"
-                        />{{ autosave.agn_vision }}
+                            icon="fa-solid fa-arrows-rotate"
+                        /> {{ autosave_loading.agn_vision }}
+
+                        <font-awesome-icon v-if="autosave.agn_vision"
+                            color="blue"
+                            icon="fa-solid fa-floppy-disk"
+                        /> {{ autosave.agn_vision }}
                     </p>
                 </div>
                 <div class="mb-8"></div>
@@ -164,14 +171,17 @@
                     >
                         {{ errors.agn_mission[0] }}
                     </p>
-                    <p
-                        v-if="autosave.agn_mission"
-                        class="text-gray-500 text-sm italic"
-                    >
-                        <font-awesome-icon
+                    
+                    <p class="text-gray-500 font-semibold text-sm mt-1">
+                        <font-awesome-icon v-if="autosave_loading.agn_mission"
                             color="blue"
-                            icon="fa-solid fa-circle-info"
-                        />{{ autosave.agn_mission }}
+                            icon="fa-solid fa-arrows-rotate"
+                        /> {{ autosave_loading.agn_mission }}
+
+                        <font-awesome-icon v-if="autosave.agn_mission"
+                            color="blue"
+                            icon="fa-solid fa-floppy-disk"
+                        /> {{ autosave.agn_mission }}
                     </p>
                 </div>
                 <div class="mb-8"></div>
@@ -210,14 +220,17 @@
                     >
                         {{ errors.file_func_chart[0] }}
                     </p>
-                    <p
-                        v-if="autosave.file_func_chart"
-                        class="text-gray-500 text-sm italic"
-                    >
-                        <font-awesome-icon
+
+                    <p class="text-gray-500 font-semibold text-sm mt-1">
+                        <font-awesome-icon v-if="autosave_loading.file_func_chart"
                             color="blue"
-                            icon="fa-solid fa-circle-info"
-                        />{{ autosave.file_func_chart }}
+                            icon="fa-solid fa-arrows-rotate"
+                        /> {{ autosave_loading.file_func_chart }}
+
+                        <font-awesome-icon v-if="autosave.file_func_chart"
+                            color="blue"
+                            icon="fa-solid fa-floppy-disk"
+                        /> {{ autosave.file_func_chart }}
                     </p>
                 </div>
                 <div class="mb-8"></div>
@@ -427,15 +440,15 @@ export default {
                 // If the value has changed, save the draft
                 this.saveAsDraft(module, field, newValue);
             } else {
-                this.autosave_loading = {};
-                this.autosave = {};
+                this.autosave_loading = { ...this.autosave_loading, [field] : ''};
+                this.autosave = { ...this.autosave, [field] : ''};
             }
         },
         async saveAsDraft(module, field, updatedValue) {
 
             // display saving label
-            this.autosave_loading = { [field] : 'Saving...'};
-            this.autosave = {};
+            this.autosave_loading = { ...this.autosave_loading, [field] : 'Saving...'};
+            this.autosave = { ...this.autosave, [field] : ''};
             
             let agencyID =
                 this.agencyID > 0 ? this.agencyID : this.initialAgencyID;
@@ -471,22 +484,15 @@ export default {
             // display saved label
             setTimeout(() => {
                 // this.autosave_message = response.data;
-                this.autosave = { [field] : 'Saved.'};
-                this.autosave_loading = {};
+                this.autosave = { ...this.autosave, [field] : 'Saved.'};
+                this.autosave_loading = { ...this.autosave_loading, [field] : ''};
             }, 3000);
 
             // hide saved label
             setTimeout(() => {
                 // this.autosave = false;
-                this.autosave = {};
+                this.autosave = { ...this.autosave, [field] : ''};
             }, 7000);
-            
-
-            // this.autosave = response.data;
-            // console.log(this.autosave);
-            // setTimeout(() => {
-            //     this.autosave = "";
-            // }, 5000);
 
             
             //Set the initial value to the latest one
