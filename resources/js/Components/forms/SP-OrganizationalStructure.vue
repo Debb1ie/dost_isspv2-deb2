@@ -839,7 +839,6 @@ export default {
             }else{
                 autosave_field = 'human_resources';
             }
-
             this.autosave_loading = { ...this.autosave_loading, [autosave_field] : 'Saving...'};
             this.autosave = { ...this.autosave, [autosave_field] : ''};
 

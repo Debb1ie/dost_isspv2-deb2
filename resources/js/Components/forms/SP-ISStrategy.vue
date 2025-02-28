@@ -41,12 +41,19 @@
                         {{ errors.file_is_interface_chart[0] }}
                     </p>
                 </div>
-                <p v-if="autosave" class="text-gray-500 text-sm italic ml-6">
-                    <font-awesome-icon
+                
+                <p class="text-gray-500 font-semibold text-sm mt-1 ml-6">
+                    <font-awesome-icon v-if="autosave_loading.file_is_interface_chart"
                         color="blue"
-                        icon="fa-solid fa-circle-info"
-                    />{{ autosave.file_is_interface_chart }}
+                        icon="fa-solid fa-arrows-rotate"
+                    /> {{ autosave_loading.file_is_interface_chart }}
+
+                    <font-awesome-icon v-if="autosave.file_is_interface_chart"
+                        color="blue"
+                        icon="fa-solid fa-floppy-disk"
+                    /> {{ autosave.file_is_interface_chart }}
                 </p>
+
                 <div class="mb-8"></div>
             </div>
             <!-- Proposed Information Systems -->
@@ -436,14 +443,17 @@
                             {{ errors.existing_ntwrk_layout[0] }}
                         </p>
                     </div>
-                    <p
-                        v-if="autosave"
-                        class="text-gray-500 text-sm italic ml-6"
-                    >
-                        <font-awesome-icon
+                
+                    <p class="text-gray-500 font-semibold text-sm mt-1 ml-6">
+                        <font-awesome-icon v-if="autosave_loading.existing_ntwrk_layout_chart"
                             color="blue"
-                            icon="fa-solid fa-circle-info"
-                        />{{ autosave.existing_ntwrk_layout_chart }}
+                            icon="fa-solid fa-arrows-rotate"
+                        /> {{ autosave_loading.existing_ntwrk_layout_chart }}
+
+                        <font-awesome-icon v-if="autosave.existing_ntwrk_layout_chart"
+                            color="blue"
+                            icon="fa-solid fa-floppy-disk"
+                        /> {{ autosave.existing_ntwrk_layout_chart }}
                     </p>
                     <div class="mb-8"></div>
                 </div>
@@ -489,14 +499,17 @@
                             {{ errors.proposed_ntwrk_layout_chart[0] }}
                         </p>
                     </div>
-                    <p
-                        v-if="autosave"
-                        class="text-gray-500 text-sm italic ml-6"
-                    >
-                        <font-awesome-icon
+                    
+                    <p class="text-gray-500 font-semibold text-sm mt-1 ml-6">
+                        <font-awesome-icon v-if="autosave_loading.proposed_ntwrk_layout_chart"
                             color="blue"
-                            icon="fa-solid fa-circle-info"
-                        />{{ autosave.proposed_ntwrk_layout_chart }}
+                            icon="fa-solid fa-arrows-rotate"
+                        /> {{ autosave_loading.proposed_ntwrk_layout_chart }}
+
+                        <font-awesome-icon v-if="autosave.proposed_ntwrk_layout_chart"
+                            color="blue"
+                            icon="fa-solid fa-floppy-disk"
+                        /> {{ autosave.proposed_ntwrk_layout_chart }}
                     </p>
                     <div class="mb-8"></div>
                 </div>
@@ -1468,7 +1481,9 @@ export default {
             errors: {},
             errors_prop: {},
             errors_dr: {},
-            autosave: false,
+            // autosave: false,
+            autosave: {}, //Successfully saved draft as of current date & time
+            autosave_loading: {}, //Saving label
             tableData_prop: [],
             tableData_db: [],
             pageSize: 50, // Number of rows per page
@@ -2216,10 +2231,17 @@ export default {
                 // If the value has changed, save the draft
                 this.saveAsDraft(field, newValue);
             } else {
-                this.autosave = false;
+                // this.autosave = false;
+                this.autosave_loading = { ...this.autosave_loading, [field] : ''};
+                this.autosave = { ...this.autosave, [field] : ''};
             }
         },
         async saveAsDraft(field, updatedValue) {
+
+            
+            this.autosave_loading = { ...this.autosave_loading, [field] : 'Saving...'};
+            this.autosave = { ...this.autosave, [field] : ''};
+
             let agencyID =
                 this.agencyID > 0 ? this.agencyID : this.initialAgencyID;
             const startYear =
@@ -2262,17 +2284,26 @@ export default {
                 );
 
                 // Handle autosave success
-                this.autosave = response.data["updatedField"]; // Assuming `response.data.success` indicates success
+                // this.autosave = response.data["updatedField"]; // Assuming `response.data.success` indicates success
                 this.ssp_id = response.data["sspID"];
                 // Update the initialField with the new value only after saving
                 if (this.autosave) {
                     this.initialField[field] = updatedValue; // Update the initial value after save
                 }
 
-                // Reset autosave after a delay (3 seconds)
+                // display saved label and hide loading label
                 setTimeout(() => {
-                    this.autosave = false;
-                }, 5000);
+                    // this.autosave_message = response.data;
+                    this.autosave_loading = { ...this.autosave_loading, [field] : ''};
+                    this.autosave = { ...this.autosave, [field] : 'Saved.'};
+                }, 3000);
+
+                // hide saved label
+                setTimeout(() => {
+                    // this.autosave = false;
+                    this.autosave = { ...this.autosave, [field] : ''};
+                }, 7000);
+
             } catch (error) {
                 console.error("Error saving draft:", error);
             }

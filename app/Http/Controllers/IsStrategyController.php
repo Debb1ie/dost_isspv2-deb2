@@ -566,7 +566,8 @@ class IsStrategyController extends Controller
                 //Update IS Strat additional information
                 $sspID = $data['ssp_id'] != 'undefined' ? $data['ssp_id'] : 0;
                 $agencyID = $data['ssp_agency'] > 0 ? $data['ssp_agency'] : auth()->user()->usr_agn_id;
-                $sspYear = $data['ssp_startYear'];
+                $sspStartYear = $data['ssp_startYear'];
+                $sspEndYear = $data['ssp_startYear'];
                 //Check if affiliated agency of the user is existing or not
                 if (AgencyProfileModel::where('agn_id', $agencyID)->count() > 0) {
                     //IS Interface chart
@@ -694,7 +695,7 @@ class IsStrategyController extends Controller
                         //Save initial value to ISSP table
                         $sspRecord = HumanResourceModel::create([
                             'ssp_agn_id' => $agencyID,
-                            'ssp_date' => $sspYear == date('Y') ? date('Y-m-d') : $sspYear . '-01-01',
+                            'ssp_date' => $sspStartYear == date('Y') ? date('Y-m-d') : $sspStartYear . '-01-01',
                             'ssp_prmnt_male' => 0,
                             'ssp_prmnt_female' => 0,
                             'ssp_cos_male' => 0,
@@ -724,17 +725,29 @@ class IsStrategyController extends Controller
                             ]
                         );
                     }
+                    
+                    // get current status for revision
+                    $get_status = ISPStatusModel::orderBy('sts_time', 'DESC')
+                    ->where('sts_agn_id', $agencyID)
+                    ->where('sts_ssp_id', $sspID)
+                    ->whereBetween('sts_time', [$sspStartYear.'-01-01', $sspEndYear.'-12-31'])
+                    ->select('sts_stage')->first();
+
+                    $sts_stat = $get_status->sts_stage;
+
                     //Save or update status of submission
-                    ISPStatusModel::create(
+                    ISPStatusModel::updateOrCreate(
                         [
                             'sts_agn_id' => $agencyID,
-                            'sts_ssp_id' => $sspID,
+                            'sts_ssp_id' => $sspID
+                        ],
+                        [
                             'sts_time' => date('Y-m-d H:i:s'),
-                            'sts_stage' =>  $sts_stat,
+                            'sts_stage' =>  $sts_stat ?? 1,
                             'sts_remarks' => '',
-                            'sts_usr_id' => auth()->user()->usr_id,
                         ]
                     );
+
                     return response()->json(['status' => 'success', 'data' => null]);
                 } else {
                     return response()->json(['status' => 'invalid', 'error' => "Please contact System Administrator or update your affiliated Agency instead."]);
@@ -889,7 +902,9 @@ class IsStrategyController extends Controller
         $agencyID = $request->agencyID > 0 ? $request->agencyID : auth()->user()->usr_agn_id;
         $field = $request->field;
         $startYear = $request->startYear;
+        $endYear = $request->endYear;
         $sspID = $request->sspID;
+
         //check for existing SSP ID and latest status if ISSP
         $check_status = new AgencyProfileController();
         $getLastStatus = $check_status->cnt_status($sspID);
@@ -1013,6 +1028,29 @@ class IsStrategyController extends Controller
         $updatedField = [
             $field => "Successfully saved as draft as of: " . Carbon::now()->format('M d, Y | h:i A'),
         ];
+
+        // get current status for revision
+        $get_status = ISPStatusModel::orderBy('sts_time', 'DESC')
+        ->where('sts_agn_id', $agencyID)
+        ->where('sts_ssp_id', $sspID)
+        ->whereBetween('sts_time', [$startYear.'-01-01', $endYear.'-12-31'])
+        ->select('sts_stage')->first();
+
+        $sts_stat = $get_status->sts_stage;
+
+        //Save or update status of submission
+        ISPStatusModel::updateOrCreate(
+            [
+                'sts_agn_id' => $agencyID,
+                'sts_ssp_id' => $sspID
+            ],
+            [
+                'sts_time' => date('Y-m-d H:i:s'),
+                'sts_stage' =>  $sts_stat ?? 1,
+                'sts_remarks' => '',
+            ]
+        );
+
         return response()->json(['updatedField' => $updatedField, 'sspID' => $sspID]);
     }
 }
