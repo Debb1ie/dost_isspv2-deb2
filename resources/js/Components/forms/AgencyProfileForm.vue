@@ -313,15 +313,15 @@
                         </p>
                         <div>
                             <p class="text-gray-500 font-semibold text-sm mt-1">
-                                <font-awesome-icon v-if="autosave_loading.oc_no_reg_offices"
+                                <font-awesome-icon v-if="autosave_loading.others"
                                     color="blue"
                                     icon="fa-solid fa-arrows-rotate"
-                                /> {{ autosave_loading.oc_no_reg_offices }}
+                                /> {{ autosave_loading.others }}
 
-                                <font-awesome-icon v-if="autosave.oc_no_reg_offices"
+                                <font-awesome-icon v-if="autosave.others"
                                     color="blue"
                                     icon="fa-solid fa-floppy-disk"
-                                /> {{ autosave.oc_no_reg_offices }}
+                                /> {{ autosave.others }}
                             </p>
                         </div>
                     </div>
@@ -351,19 +351,6 @@
                         >
                             {{ errors.oc_no_prov_offices[0] }}
                         </p>
-                        <div>
-                            <p class="text-gray-500 font-semibold text-sm mt-1">
-                                <font-awesome-icon v-if="autosave_loading.oc_no_prov_offices"
-                                    color="blue"
-                                    icon="fa-solid fa-arrows-rotate"
-                                /> {{ autosave_loading.oc_no_prov_offices }}
-
-                                <font-awesome-icon v-if="autosave.oc_no_prov_offices"
-                                    color="blue"
-                                    icon="fa-solid fa-floppy-disk"
-                                /> {{ autosave.oc_no_prov_offices }}
-                            </p>
-                        </div>
                     </div>
                     <div class="w-full md:w-3\/6">
                         <span class="flex flex-row label-text"
@@ -395,19 +382,6 @@
                         >
                             {{ errors.oc_no_other_offices[0] }}
                         </p>
-                        <div>
-                            <p class="text-gray-500 font-semibold text-sm mt-1">
-                                <font-awesome-icon v-if="autosave_loading.oc_no_other_offices"
-                                    color="blue"
-                                    icon="fa-solid fa-arrows-rotate"
-                                /> {{ autosave_loading.oc_no_other_offices }}
-
-                                <font-awesome-icon v-if="autosave.oc_no_other_offices"
-                                    color="blue"
-                                    icon="fa-solid fa-floppy-disk"
-                                /> {{ autosave.oc_no_other_offices }}
-                            </p>
-                        </div>
                     </div>
                     <div class="w-full md:w-3\/6">
                         <span class="flex flex-row label-text"
@@ -438,20 +412,6 @@
                         >
                             {{ errors.oc_no_actual_plntlla_pos[0] }}
                         </p>
-                        <!-- <div class="mb-3"></div> -->
-                        <div>
-                            <p class="text-gray-500 font-semibold text-sm mt-1">
-                                <font-awesome-icon v-if="autosave_loading.oc_no_actual_plntlla_pos"
-                                    color="blue"
-                                    icon="fa-solid fa-arrows-rotate"
-                                /> {{ autosave_loading.oc_no_actual_plntlla_pos }}
-
-                                <font-awesome-icon v-if="autosave.oc_no_actual_plntlla_pos"
-                                    color="blue"
-                                    icon="fa-solid fa-floppy-disk"
-                                /> {{ autosave.oc_no_actual_plntlla_pos }}
-                            </p>
-                        </div>
                     </div>
                 </div>
             </div>
@@ -777,8 +737,14 @@ export default {
         async saveAsDraft(module, field, updatedValue) {
             
             // display saving label
-            this.autosave_loading = { ...this.autosave_loading, [field] : 'Saving...'};
-            this.autosave = { ...this.autosave, [field] : ''};
+            let autosave_field = field;
+
+            if(autosave_field != 'file_org_chart'){
+                autosave_field = 'others';
+            }
+
+            this.autosave_loading = { ...this.autosave_loading, [autosave_field] : 'Saving...'};
+            this.autosave = { ...this.autosave, [autosave_field] : ''};
 
             let agencyID =
                 this.agencyID > 0 ? this.agencyID : this.initialAgencyID;
@@ -813,14 +779,14 @@ export default {
             // display saved label
             setTimeout(() => {
                 // this.autosave_message = response.data;
-                this.autosave = { ...this.autosave, [field] : 'Saved.'};
-                this.autosave_loading = { ...this.autosave_loading, [field] : ''};
+                this.autosave = { ...this.autosave, [autosave_field] : 'Saved.'};
+                this.autosave_loading = { ...this.autosave_loading, [autosave_field] : ''};
             }, 3000);
 
             // hide saved label
             setTimeout(() => {
                 // this.autosave = false;
-                this.autosave = { ...this.autosave, [field] : ''};
+                this.autosave = { ...this.autosave, [autosave_field] : ''};
             }, 7000);
 
             //Set the initial value to the latest one
