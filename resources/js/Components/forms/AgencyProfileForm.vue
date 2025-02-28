@@ -730,8 +730,8 @@ export default {
                 // If the value has changed, save the draft
                 this.saveAsDraft(module, field, newValue);
             } else {
+                this.autosave_loading = { ...this.autosave_loading, [field] : ''};
                 this.autosave = { ...this.autosave, [field] : ''};
-                this.autosave_loading = { ...this.autosave, [field] : ''};
             }
         },
         async saveAsDraft(module, field, updatedValue) {
@@ -776,11 +776,11 @@ export default {
                 }
             );
             
-            // display saved label
+            // display saved label and hide loading label
             setTimeout(() => {
                 // this.autosave_message = response.data;
-                this.autosave = { ...this.autosave, [autosave_field] : 'Saved.'};
                 this.autosave_loading = { ...this.autosave_loading, [autosave_field] : ''};
+                this.autosave = { ...this.autosave, [autosave_field] : 'Saved.'};
             }, 3000);
 
             // hide saved label

@@ -28,22 +28,23 @@ class OrgStructureController extends Controller
             $agencyID = $agencyID > 0 ? $agencyID : auth()->user()->usr_agn_id;
             // Base query
             $latestRecord_isp = DB::table('tblissps AS isp')
-            ->select('agn.agn_name', 'agn.agn_plantilla', 'isp.*', 'diagram.*')
+            
+            ->select('agn.agn_name', 'agn.agn_plantilla', 'isp.*', 'diagram.ssp_ict_situation', 'diagram.ssp_isdiagram', 'diagram.ssp_ntwrklayout', 'diagram.ssp_ict_orgchart', 'diagram.ssp_ict_orgplcmnt', 'diagram.ssp_existing_ntwrklayout')
             ->join('tbldost_agencies AS agn', 'agn.agn_id', '=', 'isp.ssp_agn_id')
-            ->join('tblissp_diagrams AS diagram', 'isp.ssp_id', '=', 'diagram.ssp_id')
+            ->leftJoin('tblissp_diagrams AS diagram', 'isp.ssp_id', '=', 'diagram.ssp_id')
             ->where('isp.ssp_agn_id', $agencyID);
 
             // Try to get the latest record within the date range
             $latestRecord = $latestRecord_isp->whereBetween('isp.ssp_date', [$start . '-01-01', $end . '-12-31'])
                                             ->orderBy('isp.ssp_date', 'DESC')
                                             ->first();
-            
+
             // If no record is found, get the latest record before the range
             if (!$latestRecord) {
                 $latestRecord =  DB::table('tblissps AS isp')
-                    ->select('agn.agn_name', 'agn.agn_plantilla', 'isp.*', 'diagram.*')
+                    ->select('agn.agn_name', 'agn.agn_plantilla', 'isp.*', 'diagram.ssp_ict_situation', 'diagram.ssp_isdiagram', 'diagram.ssp_ntwrklayout', 'diagram.ssp_ict_orgchart', 'diagram.ssp_ict_orgplcmnt', 'diagram.ssp_existing_ntwrklayout')
                     ->join('tbldost_agencies AS agn', 'agn.agn_id', '=', 'isp.ssp_agn_id')
-                    ->join('tblissp_diagrams AS diagram', 'isp.ssp_id', '=', 'diagram.ssp_id')
+                    ->leftJoin('tblissp_diagrams AS diagram', 'isp.ssp_id', '=', 'diagram.ssp_id')
                     ->where('isp.ssp_agn_id', $agencyID)
                     ->where('isp.ssp_date', '<', $start . '-01-01') // Ensure date is before the start
                     ->orderBy('isp.ssp_date', 'DESC')
@@ -54,7 +55,7 @@ class OrgStructureController extends Controller
             if($latestRecord && (is_null($latestRecord->ssp_isdiagram) || $latestRecord->ssp_isdiagram == "") && (is_null($latestRecord->ssp_ntwrklayout) || $latestRecord->ssp_ntwrklayout == "")) {
                 $get_strat_diagrams = DB::table('tblissps AS isp')
                     ->select('diagram.ssp_isdiagram', 'diagram.ssp_ntwrklayout')
-                    ->join('tblissp_diagrams AS diagram', 'isp.ssp_id', '=', 'diagram.ssp_id')
+                    ->leftJoin('tblissp_diagrams AS diagram', 'isp.ssp_id', '=', 'diagram.ssp_id')
                     ->where('isp.ssp_agn_id', $agencyID)
                     ->where('isp.ssp_date', '<', $latestRecord->ssp_date) // Ensure date is before the start
                     ->orderBy('isp.ssp_date', 'DESC')
@@ -721,17 +722,42 @@ class OrgStructureController extends Controller
                             );
                         }
                     }
+                    
+                    // get issp
+                    $get_issp = HumanResourceModel::orderBy('ssp_date', 'DESC')
+                    ->where('ssp_agn_id', $agencyID)
+                    ->whereBetween('ssp_date', [$ssp_startYear.'-01-01', $ssp_endYear.'-12-31'])
+                    ->select('ssp_id')->first();
+            
+                    $sspID = $get_issp->ssp_id;
+            
+                    // get current status for revision
+                    $get_status = ISPStatusModel::orderBy('sts_time', 'DESC')
+                    ->where('sts_agn_id', $agencyID)
+                    ->where('sts_ssp_id', $sspID)
+                    ->whereBetween('sts_time', [$ssp_startYear.'-01-01', $ssp_endYear.'-12-31'])
+                    ->select('sts_stage')->first();
+            
+                    $sts_stat = $get_status->sts_stage;
+            
+                    // check if has revision
+                    // if($sts_stat == 3){
+                    //     $rev_no = RevisionHistoryModel::where('rev_ssp_id', $sspID)->orderBy('rev_date', 'DESC')->first();
+                    // }
+                    
                     //Save or update status of submission
-                    ISPStatusModel::create(
+                    ISPStatusModel::updateOrCreate(
                         [
                             'sts_agn_id' => $agencyID,
-                            'sts_ssp_id' => $ssp_id,
+                            'sts_ssp_id' => $sspID
+                        ],
+                        [
                             'sts_time' => date('Y-m-d H:i:s'),
-                            'sts_stage' =>  $sts_stat,
+                            'sts_stage' =>  $sts_stat ?? 1,
                             'sts_remarks' => '',
-                            'sts_usr_id' => auth()->user()->usr_id,
                         ]
                     );
+
                     return response()->json(['status' => 'success', 'data' => null]);
                 }else{
                     return response()->json(['status' => 'invalid', 'error' => "Please contact System Administrator or update your affiliated Agency instead."]);
@@ -1176,6 +1202,7 @@ class OrgStructureController extends Controller
         $module = $request->module;
         $field = $request->field;
         $startYear = $request->startYear;
+        $endYear = $request->endYear;
         $sspID = $request->sspID;
        
         //check for existing SSP ID
@@ -1213,6 +1240,7 @@ class OrgStructureController extends Controller
                 'ssp_ict_orgplcmnt' => '',
             ]);
         }
+
         //Check latest status if ISSP
         $check_status = new AgencyProfileController();
         $getLastStatus = $check_status->cnt_status($sspID);
@@ -1400,9 +1428,46 @@ class OrgStructureController extends Controller
             }
             $autosave_field = 'autosave_msg_budget';
         }
+
         $updatedField = [
             $autosave_field => "Successfully saved as draft as of: " . Carbon::now()->format('M d, Y | h:i A'),
         ];
+
+        // get issp
+        $get_issp = HumanResourceModel::orderBy('ssp_date', 'DESC')
+        ->where('ssp_agn_id', $agencyID)
+        ->whereBetween('ssp_date', [$startYear.'-01-01', $endYear.'-12-31'])
+        ->select('ssp_id')->first();
+
+        $sspID = $get_issp->ssp_id;
+
+        // get current status for revision
+        $get_status = ISPStatusModel::orderBy('sts_time', 'DESC')
+        ->where('sts_agn_id', $agencyID)
+        ->where('sts_ssp_id', $sspID)
+        ->whereBetween('sts_time', [$startYear.'-01-01', $endYear.'-12-31'])
+        ->select('sts_stage')->first();
+
+        $sts_stat = $get_status->sts_stage;
+
+        // check if has revision
+        // if($sts_stat == 3){
+        //     $rev_no = RevisionHistoryModel::where('rev_ssp_id', $sspID)->orderBy('rev_date', 'DESC')->first();
+        // }
+        
+        //Save or update status of submission
+        ISPStatusModel::updateOrCreate(
+            [
+                'sts_agn_id' => $agencyID,
+                'sts_ssp_id' => $sspID
+            ],
+            [
+                'sts_time' => date('Y-m-d H:i:s'),
+                'sts_stage' =>  $sts_stat ?? 1,
+                'sts_remarks' => '',
+            ]
+        );
+
         return response()->json(['updatedField' => $updatedField, 'sspID' => $sspID]);
     }
 }

@@ -77623,8 +77623,8 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         // If the value has changed, save the draft
         this.saveAsDraft(module, field, newValue);
       } else {
+        this.autosave_loading = _objectSpread(_objectSpread({}, this.autosave_loading), {}, _defineProperty({}, field, ''));
         this.autosave = _objectSpread(_objectSpread({}, this.autosave), {}, _defineProperty({}, field, ''));
-        this.autosave_loading = _objectSpread(_objectSpread({}, this.autosave), {}, _defineProperty({}, field, ''));
       }
     },
     saveAsDraft: function saveAsDraft(module, field, updatedValue) {
@@ -77661,11 +77661,11 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               });
             case 14:
               response = _context3.sent;
-              // display saved label
+              // display saved label and hide loading label
               setTimeout(function () {
                 // this.autosave_message = response.data;
-                _this3.autosave = _objectSpread(_objectSpread({}, _this3.autosave), {}, _defineProperty({}, autosave_field, 'Saved.'));
                 _this3.autosave_loading = _objectSpread(_objectSpread({}, _this3.autosave_loading), {}, _defineProperty({}, autosave_field, ''));
+                _this3.autosave = _objectSpread(_objectSpread({}, _this3.autosave), {}, _defineProperty({}, autosave_field, 'Saved.'));
               }, 3000);
 
               // hide saved label
@@ -86834,6 +86834,9 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       errors: {},
       errors_mod: {},
       autosave: {},
+      //Successfully saved draft as of current date & time
+      autosave_loading: {},
+      //Saving label
       //Current Annual ICT Budget
       budget: (0,vue__WEBPACK_IMPORTED_MODULE_1__.reactive)([{
         budget_fnd_time: "",
@@ -86981,8 +86984,9 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               }
               //check if initial or dynamic agency id variables has value
               agency = _this2.agencyID > 0 ? _this2.agencyID : _this2.initialAgencyID; //validation to check for editable fields
+              console.log(start, end, agency);
               _this2.fetchUserData(agency, start, end);
-              _context.next = 7;
+              _context.next = 8;
               return axios__WEBPACK_IMPORTED_MODULE_15__["default"].get("/get-org-structure/" + start + "/" + end + "/" + agency).then(function (res) {
                 var _res$data$ssp_id;
                 //this.tableData = res.data;
@@ -87026,22 +87030,22 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                 };
                 _this2.errors = {};
               })["catch"]();
-            case 7:
-              _context.next = 12;
+            case 8:
+              _context.next = 13;
               break;
-            case 9:
-              _context.prev = 9;
+            case 10:
+              _context.prev = 10;
               _context.t0 = _context["catch"](0);
               console.error('There was a problem with the fetch operation:', _context.t0);
-            case 12:
-              _context.prev = 12;
+            case 13:
+              _context.prev = 13;
               _this2.isLoading = false;
-              return _context.finish(12);
-            case 15:
+              return _context.finish(13);
+            case 16:
             case "end":
               return _context.stop();
           }
-        }, _callee, null, [[0, 9, 12, 15]]);
+        }, _callee, null, [[0, 10, 13, 16]]);
       }))();
     },
     //call autosave data per field
@@ -87101,17 +87105,30 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
           // If the value has changed, save the draft
           this.saveAsDraft(module, field, newValue);
         } else {
-          this.autosave = false;
+          // this.autosave = false;
+          this.autosave_loading = _objectSpread(_objectSpread({}, this.autosave_loading), {}, _defineProperty({}, field, ''));
+          this.autosave = _objectSpread(_objectSpread({}, this.autosave), {}, _defineProperty({}, field, ''));
         }
       }
     },
     saveAsDraft: function saveAsDraft(module, field, updatedValue) {
       var _this4 = this;
       return _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime().mark(function _callee2() {
-        var agencyID, startYear, endYear, formData, response;
+        var autosave_field, agencyID, startYear, endYear, formData, response;
         return _regeneratorRuntime().wrap(function _callee2$(_context2) {
           while (1) switch (_context2.prev = _context2.next) {
             case 0:
+              // display saving label
+              autosave_field = field;
+              if (autosave_field == 'budget_amount' || autosave_field == 'budget_src_fund') {
+                autosave_field = 'budget';
+              } else if (autosave_field == 'present_ict_situation') {
+                autosave_field = 'situation';
+              } else {
+                autosave_field = 'human_resources';
+              }
+              _this4.autosave_loading = _objectSpread(_objectSpread({}, _this4.autosave_loading), {}, _defineProperty({}, autosave_field, 'Saving...'));
+              _this4.autosave = _objectSpread(_objectSpread({}, _this4.autosave), {}, _defineProperty({}, autosave_field, ''));
               agencyID = _this4.agencyID > 0 ? _this4.agencyID : _this4.initialAgencyID;
               startYear = _this4.startYear > 0 ? _this4.startYear : _this4.startCY > 0 ? _this4.startCY : new Date().getFullYear();
               endYear = _this4.endYear > 0 ? _this4.endYear : _this4.endCY > 0 ? _this4.endCY : new Date().getFullYear();
@@ -87134,27 +87151,37 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               } else {
                 formData.append('updatedValue', updatedValue);
               }
-              _context2.next = 13;
+              _context2.next = 17;
               return axios__WEBPACK_IMPORTED_MODULE_15__["default"].post('/save-as-draft-org-structure', formData, {
                 headers: {
                   "X-CSRF-TOKEN": _this4.getCSRFToken()
                 }
               });
-            case 13:
+            case 17:
               response = _context2.sent;
-              _this4.autosave = response.data['updatedField'];
+              // this.autosave = response.data['updatedField'];
               _this4.ssp_id = response.data['sspID'];
-              console.log(_this4.ssp_id);
+
+              // display saved label and hide loading label
               setTimeout(function () {
-                _this4.autosave = {};
-              }, 8000);
+                // this.autosave_message = response.data;
+                _this4.autosave_loading = _objectSpread(_objectSpread({}, _this4.autosave_loading), {}, _defineProperty({}, autosave_field, ''));
+                _this4.autosave = _objectSpread(_objectSpread({}, _this4.autosave), {}, _defineProperty({}, autosave_field, 'Saved.'));
+              }, 3000);
+
+              // hide saved label
+              setTimeout(function () {
+                // this.autosave = false;
+                _this4.autosave = _objectSpread(_objectSpread({}, _this4.autosave), {}, _defineProperty({}, autosave_field, ''));
+              }, 7000);
+
               //Set the initial value to the latest one
               if (module == 'ict_budget') {
                 _this4.fetchBudgetData(_this4.ssp_id + "-" + startYear + "-" + endYear);
               } else {
                 _this4.initialField[field] = _this4.formOrgStructure[field];
               }
-            case 19:
+            case 22:
             case "end":
               return _context2.stop();
           }
@@ -95961,7 +95988,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     onClick: _cache[0] || (_cache[0] = function () {
       return $options.toggleDropdown && $options.toggleDropdown.apply($options, arguments);
     }),
-    "class": "block w-full mx-auto p-2 z-50 relative border-white shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] mt-3 strong rounded-lg bg-white text-cyan-700"
+    "class": "block w-full font-semibold mx-auto p-2 z-50 relative border-white shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] mt-3 strong rounded-lg bg-white text-cyan-700"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_3, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_4, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.buttonText), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_5, [!$data.isDropdownOpen ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)(_component_font_awesome_icon, {
     key: 0,
     icon: "fa-solid fa-caret-down",
@@ -95988,7 +96015,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         'bg-white': !$options.isSelected(year) && !$options.isBetween(year, $data.selectedRange),
         'bg-blue-300': $options.isSelected(year),
         'bg-gray-300': $options.isBetween(year, $data.selectedRange)
-      }, "p-2 cursor-pointer text-cyan-800"])
+      }, "p-2 cursor-pointer text-cyan-800 font-semibold"])
     }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
       "class": "hidden",
       type: "checkbox",
@@ -108482,8 +108509,7 @@ var _hoisted_33 = {
   "class": "py-3 px-5 text-center font-bold align-text-top border-gray-300 border-b-2"
 };
 var _hoisted_34 = {
-  key: 0,
-  "class": "text-gray-500 text-sm italic ml-6"
+  "class": "text-gray-500 font-semibold text-sm mt-1 ml-6"
 };
 var _hoisted_35 = {
   "class": "mt-12 bg-white rounded-pnl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
@@ -108520,8 +108546,7 @@ var _hoisted_46 = {
   "class": "mt-4"
 };
 var _hoisted_47 = {
-  key: 0,
-  "class": "text-gray-500 text-sm italic ml-6 mt-1"
+  "class": "text-gray-500 font-semibold text-sm mt-1 ml-6"
 };
 var _hoisted_48 = {
   "class": "mt-12 bg-white rounded-pnl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
@@ -108534,8 +108559,7 @@ var _hoisted_50 = {
   "class": "text-red-500 text-sm mt-1 text-error"
 };
 var _hoisted_51 = {
-  key: 0,
-  "class": "text-gray-500 text-sm italic ml-6"
+  "class": "text-gray-500 font-semibold text-sm mt-1 ml-6"
 };
 var _hoisted_52 = {
   "class": "mt-12 bg-white rounded-pnl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
@@ -108800,10 +108824,15 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     })
   }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_28), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.formOrgStructure.female_non_permanent]]), $data.errors.female_non_permanent ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_29, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.female_non_permanent[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" total non-permanent "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_30, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.totalEmp.totalNonPermanentElement), 1 /* TEXT */)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tr", null, [_cache[39] || (_cache[39] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
     "class": "bg-sidebar border-2 py-3 px-5 text-white font-bold"
-  }, " TOTAL NUMBER OF EMPLOYEES ", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" total male "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_31, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.totalEmp.totalMaleElement), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" total female "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_32, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.totalEmp.totalFemaleElement), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" total overall "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_33, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.totalEmp.totalEmployeesElement), 1 /* TEXT */)])])])]), $data.autosave.autosave_msg_hr ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_34, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+  }, " TOTAL NUMBER OF EMPLOYEES ", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" total male "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_31, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.totalEmp.totalMaleElement), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" total female "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_32, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.totalEmp.totalFemaleElement), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" total overall "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_33, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.totalEmp.totalEmployeesElement), 1 /* TEXT */)])])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", _hoisted_34, [$data.autosave_loading.human_resources ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)(_component_font_awesome_icon, {
+    key: 0,
     color: "blue",
-    icon: "fa-solid fa-circle-info"
-  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.autosave.autosave_msg_hr), 1 /* TEXT */)])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), _cache[43] || (_cache[43] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+    icon: "fa-solid fa-arrows-rotate"
+  })) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.autosave_loading.human_resources) + " ", 1 /* TEXT */), $data.autosave.human_resources ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)(_component_font_awesome_icon, {
+    key: 1,
+    color: "blue",
+    icon: "fa-solid fa-floppy-disk"
+  })) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.autosave.human_resources), 1 /* TEXT */)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <p v-if=\"autosave.autosave_msg_hr\" class=\"text-gray-500 text-sm italic ml-6\"><font-awesome-icon color=\"blue\" icon=\"fa-solid fa-circle-info\"/>{{ autosave.autosave_msg_hr }}</p> "), _cache[43] || (_cache[43] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "mb-6"
   }, null, -1 /* HOISTED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Current Annual ICT Budget "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_35, [_cache[46] || (_cache[46] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
     "class": "font-bold text-black card-title mt-5 ml-5"
@@ -108888,10 +108917,15 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         return !_ctx.isDisabled && $options.removeRow(index, item.budget_fnd_time, 'budget');
       }
     }, null, 8 /* PROPS */, ["class", "onClick"])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])])]);
-  }), 128 /* KEYED_FRAGMENT */)), $data.autosave.autosave_msg_budget ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_47, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+  }), 128 /* KEYED_FRAGMENT */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", _hoisted_47, [$data.autosave_loading.budget ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)(_component_font_awesome_icon, {
+    key: 0,
     color: "blue",
-    icon: "fa-solid fa-circle-info"
-  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.autosave.autosave_msg_budget), 1 /* TEXT */)])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), _cache[49] || (_cache[49] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+    icon: "fa-solid fa-arrows-rotate"
+  })) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.autosave_loading.budget) + " ", 1 /* TEXT */), $data.autosave.budget ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)(_component_font_awesome_icon, {
+    key: 1,
+    color: "blue",
+    icon: "fa-solid fa-floppy-disk"
+  })) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.autosave.budget), 1 /* TEXT */)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <p v-if=\"autosave.autosave_msg_budget\" class=\"text-gray-500 text-sm italic ml-6 mt-1\"><font-awesome-icon color=\"blue\" icon=\"fa-solid fa-circle-info\"/>{{ autosave.autosave_msg_budget }}</p> "), _cache[49] || (_cache[49] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "mb-6"
   }, null, -1 /* HOISTED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Present ICT Situation "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_48, [_cache[50] || (_cache[50] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
     "class": "font-bold text-black card-title mt-5 ml-5"
@@ -108910,10 +108944,15 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     onMouseleave: _cache[19] || (_cache[19] = function ($event) {
       return $options.checkAndSaveDraft('org_structure', 'present_ict_situation', '');
     })
-  }, null, 8 /* PROPS */, ["modelValue", "onUpdate:modelValue", "readonly"]), $data.errors.present_ict_situation ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_50, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.present_ict_situation[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), $data.autosave.autosave_msg_pis ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_51, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+  }, null, 8 /* PROPS */, ["modelValue", "onUpdate:modelValue", "readonly"]), $data.errors.present_ict_situation ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_50, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.present_ict_situation[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", _hoisted_51, [$data.autosave_loading.situation ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)(_component_font_awesome_icon, {
+    key: 0,
     color: "blue",
-    icon: "fa-solid fa-circle-info"
-  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.autosave.autosave_msg_pis), 1 /* TEXT */)])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), _cache[53] || (_cache[53] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+    icon: "fa-solid fa-arrows-rotate"
+  })) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.autosave_loading.situation) + " ", 1 /* TEXT */), $data.autosave.situation ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)(_component_font_awesome_icon, {
+    key: 1,
+    color: "blue",
+    icon: "fa-solid fa-floppy-disk"
+  })) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.autosave.situation), 1 /* TEXT */)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <p v-if=\"autosave.autosave_msg_pis\" class=\"text-gray-500 text-sm italic ml-6\"><font-awesome-icon color=\"blue\" icon=\"fa-solid fa-circle-info\"/>{{ autosave.autosave_msg_pis }}</p> "), _cache[53] || (_cache[53] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "mb-6"
   }, null, -1 /* HOISTED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Strategic Concerns for ICt Use "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_52, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_53, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Text "), _cache[55] || (_cache[55] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
     "class": "font-bold text-black card-title mt-5 ml-5"

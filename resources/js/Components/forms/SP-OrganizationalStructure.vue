@@ -145,7 +145,19 @@
                         </tbody>
                     </table>
                 </div>
-                <p v-if="autosave.autosave_msg_hr" class="text-gray-500 text-sm italic ml-6"><font-awesome-icon color="blue" icon="fa-solid fa-circle-info"/>{{ autosave.autosave_msg_hr }}</p>
+
+                <p class="text-gray-500 font-semibold text-sm mt-1 ml-6">
+                    <font-awesome-icon v-if="autosave_loading.human_resources"
+                        color="blue"
+                        icon="fa-solid fa-arrows-rotate"
+                    /> {{ autosave_loading.human_resources }}
+
+                    <font-awesome-icon v-if="autosave.human_resources"
+                        color="blue"
+                        icon="fa-solid fa-floppy-disk"
+                    /> {{ autosave.human_resources }}
+                </p>
+                <!-- <p v-if="autosave.autosave_msg_hr" class="text-gray-500 text-sm italic ml-6"><font-awesome-icon color="blue" icon="fa-solid fa-circle-info"/>{{ autosave.autosave_msg_hr }}</p> -->
                 <div class="mb-6"></div>
             </div>  
             <!-- Current Annual ICT Budget -->
@@ -202,7 +214,19 @@
                         </div>
                     </div>
                 </div>
-                <p v-if="autosave.autosave_msg_budget" class="text-gray-500 text-sm italic ml-6 mt-1"><font-awesome-icon color="blue" icon="fa-solid fa-circle-info"/>{{ autosave.autosave_msg_budget }}</p>
+                
+                <p class="text-gray-500 font-semibold text-sm mt-1 ml-6">
+                    <font-awesome-icon v-if="autosave_loading.budget"
+                        color="blue"
+                        icon="fa-solid fa-arrows-rotate"
+                    /> {{ autosave_loading.budget }}
+
+                    <font-awesome-icon v-if="autosave.budget"
+                        color="blue"
+                        icon="fa-solid fa-floppy-disk"
+                    /> {{ autosave.budget }}
+                </p>
+                <!-- <p v-if="autosave.autosave_msg_budget" class="text-gray-500 text-sm italic ml-6 mt-1"><font-awesome-icon color="blue" icon="fa-solid fa-circle-info"/>{{ autosave.autosave_msg_budget }}</p> -->
                 <div class="mb-6"></div>
             </div>
             <!-- Present ICT Situation -->
@@ -222,7 +246,19 @@
                     <TextEditor v-model="formOrgStructure.present_ict_situation" @update:modelValue="getValue" class="w-full" :readonly="isDisabled" id="textEditorReadOnly" @mouseleave="checkAndSaveDraft('org_structure', 'present_ict_situation','')"></TextEditor> 
                     <p v-if="errors.present_ict_situation" class="text-red-500 text-sm mt-1 text-error">{{errors.present_ict_situation[0] }}</p>
                 </div>
-                <p v-if="autosave.autosave_msg_pis" class="text-gray-500 text-sm italic ml-6"><font-awesome-icon color="blue" icon="fa-solid fa-circle-info"/>{{ autosave.autosave_msg_pis }}</p>
+                
+                <p class="text-gray-500 font-semibold text-sm mt-1 ml-6">
+                    <font-awesome-icon v-if="autosave_loading.situation"
+                        color="blue"
+                        icon="fa-solid fa-arrows-rotate"
+                    /> {{ autosave_loading.situation }}
+
+                    <font-awesome-icon v-if="autosave.situation"
+                        color="blue"
+                        icon="fa-solid fa-floppy-disk"
+                    /> {{ autosave.situation }}
+                </p>
+                <!-- <p v-if="autosave.autosave_msg_pis" class="text-gray-500 text-sm italic ml-6"><font-awesome-icon color="blue" icon="fa-solid fa-circle-info"/>{{ autosave.autosave_msg_pis }}</p> -->
                 <div class="mb-6"></div>
             </div>  
              <!-- Strategic Concerns for ICt Use -->
@@ -529,7 +565,8 @@ export default {
             //MFO Modal form
             errors: {},
             errors_mod: {},
-            autosave: {},
+            autosave: {}, //Successfully saved draft as of current date & time
+            autosave_loading: {}, //Saving label
             //Current Annual ICT Budget
             budget: reactive([{ budget_fnd_time: "", budget_src_fund: "", budget_amount: "" }]),
             //Strategic Concerns for ICT Use
@@ -663,6 +700,7 @@ export default {
                 //check if initial or dynamic agency id variables has value
                 let agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
                 //validation to check for editable fields
+                console.log(start,end,agency);
                 this.fetchUserData(agency, start, end);
                 await axios
                     .get("/get-org-structure/" + start + "/" + end + "/" + agency)
@@ -782,11 +820,29 @@ export default {
                     // If the value has changed, save the draft
                     this.saveAsDraft(module, field, newValue);
                 }else{
-                    this.autosave = false;
+                    // this.autosave = false;
+                    this.autosave_loading = { ...this.autosave_loading, [field] : ''};
+                    this.autosave = { ...this.autosave, [field] : ''};
                 }
             }
         },
         async saveAsDraft(module, field, updatedValue) {
+
+       
+            // display saving label
+            let autosave_field = field;
+
+            if(autosave_field == 'budget_amount' || autosave_field == 'budget_src_fund'){
+                autosave_field = 'budget';
+            }else if(autosave_field == 'present_ict_situation'){
+                autosave_field = 'situation';
+            }else{
+                autosave_field = 'human_resources';
+            }
+
+            this.autosave_loading = { ...this.autosave_loading, [autosave_field] : 'Saving...'};
+            this.autosave = { ...this.autosave, [autosave_field] : ''};
+
             let agencyID = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
             const startYear = (this.startYear > 0) ? this.startYear : (this.startCY > 0) ? this.startCY  : new Date().getFullYear();
             const endYear = (this.endYear > 0) ? this.endYear : (this.endCY > 0) ? this.endCY  : new Date().getFullYear();
@@ -815,12 +871,22 @@ export default {
                     "X-CSRF-TOKEN": this.getCSRFToken(),
                 }
             });
-            this.autosave = response.data['updatedField'];
+            // this.autosave = response.data['updatedField'];
             this.ssp_id = response.data['sspID'];
-            console.log(this.ssp_id);
+            
+            // display saved label and hide loading label
             setTimeout(() => {
-                this.autosave = {};
-            }, 8000);
+                // this.autosave_message = response.data;
+                this.autosave_loading = { ...this.autosave_loading, [autosave_field] : ''};
+                this.autosave = { ...this.autosave, [autosave_field] : 'Saved.'};
+            }, 3000);
+
+            // hide saved label
+            setTimeout(() => {
+                // this.autosave = false;
+                this.autosave = { ...this.autosave, [autosave_field] : ''};
+            }, 7000);
+            
             //Set the initial value to the latest one
             if(module == 'ict_budget'){
                 this.fetchBudgetData(this.ssp_id + "-" + startYear + "-" + endYear);
