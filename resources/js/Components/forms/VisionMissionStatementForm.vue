@@ -38,14 +38,17 @@
                     >
                         {{ errors.agn_legal_basis[0] }}
                     </p>
-                    <p
-                        v-if="autosave.agn_legal_basis"
-                        class="text-gray-500 text-sm italic"
-                    >
-                        <font-awesome-icon
+
+                    <p class="text-gray-500 font-semibold text-sm mt-1">
+                        <font-awesome-icon v-if="autosave_loading.agn_legal_basis"
                             color="blue"
-                            icon="fa-solid fa-circle-info"
-                        />{{ autosave.agn_legal_basis }}
+                            icon="fa-solid fa-arrows-rotate"
+                        /> {{ autosave_loading.agn_legal_basis }}
+
+                        <font-awesome-icon v-if="autosave.agn_legal_basis"
+                            color="blue"
+                            icon="fa-solid fa-floppy-disk"
+                        /> {{ autosave.agn_legal_basis }}
                     </p>
                 </div>
                 <div class="mt-8 mx-5">
@@ -276,6 +279,7 @@ export default {
             file_func_chart: "",
             errors: {},
             autosave: {}, //Successfully saved draft as of current date & time
+            autosave_loading: {}, //Saving label
             //selected agency
             initialAgencyID: 0,
             isLoading: true,
@@ -423,16 +427,25 @@ export default {
                 // If the value has changed, save the draft
                 this.saveAsDraft(module, field, newValue);
             } else {
+                this.autosave_loading = {};
                 this.autosave = {};
             }
         },
         async saveAsDraft(module, field, updatedValue) {
+
+            // display saving label
+            this.autosave_loading = { [field] : 'Saving...'};
+            this.autosave = {};
+            
             let agencyID =
                 this.agencyID > 0 ? this.agencyID : this.initialAgencyID;
             const formData = new FormData();
             formData.append("agencyID", agencyID);
             formData.append("module", module);
             formData.append("field", field);
+            formData.append("start", this.start);
+            formData.append("end", this.end);
+
             if (field == "file_func_chart") {
                 formData.append(
                     "file_func_chart",
@@ -454,10 +467,28 @@ export default {
                     },
                 }
             );
-            this.autosave = response.data;
+
+            // display saved label
             setTimeout(() => {
-                this.autosave = "";
-            }, 5000);
+                // this.autosave_message = response.data;
+                this.autosave = { [field] : 'Saved.'};
+                this.autosave_loading = {};
+            }, 3000);
+
+            // hide saved label
+            setTimeout(() => {
+                // this.autosave = false;
+                this.autosave = {};
+            }, 7000);
+            
+
+            // this.autosave = response.data;
+            // console.log(this.autosave);
+            // setTimeout(() => {
+            //     this.autosave = "";
+            // }, 5000);
+
+            
             //Set the initial value to the latest one
             this.initialField[field] =
                 field == "file_func_chart" ? updatedValue : this.form[field];

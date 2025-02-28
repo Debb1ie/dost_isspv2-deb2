@@ -270,8 +270,21 @@
                     >
                         {{ errors.file_org_chart[0] }}
                     </p>
+                    <div>
+                        <p class="text-gray-500 font-semibold text-sm mt-1">
+                            <font-awesome-icon v-if="autosave_loading.file_org_chart"
+                                color="blue"
+                                icon="fa-solid fa-arrows-rotate"
+                            /> {{ autosave_loading.file_org_chart }}
+
+                            <font-awesome-icon v-if="autosave.file_org_chart"
+                                color="blue"
+                                icon="fa-solid fa-floppy-disk"
+                            /> {{ autosave.file_org_chart }}
+                        </p>
+                    </div>
                 </div>
-                <div class="flex justify-between mt-10 mx-5">
+                <div class="flex gap-4 mt-10 mx-5 mb-10">
                     <div class="w-full md:w-3\/6">
                         <span class="flex flex-row label-text"
                             >No. of Regional/Extension Offices</span
@@ -298,8 +311,20 @@
                         >
                             {{ errors.oc_no_reg_offices[0] }}
                         </p>
+                        <div>
+                            <p class="text-gray-500 font-semibold text-sm mt-1">
+                                <font-awesome-icon v-if="autosave_loading.oc_no_reg_offices"
+                                    color="blue"
+                                    icon="fa-solid fa-arrows-rotate"
+                                /> {{ autosave_loading.oc_no_reg_offices }}
+
+                                <font-awesome-icon v-if="autosave.oc_no_reg_offices"
+                                    color="blue"
+                                    icon="fa-solid fa-floppy-disk"
+                                /> {{ autosave.oc_no_reg_offices }}
+                            </p>
+                        </div>
                     </div>
-                    <div class="w-16"></div>
                     <div class="w-full md:w-3\/6">
                         <span class="flex flex-row label-text"
                             >No. of Provincial Offices</span
@@ -326,8 +351,20 @@
                         >
                             {{ errors.oc_no_prov_offices[0] }}
                         </p>
+                        <div>
+                            <p class="text-gray-500 font-semibold text-sm mt-1">
+                                <font-awesome-icon v-if="autosave_loading.oc_no_prov_offices"
+                                    color="blue"
+                                    icon="fa-solid fa-arrows-rotate"
+                                /> {{ autosave_loading.oc_no_prov_offices }}
+
+                                <font-awesome-icon v-if="autosave.oc_no_prov_offices"
+                                    color="blue"
+                                    icon="fa-solid fa-floppy-disk"
+                                /> {{ autosave.oc_no_prov_offices }}
+                            </p>
+                        </div>
                     </div>
-                    <div class="w-16"></div>
                     <div class="w-full md:w-3\/6">
                         <span class="flex flex-row label-text"
                             >No. of Other Offices</span
@@ -358,8 +395,20 @@
                         >
                             {{ errors.oc_no_other_offices[0] }}
                         </p>
+                        <div>
+                            <p class="text-gray-500 font-semibold text-sm mt-1">
+                                <font-awesome-icon v-if="autosave_loading.oc_no_other_offices"
+                                    color="blue"
+                                    icon="fa-solid fa-arrows-rotate"
+                                /> {{ autosave_loading.oc_no_other_offices }}
+
+                                <font-awesome-icon v-if="autosave.oc_no_other_offices"
+                                    color="blue"
+                                    icon="fa-solid fa-floppy-disk"
+                                /> {{ autosave.oc_no_other_offices }}
+                            </p>
+                        </div>
                     </div>
-                    <div class="w-16"></div>
                     <div class="w-full md:w-3\/6">
                         <span class="flex flex-row label-text"
                             >No. of Actual Plantilla Positions</span
@@ -389,20 +438,22 @@
                         >
                             {{ errors.oc_no_actual_plntlla_pos[0] }}
                         </p>
-                        <div class="mb-3"></div>
+                        <!-- <div class="mb-3"></div> -->
+                        <div>
+                            <p class="text-gray-500 font-semibold text-sm mt-1">
+                                <font-awesome-icon v-if="autosave_loading.oc_no_actual_plntlla_pos"
+                                    color="blue"
+                                    icon="fa-solid fa-arrows-rotate"
+                                /> {{ autosave_loading.oc_no_actual_plntlla_pos }}
+
+                                <font-awesome-icon v-if="autosave.oc_no_actual_plntlla_pos"
+                                    color="blue"
+                                    icon="fa-solid fa-floppy-disk"
+                                /> {{ autosave.oc_no_actual_plntlla_pos }}
+                            </p>
+                        </div>
                     </div>
                 </div>
-                <p v-if="autosave" class="text-gray-500 font-semibold text-sm ml-6">
-                    <font-awesome-icon v-if="autosave_message_loading"
-                        color="blue"
-                        icon="fa-solid fa-arrows-rotate"
-                    /> {{ autosave_message_loading }}
-
-                    <font-awesome-icon v-if="autosave_message"
-                        color="blue"
-                        icon="fa-solid fa-floppy-disk"
-                    /> {{ autosave_message }}
-                </p>
             </div>
             <div class="flex flex-row justify-end mt-12">
                 <div class="flex flex-row gap-3">
@@ -467,9 +518,8 @@ export default {
             file_oc: null,
             file_org_chart: "",
             errors: {},
-            autosave: false,
-            autosave_message: "",
-            autosave_message_loading: "",
+            autosave: {}, //Successfully saved draft as of current date & time
+            autosave_loading: {}, //Saving label
             positionApiArray: [],
             get_focal_persons: [
                 {
@@ -720,16 +770,15 @@ export default {
                 // If the value has changed, save the draft
                 this.saveAsDraft(module, field, newValue);
             } else {
-                this.autosave = false;
+                this.autosave = { ...this.autosave, [field] : ''};
+                this.autosave_loading = { ...this.autosave, [field] : ''};
             }
         },
         async saveAsDraft(module, field, updatedValue) {
             
-            console.log(this.start, this.end);
-            this.autosave = true;
             // display saving label
-            this.autosave_message_loading = 'Saving...';
-            this.autosave_message = "";
+            this.autosave_loading = { ...this.autosave_loading, [field] : 'Saving...'};
+            this.autosave = { ...this.autosave, [field] : ''};
 
             let agencyID =
                 this.agencyID > 0 ? this.agencyID : this.initialAgencyID;
@@ -764,14 +813,14 @@ export default {
             // display saved label
             setTimeout(() => {
                 // this.autosave_message = response.data;
-                this.autosave_message = "Saved.";
-                this.autosave_message_loading = "";
+                this.autosave = { ...this.autosave, [field] : 'Saved.'};
+                this.autosave_loading = { ...this.autosave_loading, [field] : ''};
             }, 3000);
 
             // hide saved label
             setTimeout(() => {
-                this.autosave = false;
-                this.autosave_message = "";
+                // this.autosave = false;
+                this.autosave = { ...this.autosave, [field] : ''};
             }, 7000);
 
             //Set the initial value to the latest one

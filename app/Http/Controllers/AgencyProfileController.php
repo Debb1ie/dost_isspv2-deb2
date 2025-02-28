@@ -67,6 +67,9 @@ class AgencyProfileController extends Controller
             // Access request data
             $data = $request->all();
             $agencyID =  $data['agencyID'] > 0 ? $data['agencyID'] : auth()->user()->usr_agn_id;
+            $start = $request->verifyStartYear;
+            $end = $request->verifyEndYear;
+
             if (auth()->user()->usr_id) {
                 //Check if affiliated agency of the user is existing or not
                 if (AgencyProfileModel::where('agn_id', $agencyID)->count() > 0) {
@@ -117,6 +120,37 @@ class AgencyProfileController extends Controller
                             'agn_ict_orgchart' => '',
                         ]);
                     }
+
+                    // get issp
+                    $get_issp = HumanResourceModel::orderBy('ssp_date', 'DESC')
+                    ->where('ssp_agn_id', $agencyID)
+                    ->whereBetween('ssp_date', [$start.'-01-01', $end.'-12-31'])
+                    ->select('ssp_id')->first();
+
+                    $sspID = $get_issp->ssp_id;
+
+                    // get current status for revision
+                    $get_status = ISPStatusModel::orderBy('sts_time', 'DESC')
+                    ->where('sts_agn_id', $agencyID)
+                    ->where('sts_ssp_id', $sspID)
+                    ->whereBetween('sts_time', [$start.'-01-01', $end.'-12-31'])
+                    ->select('sts_stage')->first();
+
+                    $sts_stat = $get_status->sts_stage;
+
+                    ISPStatusModel::updateOrCreate(
+                        [
+                            'sts_agn_id' => $agencyID,
+                            'sts_ssp_id' => $sspID,
+                            'sts_usr_id' => auth()->user()->usr_id,
+                        ],
+                        [
+                            'sts_time' => date('Y-m-d H:i:s'),
+                            'sts_stage' =>  $sts_stat ?? 1,
+                            'sts_remarks' => '',
+                        ]
+                    );
+
 
                     return response()->json(['status' => 'success', 'data' => null]);
                 } else {
@@ -278,12 +312,41 @@ class AgencyProfileController extends Controller
         $start = $request->start;
         $end = $request->end;
 
-        
-        // $get_issp = HumanResourceModel::orderBy('ssp_date', 'DESC')->where('ssp_agn_id', $agencyID)->whereBetween('ssp_date', [$start.'-01-01', $end.'-12-31'])->select('ssp_id','ssp_revision')->first();
-        // $sspID = $get_issp->ssp_id;
+        // get issp
+        $get_issp = HumanResourceModel::orderBy('ssp_date', 'DESC')
+        ->where('ssp_agn_id', $agencyID)
+        ->whereBetween('ssp_date', [$start.'-01-01', $end.'-12-31'])
+        ->select('ssp_id')->first();
+
+        $sspID = $get_issp->ssp_id;
+
+        // get current status for revision
+        $get_status = ISPStatusModel::orderBy('sts_time', 'DESC')
+        ->where('sts_agn_id', $agencyID)
+        ->where('sts_ssp_id', $sspID)
+        ->whereBetween('sts_time', [$start.'-01-01', $end.'-12-31'])
+        ->select('sts_stage')->first();
+
+        $sts_stat = $get_status->sts_stage;
 
         // check if has revision
-        // $rev_no = RevisionHistoryModel::where('rev_ssp_id', $sspID);
+        // if($sts_stat == 3){
+        //     $rev_no = RevisionHistoryModel::where('rev_ssp_id', $sspID)->orderBy('rev_date', 'DESC')->first();
+        // }
+        
+        //Save or update status of submission
+        ISPStatusModel::updateOrCreate(
+            [
+                'sts_agn_id' => $agencyID,
+                'sts_ssp_id' => $sspID,
+                'sts_usr_id' => auth()->user()->usr_id,
+            ],
+            [
+                'sts_time' => date('Y-m-d H:i:s'),
+                'sts_stage' =>  $sts_stat ?? 1,
+                'sts_remarks' => '',
+            ]
+        );
 
         //Update the record from the database based on teh field given
         if ($module == "agency") {
@@ -314,7 +377,7 @@ class AgencyProfileController extends Controller
                 $updatedValue = $request->updatedValue;
                 AgencyProfileModel::where('agn_id', $agencyID)
                     ->update([
-                        $table_field => $updatedValue
+                        $table_field => $updatedValue,
                     ]);
             }
 

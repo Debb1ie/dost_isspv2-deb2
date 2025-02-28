@@ -1094,16 +1094,20 @@ class OrgStructureController extends Controller
                         }
                     }
                     //Save or update status of submission
-                    ISPStatusModel::create(
+                    ISPStatusModel::updateOrCreate(
                         [
                             'sts_agn_id' => $agencyID,
                             'sts_ssp_id' => $ssp_id,
+                            'sts_usr_id' => auth()->user()->usr_id,
+                        ],
+                        [
                             'sts_time' => date('Y-m-d H:i:s'),
                             'sts_stage' =>  $sts_stat ?? 1,
                             'sts_remarks' => '',
-                            'sts_usr_id' => auth()->user()->usr_id,
                         ]
                     );
+
+                    
                     return response()->json(['status' => 'success', 'data' => null]);
                 }else{
                     return response()->json(['status' => 'invalid', 'error' => "Please contact System Administrator or update your affiliated Agency instead."]);

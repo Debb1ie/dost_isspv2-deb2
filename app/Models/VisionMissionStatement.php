@@ -18,7 +18,7 @@ class VisionMissionStatement extends Model
         'agn_mission',
         'agn_func_chart',
         'agn_org_chart',
-        'agn_ict_orgchart',
+        'agn_ict_orgchart'
     ];
 
     public $timestamps = false;
