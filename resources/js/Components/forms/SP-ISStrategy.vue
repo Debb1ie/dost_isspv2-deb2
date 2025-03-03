@@ -2291,22 +2291,25 @@ export default {
                     this.initialField[field] = updatedValue; // Update the initial value after save
                 }
 
-                // display saved label and hide loading label
-                setTimeout(() => {
+                this.handleAutoSave(field);
+
+            } catch (error) {
+                console.error("Error saving draft:", error);
+            }
+        },
+        handleAutoSave(autosave_field) {
+              // display saved label and hide loading label
+              setTimeout(() => {
                     // this.autosave_message = response.data;
-                    this.autosave_loading = { ...this.autosave_loading, [field] : ''};
-                    this.autosave = { ...this.autosave, [field] : 'Saved.'};
+                    this.autosave_loading = { ...this.autosave_loading, [autosave_field] : ''};
+                    this.autosave = { ...this.autosave, [autosave_field] : 'Saved.'};
                 }, 3000);
 
                 // hide saved label
                 setTimeout(() => {
                     // this.autosave = false;
-                    this.autosave = { ...this.autosave, [field] : ''};
+                    this.autosave = { ...this.autosave, [autosave_field] : ''};
                 }, 7000);
-
-            } catch (error) {
-                console.error("Error saving draft:", error);
-            }
         },
         //get proposed is list
         getPropISList: function () {

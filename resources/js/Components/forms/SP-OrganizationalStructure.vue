@@ -873,18 +873,7 @@ export default {
             // this.autosave = response.data['updatedField'];
             this.ssp_id = response.data['sspID'];
             
-            // display saved label and hide loading label
-            setTimeout(() => {
-                // this.autosave_message = response.data;
-                this.autosave_loading = { ...this.autosave_loading, [autosave_field] : ''};
-                this.autosave = { ...this.autosave, [autosave_field] : 'Saved.'};
-            }, 3000);
-
-            // hide saved label
-            setTimeout(() => {
-                // this.autosave = false;
-                this.autosave = { ...this.autosave, [autosave_field] : ''};
-            }, 7000);
+            this.handleAutoSave(autosave_field);
             
             //Set the initial value to the latest one
             if(module == 'ict_budget'){
@@ -892,6 +881,20 @@ export default {
             }else{
                 this.initialField[field] = this.formOrgStructure[field];
             }
+        },
+        handleAutoSave(autosave_field) {
+              // display saved label and hide loading label
+              setTimeout(() => {
+                    // this.autosave_message = response.data;
+                    this.autosave_loading = { ...this.autosave_loading, [autosave_field] : ''};
+                    this.autosave = { ...this.autosave, [autosave_field] : 'Saved.'};
+                }, 3000);
+
+                // hide saved label
+                setTimeout(() => {
+                    // this.autosave = false;
+                    this.autosave = { ...this.autosave, [autosave_field] : ''};
+                }, 7000);
         },
         validateValue(value){
             if(value !== null || value !== 'undefined'){

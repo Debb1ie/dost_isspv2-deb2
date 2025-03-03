@@ -440,7 +440,19 @@
                                     </td>
                                     <td></td>
                                 </tr>
-                                <p v-if="autosave.autosave_msg_exist_cos" class="text-gray-500 text-sm italic ml-2 mt-1"><font-awesome-icon color="blue" icon="fa-solid fa-circle-info"/>{{ autosave.autosave_msg_exist_cos }}</p>
+                                
+                                <p class="text-gray-500 font-semibold text-sm mt-1">
+                                    <font-awesome-icon v-if="autosave_loading.existing"
+                                        color="blue"
+                                        icon="fa-solid fa-arrows-rotate"
+                                    /> {{ autosave_loading.existing }}
+
+                                    <font-awesome-icon v-if="autosave.existing"
+                                        color="blue"
+                                        icon="fa-solid fa-floppy-disk"
+                                    /> {{ autosave.existing }}
+                                </p>
+                                <!-- <p v-if="autosave.autosave_msg_exist_cos" class="text-gray-500 text-sm italic ml-2 mt-1"><font-awesome-icon color="blue" icon="fa-solid fa-circle-info"/>{{ autosave.autosave_msg_exist_cos }}</p> -->
                             </tbody>
                         </table> 
                     </div>
@@ -607,7 +619,19 @@
                                     </td>
                                     <td></td>
                                 </tr>
-                                <p v-if="autosave.autosave_msg_prop_cos" class="text-gray-500 text-sm italic ml-2 mt-1"><font-awesome-icon color="blue" icon="fa-solid fa-circle-info"/>{{ autosave.autosave_msg_prop_cos }}</p>
+                                
+                                <p class="text-gray-500 font-semibold text-sm mt-1">
+                                    <font-awesome-icon v-if="autosave_loading.proposed"
+                                        color="blue"
+                                        icon="fa-solid fa-arrows-rotate"
+                                    /> {{ autosave_loading.proposed }}
+
+                                    <font-awesome-icon v-if="autosave.proposed"
+                                        color="blue"
+                                        icon="fa-solid fa-floppy-disk"
+                                    /> {{ autosave.proposed }}
+                                </p>
+                                <!-- <p v-if="autosave.autosave_msg_prop_cos" class="text-gray-500 text-sm italic ml-2 mt-1"><font-awesome-icon color="blue" icon="fa-solid fa-circle-info"/>{{ autosave.autosave_msg_prop_cos }}</p> -->
                             </tbody>
                         </table>    
                     </div>
@@ -627,7 +651,19 @@
 
                         <FileUpload :disabled="isDisabled" ref="img_file3" class="bg-transparent overflow-hidden"  :initial-value="placement_ict_org_struct_upload" @file-selected="handleFileSelected_placement"  @error-message="error_msg_plmnt" @clear-error="clearError('placement_ictos')" @mouseleave="checkAndSaveDraft3('placement_ict_org_struct_upload')"/>
                         <p v-if="errors.placement_ict_org_struct_upload" class="text-red-500 text-sm mt-1 text-error">{{ errors.placement_ict_org_struct_upload[0] }}</p>
-                        <p v-if="autosave.placement_ict_org_struct_upload" class="text-gray-500 text-sm italic mt-1"><font-awesome-icon color="blue" icon="fa-solid fa-circle-info"/>{{ autosave.placement_ict_org_struct_upload }}</p>
+                        
+                        <p class="text-gray-500 font-semibold text-sm mt-1">
+                            <font-awesome-icon v-if="autosave_loading.placement"
+                                color="blue"
+                                icon="fa-solid fa-arrows-rotate"
+                            /> {{ autosave_loading.placement }}
+
+                            <font-awesome-icon v-if="autosave.placement"
+                                color="blue"
+                                icon="fa-solid fa-floppy-disk"
+                            /> {{ autosave.placement }}
+                        </p>                        
+                        <!-- <p v-if="autosave.placement_ict_org_struct_upload" class="text-gray-500 text-sm italic mt-1"><font-awesome-icon color="blue" icon="fa-solid fa-circle-info"/>{{ autosave.placement_ict_org_struct_upload }}</p> -->
                     </div>
                 </div>
             </div>
@@ -938,8 +974,7 @@
                             </p>
                             <v-select v-model="frmResReq.rr_office" :options="officeOptions" :disabled="isDisabled"
                                 class="my-1 block border-gray-400 w-full rounded-md" id="rr_office" label="label"
-                                @update:modelValue="(value) => handleSelectChange(value, 'rr_office')" 
-                                ></v-select>
+                                @update:modelValue="(value) => handleSelectChange(value, 'rr_office')"></v-select>
                             <p v-if="errors.rr_office" class="text-red-500 text-sm text-error">{{ errors.rr_office[0] }}
                             </p>
                         </div>
@@ -1231,7 +1266,8 @@ export default {
             initialAgencyID: 0,
             isLoading: false,
             checker: true,
-            autosave: {},
+            autosave: {}, //Successfully saved draft as of current date & time
+            autosave_loading: {}, //Saving label
             //Initial Values for auto save comparison later on
             initialField: {
                 existing_ict_org_struct_upload: "",
@@ -1478,7 +1514,9 @@ export default {
                 // If the value has changed, save the draft
                 this.saveAsDraft('ict_chart', field, newValue);
             }else{
-                this.autosave = false;
+                // this.autosave = false;
+                this.autosave_loading = { ...this.autosave_loading, [field] : ''};
+                this.autosave = { ...this.autosave, [field] : ''};
             }
         },
         checkAndSaveDraft2(field) {
@@ -1489,7 +1527,9 @@ export default {
                 // If the value has changed, save the draft
                 this.saveAsDraft('ict_chart', field, newValue);
             }else{
-                this.autosave = false;
+                // this.autosave = false;
+                this.autosave_loading = { ...this.autosave_loading, [field] : ''};
+                this.autosave = { ...this.autosave, [field] : ''};
             }
         },
         checkAndSaveDraft3(field) {
@@ -1500,11 +1540,40 @@ export default {
                 // If the value has changed, save the draft
                 this.saveAsDraft('ict_chart', field, newValue);
             }else{
-                this.autosave = false;
+                // this.autosave = false;
+                this.autosave_loading = { ...this.autosave_loading, [field] : ''};
+                this.autosave = { ...this.autosave, [field] : ''};
             }
         },
         async saveAsDraft(module, field, updatedValue, id, fieldIndex) {
-            // console.log("🚀 ~ saveAsDraft ~ module, field, updatedValue, id, fieldIndex:", module, field, updatedValue, id, fieldIndex)
+
+            let autosave_field = field;
+
+            if(module == 'ict_chart'){
+                if(autosave_field == 'existing_ict_org_struct_upload'){
+                autosave_field = 'existing';
+                }else if(autosave_field == 'proposed_ict_org_struct_upload'){
+                    autosave_field = 'proposed';
+                }else{
+                    autosave_field = 'placement';
+                }
+            }else{
+                if(module == 'exist_prmnt' || module == 'exist_cos'){
+                    autosave_field = 'existing';
+                }else if(module == 'prop_prmnt' || module == 'prop_cos'){
+                    autosave_field = 'proposed';
+                }else{
+                    autosave_field = 'placement';
+                }
+            }
+
+
+       
+
+            this.autosave_loading = { ...this.autosave_loading, [autosave_field] : 'Saving...'};
+            this.autosave = { ...this.autosave, [autosave_field] : ''};
+
+
             let agencyID = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
             let rowID = (id > 0) ? id : 0; // for updating permanent/contractual salary grade and no of personnel
             const startYear = (this.startYear > 0) ? this.startYear : (this.startCY > 0) ? this.startCY  : new Date().getFullYear();
@@ -1521,7 +1590,7 @@ export default {
 
             // Append the correct field data based on the field being saved
             function appendFormDataForModule(formData, moduleName, dataArray, checkVal) {
-                // console.log("🚀 ~ appendFormDataForModule ~ formData, moduleName, dataArray, checkVal:", formData, moduleName, dataArray, checkVal)
+
                 dataArray.forEach((positionItem, index) => {
                     // Check for duplicates: Ensure prmnt_pos_desc is unique
                 const duplicatePosition = dataArray.some((item, idx) => {
@@ -1561,14 +1630,13 @@ export default {
                     }
                 });
 
-                // console.log("🚀 ~ saveAsDraft ~ response.data:", response.data)
 
                 // Handle autosave success
-                this.autosave = response.data['updatedField']; // Assuming `response.data.success` indicates success
+                let output = response.data['updatedField']; // Assuming `response.data.success` indicates success
                 this.ssp_id = response.data['sspID'];
 
                 // Update the initialField with the new value only after saving
-                if (this.autosave) {
+                if (output) {
                     if(module === 'exist_prmnt') {
                         this.initial_exist_permanent_pos = JSON.parse(JSON.stringify(this.exist_permanent_pos));
                         if(response.data['addedRowID']){
@@ -1593,15 +1661,26 @@ export default {
                         this.initialField[field] = updatedValue; // Update the initial value after save
                     }
                 }
-                // console.log(this.initial_exist_permanent_post);
-                // Reset autosave after a delay (3 seconds)
-                setTimeout(() => {
-                    this.autosave = false;
-                }, 8000);
 
+                this.handleAutoSave(autosave_field);
+                
             } catch (error) {
                 console.error('Error saving draft:', error);
             }
+        },
+        handleAutoSave(autosave_field) {
+              // display saved label and hide loading label
+              setTimeout(() => {
+                    // this.autosave_message = response.data;
+                    this.autosave_loading = { ...this.autosave_loading, [autosave_field] : ''};
+                    this.autosave = { ...this.autosave, [autosave_field] : 'Saved.'};
+                }, 3000);
+
+                // hide saved label
+                setTimeout(() => {
+                    // this.autosave = false;
+                    this.autosave = { ...this.autosave, [autosave_field] : ''};
+                }, 7000);
         },
         addRowPermanent:function (index, type) {
             if(type == 'existing_permanent'){

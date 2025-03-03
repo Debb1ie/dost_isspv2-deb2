@@ -776,24 +776,27 @@ export default {
                 }
             );
             
-            // display saved label and hide loading label
-            setTimeout(() => {
-                // this.autosave_message = response.data;
-                this.autosave_loading = { ...this.autosave_loading, [autosave_field] : ''};
-                this.autosave = { ...this.autosave, [autosave_field] : 'Saved.'};
-            }, 3000);
-
-            // hide saved label
-            setTimeout(() => {
-                // this.autosave = false;
-                this.autosave = { ...this.autosave, [autosave_field] : ''};
-            }, 7000);
+            this.handleAutoSave(autosave_field);
 
             //Set the initial value to the latest one
             this.initialField[field] =
                 field == "file_org_chart"
                     ? updatedValue
                     : this.frmAgency[field];
+        },
+        handleAutoSave(autosave_field) {
+              // display saved label and hide loading label
+              setTimeout(() => {
+                    // this.autosave_message = response.data;
+                    this.autosave_loading = { ...this.autosave_loading, [autosave_field] : ''};
+                    this.autosave = { ...this.autosave, [autosave_field] : 'Saved.'};
+                }, 3000);
+
+                // hide saved label
+                setTimeout(() => {
+                    // this.autosave = false;
+                    this.autosave = { ...this.autosave, [autosave_field] : ''};
+                }, 7000);
         },
         initializeForm() {
             // Initialize form with default values or with values from agency_profile1

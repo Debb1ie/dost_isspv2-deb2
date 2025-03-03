@@ -62,6 +62,7 @@ class ResourceRequirementsController extends Controller
 
     public function storeResourceICTStruct(Request $request)
     {
+        //TODO:: to be contionue
         $messages = [
             'required' => 'This field is required.',
         ];
@@ -131,6 +132,8 @@ class ResourceRequirementsController extends Controller
 
         $data = $request->all();
         $agencyID = $request->agencyID > 0 ? $request->agencyID : auth()->user()->usr_agn_id;
+        $startYear = $request->verifyStartYear;
+        $endYear = $request->verifyEndYear;
 
         //Existing ICT Org Struct
         if ($request->hasFile('existing_ict_org_struct_upload')) {
@@ -415,17 +418,29 @@ class ResourceRequirementsController extends Controller
                 }  
             }
         }
+
+        // get current status for revision
+        $get_status = ISPStatusModel::orderBy('sts_time', 'DESC')
+        ->where('sts_agn_id', $agencyID)
+        ->where('sts_ssp_id', $sspID)
+        ->whereBetween('sts_time', [$startYear.'-01-01', $endYear.'-12-31'])
+        ->select('sts_stage')->first();
+
+        $sts_stat = $get_status->sts_stage;
+
         //Save or update status of submission
-        ISPStatusModel::create(
+        ISPStatusModel::updateOrCreate(
             [
                 'sts_agn_id' => $agencyID,
-                'sts_ssp_id' => $sspID,
+                'sts_ssp_id' => $sspID
+            ],
+            [
                 'sts_time' => date('Y-m-d H:i:s'),
                 'sts_stage' =>  $sts_stat ?? 1,
                 'sts_remarks' => '',
-                'sts_usr_id' => auth()->user()->usr_id,
             ]
         );
+
     }
     private function checkAndLogChanges($id, $newPosition, $newSG, $newPersonnel, $oldData, $moduleName, $sspID, $sspRevision, $lastStatus)
     {
@@ -1295,10 +1310,12 @@ class ResourceRequirementsController extends Controller
 
     //Auto save as draft per field
     public function saveAsDraftResReqs(Request $request){
+
         $agencyID = $request->agencyID > 0 ? $request->agencyID : auth()->user()->usr_agn_id;
         $field = $request->field;
         $module = $request->module;
         $startYear = $request->startYear;
+        $endYear = $request->endYear;
         $sspID = $request->sspID;
         $rowID = $request->rowID;
         //check for existing SSP ID and latest status if ISSP
@@ -1775,6 +1792,28 @@ class ResourceRequirementsController extends Controller
         $updatedField = [
             $autosave_field => "Successfully saved as draft as of: " . Carbon::now()->format('M d, Y | h:i A'),
         ];
+
+         // get current status for revision
+         $get_status = ISPStatusModel::orderBy('sts_time', 'DESC')
+         ->where('sts_agn_id', $agencyID)
+         ->where('sts_ssp_id', $sspID)
+         ->whereBetween('sts_time', [$startYear.'-01-01', $endYear.'-12-31'])
+         ->select('sts_stage')->first();
+ 
+         $sts_stat = $get_status->sts_stage;
+ 
+         //Save or update status of submission
+         ISPStatusModel::updateOrCreate(
+             [
+                 'sts_agn_id' => $agencyID,
+                 'sts_ssp_id' => $sspID
+             ],
+             [
+                 'sts_time' => date('Y-m-d H:i:s'),
+                 'sts_stage' =>  $sts_stat ?? 1,
+                 'sts_remarks' => '',
+             ]
+         );
 
         return response()->json(['updatedField' => $updatedField, 'sspID' => $sspID ,'addedRowID' => $addedRowID]);
     }
