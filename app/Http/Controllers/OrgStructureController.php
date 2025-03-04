@@ -1267,6 +1267,7 @@ class OrgStructureController extends Controller
                 $autosave_field = 'autosave_msg_hr';
                 $module_name = "Organizational Structure / Human Resources";
             }
+            
             if($getLastStatus === 3){
                 //update the revision status of ISSP
                 $existingISSPRecord->ssp_revision = $new_ssp_revision ? $new_ssp_revision : null;
@@ -1432,15 +1433,19 @@ class OrgStructureController extends Controller
         //Save or update status of submission
         ISPStatusModel::updateOrCreate(
             [
-                'sts_agn_id' => $agencyID,
-                'sts_ssp_id' => $sspID
+                'sts_time' => $get_status->sts_time
             ],
             [
-                'sts_time' => date('Y-m-d H:i:s'),
+                'sts_agn_id' => $agencyID,
+                'sts_ssp_id' => $sspID,
+                'sts_usr_id' => auth()->user()->usr_id,
                 'sts_stage' =>  $sts_stat ?? 1,
+                'sts_time' => date('Y-m-d H:i:s'),
                 'sts_remarks' => '',
             ]
         );
+
+
 
         return response()->json(['updatedField' => $updatedField, 'sspID' => $sspID]);
     }

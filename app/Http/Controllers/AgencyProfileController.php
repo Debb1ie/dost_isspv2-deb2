@@ -316,40 +316,51 @@ class AgencyProfileController extends Controller
         $get_issp = HumanResourceModel::orderBy('ssp_date', 'DESC')
         ->where('ssp_agn_id', $agencyID)
         ->whereBetween('ssp_date', [$start.'-01-01', $end.'-12-31'])
-        ->select('ssp_id')->first();
+        ->select('ssp_id', 'ssp_revision')->first();
 
         $sspID = $get_issp->ssp_id;
+        $revNo = $get_issp->ssp_revision;
+
+        // check if revision no. exist then remove -curr or -done to be stored in audito trail logs
+        if($revNo){
+            $revNo = substr($revNo, 0, -5);
+        }
 
         // get current status for revision
         $get_status = ISPStatusModel::orderBy('sts_time', 'DESC')
         ->where('sts_agn_id', $agencyID)
         ->where('sts_ssp_id', $sspID)
         ->whereBetween('sts_time', [$start.'-01-01', $end.'-12-31'])
-        ->select('sts_stage')->first();
+        ->select('sts_stage', 'sts_agn_id', 'sts_ssp_id', 'sts_usr_id', 'sts_time')->first();
 
         $sts_stat = $get_status->sts_stage;
+       
+        if($sts_stat == 3){
+            //Save or update status of submission
+            ISPStatusModel::create(
+                [
+                    'sts_agn_id' => $agencyID,
+                    'sts_ssp_id' => $sspID,
+                    'sts_usr_id' => auth()->user()->usr_id,
+                    'sts_stage' => 1,
+                    'sts_time' => now(),
+                    'sts_remarks' => ''
+                ]
+            );
+        }
 
-        // check if has revision
-        // if($sts_stat == 3){
-        //     $rev_no = RevisionHistoryModel::where('rev_ssp_id', $sspID)->orderBy('rev_date', 'DESC')->first();
-        // }
-        
-        //Save or update status of submission
-        ISPStatusModel::updateOrCreate(
-            [
-                'sts_agn_id' => $agencyID,
-                'sts_ssp_id' => $sspID,
-                'sts_usr_id' => auth()->user()->usr_id,
-            ],
-            [
-                'sts_time' => date('Y-m-d H:i:s'),
-                'sts_stage' =>  $sts_stat ?? 1,
-                'sts_remarks' => '',
-            ]
-        );
-
-        //Update the record from the database based on teh field given
+        //Update the record from the database based on the field given
         if ($module == "agency") {
+            $fieldMappingsForAudit = [
+                "oc_no_reg_offices" => "No. of Regional/Extension Offices",
+                "oc_no_prov_offices" => "No. of Provincial Offices",
+                "oc_no_other_offices" => "No. of Other Offices",
+                "oc_no_actual_plntlla_pos" => "No. of Actual Plantilla Positions",
+                "file_org_chart" => "Organization Chart",
+            ];
+
+            $mod_field = $fieldMappingsForAudit[$field] ?? $field;
+
             $fieldMappings = [
                 "oc_no_reg_offices" => "agn_regional",
                 "oc_no_prov_offices" => "agn_provincial",
@@ -357,9 +368,15 @@ class AgencyProfileController extends Controller
                 "oc_no_actual_plntlla_pos" => "agn_plantilla",
                 "file_org_chart" => "agn_org_chart",
             ];
+
             $table_field = $fieldMappings[$field] ?? $field;
+
             // Perform the update if a valid field is found
             if ($field == 'file_org_chart') {
+
+                
+                $oldValue = VisionMissionStatement::where('agn_id', $agencyID)->first()->$table_field;
+
                 if ($request->hasFile('file_org_chart')) {
                     $originalFile = $request->file('file_org_chart');
                     $modifiedFilename = $originalFile->getClientOriginalName();
@@ -373,12 +390,50 @@ class AgencyProfileController extends Controller
                 } else {
                     $updatedValue = $request->file_org_chart;
                 }
+                
             } else {
+                $oldValue = AgencyProfileModel::where('agn_id', $agencyID)->first()->$table_field;
+
                 $updatedValue = $request->updatedValue;
                 AgencyProfileModel::where('agn_id', $agencyID)
                     ->update([
                         $table_field => $updatedValue,
-                    ]);
+                    ]); 
+            }
+
+            
+            $auditTrail = AuditTrailLogsModel::where('log_mod_field', $table_field)
+            ->where('log_ssp_revision', $revNo)
+            ->where('log_usr_id', auth()->user()->usr_id)
+            ->where('log_ssp_id', $sspID)->count();
+
+            if($auditTrail > 0){
+                // update trail log
+                AuditTrailLogsModel::where([
+                    'log_usr_id' => auth()->user()->usr_id,
+                    'log_ssp_id' => $sspID,
+                    'log_ssp_revision' => $revNo,
+                    'log_mod_field' => $table_field,
+                ])->update([
+                    'log_new_value' => $updatedValue,
+                    'log_old_value' => $oldValue,
+                ]);
+            }else{
+                // insert trail log
+                AuditTrailLogsModel::create(
+                    [
+                        'log_usr_id' => auth()->user()->usr_id,
+                        'log_ssp_id' =>  $sspID,
+                        'log_action' => 'Updated ' . $mod_field,
+                        'log_module' => 'Agency Profile / Profile',
+                        // 'log_mod_id' => 'test',
+                        'log_mod_field' => $table_field,
+                        'log_new_value' => $updatedValue,
+                        // 'log_old_value' => 'test',
+                        'log_ssp_revision' => $revNo ?? '',
+                    ]
+                );
+
             }
 
             //return the response
@@ -412,8 +467,10 @@ class AgencyProfileController extends Controller
             $updatedField = [
                 $field => "Successfully saved as draft as of: " . Carbon::now()->format('M d, Y | h:i A'),
             ];
+
+            
         }
 
-        return response()->json($updatedField);
+        return response()->json(['success' => true, 200]);
     }
 }

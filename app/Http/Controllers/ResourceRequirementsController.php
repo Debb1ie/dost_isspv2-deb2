@@ -62,7 +62,6 @@ class ResourceRequirementsController extends Controller
 
     public function storeResourceICTStruct(Request $request)
     {
-        //TODO:: to be contionue
         $messages = [
             'required' => 'This field is required.',
         ];

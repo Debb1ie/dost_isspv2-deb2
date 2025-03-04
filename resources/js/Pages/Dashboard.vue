@@ -744,7 +744,6 @@ export default {
                 });
         },
         async updateRecord(status){
-            console.log("🚀 ~ updateRecord ~ status:", status)
             this.isLoading = true;
             try {
                 const response  = await axios.post('/update-status/' + status + "/" + this.start + "/" + this.end, 
@@ -756,7 +755,6 @@ export default {
                     }
                 );
 
-                // console.log('token' + this.getCSRFToken());
                 if (response.data.status === 'error') {
                     // Update errors object with validation errors
                     Swal.fire({

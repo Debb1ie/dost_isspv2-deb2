@@ -775,7 +775,7 @@ export default {
                     },
                 }
             );
-            
+            console.log(response);
             this.handleAutoSave(autosave_field);
 
             //Set the initial value to the latest one
