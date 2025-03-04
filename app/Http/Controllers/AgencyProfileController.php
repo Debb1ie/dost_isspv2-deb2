@@ -351,6 +351,9 @@ class AgencyProfileController extends Controller
 
         //Update the record from the database based on the field given
         if ($module == "agency") {
+
+            $module = 'Agency Profile / Profile';
+
             $fieldMappingsForAudit = [
                 "oc_no_reg_offices" => "No. of Regional/Extension Offices",
                 "oc_no_prov_offices" => "No. of Provincial Offices",
@@ -374,7 +377,6 @@ class AgencyProfileController extends Controller
             // Perform the update if a valid field is found
             if ($field == 'file_org_chart') {
 
-                
                 $oldValue = VisionMissionStatement::where('agn_id', $agencyID)->first()->$table_field;
 
                 if ($request->hasFile('file_org_chart')) {
@@ -392,6 +394,7 @@ class AgencyProfileController extends Controller
                 }
                 
             } else {
+
                 $oldValue = AgencyProfileModel::where('agn_id', $agencyID)->first()->$table_field;
 
                 $updatedValue = $request->updatedValue;
@@ -400,50 +403,31 @@ class AgencyProfileController extends Controller
                         $table_field => $updatedValue,
                     ]); 
             }
-
-            
-            $auditTrail = AuditTrailLogsModel::where('log_mod_field', $table_field)
-            ->where('log_ssp_revision', $revNo)
-            ->where('log_usr_id', auth()->user()->usr_id)
-            ->where('log_ssp_id', $sspID)->count();
-
-            if($auditTrail > 0){
-                // update trail log
-                AuditTrailLogsModel::where([
-                    'log_usr_id' => auth()->user()->usr_id,
-                    'log_ssp_id' => $sspID,
-                    'log_ssp_revision' => $revNo,
-                    'log_mod_field' => $table_field,
-                ])->update([
-                    'log_new_value' => $updatedValue,
-                    'log_old_value' => $oldValue,
-                ]);
-            }else{
-                // insert trail log
-                AuditTrailLogsModel::create(
-                    [
-                        'log_usr_id' => auth()->user()->usr_id,
-                        'log_ssp_id' =>  $sspID,
-                        'log_action' => 'Updated ' . $mod_field,
-                        'log_module' => 'Agency Profile / Profile',
-                        // 'log_mod_id' => 'test',
-                        'log_mod_field' => $table_field,
-                        'log_new_value' => $updatedValue,
-                        // 'log_old_value' => 'test',
-                        'log_ssp_revision' => $revNo ?? '',
-                    ]
-                );
-
-            }
-
             //return the response
-            $updatedField = "Successfully saved as draft as of: " . Carbon::now()->format('M d, Y | h:i A');
+            // $updatedField = "Successfully saved as draft as of: " . Carbon::now()->format('M d, Y | h:i A');
+
         } else {
+
+            $module = 'Agency Profile / Mandate';
+
+            $fieldMappingsForAudit = [
+                'agn_mndt_legal' => 'Legal Basis',
+                'agn_mndt_func' => 'Functions',
+                'agn_vision' => 'Vision',
+                'agn_mission' => 'Mission',
+                'file_func_chart' => 'Functional Interface Chart'
+            ];
+
+            $mod_field = $fieldMappingsForAudit[$field] ?? $field;
+
             $fieldMappings = [
                 "agn_legal_basis" => "agn_mndt_legal",
                 "agn_functions" => "agn_mndt_func",
+                'agn_vision' => 'agn_vision',
+                'agn_mission' => 'agn_mission',
                 "file_func_chart" => "agn_func_chart",
             ];
+
             $table_field = $fieldMappings[$field] ?? $field;
             // Perform the update if a valid field is found
             if ($field == 'file_func_chart') {
@@ -458,17 +442,50 @@ class AgencyProfileController extends Controller
             } else {
                 $updatedValue = $request->updatedValue;
             }
+
+            $oldValue = VisionMissionStatement::where('agn_id', $agencyID)->first()->$table_field;
+
             VisionMissionStatement::where('agn_id', $agencyID)
                 ->update([
                     $table_field => $updatedValue
                 ]);
 
             //return the response
-            $updatedField = [
-                $field => "Successfully saved as draft as of: " . Carbon::now()->format('M d, Y | h:i A'),
-            ];
+            // $updatedField = [
+            //     $field => "Successfully saved as draft as of: " . Carbon::now()->format('M d, Y | h:i A'),
+            // ];
+        }
+        
+        $auditTrail = AuditTrailLogsModel::where('log_mod_field', $table_field)
+        ->where('log_ssp_revision', $revNo)
+        ->where('log_usr_id', auth()->user()->usr_id)
+        ->where('log_ssp_id', $sspID)->count();
 
-            
+        if($auditTrail > 0){
+            // update trail log
+            AuditTrailLogsModel::where([
+                'log_usr_id' => auth()->user()->usr_id,
+                'log_ssp_id' => $sspID,
+                'log_ssp_revision' => $revNo,
+                'log_mod_field' => $table_field,
+            ])->update([
+                'log_new_value' => $updatedValue,
+                'log_old_value' => $oldValue,
+            ]);
+        }else{
+            // insert trail log
+            AuditTrailLogsModel::create(
+                [
+                    'log_usr_id' => auth()->user()->usr_id,
+                    'log_ssp_id' =>  $sspID,
+                    'log_action' => 'Updated ' . $mod_field,
+                    'log_module' => $module,
+                    'log_mod_field' => $table_field,
+                    'log_new_value' => $updatedValue,
+                    'log_ssp_revision' => $revNo ?? '',
+                ]
+            );
+
         }
 
         return response()->json(['success' => true, 200]);
