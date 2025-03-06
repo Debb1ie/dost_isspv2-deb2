@@ -870,6 +870,8 @@ export default {
                     "X-CSRF-TOKEN": this.getCSRFToken(),
                 }
             });
+
+            console.log(response.data['updatedField'])
             // this.autosave = response.data['updatedField'];
             this.ssp_id = response.data['sspID'];
             

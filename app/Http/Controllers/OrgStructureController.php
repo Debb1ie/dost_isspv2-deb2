@@ -1106,19 +1106,20 @@ class OrgStructureController extends Controller
                             );
                         }
                     }
+
                     //Save or update status of submission
-                    ISPStatusModel::updateOrCreate(
-                        [
-                            'sts_agn_id' => $agencyID,
-                            'sts_ssp_id' => $ssp_id,
-                            'sts_usr_id' => auth()->user()->usr_id,
-                        ],
-                        [
-                            'sts_time' => date('Y-m-d H:i:s'),
-                            'sts_stage' =>  $sts_stat ?? 1,
-                            'sts_remarks' => '',
-                        ]
-                    );
+                    // ISPStatusModel::updateOrCreate(
+                    //     [
+                    //         'sts_agn_id' => $agencyID,
+                    //         'sts_ssp_id' => $ssp_id,
+                    //         'sts_usr_id' => auth()->user()->usr_id,
+                    //     ],
+                    //     [
+                    //         'sts_time' => date('Y-m-d H:i:s'),
+                    //         'sts_stage' =>  $sts_stat ?? 1,
+                    //         'sts_remarks' => '',
+                    //     ]
+                    // );
 
                     
                     return response()->json(['status' => 'success', 'data' => null]);
@@ -1191,12 +1192,52 @@ class OrgStructureController extends Controller
         $startYear = $request->startYear;
         $endYear = $request->endYear;
         $sspID = $request->sspID;
+
+        
+        // get issp
+        $get_issp = HumanResourceModel::orderBy('ssp_date', 'DESC')
+        ->where('ssp_agn_id', $agencyID)
+        ->whereBetween('ssp_date', [$startYear.'-01-01', $endYear.'-12-31'])
+        ->select('ssp_id', 'ssp_revision')->first();
+
+        // $sspID = $get_issp->ssp_id;
+        $revNo = $get_issp->ssp_revision;
+
+        // check if revision no. exist then remove -curr or -done to be stored in audito trail logs
+        if($revNo){
+            $revNo = substr($revNo, 0, -5);
+        }
+
+        // get current status for revision
+        $get_status = ISPStatusModel::orderBy('sts_time', 'DESC')
+        ->where('sts_agn_id', $agencyID)
+        ->where('sts_ssp_id', $sspID)
+        ->whereBetween('sts_time', [$startYear.'-01-01', $endYear.'-12-31'])
+        ->select('sts_stage', 'sts_agn_id', 'sts_ssp_id', 'sts_usr_id', 'sts_time')->first();
+
+        $sts_stat = $get_status->sts_stage;
+       
+        if($sts_stat == 3){
+            //Save or update status of submission
+            ISPStatusModel::create(
+                [
+                    'sts_agn_id' => $agencyID,
+                    'sts_ssp_id' => $sspID,
+                    'sts_usr_id' => auth()->user()->usr_id,
+                    'sts_stage' => 1,
+                    'sts_time' => now(),
+                    'sts_remarks' => ''
+                ]
+            );
+        }
+
        
         //check for existing SSP ID
         if($sspID > 0){
             $sspID = $sspID;
             $getAlteredData = AuditTrailLogsModel::where('log_ssp_id', $sspID)->orderBy('log_ssp_revision', 'DESC')->first();
             $existingISSPRecord = HumanResourceModel::find($sspID);
+
             //update versions
             if(strpos($existingISSPRecord->ssp_revision, '-curr')){
                 $old_ssp_revision = substr($existingISSPRecord->ssp_revision, 0, -5); 
@@ -1231,8 +1272,22 @@ class OrgStructureController extends Controller
         //Check latest status if ISSP
         $check_status = new AgencyProfileController();
         $getLastStatus = $check_status->cnt_status($sspID);
+
         //Update the record from the database based on teh field given
         if($module == "org_structure"){
+
+            $fieldMappingsForAudit = [
+                'male_filled_up' => 'No. of Filled-Up Actual Plantilla Positions - Male',
+                'female_filled_up' => 'No. of Filled-Up Actual Plantilla Positions - Female',
+                'male_contractual' => 'Filled-Up Plantilla Positions - Male',
+                'female_contractual' => 'Filled-Up Plantilla Positions - Female',
+                'male_non_permanent' => 'Contractual - Male',
+                'female_non_permanent' => 'Contractual - Female',
+                'present_ict_situation' => 'Present ICT Situtation'
+            ];
+
+            $mod_field = $fieldMappingsForAudit[$field] ?? $field;
+
             $fieldMappings = [
                 "male_filled_up" => "ssp_prmnt_male",
                 "female_filled_up" => "ssp_prmnt_female",
@@ -1242,86 +1297,141 @@ class OrgStructureController extends Controller
                 "female_non_permanent" => "ssp_nprmnt_female",
                 "present_ict_situation" => "ssp_ict_situation",
             ];
+
             $table_field = $fieldMappings[$field] ?? $field; 
             $updatedValue = $request->updatedValue;
             $newValues = [
                 $table_field => $updatedValue,
             ];
+
             // Perform the update if a valid field is found
             if($field == 'present_ict_situation'){
                 //save revisions if the ISSP is for revision
                 $existingRecord = ResourceOrganizationalStructure::select($table_field)->where('ssp_id', $sspID)->first();
+                $oldValue = ResourceOrganizationalStructure::where('ssp_id', $agencyID)->first()->$table_field;
                 ResourceOrganizationalStructure::where('ssp_id', $sspID)
                     ->update([
                         $table_field => $updatedValue
                 ]);
                 $autosave_field = 'autosave_msg_pis';
-                $module_name = "Present ICT Situation";
+                $module_name = "Organizational Structure / Present ICT Situation";
             }else {
                 //save revisions if the ISSP is for revision
                 $existingRecord = HumanResourceModel::select($table_field)->where('ssp_id', $sspID)->first();
+                $oldValue = HumanResourceModel::where('ssp_id', $agencyID)->first()->$table_field;
                 HumanResourceModel::where('ssp_id', $sspID)
                     ->update([
                         $table_field => $updatedValue
                 ]);
                 $autosave_field = 'autosave_msg_hr';
                 $module_name = "Organizational Structure / Human Resources";
-            }
-            
-            if($getLastStatus === 3){
-                //update the revision status of ISSP
-                $existingISSPRecord->ssp_revision = $new_ssp_revision ? $new_ssp_revision : null;
-                $existingISSPRecord->save();
-                // Array to hold altered data
-                $previousRecord = $existingRecord ? $existingRecord->toArray() : [];
-               
-                // Compare existing values with new values
-                foreach ($newValues as $column => $newValue) {
-                    $newValueInt = is_numeric($newValue) ? intval($newValue) : $newValue;
-                    $oldValue = is_numeric($previousRecord[$column]) ? intval($previousRecord[$column]) : $previousRecord[$column];
-                    if ($previousRecord[$column] != null && $oldValue !== $newValueInt) {
-                        if($field == 'present_ict_situation'){
-                            // Determine the altered portion: the difference between new and old value
-                            // Initialize the added and removed portions
-                            $addedPortion = '';
-                            $removedPortion = '';
+            }      
 
-                            // If both values are strings, find the added and removed portions
-                            if (is_string($newValueInt) && is_string($oldValue)) {
-                                $addedPortion = $this->getAddedPortion($oldValue, $newValueInt);
-                                $removedPortion = $this->getStringDifference($oldValue, $newValueInt);
-                            }
-                            // If values are numeric, no added or removed portion, just capture the new value
-                            else if (is_numeric($newValueInt) && is_numeric($oldValue)) {
-                                $addedPortion = $newValueInt;
-                                $removedPortion = ""; // No removed portion for numeric values
-                            }
-                            // Store the previous
-                            $newValueInt = $addedPortion;
-                            $oldValue = $removedPortion;
-                        }
-                        // Store the previous
-                        AuditTrailLogsModel::create(
-                            [
-                                'log_usr_id' => auth()->user()->usr_id,
-                                'log_ssp_id' => $sspID,
-                                'log_action' => 'Update',
-                                'log_module' => $module_name,
-                                'log_mod_field' => $column,
-                                'log_new_value' => $newValueInt,
-                                'log_old_value' => $oldValue,
-                                'log_ssp_revision' => $old_ssp_revision,
-                            ]
-                        );
+            if($oldValue != $updatedValue){
+        
+                $auditTrail = AuditTrailLogsModel::select('log_old_value')->where('log_mod_field', $table_field)
+                ->where('log_ssp_revision', $revNo)
+                ->where('log_usr_id', auth()->user()->usr_id)
+                ->where('log_ssp_id', $sspID)->first();
+        
+                if($auditTrail){
+                    // update new value only if old value is not empty
+                    if($auditTrail->log_old_value){
+                        // update trail log
+                        AuditTrailLogsModel::where([
+                            'log_usr_id' => auth()->user()->usr_id,
+                            'log_ssp_id' => $sspID,
+                            'log_ssp_revision' => $revNo,
+                            'log_mod_field' => $table_field,
+                        ])->update([
+                            'log_new_value' => $updatedValue,
+                            // 'log_old_value' => $oldValue,
+                        ]);
+                    }else{
+                        // update trail log and set old value only if old value is empty
+                        AuditTrailLogsModel::where([
+                            'log_usr_id' => auth()->user()->usr_id,
+                            'log_ssp_id' => $sspID,
+                            'log_ssp_revision' => $revNo,
+                            'log_mod_field' => $table_field,
+                        ])->update([
+                            'log_new_value' => $updatedValue,
+                            'log_old_value' => $oldValue,
+                        ]);
                     }
-                }    
+                }else{
+                    // insert trail log
+                    AuditTrailLogsModel::create(
+                        [
+                            'log_usr_id' => auth()->user()->usr_id,
+                            'log_ssp_id' =>  $sspID,
+                            'log_action' => 'Updated ' . $mod_field,
+                            'log_module' => $module_name,
+                            'log_mod_field' => $table_field,
+                            'log_new_value' => $updatedValue,
+                            'log_ssp_revision' => $revNo ?? '',
+                        ]
+                    );
+        
+                }
             }
+
+            // if($getLastStatus === 3){
+            //     //update the revision status of ISSP
+            //     $existingISSPRecord->ssp_revision = $new_ssp_revision ? $new_ssp_revision : null;
+            //     $existingISSPRecord->save();
+            //     // Array to hold altered data
+            //     $previousRecord = $existingRecord ? $existingRecord->toArray() : [];
+               
+            //     // Compare existing values with new values
+            //     foreach ($newValues as $column => $newValue) {
+            //         $newValueInt = is_numeric($newValue) ? intval($newValue) : $newValue;
+            //         $oldValue = is_numeric($previousRecord[$column]) ? intval($previousRecord[$column]) : $previousRecord[$column];
+            //         if ($previousRecord[$column] != null && $oldValue !== $newValueInt) {
+            //             if($field == 'present_ict_situation'){
+            //                 // Determine the altered portion: the difference between new and old value
+            //                 // Initialize the added and removed portions
+            //                 $addedPortion = '';
+            //                 $removedPortion = '';
+
+            //                 // If both values are strings, find the added and removed portions
+            //                 if (is_string($newValueInt) && is_string($oldValue)) {
+            //                     $addedPortion = $this->getAddedPortion($oldValue, $newValueInt);
+            //                     $removedPortion = $this->getStringDifference($oldValue, $newValueInt);
+            //                 }
+            //                 // If values are numeric, no added or removed portion, just capture the new value
+            //                 else if (is_numeric($newValueInt) && is_numeric($oldValue)) {
+            //                     $addedPortion = $newValueInt;
+            //                     $removedPortion = ""; // No removed portion for numeric values
+            //                 }
+            //                 // Store the previous
+            //                 $newValueInt = $addedPortion;
+            //                 $oldValue = $removedPortion;
+            //             }
+            //             // Store the previous
+            //             AuditTrailLogsModel::create(
+            //                 [
+            //                     'log_usr_id' => auth()->user()->usr_id,
+            //                     'log_ssp_id' => $sspID,
+            //                     'log_action' => 'Update',
+            //                     'log_module' => $module_name,
+            //                     'log_mod_field' => $column,
+            //                     'log_new_value' => $newValueInt,
+            //                     'log_old_value' => $oldValue,
+            //                     'log_ssp_revision' => $old_ssp_revision,
+            //                 ]
+            //             );
+            //         }
+            //     }    
+            // }
         }else{
             //Array to hold altered data
             $alteredData = [];
             foreach ($request->budget as $ict_budget) {
                 if (isset($ict_budget['budget_src_fund']) && isset($ict_budget['budget_amount'])) {
+
                     $cnt_fnd = DB::table('tblagency_fund_sources')->where('fnd_ssp_id', $sspID)->where('fnd_time', $ict_budget['budget_fnd_time'])->first();
+
                     if($cnt_fnd){
                         $new_fnd_source = $ict_budget['budget_src_fund'];
                         $fnd_time = $ict_budget['budget_fnd_time'];
@@ -1345,29 +1455,39 @@ class OrgStructureController extends Controller
                             $fund_source_new = LibraryFundingSource::find($new_fnd_source);
                             $oldAmount = $matchingOldFnd->fnd_amount; // old amount from existing distribution
                             $oldTime = $matchingOldFnd->fnd_time; // old amount from existing distribution
+
                             // If data are different, log the change
                             if ($oldFndSource != $new_fnd_source) {
                                 $alteredData[] = [
                                     'ssp_id' => $sspID,  
-                                    'action' => 'Update',
-                                    'module' => 'ICT Budget',
-                                    'mod_field' => 'Funding Source',
+                                    'action' => 'Updated Source of Funds',
+                                    'module' => 'Srategic Plan / Organizational Structure / ICT Budget',
+                                    // 'mod_field' => 'Funding Source',
+                                    'mod_field' => 'fnd_source',
                                     'mod_id' => $oldTime,
                                     'old_value' => $fund_source_old,
                                     'new_value' => $fund_source_new,
                                 ];
+
+                                $log_mod_id = $oldTime;
                             }
+
                             // If data are different, log the change
                             if ($oldAmount != $new_fnd_amount) {
                                 $alteredData[] = [
                                     'ssp_id' => $sspID,  
-                                    'action' => 'Update',
-                                    'module' => 'ICT Budget',
-                                    'mod_field' => 'Funding Amount',
+                                    'action' => 'Updated Amount',
+                                    'module' => 'Srategic Plan / Organizational Structure / ICT Budget',
+                                    // 'mod_field' => 'Funding Amount',
+                                    'mod_field' => 'fnd_amount',
                                     'mod_id' => $oldTime,
                                     'old_value' => "₱" . number_format($oldAmount, 2, '.', ','),
                                     'new_value' => "₱" . number_format($new_fnd_amount, 2, '.', ','),
                                 ];
+
+                                
+                                $log_mod_id = $oldTime;
+
                             }
                         }
                         CurrentAnnualICTBudgetModel::where('fnd_ssp_id', $sspID)->where('fnd_time', $ict_budget['budget_fnd_time'])
@@ -1388,8 +1508,8 @@ class OrgStructureController extends Controller
                             [
                                 'log_usr_id' => auth()->user()->usr_id,
                                 'log_ssp_id' =>  $sspID,
-                                'log_action' => 'Added ICT Budget under Fund Source:<b>' . $fund_source->fnd_name . '(' . $fund_source->fnd_code . ')</b>, amounting to: <b>₱' . $ict_budget['budget_amount'].'</b>',
-                                'log_module' => 'Strategic Plan / Organizational Strutcture', 
+                                'log_action' => 'Added Fund Source:<b>' . $fund_source->fnd_name . '(' . $fund_source->fnd_code . ')</b>, amounting to: <b>₱' . $ict_budget['budget_amount'].'</b>',
+                                'log_module' => 'Strategic Plan / Organizational Strutcture / ICT Budget', 
                                 'log_mod_id' => $fund_source->fnd_time, 
                             ]
                         );
@@ -1397,23 +1517,59 @@ class OrgStructureController extends Controller
                 }
             }
             // If there are changes, save them to another table
-            if(!empty($alteredData) && $getLastStatus == 3) {
+            if(!empty($alteredData)) {
                 foreach ($alteredData as $change) {
-                    AuditTrailLogsModel::create(
-                        [
-                            'log_usr_id' => auth()->user()->usr_id,
-                            'log_ssp_id' => $change['ssp_id'],
-                            'log_action' => $change['action'],
-                            'log_module' => $change['module'],
-                            'log_mod_field' => $change['mod_field'],
-                            'log_mod_id' => $change['mod_id'],
-                            'log_new_value' => $change['new_value'],
-                            'log_old_value' => $change['old_value'],
-                            'log_ssp_revision' => $old_ssp_revision,
-                        ]
-                    );
+                    $auditTrail = AuditTrailLogsModel::select('log_old_value')->where('log_mod_id', $log_mod_id)
+                    ->where('log_ssp_revision', $revNo)
+                    ->where('log_usr_id', auth()->user()->usr_id)
+                    ->where('log_ssp_id', $sspID)->first();
+            
+                    if($auditTrail){
+                        // update new value only if old value is not empty
+                        if($auditTrail->log_old_value){
+                            // update trail log
+                            AuditTrailLogsModel::where([
+                                'log_usr_id' => auth()->user()->usr_id,
+                                'log_ssp_id' => $sspID,
+                                'log_ssp_revision' => $revNo,
+                                'log_mod_field' => $change['mod_field'],
+                                'log_mod_id' => $change['mod_id'],
+                            ])->update([
+                                'log_new_value' => $change['new_value'],
+                                // 'log_old_value' => $oldValue,
+                            ]);
+                        }else{
+                            // update trail log and set old value only if old value is empty
+                            AuditTrailLogsModel::where([
+                                'log_usr_id' => auth()->user()->usr_id,
+                                'log_ssp_id' => $sspID,
+                                'log_ssp_revision' => $revNo,
+                                'log_mod_field' => $change['mod_field'],
+                                'log_mod_id' => $change['mod_id'],
+                            ])->update([
+                                'log_new_value' => $change['new_value'],
+                                'log_old_value' => $change['old_value'],
+                            ]);
+                        }
+                    }else{
+                        // insert trail log
+                        AuditTrailLogsModel::create(
+                            [
+                                'log_usr_id' => auth()->user()->usr_id,
+                                'log_ssp_id' =>  $sspID,
+                                'log_action' => $change['action'],
+                                'log_module' => $change['module'],
+                                'log_mod_field' => $change['mod_field'],
+                                'log_mod_id' => $change['mod_id'],
+                                'log_new_value' => $change['new_value'],
+                                'log_ssp_revision' => $revNo,
+                            ]
+                        );
+            
+                    }
                 }
             }
+
             $autosave_field = 'autosave_msg_budget';
         }
 
@@ -1421,30 +1577,36 @@ class OrgStructureController extends Controller
             $autosave_field => "Successfully saved as draft as of: " . Carbon::now()->format('M d, Y | h:i A'),
         ];
 
+        // get issp
+        $get_issp = HumanResourceModel::orderBy('ssp_date', 'DESC')
+        ->where('ssp_agn_id', $agencyID)
+        ->whereBetween('ssp_date', [$startYear.'-01-01', $endYear.'-12-31'])
+        ->select('ssp_id', 'ssp_revision')->first();
+
+        $sspID = $get_issp->ssp_id;
+
         // get current status for revision
         $get_status = ISPStatusModel::orderBy('sts_time', 'DESC')
         ->where('sts_agn_id', $agencyID)
         ->where('sts_ssp_id', $sspID)
         ->whereBetween('sts_time', [$startYear.'-01-01', $endYear.'-12-31'])
-        ->select('sts_stage')->first();
+        ->select('sts_stage', 'sts_agn_id', 'sts_ssp_id', 'sts_usr_id', 'sts_time')->first();
 
         $sts_stat = $get_status->sts_stage;
         
-        //Save or update status of submission
-        ISPStatusModel::updateOrCreate(
-            [
-                'sts_time' => $get_status->sts_time
-            ],
-            [
-                'sts_agn_id' => $agencyID,
-                'sts_ssp_id' => $sspID,
-                'sts_usr_id' => auth()->user()->usr_id,
-                'sts_stage' =>  $sts_stat ?? 1,
-                'sts_time' => date('Y-m-d H:i:s'),
-                'sts_remarks' => '',
-            ]
-        );
-
+        if($sts_stat == 3){
+            //Save or update status of submission
+            ISPStatusModel::create(
+                [
+                    'sts_agn_id' => $agencyID,
+                    'sts_ssp_id' => $sspID,
+                    'sts_usr_id' => auth()->user()->usr_id,
+                    'sts_stage' => 1,
+                    'sts_time' => now(),
+                    'sts_remarks' => ''
+                ]
+            );
+        }
 
 
         return response()->json(['updatedField' => $updatedField, 'sspID' => $sspID]);

@@ -121,37 +121,6 @@ class AgencyProfileController extends Controller
                         ]);
                     }
 
-                    // get issp
-                    $get_issp = HumanResourceModel::orderBy('ssp_date', 'DESC')
-                    ->where('ssp_agn_id', $agencyID)
-                    ->whereBetween('ssp_date', [$start.'-01-01', $end.'-12-31'])
-                    ->select('ssp_id')->first();
-
-                    $sspID = $get_issp->ssp_id;
-
-                    // get current status for revision
-                    $get_status = ISPStatusModel::orderBy('sts_time', 'DESC')
-                    ->where('sts_agn_id', $agencyID)
-                    ->where('sts_ssp_id', $sspID)
-                    ->whereBetween('sts_time', [$start.'-01-01', $end.'-12-31'])
-                    ->select('sts_stage')->first();
-
-                    $sts_stat = $get_status->sts_stage;
-
-                    ISPStatusModel::updateOrCreate(
-                        [
-                            'sts_agn_id' => $agencyID,
-                            'sts_ssp_id' => $sspID,
-                            'sts_usr_id' => auth()->user()->usr_id,
-                        ],
-                        [
-                            'sts_time' => date('Y-m-d H:i:s'),
-                            'sts_stage' =>  $sts_stat ?? 1,
-                            'sts_remarks' => '',
-                        ]
-                    );
-
-
                     return response()->json(['status' => 'success', 'data' => null]);
                 } else {
                     return response()->json(['status' => 'invalid', 'error' => "Please contact System Administrator or update your affiliated Agency instead."]);
@@ -455,37 +424,54 @@ class AgencyProfileController extends Controller
             //     $field => "Successfully saved as draft as of: " . Carbon::now()->format('M d, Y | h:i A'),
             // ];
         }
+
+        if($oldValue != $updatedValue){
         
-        $auditTrail = AuditTrailLogsModel::where('log_mod_field', $table_field)
-        ->where('log_ssp_revision', $revNo)
-        ->where('log_usr_id', auth()->user()->usr_id)
-        ->where('log_ssp_id', $sspID)->count();
-
-        if($auditTrail > 0){
-            // update trail log
-            AuditTrailLogsModel::where([
-                'log_usr_id' => auth()->user()->usr_id,
-                'log_ssp_id' => $sspID,
-                'log_ssp_revision' => $revNo,
-                'log_mod_field' => $table_field,
-            ])->update([
-                'log_new_value' => $updatedValue,
-                'log_old_value' => $oldValue,
-            ]);
-        }else{
-            // insert trail log
-            AuditTrailLogsModel::create(
-                [
-                    'log_usr_id' => auth()->user()->usr_id,
-                    'log_ssp_id' =>  $sspID,
-                    'log_action' => 'Updated ' . $mod_field,
-                    'log_module' => $module,
-                    'log_mod_field' => $table_field,
-                    'log_new_value' => $updatedValue,
-                    'log_ssp_revision' => $revNo ?? '',
-                ]
-            );
-
+            $auditTrail = AuditTrailLogsModel::select('log_old_value')->where('log_mod_field', $table_field)
+            ->where('log_ssp_revision', $revNo)
+            ->where('log_usr_id', auth()->user()->usr_id)
+            ->where('log_ssp_id', $sspID)->first();
+    
+            if($auditTrail){
+                // update new value only if old value is not empty
+                if($auditTrail->log_old_value){
+                    // update trail log
+                    AuditTrailLogsModel::where([
+                        'log_usr_id' => auth()->user()->usr_id,
+                        'log_ssp_id' => $sspID,
+                        'log_ssp_revision' => $revNo,
+                        'log_mod_field' => $table_field,
+                    ])->update([
+                        'log_new_value' => $updatedValue,
+                        // 'log_old_value' => $oldValue,
+                    ]);
+                }else{
+                    // update trail log and set old value only if old value is empty
+                    AuditTrailLogsModel::where([
+                        'log_usr_id' => auth()->user()->usr_id,
+                        'log_ssp_id' => $sspID,
+                        'log_ssp_revision' => $revNo,
+                        'log_mod_field' => $table_field,
+                    ])->update([
+                        'log_new_value' => $updatedValue,
+                        'log_old_value' => $oldValue,
+                    ]);
+                }
+            }else{
+                // insert trail log
+                AuditTrailLogsModel::create(
+                    [
+                        'log_usr_id' => auth()->user()->usr_id,
+                        'log_ssp_id' =>  $sspID,
+                        'log_action' => 'Updated ' . $mod_field,
+                        'log_module' => $module,
+                        'log_mod_field' => $table_field,
+                        'log_new_value' => $updatedValue,
+                        'log_ssp_revision' => $revNo ?? '',
+                    ]
+                );
+    
+            }
         }
 
         return response()->json(['success' => true, 200]);

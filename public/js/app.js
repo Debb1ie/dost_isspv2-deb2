@@ -87183,6 +87183,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               });
             case 17:
               response = _context2.sent;
+              console.log(response.data['updatedField']);
               // this.autosave = response.data['updatedField'];
               _this4.ssp_id = response.data['sspID'];
               _this4.handleAutoSave(autosave_field);
@@ -87193,7 +87194,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               } else {
                 _this4.initialField[field] = _this4.formOrgStructure[field];
               }
-            case 21:
+            case 22:
             case "end":
               return _context2.stop();
           }
