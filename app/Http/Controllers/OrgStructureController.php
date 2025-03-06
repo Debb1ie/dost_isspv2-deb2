@@ -1314,7 +1314,7 @@ class OrgStructureController extends Controller
                         $table_field => $updatedValue
                 ]);
                 $autosave_field = 'autosave_msg_pis';
-                $module_name = "Organizational Structure / Present ICT Situation";
+                $module_name = "Strategic Plan / Organizational Structure / Present ICT Situation";
             }else {
                 //save revisions if the ISSP is for revision
                 $existingRecord = HumanResourceModel::select($table_field)->where('ssp_id', $sspID)->first();
@@ -1324,7 +1324,7 @@ class OrgStructureController extends Controller
                         $table_field => $updatedValue
                 ]);
                 $autosave_field = 'autosave_msg_hr';
-                $module_name = "Organizational Structure / Human Resources";
+                $module_name = "Strategic Plan / Organizational Structure / Human Resources";
             }      
 
             if($oldValue != $updatedValue){
