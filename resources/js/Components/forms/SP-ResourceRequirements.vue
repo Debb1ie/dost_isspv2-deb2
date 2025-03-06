@@ -1567,12 +1567,8 @@ export default {
                 }
             }
 
-
-       
-
             this.autosave_loading = { ...this.autosave_loading, [autosave_field] : 'Saving...'};
             this.autosave = { ...this.autosave, [autosave_field] : ''};
-
 
             let agencyID = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
             let rowID = (id > 0) ? id : 0; // for updating permanent/contractual salary grade and no of personnel

@@ -1115,37 +1115,6 @@ class IsStrategyController extends Controller
             $field => "Successfully saved as draft as of: " . Carbon::now()->format('M d, Y | h:i A'),
         ];
 
-        // get issp
-        $get_issp = HumanResourceModel::orderBy('ssp_date', 'DESC')
-        ->where('ssp_agn_id', $agencyID)
-        ->whereBetween('ssp_date', [$startYear.'-01-01', $endYear.'-12-31'])
-        ->select('ssp_id', 'ssp_revision')->first();
-
-        $sspID = $get_issp->ssp_id;
-
-        // get current status for revision
-        $get_status = ISPStatusModel::orderBy('sts_time', 'DESC')
-        ->where('sts_agn_id', $agencyID)
-        ->where('sts_ssp_id', $sspID)
-        ->whereBetween('sts_time', [$startYear.'-01-01', $endYear.'-12-31'])
-        ->select('sts_stage', 'sts_agn_id', 'sts_ssp_id', 'sts_usr_id', 'sts_time')->first();
-
-        $sts_stat = $get_status->sts_stage;
-        
-        if($sts_stat == 3){
-            //Save or update status of submission
-            ISPStatusModel::create(
-                [
-                    'sts_agn_id' => $agencyID,
-                    'sts_ssp_id' => $sspID,
-                    'sts_usr_id' => auth()->user()->usr_id,
-                    'sts_stage' => 1,
-                    'sts_time' => now(),
-                    'sts_remarks' => ''
-                ]
-            );
-        }
-
         return response()->json(['updatedField' => $updatedField, 'sspID' => $sspID]);
     }
 }
