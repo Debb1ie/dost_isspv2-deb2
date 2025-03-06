@@ -30,64 +30,106 @@
     <div class="subtitle-container">
         <h4>PART I. ORGANIZATIONAL PROFILE</h4>
     </div>
+    <div style="margin-bottom: 20px;"></div>
     {{-- Content --}}
-    <div class="message-body">
-        <ol class="B">
-            <li><b>DEPARTMENT / AGENCY PROFILE</b>
-                <ol>
-                    <li>@if ($part1b['own_agency']->isp_fname != null && $part1b['own_agency']->isp_lname != null)
-{{ $part1b['own_agency']->isp_fname . ' ' . $part1b['own_agency']->isp_mi . ' ' . $part1b['own_agency']->isp_lname . ($part1b['own_agency']->isp_sfx ? $part1b['own_agency']->isp_sfx : '') }}
-                        @else
-No Designated IS Planner
-                        @endif
-                        <ul style="margin-left: 20px;">
-                            @if ($part1b['own_agency']->isp_position != null)
-                                <li class="no-margin">
-                                    <div>
-                                        {{ $part1b['own_agency']->isp_position }}
-                                    </div>
-                                </li>
-                            @else
-                                <li class="no-margin">
-                                    <div>No Position</div>
-                                </li>
-                            @endif
-                            @if ($part1b['own_agency']->isp_office != null)
-                                <li class="no-margin">
-                                    <div>
-                                        {{ $part1b['own_agency']->isp_office }}
-                                    </div>
-                                </li>
-                            @else
-                                <li class="no-margin">
-                                    <div>No Office</div>
-                                </li>
-                            @endif
-                            @if ($part1b['own_agency']->isp_email != null)
-                                <li class="no-margin">
-                                    <div>
-                                        {{ $part1b['own_agency']->isp_email }}
-                                    </div>
-                                </li>
-                            @else
-                                <li class="no-margin">
-                                    <div>No Email</div>
-                                </li>
-                            @endif
-                            @if ($part1b['own_agency']->isp_contact != null)
-                                <li class="no-margin">
-                                    <div>
-                                        {{ $part1b['own_agency']->isp_contact }}
-                                    </div>
-                                </li>
-                            @else
-                                <li class="no-margin">
-                                    <div>No Contact</div>
-                                </li>
-                            @endif
-                        </ul>
-                    </li>
-                    <li>Current Annual ICT Budget
+    <div class="message-body"><b>
+        
+        <div><b>B. DEPARTMENT / AGENCY PROFILE</b></div>
+        <br>
+        <div class="bg-white rounded-pnl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] mt-8">
+            <hr class="title-hr" />
+            <p class="font-bold text-black card-title mt-4 ml-5">
+                B.1 Name of Designated IS Planner
+            </p>
+        <div style="margin-left: 20px;">
+            @if ($part1b['own_agency']->isp_fname != null && $part1b['own_agency']->isp_lname != null)
+                <div style="display: flex; align-items: flex-start;">
+                    <span style="display: inline-block; width: 150px;">Name</span>
+                    <span style="display: inline-block; width: 30px;">:</span>
+                    <span style="display: inline-block; padding-left: 10px;">{{ $part1b['own_agency']->isp_fname . ' ' . $part1b['own_agency']->isp_mi . ' ' . $part1b['own_agency']->isp_lname . ($part1b['own_agency']->isp_sfx ? $part1b['own_agency']->isp_sfx : '') }}</span>
+                </div>
+            @else
+                <div style="display: flex; align-items: flex-start;">
+                    <span style="display: inline-block; width: 150px;">Name</span>
+                    <span style="display: inline-block; width: 30px;">:</span>
+                    <span style="display: inline-block; padding-left: 10px;">No Designated IS Planner</span>
+                </div>
+            @endif
+        </div>
+        @if ($part1b['own_agency']->isp_position != null)
+            <div style="margin-left: 20px;">
+                <div style="display: flex; align-items: flex-start;">
+                    <span style="display: inline-block; width: 150px;">Plantilla Position</span>
+                    <span style="display: inline-block; width: 30px;">:</span>
+                    <span style="display: inline-block; padding-left: 10px;">{{ $part1b['own_agency']->isp_position }}</span>
+                </div>
+            </div>
+        @else
+            <div style="margin-left: 20px;">
+                <div style="display: flex; align-items: flex-start;">
+                    <span style="display: inline-block; width: 150px;">Plantilla Position</span>
+                    <span style="display: inline-block; width: 30px;">:</span>
+                    <span style="display: inline-block; padding-left: 10px;">No Position</span>
+                </div>
+            </div>
+        @endif
+        @if ($part1b['own_agency']->isp_office != null)
+            <div style="margin-left: 20px;">
+                <div style="display: flex; align-items: flex-start;">
+                    <span style="display: inline-block; width: 150px;">Organizational Unit</span>
+                    <span style="display: inline-block; width: 30px;">:</span>
+                    <span style="display: inline-block; padding-left: 10px;">{{ $part1b['own_agency']->isp_office }}</span>
+                </div>
+            </div>
+        @else
+            <div style="margin-left: 20px;">
+                <div style="display: flex; align-items: flex-start;">
+                    <span style="display: inline-block; width: 150px;">Organizational Unit</span>
+                    <span style="display: inline-block; width: 30px;">:</span>
+                    <span style="display: inline-block; padding-left: 10px;">No Office</span>
+                </div>
+            </div>
+        @endif
+        @if ($part1b['own_agency']->isp_email != null)
+            <div style="margin-left: 20px;">
+                <div style="display: flex; align-items: flex-start;">
+                    <span style="display: inline-block; width: 150px;">Email Address</span>
+                    <span style="display: inline-block; width: 30px;">:</span>
+                    <span style="display: inline-block; padding-left: 10px;">{{ $part1b['own_agency']->isp_email }}</span>
+                </div>
+            </div>
+        @else
+            <div style="margin-left: 20px;">
+                <div style="display: flex; align-items: flex-start;">
+                    <span style="display: inline-block; width: 150px;">Email Address</span>
+                    <span style="display: inline-block; width: 30px;">:</span>
+                    <span style="display: inline-block; padding-left: 10px;">No Email</span>
+                </div>
+            </div>
+        @endif
+        @if ($part1b['own_agency']->isp_contact != null)
+            <div style="margin-left: 20px;">
+                <div style="display: flex; align-items: flex-start;">
+                    <span style="display: inline-block; width: 150px;">Contact Number/s</span>
+                    <span style="display: inline-block; width: 30px;">:</span>
+                    <span style="display: inline-block; padding-left: 10px;">{{ $part1b['own_agency']->isp_contact }}</span>
+                </div>
+            </div>
+        @else
+            <div style="margin-left: 20px;">
+                <div style="display: flex; align-items: flex-start;">
+                    <span style="display: inline-block; width: 200px;">Contact Number/s</span>
+                    <span style="display: inline-block; width: 100px;">:</span>
+                    <span style="display: inline-block; padding-left: 10px;">No Contact</span>
+                </div>
+            </div>
+        @endif
+        </div>
+                    <div class="bg-white rounded-pnl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] mt-8">
+                        <hr class="title-hr" />
+                        <p class="font-bold text-black card-title mt-4 ml-5">
+                            B.2 Current Annual ICT Budget
+                        </p>
                         <ul style="margin-left: 20px;">
                             <li class="no-margin">
                                 <div>
@@ -95,48 +137,70 @@ No Designated IS Planner
                                 </div>
                             </li>
                         </ul>
-                    </li>
-                    <div class="subtitle-container">
-                        <h4>B.3 ORGANIZATIONAL STRUCTURE</h4>
                     </div>
-                    <table class="org-structure-table" border="1" cellspacing="0" cellpadding="5">
-                        <tr>
-                            <th></th>
-                            <th>Male</th>
-                            <th>Female</th>
-                            <th>Total</th>
-                        </tr>
-                        <tr>
-                            <td>Actual Plantilla Positions</td>
-                            <td></td>
-                            <td></td>
-                            <td></td>
-                        </tr>
-                        <tr>
-                            <td>Filled-up Plantilla Positions</td>
-                            <td>{{ $org_structure?->ssp_prmnt_male ?? 'No Data' }}</td>
-                            <td>{{ $org_structure?->ssp_prmnt_female ?? 'No Data' }}</td>
-                            <td>{{ ($org_structure?->ssp_prmnt_male ?? 0) + ($org_structure?->ssp_prmnt_female ?? 0) }}</td>
-                        </tr>
-                        <tr>
-                            <td>Contractual</td>
-                            <td>{{ $org_structure?->ssp_cos_male ?? 'No Data' }}</td>
-                            <td>{{ $org_structure?->ssp_cos_female ?? 'No Data' }}</td>
-                            <td>{{ ($org_structure?->ssp_cos_male ?? 0) + ($org_structure?->ssp_cos_female ?? 0) }}</td>
-                        </tr>
-                        <tr>
-                            <td>Non-Permanent</td>
-                            <td>{{ $org_structure?->ssp_nprmnt_male ?? 'No Data' }}</td>
-                            <td>{{ $org_structure?->ssp_nprmnt_female ?? 'No Data' }}</td>
-                            <td>{{ ($org_structure?->ssp_nprmnt_male ?? 0) + ($org_structure?->ssp_nprmnt_female ?? 0) }}</td>
-                        </tr>
-                        <tr>
-                            <td><b>Total No. Of Employees</b></td>
-                            <td><b>{{ ($org_structure?->ssp_prmnt_male ?? 0) + ($org_structure?->ssp_cos_male ?? 0) + ($org_structure?->ssp_nprmnt_male ?? 0) }}</b></td>
-                            <td><b>{{ ($org_structure?->ssp_prmnt_female ?? 0) + ($org_structure?->ssp_cos_female ?? 0) + ($org_structure?->ssp_nprmnt_female ?? 0) }}</b></td>
-                            <td><b>{{ ($org_structure?->ssp_prmnt_male ?? 0) + ($org_structure?->ssp_prmnt_female ?? 0) + ($org_structure?->ssp_cos_male ?? 0) + ($org_structure?->ssp_cos_female ?? 0) + ($org_structure?->ssp_nprmnt_male ?? 0) + ($org_structure?->ssp_nprmnt_female ?? 0) }}</b></td>
-                        </tr>
-                    </table>
+                    <div class="bg-white rounded-pnl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] mt-8">
+                        <hr class="title-hr" />
+                        <p class="font-bold text-black card-title mt-4 ml-5">
+                            B.3 Organizational Structure
+                        </p>
+                        @if(!empty($human_resources) && isset($human_resources['success']) && $human_resources['success'] && count($human_resources['data']) > 0)
+                        <div style="text-align: center; padding: 10px;">
+                            <table style="width: 100%; border-collapse: collapse; border: 2px solid black;">
+                                <thead style="background-color: #333; color: white;">
+                                    <tr>
+                                        <td style="border: 2px solid black; padding: 5px; text-align: center;">
+                                            <b class="uppercase">{{ $currentAgency['agn_name'] ?? 'N/A' }}</b>
+                                        </td>
+                                        <td style="border: 2px solid black; padding: 5px; text-align: center;"><b>MALE</b></td>
+                                        <td style="border: 2px solid black; padding: 5px; text-align: center;"><b>FEMALE</b></td>
+                                        <td style="border: 2px solid black; padding: 5px; text-align: center;"><b>TOTAL</b></td>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach($human_resources['data'] as $hr)
+                                        <tr>
+                                            <td style="border: 2px solid black; padding: 5px; font-weight: bold; background-color: #ccc;">NO. OF ACTUAL PLANTILLA POSITIONS</td>
+                                            <td style="border: 2px solid black; text-align: center;"></td>
+                                            <td style="border: 2px solid black; text-align: center;"></td>
+                                            <td style="border: 2px solid black; font-weight: bold; text-align: center;">{{$agencyPlantilla}}</td>
+                                        </tr>
+                                        <tr>
+                                            <td style="border: 2px solid black; padding: 5px; font-weight: bold; background-color: #ccc;">FILLED-UP PLANTILLA POSITIONS</td>
+                                            <td style="border: 2px solid black; text-align: center;">{{ $hr['ssp_prmnt_male'] ?? 0 }}</td>
+                                            <td style="border: 2px solid black; text-align: center;">{{ $hr['ssp_prmnt_female'] ?? 0 }}</td>
+                                            <td style="border: 2px solid black; font-weight: bold; text-align: center;">{{ ($hr['ssp_prmnt_male'] ?? 0) + ($hr['ssp_prmnt_female'] ?? 0) }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td style="border: 2px solid black; padding: 5px; font-weight: bold; background-color: #ccc;">CONTRACTUAL</td>
+                                            <td style="border: 2px solid black; text-align: center;">{{ $hr['ssp_cos_male'] ?? 0 }}</td>
+                                            <td style="border: 2px solid black; text-align: center;">{{ $hr['ssp_cos_female'] ?? 0 }}</td>
+                                            <td style="border: 2px solid black; font-weight: bold; text-align: center;">{{ ($hr['ssp_cos_male'] ?? 0) + ($hr['ssp_cos_female'] ?? 0) }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td style="border: 2px solid black; padding: 5px; font-weight: bold; background-color: #ccc;">NON-PERMANENT</td>
+                                            <td style="border: 2px solid black; text-align: center;">{{ $hr['ssp_nprmnt_male'] ?? 0 }}</td>
+                                            <td style="border: 2px solid black; text-align: center;">{{ $hr['ssp_nprmnt_female'] ?? 0 }}</td>
+                                            <td style="border: 2px solid black; font-weight: bold; text-align: center;">{{ ($hr['ssp_nprmnt_male'] ?? 0) + ($hr['ssp_nprmnt_female'] ?? 0) }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td style="border: 2px solid black; padding: 5px; font-weight: bold; background-color: #ccc;">TOTAL NUMBER OF EMPLOYEES</td>
+                                            <td style="border: 2px solid black; text-align: center; font-weight: bold;">{{ ($hr['ssp_prmnt_male'] ?? 0) + ($hr['ssp_cos_male'] ?? 0) + ($hr['ssp_nprmnt_male'] ?? 0) }}</td>
+                                            <td style="border: 2px solid black; text-align: center; font-weight: bold;">{{ ($hr['ssp_prmnt_female'] ?? 0) + ($hr['ssp_cos_female'] ?? 0) + ($hr['ssp_nprmnt_female'] ?? 0) }}</td>
+                                            <td style="border: 2px solid black; text-align: center; font-weight: bold;">
+                                                {{ ($hr['ssp_prmnt_male'] ?? 0) + ($hr['ssp_prmnt_female'] ?? 0) + 
+                                                   ($hr['ssp_cos_male'] ?? 0) + ($hr['ssp_cos_female'] ?? 0) + 
+                                                   ($hr['ssp_nprmnt_male'] ?? 0) + ($hr['ssp_nprmnt_female'] ?? 0) }}
+                                            </td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        @else
+                            <p class="ml-5 mt-4">No human resource data available.</p>
+                        @endif
+                    </div>
                     
                     <div>
                         Regional/Extension Offices: 
@@ -163,10 +227,53 @@ No Designated IS Planner
                         @endif
                     </div>
                     
+                    <div style="margin-bottom: 40px;"></div>
+                    
+                    <div class="bg-white rounded-pnl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] mt-8">
+                        <hr class="title-hr" />
+                        <p class="font-bold text-black card-title mt-4 ml-5">
+                            B.4 Organizational Chart
+                        </p>
+                    
+                        @if (!empty($agencyOrgChart))
+                            @php
+                                // Get the full path for the image
+                                $imagePath = public_path('storage/file_uploads/' . $agencyOrgChart);
+                            @endphp
+                    
+                            @if (file_exists($imagePath))
+                                <img src="data:image/png;base64,{{ base64_encode(file_get_contents($imagePath)) }}" alt="Org Chart">
+                            @else
+                                <p>No organizational chart available (File Not Found).</p>
+                            @endif
+                        @else
+                            <p>No organizational chart available.</p>
+                        @endif
+                    </div>
 
-                </ol>
-            </li>
-        </ol>
+                    <div style="margin-bottom: 40px;"></div>
+                    
+                    <div class="bg-white rounded-pnl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] mt-8">
+                        <hr class="title-hr" />
+                        <p class="font-bold text-black card-title mt-4 ml-5">
+                            Offices
+                        </p>
+
+                        @if (!empty($agencyOffices))
+                            <div class="mt-5">
+                        @foreach ($agencyOffices as $office)
+                            <div class="mt-4">
+                                <p class="font-bold">{{ $office['ofc_name'] }}</p>
+                                <p style="text-indent: 40px;">{{ $office['ofc_function'] }}</p> <!-- Indents first line -->
+                                <br><br> <!-- Space between different offices -->
+                            </div>
+                        @endforeach
+                            </div>
+                        @else
+                            <p>No offices found.</p>
+                        @endif
+                    </div>
+    </b>
     </div>
 </div>
 

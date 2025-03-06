@@ -44,7 +44,7 @@ use Inertia\Inertia;
 // });
 
 Route::get('/', function () {
-    return redirect('/login');
+    return Inertia::render('Auth/Login');
 });
 
 Route::middleware([
