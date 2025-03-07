@@ -1156,25 +1156,30 @@ class OrgStructureController extends Controller
     public function deleteStratConcern($id, $type, UserLogsController $log){
         try{
             if($type == 'budget'){
-                CurrentAnnualICTBudgetModel::where('fnd_time', $id)->delete();
+                // CurrentAnnualICTBudgetModel::where('fnd_time', $id)->delete();
                 $action = 'ICT Budget';
             }else if($type == 'ict_use'){
-                DB::table('tblagency_mfo_concerns')->where('con_id', $id)->delete();
+                // DB::table('tblagency_mfo_concerns')->where('con_id', $id)->delete();
                 $action = 'Strategic concern for ICT Use';
             }else{
-                DB::table('tblagency_mfos')->where('mfo_id', $id)->delete();
+                // DB::table('tblagency_mfos')->where('mfo_id', $id)->delete();
                 $action = 'Strategic MFO';
             }
+
             //Save Delete Logs
             AuditTrailLogsModel::create(
                 [
                     'log_usr_id' => auth()->user()->usr_id,
                     'log_action' => 'Deleted ' . $action . ' with ID number: ' . $id,
-                    // 'log_module' => $type,  
                     'log_module' => 'Strategic Plan / Organization Structure',  
                     'log_mod_id' => $id,
+                    'log_date' => now()
                 ]
             );
+
+            //Delete update entry 
+            // AuditTrailLogsModel::where('log_mod_id', $id)->where('log_usr_id', auth()->user()->usr_id)->delete();
+
             return response()->json(['status' => 'success', 'data' => null]);
         }catch (\Exception $e) {
             // Rollback database changes

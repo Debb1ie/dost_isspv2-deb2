@@ -87078,6 +87078,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       // Check if the value has changed
       if (module === 'ict_budget') {
         // Iterate through each item in the budget array and compare it to initialValue_budget
+        console.log(this.budget);
         var isChanged = this.budget.some(function (newItem, index) {
           var initialItem = _this3.initialValue_budget[index];
 

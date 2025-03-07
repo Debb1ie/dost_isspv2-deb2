@@ -1411,14 +1411,15 @@ class ResourceRequirementsController extends Controller
                 $newValues = [
                     'agn_ict_orgchart' => $updatedValue,
                 ];
+
                 $ssp_diagrams = VisionMissionStatement::find($agencyID);
+                $oldValue = VisionMissionStatement::where('agn_id', $agencyID)->first()->agn_ict_orgchart;
                 
                 VisionMissionStatement::where('agn_id', $agencyID)
                     ->update([
                         'agn_ict_orgchart' => $updatedValue
                     ]);
 
-                $oldValue = VisionMissionStatement::where('agn_id', $agencyID)->first()->agn_ict_orgchart;
                 $mod_field = "Existing ICT Organization Structure";
                 $table_field = "agn_ict_orgchart";
             }else if($field == 'proposed_ict_org_struct_upload'){
@@ -1434,14 +1435,15 @@ class ResourceRequirementsController extends Controller
                 $newValues = [
                     'ssp_ict_orgchart' => $updatedValue,
                 ];
+
                 $ssp_diagrams = ResourceOrganizationalStructure::find($sspID);
+                $oldValue = ResourceOrganizationalStructure::where('ssp_id', $agencyID)->first()->ssp_ict_orgchart;
 
                 ResourceOrganizationalStructure::where('ssp_id', $sspID)
                     ->update([
                         'ssp_ict_orgchart' => $updatedValue
                 ]);
                 
-                $oldValue = ResourceOrganizationalStructure::where('ssp_id', $agencyID)->first()->ssp_ict_orgchart;
                 $mod_field = "Proposed ICT Organization Structure";
                 $table_field = "ssp_ict_orgchart";
             }else {
@@ -1459,14 +1461,13 @@ class ResourceRequirementsController extends Controller
                     'ssp_ict_orgplcmnt' => $updatedValue,
                 ];
                 $ssp_diagrams = ResourceOrganizationalStructure::find($sspID);
+                $oldValue = ResourceOrganizationalStructure::where('ssp_id', $agencyID)->first()->ssp_ict_orgplcmnt;
 
                 ResourceOrganizationalStructure::where('ssp_id', $sspID)
                     ->update([
                         'ssp_ict_orgplcmnt' => $updatedValue
                 ]);
-
                 
-                $oldValue = ResourceOrganizationalStructure::where('ssp_id', $agencyID)->first()->ssp_ict_orgplcmnt;
                 $mod_field = "Placement ICT Organization Structure";
                 $table_field = "ssp_ict_orgplcmnt";
             }
@@ -1880,7 +1881,7 @@ class ResourceRequirementsController extends Controller
                         'log_usr_id' => auth()->user()->usr_id,
                         'log_ssp_id' =>  $sspID,
                         'log_action' => 'Updated ' . $mod_field,
-                        'log_module' => $module,
+                        'log_module' => 'Strategic Plan / Resource Requirements',
                         'log_mod_field' => $table_field,
                         'log_new_value' => $updatedValue,
                         'log_ssp_revision' => $revNo ?? '',
