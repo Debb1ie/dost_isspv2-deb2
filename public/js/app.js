@@ -90358,6 +90358,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       file_fic: null,
       file_func_chart: "",
       errors: {},
+      enable_autosave: true,
       autosave: {},
       //Successfully saved draft as of current date & time
       autosave_loading: {},
@@ -90495,14 +90496,22 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     },
     //call autosave data per field
     checkAndSaveDraft: function checkAndSaveDraft(module, field) {
+      if (this.file_fic) {
+        this.enable_autosave = true;
+        this.errors.file_func_chart = [""];
+      } else {
+        this.enable_autosave = false;
+      }
+
       // Check if the value has changed
       var newValue = field == "file_func_chart" ? this.file_fic : this.form[field];
       if (newValue !== this.initialField[field]) {
         // If the value has changed, save the draft
         this.saveAsDraft(module, field, newValue);
       } else {
-        this.autosave_loading = _objectSpread(_objectSpread({}, this.autosave_loading), {}, _defineProperty({}, field, ''));
-        this.autosave = _objectSpread(_objectSpread({}, this.autosave), {}, _defineProperty({}, field, ''));
+        this.enable_autosave = false;
+        // this.autosave_loading = { ...this.autosave_loading, [field] : ''};
+        // this.autosave = { ...this.autosave, [field] : ''};
       }
     },
     saveAsDraft: function saveAsDraft(module, field, updatedValue) {
@@ -90513,8 +90522,10 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
           while (1) switch (_context2.prev = _context2.next) {
             case 0:
               // display saving label
-              _this2.autosave_loading = _objectSpread(_objectSpread({}, _this2.autosave_loading), {}, _defineProperty({}, field, 'Saving...'));
-              _this2.autosave = _objectSpread(_objectSpread({}, _this2.autosave), {}, _defineProperty({}, field, ''));
+              if (_this2.enable_autosave) {
+                _this2.autosave_loading = _objectSpread(_objectSpread({}, _this2.autosave_loading), {}, _defineProperty({}, field, 'Saving...'));
+                _this2.autosave = _objectSpread(_objectSpread({}, _this2.autosave), {}, _defineProperty({}, field, ''));
+              }
               agencyID = _this2.agencyID > 0 ? _this2.agencyID : _this2.initialAgencyID;
               formData = new FormData();
               formData.append("agencyID", agencyID);
@@ -90527,64 +90538,70 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               } else {
                 formData.append("updatedValue", updatedValue);
               }
-              _context2.next = 12;
+              _context2.next = 11;
               return axios__WEBPACK_IMPORTED_MODULE_9__["default"].post("/save-as-draft-agency", formData, {
                 headers: {
                   "X-CSRF-TOKEN": _this2.getCSRFToken()
                 }
               });
-            case 12:
+            case 11:
               response = _context2.sent;
-              // display saved label
-              setTimeout(function () {
-                // this.autosave_message = response.data;
-                _this2.autosave = _objectSpread(_objectSpread({}, _this2.autosave), {}, _defineProperty({}, field, 'Saved.'));
-                _this2.autosave_loading = _objectSpread(_objectSpread({}, _this2.autosave_loading), {}, _defineProperty({}, field, ''));
-              }, 3000);
-
-              // hide saved label
-              setTimeout(function () {
-                // this.autosave = false;
-                _this2.autosave = _objectSpread(_objectSpread({}, _this2.autosave), {}, _defineProperty({}, field, ''));
-              }, 7000);
+              if (_this2.enable_autosave) {
+                _this2.handleAutoSave(field);
+              }
 
               //Set the initial value to the latest one
               _this2.initialField[field] = field == "file_func_chart" ? updatedValue : _this2.form[field];
-            case 16:
+            case 14:
             case "end":
               return _context2.stop();
           }
         }, _callee2);
       }))();
     },
-    getVisionMission: function getVisionMission() {
+    handleAutoSave: function handleAutoSave(field) {
       var _this3 = this;
+      // display saved label and hide loading label
+      setTimeout(function () {
+        // this.autosave_message = response.data;
+        _this3.autosave_loading = _objectSpread(_objectSpread({}, _this3.autosave_loading), {}, _defineProperty({}, field, ''));
+        _this3.autosave = _objectSpread(_objectSpread({}, _this3.autosave), {}, _defineProperty({}, field, 'Saved.'));
+      }, 3000);
+
+      // hide saved label
+      setTimeout(function () {
+        // this.autosave = false;
+        _this3.autosave = _objectSpread(_objectSpread({}, _this3.autosave), {}, _defineProperty({}, field, ''));
+      }, 7000);
+    },
+    getVisionMission: function getVisionMission() {
+      var _this4 = this;
       return _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime().mark(function _callee3() {
         var agency, response;
         return _regeneratorRuntime().wrap(function _callee3$(_context3) {
           while (1) switch (_context3.prev = _context3.next) {
             case 0:
               _context3.prev = 0;
-              _this3.isLoading = true;
-              if (_this3.startYear > 0 && _this3.endYear > 0) {
+              _this4.isLoading = true;
+              if (_this4.startYear > 0 && _this4.endYear > 0) {
                 //dynamic year value
-                _this3.start = _this3.startYear;
-                _this3.end = _this3.endYear;
-              } else if (_this3.startCY > 0 && _this3.endCY > 0) {
+                _this4.start = _this4.startYear;
+                _this4.end = _this4.endYear;
+              } else if (_this4.startCY > 0 && _this4.endCY > 0) {
                 // initial year value if any
-                _this3.start = _this3.startCY;
-                _this3.end = _this3.endCY;
+                _this4.start = _this4.startCY;
+                _this4.end = _this4.endCY;
               } else {
-                _this3.start = new Date().getFullYear();
-                _this3.end = new Date().getFullYear();
+                _this4.start = new Date().getFullYear();
+                _this4.end = new Date().getFullYear();
               }
-              agency = _this3.agencyID > 0 ? _this3.agencyID : _this3.initialAgencyID;
+              agency = _this4.agencyID > 0 ? _this4.agencyID : _this4.initialAgencyID;
               _context3.next = 6;
-              return axios__WEBPACK_IMPORTED_MODULE_9__["default"].get("/get-vision-mission/" + _this3.start + "/" + _this3.end + "/" + agency);
+              return axios__WEBPACK_IMPORTED_MODULE_9__["default"].get("/get-vision-mission/" + _this4.start + "/" + _this4.end + "/" + agency);
             case 6:
               response = _context3.sent;
-              _this3.$page.props.agency_profile2 = response.data;
-              _this3.updateForm(); // Update the form with the fetched data
+              _this4.$page.props.agency_profile2 = response.data;
+              _this4.updateForm(); // Update the form with the fetched data
               _context3.next = 14;
               break;
             case 11:
@@ -90593,7 +90610,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               console.error("There was a problem with the fetch operation:", _context3.t0);
             case 14:
               _context3.prev = 14;
-              _this3.isLoading = false;
+              _this4.isLoading = false;
               return _context3.finish(14);
             case 17:
             case "end":
