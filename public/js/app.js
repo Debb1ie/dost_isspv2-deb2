@@ -77392,6 +77392,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       file_oc: null,
       file_org_chart: "",
       errors: {},
+      enable_autosave: true,
       autosave: {},
       //Successfully saved draft as of current date & time
       autosave_loading: {},
@@ -77617,14 +77618,22 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     },
     //call autosave data per field
     checkAndSaveDraft: function checkAndSaveDraft(module, field) {
+      if (this.file_oc) {
+        this.enable_autosave = true;
+        this.errors.file_org_chart = [""];
+      } else {
+        this.enable_autosave = false;
+      }
+
       // Check if the value has changed
       var newValue = field == "file_org_chart" ? this.file_oc : this.frmAgency[field];
       if (newValue !== this.initialField[field]) {
         // If the value has changed, save the draft
         this.saveAsDraft(module, field, newValue);
       } else {
-        this.autosave_loading = _objectSpread(_objectSpread({}, this.autosave_loading), {}, _defineProperty({}, field, ''));
-        this.autosave = _objectSpread(_objectSpread({}, this.autosave), {}, _defineProperty({}, field, ''));
+        this.enable_autosave = false;
+        // this.autosave_loading = { ...this.autosave_loading, [field] : ''};
+        // this.autosave = { ...this.autosave, [field] : ''};
       }
     },
     saveAsDraft: function saveAsDraft(module, field, updatedValue) {
@@ -77639,8 +77648,10 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               if (autosave_field != 'file_org_chart') {
                 autosave_field = 'others';
               }
-              _this3.autosave_loading = _objectSpread(_objectSpread({}, _this3.autosave_loading), {}, _defineProperty({}, autosave_field, 'Saving...'));
-              _this3.autosave = _objectSpread(_objectSpread({}, _this3.autosave), {}, _defineProperty({}, autosave_field, ''));
+              if (_this3.enable_autosave) {
+                _this3.autosave_loading = _objectSpread(_objectSpread({}, _this3.autosave_loading), {}, _defineProperty({}, autosave_field, 'Saving...'));
+                _this3.autosave = _objectSpread(_objectSpread({}, _this3.autosave), {}, _defineProperty({}, autosave_field, ''));
+              }
               agencyID = _this3.agencyID > 0 ? _this3.agencyID : _this3.initialAgencyID;
               formData = new FormData();
               formData.append("agencyID", agencyID);
@@ -77653,20 +77664,21 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               } else {
                 formData.append("updatedValue", updatedValue);
               }
-              _context3.next = 14;
+              _context3.next = 13;
               return axios__WEBPACK_IMPORTED_MODULE_11__["default"].post("/save-as-draft-agency", formData, {
                 headers: {
                   "X-CSRF-TOKEN": _this3.getCSRFToken()
                 }
               });
-            case 14:
+            case 13:
               response = _context3.sent;
-              console.log(response);
-              _this3.handleAutoSave(autosave_field);
+              if (_this3.enable_autosave) {
+                _this3.handleAutoSave(autosave_field);
+              }
 
               //Set the initial value to the latest one
               _this3.initialField[field] = field == "file_org_chart" ? updatedValue : _this3.frmAgency[field];
-            case 18:
+            case 16:
             case "end":
               return _context3.stop();
           }
@@ -87075,13 +87087,12 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     //call autosave data per field
     checkAndSaveDraft: function checkAndSaveDraft(module, field, err) {
       var _this3 = this;
+      console.log("🚀 ~ checkAndSaveDraft ~ module, field, err:", module, field, err);
       // Check if the value has changed
       if (module === 'ict_budget') {
         // Iterate through each item in the budget array and compare it to initialValue_budget
-        console.log(this.budget);
         var isChanged = this.budget.some(function (newItem, index) {
           var initialItem = _this3.initialValue_budget[index];
-
           // Ensure that both newItem and initialItem exist
           if (!newItem) {
             return false; // Skip if either is undefined

@@ -758,13 +758,12 @@ export default {
         },
         //call autosave data per field
         checkAndSaveDraft(module, field, err) {
+            console.log("🚀 ~ checkAndSaveDraft ~ module, field, err:", module, field, err)
             // Check if the value has changed
             if (module === 'ict_budget') {
                 // Iterate through each item in the budget array and compare it to initialValue_budget
-                console.log(this.budget);
                 const isChanged = this.budget.some((newItem, index) => {
                     const initialItem = this.initialValue_budget[index];
-
                     // Ensure that both newItem and initialItem exist
                     if (!newItem) {
                         return false; // Skip if either is undefined
