@@ -30,18 +30,18 @@
     <div class="subtitle-container">
         <h4>PART I. ORGANIZATIONAL PROFILE</h4>
     </div>
-    <div style="margin-bottom: 20px;"></div>
+    <div style="margin-bottom: 20px"></div>
     {{-- Content --}}
     <div class="message-body"><b>
         
-        <div><b>B. DEPARTMENT / AGENCY PROFILE</b></div>
+        <div style="margin-left: 60px;"><b>B. DEPARTMENT / AGENCY PROFILE</b></div>
         <br>
-        <div class="bg-white rounded-pnl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] mt-8">
-            <hr class="title-hr" />
-            <p class="font-bold text-black card-title mt-4 ml-5">
+        <div>
+
+            <p style="margin-left: 40px;">
                 B.1 Name of Designated IS Planner
             </p>
-        <div style="margin-left: 20px;">
+        <div style="margin-left: 60px;">
             @if ($part1b['own_agency']->isp_fname != null && $part1b['own_agency']->isp_lname != null)
                 <div style="display: flex; align-items: flex-start;">
                     <span style="display: inline-block; width: 150px;">Name</span>
@@ -57,7 +57,7 @@
             @endif
         </div>
         @if ($part1b['own_agency']->isp_position != null)
-            <div style="margin-left: 20px;">
+            <div style="margin-left: 60px;">
                 <div style="display: flex; align-items: flex-start;">
                     <span style="display: inline-block; width: 150px;">Plantilla Position</span>
                     <span style="display: inline-block; width: 30px;">:</span>
@@ -65,7 +65,7 @@
                 </div>
             </div>
         @else
-            <div style="margin-left: 20px;">
+            <div style="margin-left: 60px;">
                 <div style="display: flex; align-items: flex-start;">
                     <span style="display: inline-block; width: 150px;">Plantilla Position</span>
                     <span style="display: inline-block; width: 30px;">:</span>
@@ -74,7 +74,7 @@
             </div>
         @endif
         @if ($part1b['own_agency']->isp_office != null)
-            <div style="margin-left: 20px;">
+            <div style="margin-left: 60px;">
                 <div style="display: flex; align-items: flex-start;">
                     <span style="display: inline-block; width: 150px;">Organizational Unit</span>
                     <span style="display: inline-block; width: 30px;">:</span>
@@ -82,7 +82,7 @@
                 </div>
             </div>
         @else
-            <div style="margin-left: 20px;">
+            <div style="margin-left: 60px;">
                 <div style="display: flex; align-items: flex-start;">
                     <span style="display: inline-block; width: 150px;">Organizational Unit</span>
                     <span style="display: inline-block; width: 30px;">:</span>
@@ -91,7 +91,7 @@
             </div>
         @endif
         @if ($part1b['own_agency']->isp_email != null)
-            <div style="margin-left: 20px;">
+            <div style="margin-left: 60px;">
                 <div style="display: flex; align-items: flex-start;">
                     <span style="display: inline-block; width: 150px;">Email Address</span>
                     <span style="display: inline-block; width: 30px;">:</span>
@@ -99,7 +99,7 @@
                 </div>
             </div>
         @else
-            <div style="margin-left: 20px;">
+            <div style="margin-left: 60px;">
                 <div style="display: flex; align-items: flex-start;">
                     <span style="display: inline-block; width: 150px;">Email Address</span>
                     <span style="display: inline-block; width: 30px;">:</span>
@@ -108,7 +108,7 @@
             </div>
         @endif
         @if ($part1b['own_agency']->isp_contact != null)
-            <div style="margin-left: 20px;">
+            <div style="margin-left: 60px;">
                 <div style="display: flex; align-items: flex-start;">
                     <span style="display: inline-block; width: 150px;">Contact Number/s</span>
                     <span style="display: inline-block; width: 30px;">:</span>
@@ -116,7 +116,7 @@
                 </div>
             </div>
         @else
-            <div style="margin-left: 20px;">
+            <div style="margin-left: 60px;">
                 <div style="display: flex; align-items: flex-start;">
                     <span style="display: inline-block; width: 200px;">Contact Number/s</span>
                     <span style="display: inline-block; width: 100px;">:</span>
@@ -125,12 +125,12 @@
             </div>
         @endif
         </div>
-                    <div class="bg-white rounded-pnl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] mt-8">
-                        <hr class="title-hr" />
-                        <p class="font-bold text-black card-title mt-4 ml-5">
+                    <div>
+                        
+                        <p style="margin-left: 40px;">
                             B.2 Current Annual ICT Budget
                         </p>
-                        <ul style="margin-left: 20px;">
+                        <ul style="margin-left: 30px;">
                             <li class="no-margin">
                                 <div>
                                     Other Sources of Funds
@@ -138,9 +138,9 @@
                             </li>
                         </ul>
                     </div>
-                    <div class="bg-white rounded-pnl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] mt-8">
-                        <hr class="title-hr" />
-                        <p class="font-bold text-black card-title mt-4 ml-5">
+                    <div>
+                        
+                        <p style="margin-left: 40px;">
                             B.3 Organizational Structure
                         </p>
                         @if(!empty($human_resources) && isset($human_resources['success']) && $human_resources['success'] && count($human_resources['data']) > 0)
@@ -198,11 +198,11 @@
                         </div>
                         
                         @else
-                            <p class="ml-5 mt-4">No human resource data available.</p>
+                            <p style="margin-left: 40px;">No human resource data available.</p>
                         @endif
                     </div>
                     
-                    <div>
+                    <div style="margin-left: 40px;">
                         Regional/Extension Offices: 
                         @if ($part1b['agencies'] != '')
                             {{ $part1b['org_structure']['regional'] }}
@@ -210,7 +210,7 @@
                             {{ $part1b['own_agency']->regional ?? 0 }}
                         @endif
                     </div>
-                    <div>
+                    <div style="margin-left: 40px;">
                         Provincial Offices: 
                         @if ($part1b['agencies'] != '')
                             {{ $part1b['org_structure']['provincial'] }}
@@ -218,7 +218,7 @@
                             {{ $part1b['own_agency']->provincial ?? 0 }}
                         @endif
                     </div>
-                    <div>
+                    <div style="margin-left: 40px;">
                         Other Offices: 
                         @if ($part1b['agencies'] != '')
                             {{ $part1b['org_structure']['other_offices'] }}
@@ -229,9 +229,9 @@
                     
                     <div style="margin-bottom: 40px;"></div>
                     
-                    <div class="bg-white rounded-pnl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] mt-8">
-                        <hr class="title-hr" />
-                        <p class="font-bold text-black card-title mt-4 ml-5">
+                    <div>
+
+                        <p style="margin-left: 40px;">
                             B.4 Organizational Chart
                         </p>
                     
@@ -242,7 +242,9 @@
                             @endphp
                     
                             @if (file_exists($imagePath))
+                            <div style="text-align: center;">
                                 <img src="data:image/png;base64,{{ base64_encode(file_get_contents($imagePath)) }}" alt="Org Chart">
+                            </div>
                             @else
                                 <p>No organizational chart available (File Not Found).</p>
                             @endif
@@ -253,11 +255,7 @@
 
                     <div style="margin-bottom: 40px;"></div>
                     
-                    <div class="bg-white rounded-pnl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] mt-8">
-                        <hr class="title-hr" />
-                        <p class="font-bold text-black card-title mt-4 ml-5">
-                            Offices
-                        </p>
+                    <div style="margin-left: 40px;">
 
                         @if (!empty($agencyOffices))
                             <div class="mt-5">
@@ -270,7 +268,7 @@
                         @endforeach
                             </div>
                         @else
-                            <p>No offices found.</p>
+                            <p style="margin-left: 40px;">No offices found.</p>
                         @endif
                     </div>
     </b>
