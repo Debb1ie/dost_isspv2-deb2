@@ -181,6 +181,11 @@ class ReportController extends Controller
                 $agencyOfficesResponse = json_decode($orgStructureController->getAgencyOffices($userAgencyID)->getContent(), true);
                 $agencyOffices = $agencyOfficesResponse['success'] ? $agencyOfficesResponse['data'] : null;
 
+                // Retrieve agency funding sources
+                $agencyFundingResponse = json_decode($orgStructureController->getFundingSources($userAgencyID)->getContent(), true);
+                $agencyFunding = $agencyFundingResponse['success'] ? $agencyFundingResponse['data'] : null;
+
+                
                 $pdf = Pdf::loadView('pdf.layout', compact(
                     'header',
                     'part1b',
@@ -191,7 +196,8 @@ class ReportController extends Controller
                     'currentAgency',
                     'agencyPlantilla',
                     'agencyOrgChart',
-                    'agencyOffices'
+                    'agencyOffices',
+                    'agencyFunding'
                 ))->setPaper('a4', 'landscape');
                 $filename = str_replace(' ', '_', $header['title']) . '.pdf';
                 return $pdf->stream($filename, array('Attachment' => false));

@@ -34,7 +34,7 @@
     {{-- Content --}}
     <div class="message-body"><b>
         
-        <div style="margin-left: 60px;"><b>B. DEPARTMENT / AGENCY PROFILE</b></div>
+        <div style="margin-left: 25px;"><b>B. DEPARTMENT / AGENCY PROFILE</b></div>
         <br>
         <div>
 
@@ -130,13 +130,17 @@
                         <p style="margin-left: 40px;">
                             B.2 Current Annual ICT Budget
                         </p>
-                        <ul style="margin-left: 30px;">
-                            <li class="no-margin">
-                                <div>
-                                    Other Sources of Funds
-                                </div>
-                            </li>
-                        </ul>
+
+                        @if ($agencyFunding)
+                        @foreach ($agencyFunding as $funding)
+                        <p style="margin-left: 60px;">{{ $funding['name'] }} ({{ $funding['code'] }}) : Php {{ $funding['amount'] }}</p>
+                        @endforeach
+                        @else
+                            <p>No funding sources available.</p>
+                        @endif
+
+
+
                     </div>
                     <div>
                         

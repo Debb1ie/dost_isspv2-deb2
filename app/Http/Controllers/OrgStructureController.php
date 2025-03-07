@@ -20,6 +20,7 @@ use App\Http\Controllers\AgencyProfileController;
 use App\Http\Controllers\UserLogsController;
 use App\Models\VisionMissionStatement;
 use App\Models\LibraryOffices;
+use App\Models\fundingSourceModel;
 
 class OrgStructureController extends Controller
 {
@@ -225,6 +226,57 @@ public function getAgencyOffices($agencyID)
         'message' => 'No offices found for this agency.'
     ]);
 }
+
+public function getFundingSources($agencyID)
+{
+    // Step 1: Get the latest ssp_id for the agency
+    $humanResource = HumanResourceModel::where('ssp_agn_id', $agencyID)
+        ->orderBy('ssp_date', 'desc') // Get the latest record
+        ->first();
+
+    if (!$humanResource) {
+        return response()->json([
+            'success' => false,
+            'message' => 'No funding sources available for this agency.'
+        ]);
+    }
+
+    // Step 2: Fetch funding sources linked to the retrieved ssp_id with JOIN
+    $fundingSources = fundingSourceModel::where('fnd_ssp_id', $humanResource->ssp_id) // <-- Fix: Use $humanResource->ssp_id
+        ->join('tbl_library_funding_source', 'tbl_library_funding_source.fnd_id', '=', 'tblagency_fund_sources.fnd_source')
+        ->select(
+            'tbl_library_funding_source.fnd_name',
+            'tbl_library_funding_source.fnd_code',
+            'tblagency_fund_sources.fnd_amount'
+        )
+        ->orderBy('tblagency_fund_sources.fnd_time', 'desc') // Get latest entries
+        ->get();
+
+    if ($fundingSources->isEmpty()) {
+        return response()->json([
+            'success' => false,
+            'message' => 'No funding sources available.'
+        ]);
+    }
+
+    // Step 3: Format output
+    $fundingDetails = $fundingSources->map(function ($fund) {
+        return [
+            'name' => $fund->fnd_name,
+            'code' => $fund->fnd_code,
+            'amount' => number_format($fund->fnd_amount, 2), // Format to 2 decimal places
+        ];
+    });
+
+    return response()->json([
+        'success' => true,
+        'data' => $fundingDetails
+    ]);
+}
+
+
+
+
 
 
 
