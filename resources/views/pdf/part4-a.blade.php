@@ -6,23 +6,23 @@
 @endphp
 <!-- <div class="pagenum">Page {{ $pageCount++ }} of {{ $pages }}</div> -->
 
-    @if($is_generate_all == false)
+@if ($is_generate_all == false)
     {{-- Header --}}
-        <div class="header">
-            <div class="logo">
-                @include('pdf.logo')
-            </div>
-            <div class="title">
-                <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
-                <h3> {{ $header['cy'] }} </h3>
-            </div>
-            <!-- <hr> -->
+    <div class="header">
+        <div class="logo">
+            @include('pdf.logo')
         </div>
-    @else
-        <div class="header-container-cover t-c">
-            @include('pdf.cover-logo')
+        <div class="title">
+            <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
+            <h3> {{ $header['cy'] }} </h3>
         </div>
-    @endif
+        <!-- <hr> -->
+    </div>
+@else
+    <div class="header-container-cover t-c">
+        @include('pdf.cover-logo')
+    </div>
+@endif
 
 {{-- Body --}}
 <div class="container">
@@ -30,7 +30,7 @@
     <div class="subtitle-container">
         <h4>PART IV. RESOURCE REQUIREMENTS</h4>
     </div>
-    
+
     {{-- Content --}}
     <div class="message-body">
         <ol class="A">
@@ -55,7 +55,7 @@
                 @if ($selectedAgency == null)
                     <th></th>
                 @endif
-                @php 
+                @php
                     $yearCount = $header['yearStart'];
                 @endphp
                 @for ($year = 0; $year < $header['years'] + 1; $year++)
@@ -91,10 +91,11 @@
                     $groupedOfficeProductivity[$requirement->res_id]['name'] = $requirement->res_name;
                     $groupedOfficeProductivity[$requirement->res_id]['ofc_id'] = $requirement->res_ofc_id;
                     $groupedOfficeProductivity[$requirement->res_id]['office'] = $requirement->ofc_name;
-                    $groupedOfficeProductivity[$requirement->res_id]['quantities'][$requirement->dst_year] = $requirement->total_qty;
-                    $groupedOfficeProductivity[$requirement->res_id]['aclass'] = $requirement->res_aclass; 
-                    $groupedOfficeProductivity[$requirement->res_id]['category_name'] = $requirement->cat_name; 
-                    $groupedOfficeProductivity[$requirement->res_id]['item_name'] = $requirement->itm_name; 
+                    $groupedOfficeProductivity[$requirement->res_id]['quantities'][$requirement->dst_year] =
+                        $requirement->total_qty;
+                    $groupedOfficeProductivity[$requirement->res_id]['aclass'] = $requirement->res_aclass;
+                    $groupedOfficeProductivity[$requirement->res_id]['category_name'] = $requirement->cat_name;
+                    $groupedOfficeProductivity[$requirement->res_id]['item_name'] = $requirement->itm_name;
                     $groupedOfficeProductivity[$requirement->res_id]['category'] = $requirement->res_category;
                 }
             @endphp
@@ -112,14 +113,14 @@
                         }
                         $categorizedItems[$categoryName][$requirement['item_name']][] = [
                             'office' => $requirement['office'],
-                            'quantities' => $requirement['quantities']
+                            'quantities' => $requirement['quantities'],
                         ];
                     }
                 }
             @endphp
 
             {{-- Loop through categories --}}
-            @foreach($categorizedItems as $categoryName => $items)
+            @foreach ($categorizedItems as $categoryName => $items)
                 <tr style="background-color:yellow">
                     <td style="padding-left: 40px;"><b>{{ $categoryName }}</b></td>
                     @if ($selectedAgency == null)
@@ -131,9 +132,9 @@
                 </tr>
 
                 {{-- Loop through items in each category --}}
-                @foreach($items as $itemName => $offices)
+                @foreach ($items as $itemName => $offices)
                     <tr>
-                        <td style="padding-left: 60px;" rowspan="{{ count($offices) }}">• {{ $itemName }}</td>
+                        <td style="padding-left: 60px;" rowspan="{{ count($offices) + 1 }}">• {{ $itemName }}</td>
                         @if ($selectedAgency == null)
                             <td>{{ $offices[0]['office'] }}</td>
                         @endif
@@ -143,8 +144,8 @@
                             </td>
                         @endforeach
                     </tr>
-                    @foreach($offices as $index => $officeData)
-                        @if($index > 0)
+                    @foreach ($offices as $index => $officeData)
+                        @if ($index > 0)
                             <tr>
                                 @if ($selectedAgency == null)
                                     <td>{{ $officeData['office'] }}</td>
@@ -157,24 +158,37 @@
                             </tr>
                         @endif
                     @endforeach
+                    <tr style="background-color: #D3D3D3">
+                        @if ($selectedAgency == null)
+                            <td><strong>SUB TOTAL</strong></td>
+                        @endif
+                        @foreach (range($header['yearStart'], $header['yearStart'] + $header['years']) as $year)
+                            <td style="text-align: center;">
+                                <strong>
+                                    {{ array_sum(
+                                        array_map(function ($office) use ($year) {
+                                            return $office['quantities'][$year] ?? 0;
+                                        }, $offices),
+                                    ) }}
+                                </strong>
+                            </td>
+                        @endforeach
+                    </tr>
                 @endforeach
             @endforeach
 
             {{-- B. MOOE --}}
             <tr>
-                <td style="padding-left: 21px;">B. MOOE</td>
-                @if ($selectedAgency == null)
-                    <td></td>
-                @endif
-                @for ($year = 0; $year < $header['years'] + 1; $year++)
-                    <td></td>
-                @endfor
+                <th style="text-align: left; background-color:#89c0de"
+                    colspan="{{ $selectedAgency == null ? $header['years'] + 3 : $header['years'] + 2 }}">B.
+                    MAINTENANCE AND OTHER OPERATING EXPENSES</th>
             </tr>
 
-            @foreach($groupedOfficeProductivity as $requirement)
+            @foreach ($groupedOfficeProductivity as $requirement)
                 @if ($requirement['category'] == 1)
-                    @if ($requirement['aclass'] == 2) {{-- MOOE --}}
-                        <tr  style="background-color:#89c0de">
+                    @if ($requirement['aclass'] == 2)
+                        {{-- MOOE --}}
+                        <tr style="background-color:#89c0de">
                             <td style="padding-left: 40px;"><b>{{ $requirement['category_name'] }}</b></td>
                             @if ($selectedAgency == null)
                                 <td></td>
@@ -184,10 +198,10 @@
                             @endfor
                         </tr>
                         <tr>
-                            <td style="padding-left: 60px;">• {{ $requirement['item_name'] }}</td> 
+                            <td style="padding-left: 60px;">• {{ $requirement['item_name'] }}</td>
                             @if ($selectedAgency == null)
                                 <td>{{ $requirement['office'] }}</td>
-                            @endif 
+                            @endif
                             @foreach (range($header['yearStart'], $header['yearStart'] + $header['years']) as $year)
                                 <td style="text-align: center;">
                                     {{-- Display the quantity for the year, if it exists --}}
@@ -206,9 +220,9 @@
             @endphp
 
             {{-- Internal ICT Projects --}}
-            @if($hasInternalICTProjects)
-                @foreach($part4a['equipmentServices']['internalICTProjects'] as $project)
-                    {{-- Project Name --}}  
+            @if ($hasInternalICTProjects)
+                @foreach ($part4a['equipmentServices']['internalICTProjects'] as $project)
+                    {{-- Project Name --}}
                     <tr>
                         <td>{{ $numbering }}. {{ $project->prj_name }}</td>
                         @php $numbering++; @endphp
@@ -219,7 +233,7 @@
                             <td></td>
                         @endfor
                     </tr>
-                    
+
                     {{-- A. Capital Outlay --}}
                     <tr>
                         <td style="padding-left: 21px;">A. Capital Outlay</td>
@@ -234,24 +248,35 @@
                     @php
                         $groupedInternalICTProjects = [];
                         foreach ($part4a['equipmentServices']['internalICTProjects'] as $internalICTProject) {
-                            if($internalICTProject->prj_id == $project->prj_id){
-                                $groupedInternalICTProjects[$internalICTProject->dst_ict_id]['name'] = $internalICTProject->ict_name;
-                                $groupedInternalICTProjects[$internalICTProject->dst_ict_id]['ofc_id'] = $internalICTProject->ofc_id;
-                                $groupedInternalICTProjects[$internalICTProject->dst_ict_id]['office'] = $internalICTProject->ofc_name;
-                                $groupedInternalICTProjects[$internalICTProject->dst_ict_id]['quantities'][$internalICTProject->dst_year] = $internalICTProject->total_qty;
-                                $groupedInternalICTProjects[$internalICTProject->dst_ict_id]['aclass'] = $internalICTProject->ict_aclass; 
-                                $groupedInternalICTProjects[$internalICTProject->dst_ict_id]['category_name'] = $internalICTProject->cat_name; 
-                                $groupedInternalICTProjects[$internalICTProject->dst_ict_id]['item_name'] = $internalICTProject->itm_name; 
-                                $groupedInternalICTProjects[$internalICTProject->dst_ict_id]['category'] = $internalICTProject->ict_category;
+                            if ($internalICTProject->prj_id == $project->prj_id) {
+                                $groupedInternalICTProjects[$internalICTProject->dst_ict_id]['name'] =
+                                    $internalICTProject->ict_name;
+                                $groupedInternalICTProjects[$internalICTProject->dst_ict_id]['ofc_id'] =
+                                    $internalICTProject->ofc_id;
+                                $groupedInternalICTProjects[$internalICTProject->dst_ict_id]['office'] =
+                                    $internalICTProject->ofc_name;
+                                $groupedInternalICTProjects[$internalICTProject->dst_ict_id]['quantities'][
+                                    $internalICTProject->dst_year
+                                ] = $internalICTProject->total_qty;
+                                $groupedInternalICTProjects[$internalICTProject->dst_ict_id]['aclass'] =
+                                    $internalICTProject->ict_aclass;
+                                $groupedInternalICTProjects[$internalICTProject->dst_ict_id]['category_name'] =
+                                    $internalICTProject->cat_name;
+                                $groupedInternalICTProjects[$internalICTProject->dst_ict_id]['item_name'] =
+                                    $internalICTProject->itm_name;
+                                $groupedInternalICTProjects[$internalICTProject->dst_ict_id]['category'] =
+                                    $internalICTProject->ict_category;
                             }
                         }
                     @endphp
 
-                    @foreach($groupedInternalICTProjects as $internalICTProject)
+                    @foreach ($groupedInternalICTProjects as $internalICTProject)
                         @if ($internalICTProject['category'] == 3)
-                            @if ($internalICTProject['aclass'] == 1) {{-- Capital Outlay --}}
+                            @if ($internalICTProject['aclass'] == 1)
+                                {{-- Capital Outlay --}}
                                 <tr style="background-color: yellow">
-                                    <td style="padding-left: 40px;"><b>{{ $internalICTProject['category_name'] }}</b></td>
+                                    <td style="padding-left: 40px;"><b>{{ $internalICTProject['category_name'] }}</b>
+                                    </td>
                                     @if ($selectedAgency == null)
                                         <td></td>
                                     @endif
@@ -260,7 +285,7 @@
                                     @endfor
                                 </tr>
                                 <tr>
-                                    <td style="padding-left: 60px;">• {{ $internalcICTProject['item_name'] }}</td> 
+                                    <td style="padding-left: 60px;">• {{ $internalcICTProject['item_name'] }}</td>
                                     @if ($selectedAgency == null)
                                         <td>{{ $internalICTProject['office'] }}</td>
                                     @endif
@@ -286,11 +311,13 @@
                         @endfor
                     </tr>
 
-                    @foreach($groupedInternalICTProjects as $internalICTProject)
+                    @foreach ($groupedInternalICTProjects as $internalICTProject)
                         @if ($internalICTProject['category'] == 3)
-                            @if ($internalICTProject['aclass'] == 2) {{-- MOOE --}}
+                            @if ($internalICTProject['aclass'] == 2)
+                                {{-- MOOE --}}
                                 <tr style="background-color:#89c0de">
-                                    <td style="padding-left: 40px;"><b>{{ $internalICTProject['category_name'] }}</b></td>
+                                    <td style="padding-left: 40px;"><b>{{ $internalICTProject['category_name'] }}</b>
+                                    </td>
                                     @if ($selectedAgency == null)
                                         <td></td>
                                     @endif
@@ -299,7 +326,7 @@
                                     @endfor
                                 </tr>
                                 <tr>
-                                    <td style="padding-left: 60px;">• {{ $internalcICTProject['item_name'] }}</td> 
+                                    <td style="padding-left: 60px;">• {{ $internalcICTProject['item_name'] }}</td>
                                     @if ($selectedAgency == null)
                                         <td>{{ $internalICTProject['office'] }}</td>
                                     @endif
@@ -315,11 +342,11 @@
                     @endforeach
                 @endforeach
             @endif
-            
+
             {{-- Cross Agency ICT Projects --}}
-            @if($hasCrossAgencyProjects)
-                @foreach($part4a['equipmentServices']['crossAgencyICTProjects'] as $proj)
-                    {{-- Project Name --}}  
+            @if ($hasCrossAgencyProjects)
+                @foreach ($part4a['equipmentServices']['crossAgencyICTProjects'] as $proj)
+                    {{-- Project Name --}}
                     <tr>
                         <td>{{ $numbering }}. {{ $proj->prj_name }}</td>
                         @php $numbering++; @endphp
@@ -345,24 +372,35 @@
                     @php
                         $groupedCrossAgencyICTProjects = [];
                         foreach ($part4a['equipmentServices']['crossAgencyICTProjects'] as $crossAgencyICTProject) {
-                            if($crossAgencyICTProject->prj_id == $proj->prj_id){
-                                $groupedCrossAgencyICTProjects[$crossAgencyICTProject->dst_ict_id]['name'] = $crossAgencyICTProject->ict_name;
-                                $groupedCrossAgencyICTProjects[$crossAgencyICTProject->dst_ict_id]['ofc_id'] = $crossAgencyICTProject->ofc_id;
-                                $groupedCrossAgencyICTProjects[$crossAgencyICTProject->dst_ict_id]['office'] = $crossAgencyICTProject->ofc_name;
-                                $groupedCrossAgencyICTProjects[$crossAgencyICTProject->dst_ict_id]['quantities'][$crossAgencyICTProject->dst_year] = $crossAgencyICTProject->total_qty;
-                                $groupedCrossAgencyICTProjects[$crossAgencyICTProject->dst_ict_id]['aclass'] = $crossAgencyICTProject->ict_aclass; 
-                                $groupedCrossAgencyICTProjects[$crossAgencyICTProject->dst_ict_id]['category_name'] = $crossAgencyICTProject->cat_name; 
-                                $groupedCrossAgencyICTProjects[$crossAgencyICTProject->dst_ict_id]['item_name'] = $crossAgencyICTProject->itm_name; 
-                                $groupedCrossAgencyICTProjects[$crossAgencyICTProject->dst_ict_id]['category'] = $crossAgencyICTProject->ict_category;
+                            if ($crossAgencyICTProject->prj_id == $proj->prj_id) {
+                                $groupedCrossAgencyICTProjects[$crossAgencyICTProject->dst_ict_id]['name'] =
+                                    $crossAgencyICTProject->ict_name;
+                                $groupedCrossAgencyICTProjects[$crossAgencyICTProject->dst_ict_id]['ofc_id'] =
+                                    $crossAgencyICTProject->ofc_id;
+                                $groupedCrossAgencyICTProjects[$crossAgencyICTProject->dst_ict_id]['office'] =
+                                    $crossAgencyICTProject->ofc_name;
+                                $groupedCrossAgencyICTProjects[$crossAgencyICTProject->dst_ict_id]['quantities'][
+                                    $crossAgencyICTProject->dst_year
+                                ] = $crossAgencyICTProject->total_qty;
+                                $groupedCrossAgencyICTProjects[$crossAgencyICTProject->dst_ict_id]['aclass'] =
+                                    $crossAgencyICTProject->ict_aclass;
+                                $groupedCrossAgencyICTProjects[$crossAgencyICTProject->dst_ict_id]['category_name'] =
+                                    $crossAgencyICTProject->cat_name;
+                                $groupedCrossAgencyICTProjects[$crossAgencyICTProject->dst_ict_id]['item_name'] =
+                                    $crossAgencyICTProject->itm_name;
+                                $groupedCrossAgencyICTProjects[$crossAgencyICTProject->dst_ict_id]['category'] =
+                                    $crossAgencyICTProject->ict_category;
                             }
                         }
                     @endphp
 
-                    @foreach($groupedCrossAgencyICTProjects as $crossAgencyICTProject)
+                    @foreach ($groupedCrossAgencyICTProjects as $crossAgencyICTProject)
                         @if ($crossAgencyICTProject['category'] == 3)
-                            @if ($crossAgencyICTProject['aclass'] == 1) {{-- Capital Outlay --}}
+                            @if ($crossAgencyICTProject['aclass'] == 1)
+                                {{-- Capital Outlay --}}
                                 <tr style="background-color: yellow;">
-                                    <td style="padding-left: 40px;"><b>{{ $crossAgencyICTProject['category_name'] }}</b></td>
+                                    <td style="padding-left: 40px;">
+                                        <b>{{ $crossAgencyICTProject['category_name'] }}</b></td>
                                     @if ($selectedAgency == null)
                                         <td></td>
                                     @endif
@@ -374,7 +412,7 @@
                                     <td style="padding-left: 60px;">• {{ $crossAgencyICTProject['item_name'] }}</td>
                                     @if ($selectedAgency == null)
                                         <td>{{ $crossAgencyICTProject['office'] }}</td>
-                                    @endif 
+                                    @endif
                                     @foreach (range($header['yearStart'], $header['yearStart'] + $header['years']) as $year)
                                         <td style="text-align: center;">
                                             {{-- Display the quantity for the year, if it exists --}}
@@ -397,37 +435,39 @@
                         @endfor
                     </tr>
 
-                    @foreach($groupedCrossAgencyICTProjects as $crossAgencyICTProject)
+                    @foreach ($groupedCrossAgencyICTProjects as $crossAgencyICTProject)
                         @if ($crossAgencyICTProject['category'] == 3)
-                            @if ($crossAgencyICTProject['aclass'] == 2) {{-- MOOE --}}
-                            <tr style="background-color:#89c0de">
-                                <td style="padding-left: 40px;"><b>{{ $crossAgencyICTProject['category_name'] }}</b></td>
-                                @if ($selectedAgency == null)
-                                    <td></td>
-                                @endif
-                                @for ($year = 0; $year < $header['years'] + 1; $year++)
-                                    <td></td>
-                                @endfor
-                            </tr>
-                            <tr>
-                                <td style="padding-left: 60px;">• {{ $crossAgencyICTProject['item_name'] }}</td> 
-                                @if ($selectedAgency == null)
+                            @if ($crossAgencyICTProject['aclass'] == 2)
+                                {{-- MOOE --}}
+                                <tr style="background-color:#89c0de">
+                                    <td style="padding-left: 40px;">
+                                        <b>{{ $crossAgencyICTProject['category_name'] }}</b></td>
+                                    @if ($selectedAgency == null)
+                                        <td></td>
+                                    @endif
+                                    @for ($year = 0; $year < $header['years'] + 1; $year++)
+                                        <td></td>
+                                    @endfor
+                                </tr>
+                                <tr>
+                                    <td style="padding-left: 60px;">• {{ $crossAgencyICTProject['item_name'] }}</td>
+                                    @if ($selectedAgency == null)
                                         <td>{{ $crossAgencyICTProject['office'] }}</td>
                                     @endif
-                                @foreach (range($header['yearStart'], $header['yearStart'] + $header['years']) as $year)
-                                    <td style="text-align: center;">
-                                        {{-- Display the quantity for the year, if it exists --}}
-                                        {{ $crossAgencyICTProject['quantities'][$year] ?? '' }}
-                                    </td>
-                                @endforeach
-                            </tr>
+                                    @foreach (range($header['yearStart'], $header['yearStart'] + $header['years']) as $year)
+                                        <td style="text-align: center;">
+                                            {{-- Display the quantity for the year, if it exists --}}
+                                            {{ $crossAgencyICTProject['quantities'][$year] ?? '' }}
+                                        </td>
+                                    @endforeach
+                                </tr>
                             @endif
                         @endif
                     @endforeach
                 @endforeach
             @endif
-    
-            
+
+
             {{-- Continuing Costs --}}
             <tr>
                 <td>{{ $numbering }}. Continuing Costs</td>
@@ -447,16 +487,16 @@
                     $groupedContinuingCosts[$cost->res_id]['office'] = $cost->ofc_name;
                     $groupedContinuingCosts[$cost->res_id]['quantities'][$cost->dst_year] = $cost->total_qty;
                     $groupedContinuingCosts[$cost->res_id]['aclass'] = $cost->res_aclass;
-                    $groupedContinuingCosts[$cost->res_id]['category_name'] = $cost->cat_name; 
-                    $groupedContinuingCosts[$cost->res_id]['item_name'] = $cost->itm_name; 
-                    $groupedContinuingCosts[$cost->res_id]['is1'] = $cost->res_ict_ongoing; 
+                    $groupedContinuingCosts[$cost->res_id]['category_name'] = $cost->cat_name;
+                    $groupedContinuingCosts[$cost->res_id]['item_name'] = $cost->itm_name;
+                    $groupedContinuingCosts[$cost->res_id]['is1'] = $cost->res_ict_ongoing;
                 }
             @endphp
 
             <tr>
-                @foreach($groupedContinuingCosts as $cost)
+                @foreach ($groupedContinuingCosts as $cost)
                     @if ($cost['aclass'] == 1)
-                        <td style="padding-left: 21px;">{{ $cost['is1'] ?? 'NO EXISTING IS1'}}</td>
+                        <td style="padding-left: 21px;">{{ $cost['is1'] ?? 'NO EXISTING IS1' }}</td>
                     @endif
                 @endforeach
                 @if ($selectedAgency == null)
@@ -478,9 +518,10 @@
                 @endfor
             </tr>
 
-            
-            @foreach($groupedContinuingCosts as $cost)
-                @if ($cost['aclass'] == 1) {{-- Capital Outlay --}}
+
+            @foreach ($groupedContinuingCosts as $cost)
+                @if ($cost['aclass'] == 1)
+                    {{-- Capital Outlay --}}
                     <tr style="background-color: yellow;">
                         <td style="padding-left: 40px;"><b>{{ $cost['category_name'] }}</b></td>
                         @if ($selectedAgency == null)
@@ -491,7 +532,7 @@
                         @endfor
                     </tr>
                     <tr>
-                        <td style="padding-left: 60px;">• {{ $cost['item_name'] }}</td> 
+                        <td style="padding-left: 60px;">• {{ $cost['item_name'] }}</td>
                         @if ($selectedAgency == null)
                             <td>{{ $cost['office'] }}</td>
                         @endif
@@ -506,9 +547,9 @@
             @endforeach
 
             <tr>
-                @foreach($groupedContinuingCosts as $cost)
+                @foreach ($groupedContinuingCosts as $cost)
                     @if ($cost['aclass'] == 2)
-                        <td style="padding-left: 21px;">{{ $cost['is1'] ?? 'NO EXISTING IS1'}}</td>
+                        <td style="padding-left: 21px;">{{ $cost['is1'] ?? 'NO EXISTING IS1' }}</td>
                     @endif
                 @endforeach
                 @if ($selectedAgency == null)
@@ -530,8 +571,9 @@
                 @endfor
             </tr>
 
-            @foreach($groupedContinuingCosts as $cost)
-                @if ($cost['aclass'] == 2) {{-- MOOE --}}
+            @foreach ($groupedContinuingCosts as $cost)
+                @if ($cost['aclass'] == 2)
+                    {{-- MOOE --}}
                     <tr style="background-color:#89c0de">
                         <td style="padding-left: 40px;"><b>{{ $cost['category_name'] }}</b></td>
                         @if ($selectedAgency == null)
@@ -542,7 +584,7 @@
                         @endfor
                     </tr>
                     <tr>
-                        <td style="padding-left: 60px;">• {{ $cost['item_name'] }}</td> 
+                        <td style="padding-left: 60px;">• {{ $cost['item_name'] }}</td>
                         @if ($selectedAgency == null)
                             <td>{{ $cost['office'] }}</td>
                         @endif
