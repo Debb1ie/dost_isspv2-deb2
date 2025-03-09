@@ -42,16 +42,16 @@
         <table class="table-plain" style="margin-bottom: 10px;">
             {{-- First Row --}}
             <tr>
-                <th style="width: 40%">I T E M <span class="exponent-degree">1</span><br>(Allotment Class/ Object of Expenditures)</th>
+                <th style="width: 40%">ITEM</th>
                 @if ($selectedAgency == null)
-                    <th style="width: 25%">NAME OF OFFICE/<br>ORGANIZATIONAL UNITS<span class="exponent-degree">2</span></th>
+                    <th style="width: 25%">NAME OF OFFICE<br>ORGANIZATIONAL UNIT</th>
                 @endif
-                <th colspan="{{ $header['years'] + 1 }}">PROPOSED NUMBER <br>OF UNITS<span class="exponent-degree">3</span></th>
+                <th colspan="{{ $header['years'] + 1 }}">PROPOSED NUMBER OF UNITS</th>
             </tr>
 
             {{-- Second Row --}}
             <tr>
-                <th></th>
+                <th style="text-align: left;">1. OFFICE PRODUCTIVITY</th>
                 @if ($selectedAgency == null)
                     <th></th>
                 @endif
@@ -64,7 +64,7 @@
             </tr>
 
             {{-- Office Productivity --}}
-            <tr>
+            {{-- <tr>
                 <td>1. Office Productivity</td>
                 @if ($selectedAgency == null)
                     <td></td>
@@ -72,11 +72,11 @@
                 @for ($year = 0; $year < $header['years'] + 1; $year++)
                     <td></td>
                 @endfor
-            </tr>
+            </tr> --}}
 
             {{-- A. Capital Outlay --}}
             <tr>
-                <td style="padding-left: 21px;">A. Capital Outlay</td>
+                <th style="text-align: left;">A. CAPITAL OUTLAY</th>
                 @if ($selectedAgency == null)
                     <td></td>
                 @endif
@@ -98,32 +98,66 @@
                     $groupedOfficeProductivity[$requirement->res_id]['category'] = $requirement->res_category;
                 }
             @endphp
-            @foreach($groupedOfficeProductivity as $requirement)
-                @if ($requirement['category'] == 1) 
-                    @if ($requirement['aclass'] == 1) {{-- Capital Outlay --}}
-                        <tr style="background-color:yellow">
-                            <td style="padding-left: 40px;"><b>{{ $requirement['category_name'] }}</b></td>
-                            @if ($selectedAgency == null)
-                                <td></td>
-                            @endif
-                            @for ($year = 0; $year < $header['years'] + 1; $year++)
-                                <td></td>
-                            @endfor
-                        </tr>
-                        <tr>
-                            <td style="padding-left: 60px;">• {{ $requirement['item_name'] }}</td>
-                            @if ($selectedAgency == null)
-                                <td>{{ $requirement['office'] }}</td>
-                            @endif 
-                            @foreach (range($header['yearStart'], $header['yearStart'] + $header['years']) as $year)
-                                <td style="text-align: center;">
-                                    {{-- Display the quantity for the year, if it exists --}}
-                                    {{ $requirement['quantities'][$year] ?? '' }}
-                                </td>
-                            @endforeach
-                        </tr>
+            @php
+                // Group by category first
+                $categorizedItems = [];
+                foreach ($groupedOfficeProductivity as $requirement) {
+                    if ($requirement['category'] == 1 && $requirement['aclass'] == 1) {
+                        $categoryName = $requirement['category_name'];
+                        if (!isset($categorizedItems[$categoryName])) {
+                            $categorizedItems[$categoryName] = [];
+                        }
+                        if (!isset($categorizedItems[$categoryName][$requirement['item_name']])) {
+                            $categorizedItems[$categoryName][$requirement['item_name']] = [];
+                        }
+                        $categorizedItems[$categoryName][$requirement['item_name']][] = [
+                            'office' => $requirement['office'],
+                            'quantities' => $requirement['quantities']
+                        ];
+                    }
+                }
+            @endphp
+
+            {{-- Loop through categories --}}
+            @foreach($categorizedItems as $categoryName => $items)
+                <tr style="background-color:yellow">
+                    <td style="padding-left: 40px;"><b>{{ $categoryName }}</b></td>
+                    @if ($selectedAgency == null)
+                        <td></td>
                     @endif
-                @endif
+                    @for ($year = 0; $year < $header['years'] + 1; $year++)
+                        <td></td>
+                    @endfor
+                </tr>
+
+                {{-- Loop through items in each category --}}
+                @foreach($items as $itemName => $offices)
+                    <tr>
+                        <td style="padding-left: 60px;" rowspan="{{ count($offices) }}">• {{ $itemName }}</td>
+                        @if ($selectedAgency == null)
+                            <td>{{ $offices[0]['office'] }}</td>
+                        @endif
+                        @foreach (range($header['yearStart'], $header['yearStart'] + $header['years']) as $year)
+                            <td style="text-align: center;">
+                                {{ $offices[0]['quantities'][$year] ?? '' }}
+                            </td>
+                        @endforeach
+                    </tr>
+                    @foreach($offices as $index => $officeData)
+                        @if($index > 0)
+                            <tr>
+                                @if ($selectedAgency == null)
+                                    <td>{{ $officeData['office'] }}</td>
+                                @endif
+                                @foreach (range($header['yearStart'], $header['yearStart'] + $header['years']) as $year)
+                                    <td style="text-align: center;">
+                                        {{ $officeData['quantities'][$year] ?? '' }}
+                                    </td>
+                                @endforeach
+                            </tr>
+                        @endif
+                    @endforeach
+                @endforeach
             @endforeach
 
             {{-- B. MOOE --}}
