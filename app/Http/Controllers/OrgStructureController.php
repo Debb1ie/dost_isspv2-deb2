@@ -1178,7 +1178,7 @@ class OrgStructureController extends Controller
             );
 
             //Delete update entry 
-            // AuditTrailLogsModel::where('log_mod_id', $id)->where('log_usr_id', auth()->user()->usr_id)->delete();
+            AuditTrailLogsModel::where('log_mod_id', $id)->where('log_usr_id', auth()->user()->usr_id)->where('log_action', 'Updated Amount')->delete();
 
             return response()->json(['status' => 'success', 'data' => null]);
         }catch (\Exception $e) {
