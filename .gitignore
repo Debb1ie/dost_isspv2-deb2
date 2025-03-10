@@ -20,5 +20,6 @@ yarn-error.log
 /public/build
 /backup
 /public/js
+/public/css/app.css
 /database/backup
 /storage/app
