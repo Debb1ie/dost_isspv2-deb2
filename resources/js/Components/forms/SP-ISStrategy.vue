@@ -2221,21 +2221,22 @@ export default {
             let newValue;
             if (field === "file_is_interface_chart") {
                 newValue = this.file_is;
-                this.errors.file_is_interface_chart = [""];
+                if(newValue){
+                    this.errors.file_is_interface_chart = [""];
+                }
             } else if (field === "proposed_ntwrk_layout_chart") {
                 newValue = this.file_nl; 
-                this.errors.proposed_ntwrk_layout_chart = [""];
+                if(newValue){
+                    this.errors.proposed_ntwrk_layout_chart = [""];
+                }
             } else if (field === "existing_ntwrk_layout_chart") {
                 newValue = this.file_enl;
-                this.errors.existing_ntwrk_layout_chart = [""];
+                if(newValue){
+                    this.errors.existing_ntwrk_layout_chart = [""];
+                }
             }
 
-            if(newValue){
-                this.enable_autosave = true;
-                // this.errors.file_func_chart = [""];
-            }else{
-                this.enable_autosave = false;
-            }
+            this.enable_autosave = !!newValue;
 
             if (newValue !== this.initialField[field]) {
                 // If the value has changed, save the draft
