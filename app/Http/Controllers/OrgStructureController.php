@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\DB;
 use App\Models\AgencyProfileModel;
 use App\Models\AuditTrailLogsModel;
-use App\Models\CurrentAnnualICTBudgetModel;
+use App\Models\CurrentAnnualIctBudgetModel ;
 use App\Models\HumanResourceModel;
 use App\Models\ResourceOrganizationalStructure;
 use App\Models\LibraryFundingSource;
@@ -446,7 +446,7 @@ public function getFundingSources($agencyID)
         $sspId = $values[0];
 
         // Initial query for funds
-        $get_funds = CurrentAnnualICTBudgetModel::where('fnd_ssp_id', $sspId);
+        $get_funds = CurrentAnnualIctBudgetModel ::where('fnd_ssp_id', $sspId);
 
         // Fetch agency information
         $agn_id = DB::table('tblissps')->select('ssp_agn_id')->where('ssp_id', $sspId)->first();
@@ -460,7 +460,7 @@ public function getFundingSources($agencyID)
         //         $get_all_funds = $filteredFunds; // Use the filtered results
         //     } else {
         //         // If no funds found, filter by the agn_id's ssp_revision
-        //         $get_all_funds = CurrentAnnualICTBudgetModel::where('fnd_ssp_id', $sspId)->where('fnd_version', $agn_id->ssp_revision)->get();
+        //         $get_all_funds = CurrentAnnualIctBudgetModel ::where('fnd_ssp_id', $sspId)->where('fnd_version', $agn_id->ssp_revision)->get();
         //     }
         // } else {
         //     // If version is 0, just retrieve funds without additional filtering
@@ -652,9 +652,9 @@ public function getFundingSources($agencyID)
                         $humanResource->save();
 
                         //Save ICT budget
-                        $record_budget = CurrentAnnualICTBudgetModel::where('fnd_ssp_id', $sspID)->get();
+                        $record_budget = CurrentAnnualIctBudgetModel ::where('fnd_ssp_id', $sspID)->get();
                         foreach ($record_budget as $budget) {
-                            $existingBudget = CurrentAnnualICTBudgetModel::where([
+                            $existingBudget = CurrentAnnualIctBudgetModel ::where([
                                 'fnd_ssp_id' => $sspID,
                                 'fnd_source' => $budget->fnd_source,
                                 'fnd_amount' => $budget->fnd_amount,
@@ -662,7 +662,7 @@ public function getFundingSources($agencyID)
                             
                             // If no existing record, create a new one
                             if (!$existingBudget) {
-                                $newBudget = CurrentAnnualICTBudgetModel::create([
+                                $newBudget = CurrentAnnualIctBudgetModel ::create([
                                     'fnd_ssp_id' => $sspID,
                                     'fnd_time' => date('Y-m-d H:i:s.') . sprintf('%03d', (int)((microtime(true) - floor(microtime(true))) * 1000)),
                                     'fnd_source' => $budget->fnd_source,
@@ -878,13 +878,13 @@ public function getFundingSources($agencyID)
                                 \Log::error("Missing dst_year or dst_qty in new data", ['data' => $ict_budget]);
                             }
                             //Update data
-                            CurrentAnnualICTBudgetModel::where('fnd_ssp_id', $ssp_id)->where('fnd_time', $ict_budget['budget_fnd_time'])
+                            CurrentAnnualIctBudgetModel ::where('fnd_ssp_id', $ssp_id)->where('fnd_time', $ict_budget['budget_fnd_time'])
                             ->update([
                                 'fnd_source' => $ict_budget['budget_src_fund'],
                                 'fnd_amount' =>  str_replace(',', '', $ict_budget['budget_amount']),
                             ]);
                         }else{
-                            $fund_source = CurrentAnnualICTBudgetModel::create([
+                            $fund_source = CurrentAnnualIctBudgetModel ::create([
                                 'fnd_ssp_id' => $ssp_id,
                                 'fnd_time' => date('Y-m-d H:i:s.') . sprintf('%03d', (int)((microtime(true) - floor(microtime(true))) * 1000)),
                                 'fnd_source' => $ict_budget['budget_src_fund'],
@@ -1036,9 +1036,9 @@ public function getFundingSources($agencyID)
                             $newRec->ssp_ict_orgplcmnt = $ict_situation->ssp_ict_orgplcmnt;
                             $newRec->save();
                             //Save ICT budget
-                            $record_budget = CurrentAnnualICTBudgetModel::where('fnd_ssp_id', $data['ssp_id'])->get();
+                            $record_budget = CurrentAnnualIctBudgetModel ::where('fnd_ssp_id', $data['ssp_id'])->get();
                             foreach ($record_budget as $budget) {
-                                $newBudget = CurrentAnnualICTBudgetModel::create([
+                                $newBudget = CurrentAnnualIctBudgetModel ::create([
                                     'fnd_ssp_id' => $ssp_id,    
                                     'fnd_time' =>  date('Y-m-d H:i:s.') . sprintf('%03d', (int)((microtime(true) - floor(microtime(true))) * 1000)),
                                     'fnd_source' => $budget->fnd_source,
@@ -1356,7 +1356,7 @@ public function getFundingSources($agencyID)
     public function deleteStratConcern($id, $type, UserLogsController $log){
         try{
             if($type == 'budget'){
-                // CurrentAnnualICTBudgetModel::where('fnd_time', $id)->delete();
+                // CurrentAnnualIctBudgetModel ::where('fnd_time', $id)->delete();
                 $action = 'ICT Budget';
             }else if($type == 'ict_use'){
                 // DB::table('tblagency_mfo_concerns')->where('con_id', $id)->delete();
@@ -1695,13 +1695,13 @@ public function getFundingSources($agencyID)
 
                             }
                         }
-                        CurrentAnnualICTBudgetModel::where('fnd_ssp_id', $sspID)->where('fnd_time', $ict_budget['budget_fnd_time'])
+                        CurrentAnnualIctBudgetModel ::where('fnd_ssp_id', $sspID)->where('fnd_time', $ict_budget['budget_fnd_time'])
                             ->update([
                                 'fnd_source' => $ict_budget['budget_src_fund'],
                                 'fnd_amount' =>  str_replace(',', '', $ict_budget['budget_amount'] ?? 0),
                             ]);
                     }else{
-                        CurrentAnnualICTBudgetModel::create([
+                        CurrentAnnualIctBudgetModel ::create([
                             'fnd_ssp_id' => $sspID,
                             'fnd_time' => date('Y-m-d H:i:s.') . sprintf('%03d', (int)((microtime(true) - floor(microtime(true))) * 1000)),
                             'fnd_source' => $ict_budget['budget_src_fund'],
