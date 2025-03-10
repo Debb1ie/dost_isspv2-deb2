@@ -189,7 +189,7 @@
                     @if ($requirement['aclass'] == 2)
                         {{-- MOOE --}}
                         <tr style="background-color:#89c0de">
-                            <td style="padding-left: 40px;"><b>{{ $requirement['category_name'] }}</b></td>
+                            <td style="text-align: left;"><b>{{ $requirement['category_name'] }}</b></td>
                             @if ($selectedAgency == null)
                                 <td></td>
                             @endif
