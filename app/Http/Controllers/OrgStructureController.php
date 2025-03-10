@@ -1532,7 +1532,7 @@ public function getFundingSources($agencyID)
                 $module_name = "Strategic Plan / Organizational Structure / Human Resources";
             }      
 
-            if($revNo > 0 && $oldValue != $updatedValue){
+            if($oldValue != $updatedValue){
         
                 $auditTrail = AuditTrailLogsModel::select('log_old_value')->where('log_mod_field', $table_field)
                 ->where('log_ssp_revision', $revNo)
