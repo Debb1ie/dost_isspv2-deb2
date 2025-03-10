@@ -85169,7 +85169,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       errors: {},
       errors_prop: {},
       errors_dr: {},
-      // autosave: false,
+      enable_autosave: true,
       autosave: {},
       //Successfully saved draft as of current date & time
       autosave_loading: {},
@@ -85944,18 +85944,27 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       var newValue;
       if (field === "file_is_interface_chart") {
         newValue = this.file_is;
+        this.errors.file_is_interface_chart = [""];
       } else if (field === "proposed_ntwrk_layout_chart") {
         newValue = this.file_nl;
+        this.errors.proposed_ntwrk_layout_chart = [""];
       } else if (field === "existing_ntwrk_layout_chart") {
         newValue = this.file_enl;
+        this.errors.existing_ntwrk_layout_chart = [""];
+      }
+      if (newValue) {
+        this.enable_autosave = true;
+        // this.errors.file_func_chart = [""];
+      } else {
+        this.enable_autosave = false;
       }
       if (newValue !== this.initialField[field]) {
         // If the value has changed, save the draft
         this.saveAsDraft(field, newValue);
       } else {
-        // this.autosave = false;
-        this.autosave_loading = _objectSpread(_objectSpread({}, this.autosave_loading), {}, _defineProperty({}, field, ''));
-        this.autosave = _objectSpread(_objectSpread({}, this.autosave), {}, _defineProperty({}, field, ''));
+        this.autosave = false;
+        // this.autosave_loading = { ...this.autosave_loading, [field] : ''};
+        // this.autosave = { ...this.autosave, [field] : ''};
       }
     },
     saveAsDraft: function saveAsDraft(field, updatedValue) {
@@ -85965,8 +85974,11 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         return _regeneratorRuntime().wrap(function _callee8$(_context8) {
           while (1) switch (_context8.prev = _context8.next) {
             case 0:
-              _this12.autosave_loading = _objectSpread(_objectSpread({}, _this12.autosave_loading), {}, _defineProperty({}, field, 'Saving...'));
-              _this12.autosave = _objectSpread(_objectSpread({}, _this12.autosave), {}, _defineProperty({}, field, ''));
+              // display saving label
+              if (_this12.enable_autosave) {
+                _this12.autosave_loading = _objectSpread(_objectSpread({}, _this12.autosave_loading), {}, _defineProperty({}, field, 'Saving...'));
+                _this12.autosave = _objectSpread(_objectSpread({}, _this12.autosave), {}, _defineProperty({}, field, ''));
+              }
               agencyID = _this12.agencyID > 0 ? _this12.agencyID : _this12.initialAgencyID;
               startYear = _this12.startYear > 0 ? _this12.startYear : _this12.startCY > 0 ? _this12.startCY : new Date().getFullYear();
               endYear = _this12.endYear > 0 ? _this12.endYear : _this12.endCY > 0 ? _this12.endCY : new Date().getFullYear();
@@ -85979,14 +85991,14 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               // Append the correct field data based on the field being saved
               updatedValue = updatedValue === undefined || updatedValue === null || updatedValue === "" ? "" : updatedValue;
               formData.append(field, updatedValue);
-              _context8.prev = 13;
-              _context8.next = 16;
+              _context8.prev = 12;
+              _context8.next = 15;
               return axios__WEBPACK_IMPORTED_MODULE_18__["default"].post("/save-as-draft-is-strat", formData, {
                 headers: {
                   "X-CSRF-TOKEN": _this12.getCSRFToken()
                 }
               });
-            case 16:
+            case 15:
               response = _context8.sent;
               // Handle autosave success
               // this.autosave = response.data["updatedField"]; // Assuming `response.data.success` indicates success
@@ -85995,18 +86007,20 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               if (_this12.autosave) {
                 _this12.initialField[field] = updatedValue; // Update the initial value after save
               }
-              _this12.handleAutoSave(field);
-              _context8.next = 25;
+              if (_this12.enable_autosave) {
+                _this12.handleAutoSave(field);
+              }
+              _context8.next = 24;
               break;
-            case 22:
-              _context8.prev = 22;
-              _context8.t0 = _context8["catch"](13);
+            case 21:
+              _context8.prev = 21;
+              _context8.t0 = _context8["catch"](12);
               console.error("Error saving draft:", _context8.t0);
-            case 25:
+            case 24:
             case "end":
               return _context8.stop();
           }
-        }, _callee8, null, [[13, 22]]);
+        }, _callee8, null, [[12, 21]]);
       }))();
     },
     handleAutoSave: function handleAutoSave(autosave_field) {
@@ -87087,7 +87101,6 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     //call autosave data per field
     checkAndSaveDraft: function checkAndSaveDraft(module, field, err) {
       var _this3 = this;
-      console.log("🚀 ~ checkAndSaveDraft ~ module, field, err:", module, field, err);
       // Check if the value has changed
       if (module === 'ict_budget') {
         // Iterate through each item in the budget array and compare it to initialValue_budget

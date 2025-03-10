@@ -758,7 +758,6 @@ export default {
         },
         //call autosave data per field
         checkAndSaveDraft(module, field, err) {
-            console.log("🚀 ~ checkAndSaveDraft ~ module, field, err:", module, field, err)
             // Check if the value has changed
             if (module === 'ict_budget') {
                 // Iterate through each item in the budget array and compare it to initialValue_budget

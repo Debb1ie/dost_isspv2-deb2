@@ -1481,7 +1481,7 @@ export default {
             errors: {},
             errors_prop: {},
             errors_dr: {},
-            // autosave: false,
+            enable_autosave: true,
             autosave: {}, //Successfully saved draft as of current date & time
             autosave_loading: {}, //Saving label
             tableData_prop: [],
@@ -2221,26 +2221,39 @@ export default {
             let newValue;
             if (field === "file_is_interface_chart") {
                 newValue = this.file_is;
+                this.errors.file_is_interface_chart = [""];
             } else if (field === "proposed_ntwrk_layout_chart") {
                 newValue = this.file_nl; 
+                this.errors.proposed_ntwrk_layout_chart = [""];
             } else if (field === "existing_ntwrk_layout_chart") {
                 newValue = this.file_enl;
+                this.errors.existing_ntwrk_layout_chart = [""];
+            }
+
+            if(newValue){
+                this.enable_autosave = true;
+                // this.errors.file_func_chart = [""];
+            }else{
+                this.enable_autosave = false;
             }
 
             if (newValue !== this.initialField[field]) {
                 // If the value has changed, save the draft
                 this.saveAsDraft(field, newValue);
             } else {
-                // this.autosave = false;
-                this.autosave_loading = { ...this.autosave_loading, [field] : ''};
-                this.autosave = { ...this.autosave, [field] : ''};
+                this.autosave = false;
+                // this.autosave_loading = { ...this.autosave_loading, [field] : ''};
+                // this.autosave = { ...this.autosave, [field] : ''};
             }
         },
         async saveAsDraft(field, updatedValue) {
 
+            // display saving label
+            if(this.enable_autosave){
+                this.autosave_loading = { ...this.autosave_loading, [field] : 'Saving...'};
+                this.autosave = { ...this.autosave, [field] : ''};
+            }
             
-            this.autosave_loading = { ...this.autosave_loading, [field] : 'Saving...'};
-            this.autosave = { ...this.autosave, [field] : ''};
 
             let agencyID =
                 this.agencyID > 0 ? this.agencyID : this.initialAgencyID;
@@ -2291,7 +2304,9 @@ export default {
                     this.initialField[field] = updatedValue; // Update the initial value after save
                 }
 
-                this.handleAutoSave(field);
+                if(this.enable_autosave){
+                    this.handleAutoSave(field);
+                }
 
             } catch (error) {
                 console.error("Error saving draft:", error);
