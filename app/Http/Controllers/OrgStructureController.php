@@ -930,7 +930,7 @@ public function getFundingSources($agencyID)
                     ->whereBetween('sts_time', [$ssp_startYear.'-01-01', $ssp_endYear.'-12-31'])
                     ->select('sts_stage')->first();
             
-                    $sts_stat = $get_status->sts_stage;
+                    $sts_stat = $get_status ? $get_status->sts_stage : null;
             
                     //Save or update status of submission
                     ISPStatusModel::updateOrCreate(
@@ -1420,7 +1420,7 @@ public function getFundingSources($agencyID)
         ->whereBetween('sts_time', [$startYear.'-01-01', $endYear.'-12-31'])
         ->select('sts_stage', 'sts_agn_id', 'sts_ssp_id', 'sts_usr_id', 'sts_time')->first();
 
-        $sts_stat = $get_status->sts_stage;
+        $sts_stat = $get_status ? $get_status->sts_stage : null;
        
         if($sts_stat == 3){
             //Save or update status of submission
