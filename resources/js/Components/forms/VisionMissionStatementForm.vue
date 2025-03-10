@@ -291,6 +291,7 @@ export default {
             file_fic: null,
             file_func_chart: "",
             errors: {},
+            enable_autosave: true,
             autosave: {}, //Successfully saved draft as of current date & time
             autosave_loading: {}, //Saving label
             //selected agency
@@ -433,6 +434,14 @@ export default {
         },
         //call autosave data per field
         checkAndSaveDraft(module, field) {
+
+            if(this.file_fic){
+                this.enable_autosave = true;
+                this.errors.file_func_chart = [""];
+            }else{
+                this.enable_autosave = false;
+            }
+
             // Check if the value has changed
             const newValue =
                 field == "file_func_chart" ? this.file_fic : this.form[field];
@@ -440,15 +449,18 @@ export default {
                 // If the value has changed, save the draft
                 this.saveAsDraft(module, field, newValue);
             } else {
-                this.autosave_loading = { ...this.autosave_loading, [field] : ''};
-                this.autosave = { ...this.autosave, [field] : ''};
+                this.enable_autosave = false;
+                // this.autosave_loading = { ...this.autosave_loading, [field] : ''};
+                // this.autosave = { ...this.autosave, [field] : ''};
             }
         },
         async saveAsDraft(module, field, updatedValue) {
 
             // display saving label
-            this.autosave_loading = { ...this.autosave_loading, [field] : 'Saving...'};
-            this.autosave = { ...this.autosave, [field] : ''};
+            if(this.enable_autosave){
+                this.autosave_loading = { ...this.autosave_loading, [field] : 'Saving...'};
+                this.autosave = { ...this.autosave, [field] : ''};
+            }
             
             let agencyID =
                 this.agencyID > 0 ? this.agencyID : this.initialAgencyID;
@@ -481,23 +493,28 @@ export default {
                 }
             );
 
-            // display saved label
-            setTimeout(() => {
-                // this.autosave_message = response.data;
-                this.autosave = { ...this.autosave, [field] : 'Saved.'};
-                this.autosave_loading = { ...this.autosave_loading, [field] : ''};
-            }, 3000);
-
-            // hide saved label
-            setTimeout(() => {
-                // this.autosave = false;
-                this.autosave = { ...this.autosave, [field] : ''};
-            }, 7000);
+            if(this.enable_autosave){
+                this.handleAutoSave(field);
+            }
 
             
             //Set the initial value to the latest one
             this.initialField[field] =
                 field == "file_func_chart" ? updatedValue : this.form[field];
+        },
+        handleAutoSave(field) {
+              // display saved label and hide loading label
+              setTimeout(() => {
+                    // this.autosave_message = response.data;
+                    this.autosave_loading = { ...this.autosave_loading, [field] : ''};
+                    this.autosave = { ...this.autosave, [field] : 'Saved.'};
+                }, 3000);
+
+                // hide saved label
+                setTimeout(() => {
+                    // this.autosave = false;
+                    this.autosave = { ...this.autosave, [field] : ''};
+                }, 7000);
         },
         async getVisionMission() {
             try {

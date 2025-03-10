@@ -763,7 +763,6 @@ export default {
                 // Iterate through each item in the budget array and compare it to initialValue_budget
                 const isChanged = this.budget.some((newItem, index) => {
                     const initialItem = this.initialValue_budget[index];
-
                     // Ensure that both newItem and initialItem exist
                     if (!newItem) {
                         return false; // Skip if either is undefined
@@ -787,6 +786,7 @@ export default {
                             otherItem.budget_src_fund === newItem.budget_src_fund // Same src_fund value
                         );
                     });
+                    
                     if (isDuplicate && field == 'budget_src_fund') {
                         console.log(`Cannot save as draft: Duplicate budget_src_fund found: ${newItem.budget_src_fund}`);
                         this.errors[err] = ['This source of funds has already been selected.'];
@@ -827,7 +827,6 @@ export default {
             }
         },
         async saveAsDraft(module, field, updatedValue) {
-
        
             // display saving label
             let autosave_field = field;
@@ -870,6 +869,8 @@ export default {
                     "X-CSRF-TOKEN": this.getCSRFToken(),
                 }
             });
+
+            console.log(response.data['updatedField'])
             // this.autosave = response.data['updatedField'];
             this.ssp_id = response.data['sspID'];
             

@@ -725,28 +725,6 @@ class IsStrategyController extends Controller
                             ]
                         );
                     }
-                    
-                    // get current status for revision
-                    $get_status = ISPStatusModel::orderBy('sts_time', 'DESC')
-                    ->where('sts_agn_id', $agencyID)
-                    ->where('sts_ssp_id', $sspID)
-                    ->whereBetween('sts_time', [$sspStartYear.'-01-01', $sspEndYear.'-12-31'])
-                    ->select('sts_stage')->first();
-
-                    $sts_stat = $get_status->sts_stage;
-
-                    //Save or update status of submission
-                    ISPStatusModel::updateOrCreate(
-                        [
-                            'sts_agn_id' => $agencyID,
-                            'sts_ssp_id' => $sspID
-                        ],
-                        [
-                            'sts_time' => date('Y-m-d H:i:s'),
-                            'sts_stage' =>  $sts_stat ?? 1,
-                            'sts_remarks' => '',
-                        ]
-                    );
 
                     return response()->json(['status' => 'success', 'data' => null]);
                 } else {
@@ -905,6 +883,44 @@ class IsStrategyController extends Controller
         $endYear = $request->endYear;
         $sspID = $request->sspID;
 
+        // get issp
+        $get_issp = HumanResourceModel::orderBy('ssp_date', 'DESC')
+        ->where('ssp_agn_id', $agencyID)
+        ->whereBetween('ssp_date', [$startYear.'-01-01', $endYear.'-12-31'])
+        ->select('ssp_id', 'ssp_revision')->first();
+
+        // $sspID = $get_issp->ssp_id;
+        $revNo = $get_issp->ssp_revision;
+
+        // check if revision no. exist then remove -curr or -done to be stored in audito trail logs
+        if($revNo){
+            $revNo = substr($revNo, 0, -5);
+        }
+
+        // get current status for revision
+        $get_status = ISPStatusModel::orderBy('sts_time', 'DESC')
+        ->where('sts_agn_id', $agencyID)
+        ->where('sts_ssp_id', $sspID)
+        ->whereBetween('sts_time', [$startYear.'-01-01', $endYear.'-12-31'])
+        ->select('sts_stage', 'sts_agn_id', 'sts_ssp_id', 'sts_usr_id', 'sts_time')->first();
+
+        $sts_stat = $get_status->sts_stage;
+        
+        if($sts_stat == 3){
+            //Save or update status of submission
+            ISPStatusModel::create(
+                [
+                    'sts_agn_id' => $agencyID,
+                    'sts_ssp_id' => $sspID,
+                    'sts_usr_id' => auth()->user()->usr_id,
+                    'sts_stage' => 1,
+                    'sts_time' => now(),
+                    'sts_remarks' => ''
+                ]
+            );
+        }
+
+
         //check for existing SSP ID and latest status if ISSP
         $check_status = new AgencyProfileController();
         $getLastStatus = $check_status->cnt_status($sspID);
@@ -943,12 +959,22 @@ class IsStrategyController extends Controller
                 'ssp_ict_orgplcmnt' => '',
             ]);
         }
+
+        $fieldMappingsForAudit = [
+            'file_is_interface_chart' => 'IS Interface',
+            'proposed_ntwrk_layout_chart' => 'Existing Network Layout',
+            'existing_ntwrk_layout_chart' => 'Proposed Network Layout',
+        ];
+
+        $mod_field = $fieldMappingsForAudit[$field] ?? $field;
+
         //Update the record from the database based on teh field given
         $fieldMappings = [
             "file_is_interface_chart" => "ssp_isdiagram",
             "proposed_ntwrk_layout_chart" => "ssp_ntwrklayout",
             "existing_ntwrk_layout_chart" => "ssp_existing_ntwrklayout",
         ];
+
         $table_field = $fieldMappings[$field] ?? $field;
 
         // Perform the update if a valid field is found
@@ -961,6 +987,9 @@ class IsStrategyController extends Controller
             } else {
             $updatedValue = $request->file_is_interface_chart;
             }
+
+            $oldValue = ResourceOrganizationalStructure::where('ssp_id', $agencyID)->first()->$table_field;
+
         } else if ($field == 'proposed_ntwrk_layout_chart') {
             if ($request->hasFile('proposed_ntwrk_layout_chart')) {
             $originalFile = $request->file('proposed_ntwrk_layout_chart');
@@ -970,6 +999,8 @@ class IsStrategyController extends Controller
             } else {
             $updatedValue = $request->proposed_ntwrk_layout_chart;
             }
+
+            $oldValue = ResourceOrganizationalStructure::where('ssp_id', $agencyID)->first()->$table_field;
         } else {
             if ($request->hasFile('existing_ntwrk_layout_chart')) {
             $originalFile = $request->file('existing_ntwrk_layout_chart');
@@ -979,77 +1010,110 @@ class IsStrategyController extends Controller
             } else {
             $updatedValue = $request->existing_ntwrk_layout_chart;
             }
+
+            $oldValue = ResourceOrganizationalStructure::where('ssp_id', $agencyID)->first()->$table_field;
         }
+
+
         //Modify the verison of the ISSP
-        if ($getLastStatus === 3) {
-            //update the revision status of ISSP
-            $existingISSPRecord->ssp_revision = $new_ssp_revision ? $new_ssp_revision : null;
-            $existingISSPRecord->save();
-            //store new values
-            $newValues = [
-                $table_field => $updatedValue
-            ];
-            // Array to hold altered data
-            $alteredData = [];
-            $ssp_diagrams = ResourceOrganizationalStructure::find($sspID);
-            // Compare existing values with new values
-            foreach ($newValues as $column => $newValue) {
-                $oldValue = $ssp_diagrams->$column;
-                if ($ssp_diagrams->$column != null && $oldValue !== $newValue) {
-                    // Store the previous
-                    $action = $column === 'ssp_isdiagram' ? 'IS Interface' : 'Network Layout';
-                    AuditTrailLogsModel::create(
-                        [
-                            'log_usr_id' => auth()->user()->usr_id,
-                            'log_ssp_id' => $sspID,
-                            'log_action' => 'Update',
-                            'log_module' => match ($column) {
-                                'ssp_isdiagram' => 'IS Interface',
-                                'ssp_ntwrklayout' => 'Network Layout',
-                                'ssp_existing_ntwrklayout' => 'Existing Network Layout',
-                                default => 'Unknown'
-                            },
-                            'log_action' => 'Updated ' . $action,
-                            'log_module' => 'Strategic Plan / IS Strategy',
-                            'log_mod_field' => $column,
-                            'log_new_value' => $newValue,
-                            'log_old_value' => $oldValue,
-                            'log_ssp_revision' => $old_ssp_revision,
-                        ]
-                    );
-                }
-            }
-        }
+        // if ($getLastStatus === 3) {
+        //     //update the revision status of ISSP
+        //     $existingISSPRecord->ssp_revision = $new_ssp_revision ? $new_ssp_revision : null;
+        //     $existingISSPRecord->save();
+        //     //store new values
+        //     $newValues = [
+        //         $table_field => $updatedValue
+        //     ];
+        //     // Array to hold altered data
+        //     $alteredData = [];
+            // $ssp_diagrams = ResourceOrganizationalStructure::find($sspID);
+        //     // Compare existing values with new values
+        //     foreach ($newValues as $column => $newValue) {
+        //         $oldValue = $ssp_diagrams->$column;
+        //         if ($ssp_diagrams->$column != null && $oldValue !== $newValue) {
+        //             // Store the previous
+        //             $action = $column === 'ssp_isdiagram' ? 'IS Interface' : 'Network Layout';
+        //             AuditTrailLogsModel::create(
+        //                 [
+        //                     'log_usr_id' => auth()->user()->usr_id,
+        //                     'log_ssp_id' => $sspID,
+        //                     'log_action' => 'Update',
+        //                     'log_module' => match ($column) {
+        //                         'ssp_isdiagram' => 'IS Interface',
+        //                         'ssp_ntwrklayout' => 'Network Layout',
+        //                         'ssp_existing_ntwrklayout' => 'Existing Network Layout',
+        //                         default => 'Unknown'
+        //                     },
+        //                     'log_action' => 'Updated ' . $action,
+        //                     'log_module' => 'Strategic Plan / IS Strategy',
+        //                     'log_mod_field' => $column,
+        //                     'log_new_value' => $newValue,
+        //                     'log_old_value' => $oldValue,
+        //                     'log_ssp_revision' => $old_ssp_revision,
+        //                 ]
+        //             );
+        //         }
+        //     }
+        // }
+
         ResourceOrganizationalStructure::where('ssp_id', $sspID)
             ->update([
                 $table_field => $updatedValue
             ]);
 
+        if($oldValue != $updatedValue){
+    
+            $auditTrail = AuditTrailLogsModel::select('log_old_value')->where('log_mod_field', $table_field)
+            ->where('log_ssp_revision', $revNo)
+            ->where('log_usr_id', auth()->user()->usr_id)
+            ->where('log_ssp_id', $sspID)->first();
+    
+            if($auditTrail){
+                // update new value only if old value is not empty
+                if($auditTrail->log_old_value){
+                    // update trail log
+                    AuditTrailLogsModel::where([
+                        'log_usr_id' => auth()->user()->usr_id,
+                        'log_ssp_id' => $sspID,
+                        'log_ssp_revision' => $revNo,
+                        'log_mod_field' => $table_field,
+                    ])->update([
+                        'log_new_value' => $updatedValue,
+                        // 'log_old_value' => $oldValue,
+                    ]);
+                }else{
+                    // update trail log and set old value only if old value is empty
+                    AuditTrailLogsModel::where([
+                        'log_usr_id' => auth()->user()->usr_id,
+                        'log_ssp_id' => $sspID,
+                        'log_ssp_revision' => $revNo,
+                        'log_mod_field' => $table_field,
+                    ])->update([
+                        'log_new_value' => $updatedValue,
+                        'log_old_value' => $oldValue,
+                    ]);
+                }
+            }else{
+                // insert trail log
+                AuditTrailLogsModel::create(
+                    [
+                        'log_usr_id' => auth()->user()->usr_id,
+                        'log_ssp_id' =>  $sspID,
+                        'log_action' => 'Updated ' . $mod_field,
+                        'log_module' => 'Strategic Plan / IS Strategy',
+                        'log_mod_field' => $table_field,
+                        'log_new_value' => $updatedValue,
+                        'log_ssp_revision' => $revNo ?? '',
+                    ]
+                );
+    
+            }
+        }
+
+
         $updatedField = [
             $field => "Successfully saved as draft as of: " . Carbon::now()->format('M d, Y | h:i A'),
         ];
-
-        // get current status for revision
-        $get_status = ISPStatusModel::orderBy('sts_time', 'DESC')
-        ->where('sts_agn_id', $agencyID)
-        ->where('sts_ssp_id', $sspID)
-        ->whereBetween('sts_time', [$startYear.'-01-01', $endYear.'-12-31'])
-        ->select('sts_stage')->first();
-
-        $sts_stat = $get_status->sts_stage;
-
-        //Save or update status of submission
-        ISPStatusModel::updateOrCreate(
-            [
-                'sts_agn_id' => $agencyID,
-                'sts_ssp_id' => $sspID
-            ],
-            [
-                'sts_time' => date('Y-m-d H:i:s'),
-                'sts_stage' =>  $sts_stat ?? 1,
-                'sts_remarks' => '',
-            ]
-        );
 
         return response()->json(['updatedField' => $updatedField, 'sspID' => $sspID]);
     }

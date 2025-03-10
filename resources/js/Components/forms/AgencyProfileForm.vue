@@ -478,6 +478,7 @@ export default {
             file_oc: null,
             file_org_chart: "",
             errors: {},
+            enable_autosave: true,
             autosave: {}, //Successfully saved draft as of current date & time
             autosave_loading: {}, //Saving label
             positionApiArray: [],
@@ -721,6 +722,15 @@ export default {
         },
         //call autosave data per field
         checkAndSaveDraft(module, field) {
+
+            if(this.file_oc){
+                this.enable_autosave = true;
+                this.errors.file_org_chart = [""];
+            }else{
+                this.enable_autosave = false;
+            }
+      
+
             // Check if the value has changed
             const newValue =
                 field == "file_org_chart"
@@ -730,8 +740,9 @@ export default {
                 // If the value has changed, save the draft
                 this.saveAsDraft(module, field, newValue);
             } else {
-                this.autosave_loading = { ...this.autosave_loading, [field] : ''};
-                this.autosave = { ...this.autosave, [field] : ''};
+                this.enable_autosave = false;
+                // this.autosave_loading = { ...this.autosave_loading, [field] : ''};
+                // this.autosave = { ...this.autosave, [field] : ''};
             }
         },
         async saveAsDraft(module, field, updatedValue) {
@@ -743,8 +754,10 @@ export default {
                 autosave_field = 'others';
             }
 
-            this.autosave_loading = { ...this.autosave_loading, [autosave_field] : 'Saving...'};
-            this.autosave = { ...this.autosave, [autosave_field] : ''};
+            if(this.enable_autosave){
+                this.autosave_loading = { ...this.autosave_loading, [autosave_field] : 'Saving...'};
+                this.autosave = { ...this.autosave, [autosave_field] : ''};
+            }
 
             let agencyID =
                 this.agencyID > 0 ? this.agencyID : this.initialAgencyID;
@@ -763,6 +776,7 @@ export default {
                         ? ""
                         : updatedValue
                 );
+           
             } else {
                 formData.append("updatedValue", updatedValue);
             }
@@ -775,8 +789,10 @@ export default {
                     },
                 }
             );
-            
-            this.handleAutoSave(autosave_field);
+
+            if(this.enable_autosave){
+                this.handleAutoSave(autosave_field);
+            }
 
             //Set the initial value to the latest one
             this.initialField[field] =

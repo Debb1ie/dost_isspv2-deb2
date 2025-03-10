@@ -1266,6 +1266,7 @@ export default {
             initialAgencyID: 0,
             isLoading: false,
             checker: true,
+            enable_autosave: true,
             autosave: {}, //Successfully saved draft as of current date & time
             autosave_loading: {}, //Saving label
             //Initial Values for auto save comparison later on
@@ -1510,39 +1511,51 @@ export default {
             // Check if the value has changed
             let newValue;
             newValue = this.file_existing_ictos; 
+
+            this.enable_autosave = !!this.file_existing_ictos;
+            this.errors.file_existing_ictos = [""];
+
             if (newValue !== this.initialField[field]) {
                 // If the value has changed, save the draft
                 this.saveAsDraft('ict_chart', field, newValue);
             }else{
-                // this.autosave = false;
-                this.autosave_loading = { ...this.autosave_loading, [field] : ''};
-                this.autosave = { ...this.autosave, [field] : ''};
+                this.enable_autosave = false;
+                // this.autosave_loading = { ...this.autosave_loading, [field] : ''};
+                // this.autosave = { ...this.autosave, [field] : ''};
             }
         },
         checkAndSaveDraft2(field) {
             // Check if the value has changed
             let newValue;
             newValue = this.file_proposed_ictos;
+            
+            this.enable_autosave = !!this.file_proposed_ictos;
+            this.errors.file_proposed_ictos = [""];
+
             if (newValue !== this.initialField[field]) {
                 // If the value has changed, save the draft
                 this.saveAsDraft('ict_chart', field, newValue);
             }else{
-                // this.autosave = false;
-                this.autosave_loading = { ...this.autosave_loading, [field] : ''};
-                this.autosave = { ...this.autosave, [field] : ''};
+                this.enable_autosave = false;
+                // this.autosave_loading = { ...this.autosave_loading, [field] : ''};
+                // this.autosave = { ...this.autosave, [field] : ''};
             }
         },
         checkAndSaveDraft3(field) {
             // Check if the value has changed
             let newValue;
             newValue = this.file_placement_ictos; 
+            
+            this.enable_autosave = !!this.file_placement_ictos;
+            this.errors.file_placement_ictos = [""];
+            
             if (newValue !== this.initialField[field]) {
                 // If the value has changed, save the draft
                 this.saveAsDraft('ict_chart', field, newValue);
             }else{
-                // this.autosave = false;
-                this.autosave_loading = { ...this.autosave_loading, [field] : ''};
-                this.autosave = { ...this.autosave, [field] : ''};
+                this.enable_autosave = false;
+                // this.autosave_loading = { ...this.autosave_loading, [field] : ''};
+                // this.autosave = { ...this.autosave, [field] : ''};
             }
         },
         async saveAsDraft(module, field, updatedValue, id, fieldIndex) {
@@ -1567,12 +1580,12 @@ export default {
                 }
             }
 
-
-       
-
+            
+            // display saving label
+            if(this.enable_autosave){
             this.autosave_loading = { ...this.autosave_loading, [autosave_field] : 'Saving...'};
             this.autosave = { ...this.autosave, [autosave_field] : ''};
-
+            }
 
             let agencyID = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
             let rowID = (id > 0) ? id : 0; // for updating permanent/contractual salary grade and no of personnel
@@ -1662,7 +1675,9 @@ export default {
                     }
                 }
 
-                this.handleAutoSave(autosave_field);
+                if(this.enable_autosave){
+                    this.handleAutoSave(autosave_field);
+                }
                 
             } catch (error) {
                 console.error('Error saving draft:', error);
@@ -2437,8 +2452,6 @@ export default {
         },
         // Now, this function can be used in both 'exist_prmnt' and 'exist_cos' cases:
         checkAndSaveDraft(module, field, err, id, index) {
-        // console.log("🚀 ~ checkAndSaveDraft ~ module, field, err, id, index:", module, field, err, id, index)
-        // console.log(id > 0 ? id : 'no id');
            
         const isChanged = this.checkAndSaveChanges(module, field, err, id);
             if(isChanged) {
@@ -2448,7 +2461,6 @@ export default {
         },
         // Refactor the logic into a reusable function
         checkAndSaveChanges(module, field, err, id) {
-            // console.log("🚀 ~ checkAndSaveChanges ~ module, field, err, id:", module, field, err, id)
             let arrayPosition = [];
             let initialArray = [];
             let positionPrefix = '';
