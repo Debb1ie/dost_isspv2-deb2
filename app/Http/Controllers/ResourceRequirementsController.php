@@ -1271,7 +1271,7 @@ class ResourceRequirementsController extends Controller
             $sspID = $position->org_ssp_id;
             $chartType = ($position->org_chart_type == 'existing') ? 'Existing' : 'Proposed';
 
-            // Strategic Plan / ICT Organizational Stucture
+            // Strategic Plan / Resource Requirements / ICT Organizational Stucture
 
             $module = 'Strategic Plan / Resource Requirements / ' . $chartType . ' ICT Organizational Structure';
             
@@ -1498,7 +1498,55 @@ class ResourceRequirementsController extends Controller
             //             );
             //         }
             //     } 
-            // }    
+            // }   
+            if($oldValue){
+        
+                $auditTrail = AuditTrailLogsModel::select('log_old_value')->where('log_mod_field', $table_field)
+                ->where('log_ssp_revision', $revNo)
+                ->where('log_usr_id', auth()->user()->usr_id)
+                ->where('log_ssp_id', $sspID)->first();
+        
+                if($auditTrail){
+                    // update new value only if old value is not empty
+                    if($auditTrail->log_old_value){
+                        // update trail log
+                        AuditTrailLogsModel::where([
+                            'log_usr_id' => auth()->user()->usr_id,
+                            'log_ssp_id' => $sspID,
+                            'log_ssp_revision' => $revNo,
+                            'log_mod_field' => $table_field,
+                        ])->update([
+                            'log_new_value' => $updatedValue,
+                            // 'log_old_value' => $oldValue,
+                        ]);
+                    }else{
+                        // update trail log and set old value only if old value is empty
+                        AuditTrailLogsModel::where([
+                            'log_usr_id' => auth()->user()->usr_id,
+                            'log_ssp_id' => $sspID,
+                            'log_ssp_revision' => $revNo,
+                            'log_mod_field' => $table_field,
+                        ])->update([
+                            'log_new_value' => $updatedValue,
+                            'log_old_value' => $oldValue,
+                        ]);
+                    }
+                }else{
+                    // insert trail log
+                    AuditTrailLogsModel::create(
+                        [
+                            'log_usr_id' => auth()->user()->usr_id,
+                            'log_ssp_id' =>  $sspID,
+                            'log_action' => 'Updated ' . $mod_field,
+                            'log_module' => 'Strategic Plan / Resource Requirements',
+                            'log_mod_field' => $table_field,
+                            'log_new_value' => $updatedValue,
+                            'log_ssp_revision' => $revNo ?? '',
+                        ]
+                    );
+        
+                }
+            } 
         }else{
             //Save to Draft per altered position - Existing/Proposed Permanent/Contractual Positions
             if ($module === 'exist_prmnt') {
@@ -1551,7 +1599,7 @@ class ResourceRequirementsController extends Controller
                         }
                         
                         // audit trail logs values
-                        $module_name = 'Strategic Plan / ICT Organizational Stucture';
+                        $module_name = 'Strategic Plan / Reource Requirements / ICT Organizational Stucture';
                         $log_action = 'Added Existing Permanent Position, Salary Grade, and No. of Personnel';
                 
                         // Store the previous
@@ -1593,7 +1641,7 @@ class ResourceRequirementsController extends Controller
                     }
                     
                     // audit trail logs values
-                    $module_name = 'Strategic Plan / ICT Organizational Stucture';
+                    $module_name = 'Strategic Plan / Resource Requirements / ICT Organizational Stucture';
                     $log_action = 'Updated Existing Contractual Position, Salary Grade, and No. of Personnel';
                 
                     // Store the previous
@@ -1621,7 +1669,7 @@ class ResourceRequirementsController extends Controller
                         }
                         
                         // audit trail logs values
-                        $module_name = 'Strategic Plan / ICT Organizational Stucture';
+                        $module_name = 'Strategic Plan / Resource Requirements / ICT Organizational Stucture';
                         $log_action = 'Added Existing Contractual Position, Salary Grade, and No. of Personnel';
                 
                         // Store the previous
@@ -1663,7 +1711,7 @@ class ResourceRequirementsController extends Controller
                     }
                     
                     // audit trail logs values
-                    $module_name = 'Strategic Plan / ICT Organizational Stucture';
+                    $module_name = 'Strategic Plan / Resource Requirements / ICT Organizational Stucture';
                     $log_action = 'Updated Proposed Permanent Position, Salary Grade, and No. of Personnel';
                 
                     // Store the previous
@@ -1691,7 +1739,7 @@ class ResourceRequirementsController extends Controller
                         }
                         
                         // audit trail logs values
-                        $module_name = 'Strategic Plan / ICT Organizational Stucture';
+                        $module_name = 'Strategic Plan / Resource Requirements / ICT Organizational Stucture';
                         $log_action = 'Added Proposed Permanent Position, Salary Grade, and No. of Personnel';
                 
                         // Store the previous
@@ -1732,7 +1780,7 @@ class ResourceRequirementsController extends Controller
                     }
                     
                     // audit trail logs values
-                    $module_name = 'Strategic Plan / ICT Organizational Stucture';
+                    $module_name = 'Strategic Plan / Resource Requirements / ICT Organizational Stucture';
                     $log_action = 'Updated Proposed Contractual Position, Salary Grade, and No. of Personnel';
                 
                     // Store the previous
@@ -1760,7 +1808,7 @@ class ResourceRequirementsController extends Controller
                         }
                         
                         // audit trail logs values
-                        $module_name = 'Strategic Plan / ICT Organizational Stucture';
+                        $module_name = 'Strategic Plan / Resource Requirements / ICT Organizational Stucture';
                         $log_action = 'Added Proposed Contractual Position, Salary Grade, and No. of Personnel';
                 
                         // Store the previous
@@ -1794,7 +1842,7 @@ class ResourceRequirementsController extends Controller
 
                             
                 //             // audit trail logs values
-                //             $module_name = 'Strategic Plan / ICT Organizational Stucture';
+                //             $module_name = 'Strategic Plan / Resource Requirements / ICT Organizational Stucture';
                 //             $log_action = 'Updated Proposed Contractual Position, Salary Grade, and No. of Personnel';
                         
                 //             // Store the previous
@@ -1818,7 +1866,7 @@ class ResourceRequirementsController extends Controller
                 //             } 
 
                 //             // audit trail logs values
-                //             $module_name = 'Strategic Plan / ICT Organizational Stucture';
+                //             $module_name = 'Strategic Plan / Resource Requirements / ICT Organizational Stucture';
                 //             $log_action = 'Adde Proposed Contractual Position, Salary Grade, and No. of Personnel';
                         
                 //             // Store the previous
@@ -1840,57 +1888,7 @@ class ResourceRequirementsController extends Controller
 
                 $autosave_field = 'autosave_msg_prop_cos';
             }
-        }     
-        //TODO:to be continue save audit trail logs
-        if($oldValue != $updatedValue){
-        
-            $auditTrail = AuditTrailLogsModel::select('log_old_value')->where('log_mod_field', $table_field)
-            ->where('log_ssp_revision', $revNo)
-            ->where('log_usr_id', auth()->user()->usr_id)
-            ->where('log_ssp_id', $sspID)->first();
-    
-            if($auditTrail){
-                // update new value only if old value is not empty
-                if($auditTrail->log_old_value){
-                    // update trail log
-                    AuditTrailLogsModel::where([
-                        'log_usr_id' => auth()->user()->usr_id,
-                        'log_ssp_id' => $sspID,
-                        'log_ssp_revision' => $revNo,
-                        'log_mod_field' => $table_field,
-                    ])->update([
-                        'log_new_value' => $updatedValue,
-                        // 'log_old_value' => $oldValue,
-                    ]);
-                }else{
-                    // update trail log and set old value only if old value is empty
-                    AuditTrailLogsModel::where([
-                        'log_usr_id' => auth()->user()->usr_id,
-                        'log_ssp_id' => $sspID,
-                        'log_ssp_revision' => $revNo,
-                        'log_mod_field' => $table_field,
-                    ])->update([
-                        'log_new_value' => $updatedValue,
-                        'log_old_value' => $oldValue,
-                    ]);
-                }
-            }else{
-                // insert trail log
-                AuditTrailLogsModel::create(
-                    [
-                        'log_usr_id' => auth()->user()->usr_id,
-                        'log_ssp_id' =>  $sspID,
-                        'log_action' => 'Updated ' . $mod_field,
-                        'log_module' => 'Strategic Plan / Resource Requirements',
-                        'log_mod_field' => $table_field,
-                        'log_new_value' => $updatedValue,
-                        'log_ssp_revision' => $revNo ?? '',
-                    ]
-                );
-    
-            }
-        }
-
+        }   
 
         $updatedField = [
             $autosave_field => "Successfully saved as draft as of: " . Carbon::now()->format('M d, Y | h:i A'),
