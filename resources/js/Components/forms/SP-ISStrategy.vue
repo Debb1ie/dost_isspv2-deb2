@@ -2241,7 +2241,7 @@ export default {
                 // If the value has changed, save the draft
                 this.saveAsDraft(field, newValue);
             } else {
-                this.autosave = false;
+                this.enable_autosave = false;
                 // this.autosave_loading = { ...this.autosave_loading, [field] : ''};
                 // this.autosave = { ...this.autosave, [field] : ''};
             }

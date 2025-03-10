@@ -85962,7 +85962,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         // If the value has changed, save the draft
         this.saveAsDraft(field, newValue);
       } else {
-        this.autosave = false;
+        this.enable_autosave = false;
         // this.autosave_loading = { ...this.autosave_loading, [field] : ''};
         // this.autosave = { ...this.autosave, [field] : ''};
       }
@@ -88201,7 +88201,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         rr_cost: ""
       }]),
       totalCost: 0
-    }, _defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_ref, "year", 0), "errors", {}), "errors_pos", {}), "isOpen_add_op", false), "isOpen_add_cc", false), "editMode", false), "ssp_id", 0), "file_existing_ictos", null), "existing_ict_org_struct_upload", ''), "file_proposed_ictos", null), _defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_ref, "proposed_ict_org_struct_upload", ''), "file_placement_ictos", null), "placement_ict_org_struct_upload", ''), "startCY", null), "endCY", null), "searchQuery", null), "searchExpanded", false), "initialAgencyID", 0), "isLoading", false), "checker", true), _defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_ref, "autosave", {}), "autosave_loading", {}), "initialField", {
+    }, _defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_ref, "year", 0), "errors", {}), "errors_pos", {}), "isOpen_add_op", false), "isOpen_add_cc", false), "editMode", false), "ssp_id", 0), "file_existing_ictos", null), "existing_ict_org_struct_upload", ''), "file_proposed_ictos", null), _defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_ref, "proposed_ict_org_struct_upload", ''), "file_placement_ictos", null), "placement_ict_org_struct_upload", ''), "startCY", null), "endCY", null), "searchQuery", null), "searchExpanded", false), "initialAgencyID", 0), "isLoading", false), "checker", true), _defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_ref, "enable_autosave", true), "autosave", {}), "autosave_loading", {}), "initialField", {
       existing_ict_org_struct_upload: "",
       proposed_ict_org_struct_upload: "",
       placement_ict_org_struct_upload: ""
@@ -88235,12 +88235,12 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       cos_pos_desc: "",
       cos_pos_sg: "",
       cos_pos_personnel: ""
-    }])), "initial_prop_permanent_pos", (0,vue__WEBPACK_IMPORTED_MODULE_1__.reactive)([{
+    }])), _defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_ref, "initial_prop_permanent_pos", (0,vue__WEBPACK_IMPORTED_MODULE_1__.reactive)([{
       prmnt_pos_id2: "",
       prmnt_pos_desc2: "",
       prmnt_pos_sg2: "",
       prmnt_pos_personnel2: ""
-    }])), _defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_ref, "initial_prop_contractual_pos", (0,vue__WEBPACK_IMPORTED_MODULE_1__.reactive)([{
+    }])), "initial_prop_contractual_pos", (0,vue__WEBPACK_IMPORTED_MODULE_1__.reactive)([{
       cos_pos_id2: "",
       cos_pos_desc2: "",
       cos_pos_sg2: "",
@@ -88496,39 +88496,45 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       // Check if the value has changed
       var newValue;
       newValue = this.file_existing_ictos;
+      this.enable_autosave = !!this.file_existing_ictos;
+      this.errors.file_existing_ictos = [""];
       if (newValue !== this.initialField[field]) {
         // If the value has changed, save the draft
         this.saveAsDraft('ict_chart', field, newValue);
       } else {
-        // this.autosave = false;
-        this.autosave_loading = _objectSpread(_objectSpread({}, this.autosave_loading), {}, _defineProperty({}, field, ''));
-        this.autosave = _objectSpread(_objectSpread({}, this.autosave), {}, _defineProperty({}, field, ''));
+        this.enable_autosave = false;
+        // this.autosave_loading = { ...this.autosave_loading, [field] : ''};
+        // this.autosave = { ...this.autosave, [field] : ''};
       }
     },
     checkAndSaveDraft2: function checkAndSaveDraft2(field) {
       // Check if the value has changed
       var newValue;
       newValue = this.file_proposed_ictos;
+      this.enable_autosave = !!this.file_proposed_ictos;
+      this.errors.file_proposed_ictos = [""];
       if (newValue !== this.initialField[field]) {
         // If the value has changed, save the draft
         this.saveAsDraft('ict_chart', field, newValue);
       } else {
-        // this.autosave = false;
-        this.autosave_loading = _objectSpread(_objectSpread({}, this.autosave_loading), {}, _defineProperty({}, field, ''));
-        this.autosave = _objectSpread(_objectSpread({}, this.autosave), {}, _defineProperty({}, field, ''));
+        this.enable_autosave = false;
+        // this.autosave_loading = { ...this.autosave_loading, [field] : ''};
+        // this.autosave = { ...this.autosave, [field] : ''};
       }
     },
     checkAndSaveDraft3: function checkAndSaveDraft3(field) {
       // Check if the value has changed
       var newValue;
       newValue = this.file_placement_ictos;
+      this.enable_autosave = !!this.file_placement_ictos;
+      this.errors.file_placement_ictos = [""];
       if (newValue !== this.initialField[field]) {
         // If the value has changed, save the draft
         this.saveAsDraft('ict_chart', field, newValue);
       } else {
-        // this.autosave = false;
-        this.autosave_loading = _objectSpread(_objectSpread({}, this.autosave_loading), {}, _defineProperty({}, field, ''));
-        this.autosave = _objectSpread(_objectSpread({}, this.autosave), {}, _defineProperty({}, field, ''));
+        this.enable_autosave = false;
+        // this.autosave_loading = { ...this.autosave_loading, [field] : ''};
+        // this.autosave = { ...this.autosave, [field] : ''};
       }
     },
     saveAsDraft: function saveAsDraft(module, field, updatedValue, id, fieldIndex) {
@@ -88575,8 +88581,12 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   autosave_field = 'placement';
                 }
               }
-              _this4.autosave_loading = _objectSpread(_objectSpread({}, _this4.autosave_loading), {}, _defineProperty({}, autosave_field, 'Saving...'));
-              _this4.autosave = _objectSpread(_objectSpread({}, _this4.autosave), {}, _defineProperty({}, autosave_field, ''));
+
+              // display saving label
+              if (_this4.enable_autosave) {
+                _this4.autosave_loading = _objectSpread(_objectSpread({}, _this4.autosave_loading), {}, _defineProperty({}, autosave_field, 'Saving...'));
+                _this4.autosave = _objectSpread(_objectSpread({}, _this4.autosave), {}, _defineProperty({}, autosave_field, ''));
+              }
               agencyID = _this4.agencyID > 0 ? _this4.agencyID : _this4.initialAgencyID;
               rowID = id > 0 ? id : 0; // for updating permanent/contractual salary grade and no of personnel
               startYear = _this4.startYear > 0 ? _this4.startYear : _this4.startCY > 0 ? _this4.startCY : new Date().getFullYear();
@@ -88604,14 +88614,14 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                 updatedValue = updatedValue === undefined || updatedValue === null || updatedValue === '' ? '' : updatedValue;
                 formData.append(field, updatedValue);
               }
-              _context2.prev = 18;
-              _context2.next = 21;
+              _context2.prev = 17;
+              _context2.next = 20;
               return axios__WEBPACK_IMPORTED_MODULE_17__["default"].post('/save-as-draft-res-req', formData, {
                 headers: {
                   "X-CSRF-TOKEN": _this4.getCSRFToken()
                 }
               });
-            case 21:
+            case 20:
               response = _context2.sent;
               // Handle autosave success
               output = response.data['updatedField']; // Assuming `response.data.success` indicates success
@@ -88643,18 +88653,20 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   _this4.initialField[field] = updatedValue; // Update the initial value after save
                 }
               }
-              _this4.handleAutoSave(autosave_field);
-              _context2.next = 31;
+              if (_this4.enable_autosave) {
+                _this4.handleAutoSave(autosave_field);
+              }
+              _context2.next = 30;
               break;
-            case 28:
-              _context2.prev = 28;
-              _context2.t0 = _context2["catch"](18);
+            case 27:
+              _context2.prev = 27;
+              _context2.t0 = _context2["catch"](17);
               console.error('Error saving draft:', _context2.t0);
-            case 31:
+            case 30:
             case "end":
               return _context2.stop();
           }
-        }, _callee2, null, [[18, 28]]);
+        }, _callee2, null, [[17, 27]]);
       }))();
     },
     handleAutoSave: function handleAutoSave(autosave_field) {
@@ -89586,9 +89598,6 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     },
     // Now, this function can be used in both 'exist_prmnt' and 'exist_cos' cases:
     checkAndSaveDraft: function checkAndSaveDraft(module, field, err, id, index) {
-      // console.log("🚀 ~ checkAndSaveDraft ~ module, field, err, id, index:", module, field, err, id, index)
-      // console.log(id > 0 ? id : 'no id');
-
       var isChanged = this.checkAndSaveChanges(module, field, err, id);
       if (isChanged) {
         this.saveAsDraft(module, field, '', id, index); // Save the changes if there's any change
@@ -89597,7 +89606,6 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     // Refactor the logic into a reusable function
     checkAndSaveChanges: function checkAndSaveChanges(module, field, err, id) {
       var _this18 = this;
-      // console.log("🚀 ~ checkAndSaveChanges ~ module, field, err, id:", module, field, err, id)
       var arrayPosition = [];
       var initialArray = [];
       var positionPrefix = '';
