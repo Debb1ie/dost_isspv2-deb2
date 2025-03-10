@@ -122,7 +122,7 @@
             {{-- Loop through categories --}}
             @foreach ($categorizedItems as $categoryName => $items)
                 <tr style="background-color:yellow">
-                    <td style="padding-left: 40px;"><b>{{ $categoryName }}</b></td>
+                    <td style="text-align: left"><b>{{ $categoryName }}</b></td>
                     @if ($selectedAgency == null)
                         <td></td>
                     @endif
@@ -134,7 +134,7 @@
                 {{-- Loop through items in each category --}}
                 @foreach ($items as $itemName => $offices)
                     <tr>
-                        <td style="padding-left: 60px;" rowspan="{{ count($offices) + 1 }}">• {{ $itemName }}</td>
+                        <td style="padding-left: 60px;" rowspan="{{ count($offices) + 1 }}">{{ $itemName }}</td>
                         @if ($selectedAgency == null)
                             <td>{{ $offices[0]['office'] }}</td>
                         @endif
@@ -198,7 +198,7 @@
                             @endfor
                         </tr>
                         <tr>
-                            <td style="padding-left: 60px;">• {{ $requirement['item_name'] }}</td>
+                            <td style="padding-left: 60px;">{{ $requirement['item_name'] }}</td>
                             @if ($selectedAgency == null)
                                 <td>{{ $requirement['office'] }}</td>
                             @endif
