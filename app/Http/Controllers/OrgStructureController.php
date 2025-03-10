@@ -18,6 +18,9 @@ use Carbon\Carbon;
 use App\Rules\UniqueBudgetSrcFund;
 use App\Http\Controllers\AgencyProfileController;
 use App\Http\Controllers\UserLogsController;
+use App\Models\VisionMissionStatement;
+use App\Models\LibraryOffices;
+use App\Models\fundingSourceModel;
 
 class OrgStructureController extends Controller
 {
@@ -89,6 +92,203 @@ class OrgStructureController extends Controller
             return $e->getMessage();
         }
     }
+
+
+    public function getCurrentAgency($agencyID)
+{
+    try {
+        if (!$agencyID) {
+            return response()->json([
+                'success' => false,
+                'message' => 'No agency ID provided'
+            ]);
+        }
+
+        $agency = DB::table('tbldost_agencies')
+            ->select('agn_id', 'agn_name')
+            ->where('agn_id', $agencyID)
+            ->first();
+
+        if (!$agency) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Agency not found'
+            ]);
+        }
+
+        return response()->json([
+            'success' => true,
+            'data' => $agency
+        ]);
+    } catch (\Exception $e) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Error fetching agency',
+            'error' => $e->getMessage()
+        ]);
+    }
+}
+
+public function getAgencyPlantilla($userAgencyID)
+{
+    try {
+        // Ensure $userAgencyID is valid
+        if (!$userAgencyID) {
+            return response()->json(['success' => false, 'message' => 'User Agency ID is missing.']);
+        }
+
+        // Fetch the agency plantilla data
+        $agencyPlantilla = AgencyProfileModel::select('agn_plantilla')
+            ->where('agn_id', $userAgencyID)
+            ->first();
+
+        // Log result for debugging
+        \Log::info('Agency Plantilla Query Result:', ['data' => $agencyPlantilla]);
+
+        // If no data is found
+        if (!$agencyPlantilla) {
+            return response()->json(['success' => false, 'message' => 'No plantilla data found.']);
+        }
+
+        // Return the data
+        return response()->json(['success' => true, 'data' => $agencyPlantilla->agn_plantilla]);
+
+    } catch (\Exception $e) {
+        \Log::error('Error fetching agency plantilla:', ['error' => $e->getMessage()]);
+        return response()->json(['success' => false, 'message' => 'Server error.']);
+    }
+}
+
+
+    public function getHumanResources($start, $end, $agencyID)
+{
+    try {
+        $agencyID = $agencyID > 0 ? $agencyID : auth()->user()->usr_agn_id;
+
+        $latestRecord = HumanResourceModel::where('ssp_agn_id', $agencyID)
+            ->whereBetween('ssp_date', [$start . '-01-01', $end . '-12-31'])
+            ->orderBy('ssp_date', 'DESC')
+            ->first();
+
+        if (!$latestRecord) {
+            $latestRecord = HumanResourceModel::where('ssp_agn_id', $agencyID)
+                ->where('ssp_date', '<', $start . '-01-01')
+                ->orderBy('ssp_date', 'DESC')
+                ->first();
+        }
+
+        return response()->json([
+            'success' => true,
+            'data' => $latestRecord ? [$latestRecord] : []
+        ]);
+    } catch (\Exception $e) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Error fetching data',
+            'error' => $e->getMessage()
+        ]);
+    }
+}
+
+public function getAgencyOrgChart($agencyID)
+{
+    // Retrieve the org chart based on the logged-in user's agency ID
+    $agency = VisionMissionStatement::where('agn_id', $agencyID)->first();
+
+    if ($agency && $agency->agn_org_chart) {
+        return response()->json([
+            'success' => true,
+            'data' => $agency->agn_org_chart
+        ]);
+    }
+
+    return response()->json([
+        'success' => false,
+        'message' => 'No organizational chart available for this agency.'
+    ]);
+}
+
+public function getAgencyOffices($agencyID)
+{
+    // Retrieve all offices related to the given agency ID
+    $offices = LibraryOffices::where('ofc_agn_id', $agencyID)
+        ->select('ofc_name', 'ofc_function')
+        ->get();
+
+    if ($offices->isNotEmpty()) {
+        return response()->json([
+            'success' => true,
+            'data' => $offices
+        ]);
+    }
+
+    return response()->json([
+        'success' => false,
+        'message' => 'No offices found for this agency.'
+    ]);
+}
+
+public function getFundingSources($agencyID)
+{
+    // Step 1: Get the latest ssp_id for the agency
+    $humanResource = HumanResourceModel::where('ssp_agn_id', $agencyID)
+        ->orderBy('ssp_date', 'desc') // Get the latest record
+        ->first();
+
+    if (!$humanResource) {
+        return response()->json([
+            'success' => false,
+            'message' => 'No funding sources available for this agency.'
+        ]);
+    }
+
+    // Step 2: Fetch funding sources linked to the retrieved ssp_id with JOIN
+    $fundingSources = fundingSourceModel::where('fnd_ssp_id', $humanResource->ssp_id) // <-- Fix: Use $humanResource->ssp_id
+        ->join('tbl_library_funding_source', 'tbl_library_funding_source.fnd_id', '=', 'tblagency_fund_sources.fnd_source')
+        ->select(
+            'tbl_library_funding_source.fnd_name',
+            'tbl_library_funding_source.fnd_code',
+            'tblagency_fund_sources.fnd_amount'
+        )
+        ->orderBy('tblagency_fund_sources.fnd_time', 'desc') // Get latest entries
+        ->get();
+
+    if ($fundingSources->isEmpty()) {
+        return response()->json([
+            'success' => false,
+            'message' => 'No funding sources available.'
+        ]);
+    }
+
+    // Step 3: Format output
+    $fundingDetails = $fundingSources->map(function ($fund) {
+        return [
+            'name' => $fund->fnd_name,
+            'code' => $fund->fnd_code,
+            'amount' => number_format($fund->fnd_amount, 2), // Format to 2 decimal places
+        ];
+    });
+
+    return response()->json([
+        'success' => true,
+        'data' => $fundingDetails
+    ]);
+}
+
+
+
+
+
+
+
+    public function generateOrgStructurePdf($start, $end, $agencyID)
+{
+    $org_structure = json_decode($this->getOrgStructure($start, $end, $agencyID)->getContent(), true);
+
+    $pdf = \PDF::loadView('part1-b', compact('org_structure')); // Load part1-b.blade.php
+
+    return $pdf->download('org-structure.pdf');
+}
 
     public function getStrategicConcerns(Request $request, $id, $start, $end)
     {

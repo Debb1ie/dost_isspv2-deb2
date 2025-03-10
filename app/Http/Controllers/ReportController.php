@@ -159,7 +159,49 @@ class ReportController extends Controller
                     }
                     $pages += ceil($buffer / 24);
                 }
-                $pdf = Pdf::loadView('pdf.layout', compact('header', 'part1b', 'pages', 'is_generate_all'))->setPaper('a4', 'landscape');
+
+                // Retrieve the logged-in user's agency ID
+                $userAgencyID = auth()->user()->usr_agn_id ?? null;
+
+                // Call getCurrentAgency() to fetch agency details
+                $orgStructureController = new OrgStructureController();
+                $currentAgencyResponse = json_decode($orgStructureController->getCurrentAgency($userAgencyID)->getContent(), true);
+                $currentAgency = $currentAgencyResponse['success'] ? $currentAgencyResponse['data'] : null;
+
+                // Retrieve the agency plantilla data
+                 $agencyPlantillaResponse = json_decode($orgStructureController->getAgencyPlantilla($userAgencyID)->getContent(), true);
+                $agencyPlantilla = $agencyPlantillaResponse['success'] ? $agencyPlantillaResponse['data'] : null;
+
+                // Retrieve Org Structure Data
+                $org_structure = json_decode($orgStructureController->getOrgStructure($cyStart, $cyEnd, $agencyID)->getContent(), true);
+                $human_resources = json_decode($orgStructureController->getHumanResources($cyStart, $cyEnd, $agencyID)->getContent(), true);
+
+                // Retrieve the agency's org chart
+                $agencyOrgChartResponse = json_decode($orgStructureController->getAgencyOrgChart($userAgencyID)->getContent(), true);
+                $agencyOrgChart = $agencyOrgChartResponse['success'] ? $agencyOrgChartResponse['data'] : null;
+
+                // Call getAgencyOffices() to fetch offices
+                $agencyOfficesResponse = json_decode($orgStructureController->getAgencyOffices($userAgencyID)->getContent(), true);
+                $agencyOffices = $agencyOfficesResponse['success'] ? $agencyOfficesResponse['data'] : null;
+
+                // Retrieve agency funding sources
+                $agencyFundingResponse = json_decode($orgStructureController->getFundingSources($userAgencyID)->getContent(), true);
+                $agencyFunding = $agencyFundingResponse['success'] ? $agencyFundingResponse['data'] : null;
+
+                
+                $pdf = Pdf::loadView('pdf.layout', compact(
+                    'header',
+                    'part1b',
+                    'pages',
+                    'is_generate_all',
+                    'org_structure',
+                    'human_resources',
+                    'currentAgency',
+                    'agencyPlantilla',
+                    'agencyOrgChart',
+                    'agencyOffices',
+                    'agencyFunding'
+                ))->setPaper('a4', 'landscape');
                 $filename = str_replace(' ', '_', $header['title']) . '.pdf';
                 return $pdf->stream($filename, array('Attachment' => false));
                 break;
