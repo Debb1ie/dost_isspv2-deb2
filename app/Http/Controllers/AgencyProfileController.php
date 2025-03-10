@@ -288,10 +288,10 @@ class AgencyProfileController extends Controller
         ->select('ssp_id', 'ssp_revision')->first();
 
         $sspID = $get_issp->ssp_id;
-        $revNo = $get_issp->ssp_revision;
+        $revNo = $get_issp->ssp_revision ?? 0;
 
         // check if revision no. exist then remove -curr or -done to be stored in audito trail logs
-        if($revNo){
+        if($revNo != 0){
             $revNo = substr($revNo, 0, -5);
         }
 
