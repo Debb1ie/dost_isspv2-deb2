@@ -48,7 +48,7 @@
                 @endif
                 <th colspan="{{ $header['years'] + 1 }}">PROPOSED NUMBER OF UNITS</th>
             </tr>
-        
+
             {{-- Second Row --}}
             {{-- First Datas to be Display in tables --}}
             <tr>
@@ -63,7 +63,7 @@
                     <th style="width: 10%">{{ $yearCount++ }}</th>
                 @endfor
             </tr>
-        
+
             {{-- A. Capital Outlay --}}
             <tr>
                 <th style="text-align: left;">A. CAPITAL OUTLAY</th>
@@ -74,20 +74,21 @@
                     <td></td>
                 @endfor
             </tr>
-        
+
             @php
                 $groupedOfficeProductivity = [];
                 foreach ($part4a['resourceRequirements']['officeProductivity'] as $requirement) {
                     $groupedOfficeProductivity[$requirement->res_id]['name'] = $requirement->res_name;
                     $groupedOfficeProductivity[$requirement->res_id]['ofc_id'] = $requirement->res_ofc_id;
                     $groupedOfficeProductivity[$requirement->res_id]['office'] = $requirement->ofc_name;
-                    $groupedOfficeProductivity[$requirement->res_id]['quantities'][$requirement->dst_year] = $requirement->total_qty;
+                    $groupedOfficeProductivity[$requirement->res_id]['quantities'][$requirement->dst_year] =
+                        $requirement->total_qty;
                     $groupedOfficeProductivity[$requirement->res_id]['aclass'] = $requirement->res_aclass;
                     $groupedOfficeProductivity[$requirement->res_id]['category_name'] = $requirement->cat_name;
                     $groupedOfficeProductivity[$requirement->res_id]['item_name'] = $requirement->itm_name;
                     $groupedOfficeProductivity[$requirement->res_id]['category'] = $requirement->res_category;
                 }
-        
+
                 // Group by category first
                 $categorizedItems = [];
                 foreach ($groupedOfficeProductivity as $requirement) {
@@ -106,7 +107,7 @@
                     }
                 }
             @endphp
-        
+
             {{-- Loop through categories --}}
             @foreach ($categorizedItems as $categoryName => $items)
                 <tr style="background-color:yellow">
@@ -118,7 +119,7 @@
                         <td></td>
                     @endfor
                 </tr>
-        
+
                 {{-- Loop through items in each category --}}
                 @foreach ($items as $itemName => $offices)
                     <tr>
@@ -164,14 +165,14 @@
                     </tr>
                 @endforeach
             @endforeach
-        
+
             {{-- B. MOOE --}}
             <tr>
                 <th style="text-align: left; background-color:#89c0de"
                     colspan="{{ $selectedAgency == null ? $header['years'] + 3 : $header['years'] + 2 }}">B.
                     MAINTENANCE AND OTHER OPERATING EXPENSES</th>
             </tr>
-        
+
             @foreach ($groupedOfficeProductivity as $requirement)
                 @if ($requirement['category'] == 1 && $requirement['aclass'] == 2)
                     {{-- MOOE --}}
@@ -198,14 +199,14 @@
                 @endif
             @endforeach
             {{-- End of First Datas to be Display in tables --}}
-        
+
             {{-- Internal ICT Projects --}}
             @php
                 $numbering = 2; // Start numbering for the next categories after Office Productivity
                 $hasInternalICTProjects = count($part4a['equipmentServices']['internalICTProjects']) > 0;
                 $hasCrossAgencyProjects = count($part4a['equipmentServices']['crossAgencyICTProjects']) > 0;
             @endphp
-        
+
             {{-- Continuing Costs --}}
             <tr>
                 <th style="text-align: left;">{{ $numbering }}. Continuing Costsss</th>
@@ -216,7 +217,7 @@
                     <td></td>
                 @endforeach
             </tr>
-        
+
             @php
                 $groupedContinuingCosts = [];
                 foreach ($part4a['resourceRequirements']['continuingCosts'] as $cost) {
@@ -230,47 +231,103 @@
                     $groupedContinuingCosts[$cost->res_id]['is1'] = $cost->res_ict_ongoing;
                 }
             @endphp
-        
+
             {{-- A. Capital Outlay --}}
-            @foreach ($groupedContinuingCosts as $cost)
-            <tr>
-                <td>{{$cost['is1']}}</td>
-                <td style="padding-left: 21px;">A. Capital Outlay</td>
-                @if ($selectedAgency == null)
-                    <td></td>
-                @endif
-                @foreach (range($header['yearStart'], $header['yearStart'] + $header['years']) as $year)
-                    <td></td>
-                @endforeach
-            </tr>
-            @endforeach
-        
-            @foreach ($groupedContinuingCosts as $cost)
-                @if ($cost['aclass'] == 1)
-                    {{-- Capital Outlay --}}
-                    <tr style="background-color: yellow;">
-                        <td style="padding-left: 40px;"><b>{{ $cost['category_name'] }}</b></td>
-                        @if ($selectedAgency == null)
-                            <td></td>
+            @php
+                $currentCategory = null;
+                $categoryQuantities = [];
+            @endphp
+
+            @php
+                $currentIs1 = null;
+            @endphp
+
+            @foreach (array_reverse($groupedContinuingCosts) as $cost)
+                @if ($cost['aclass'])
+                    @if ($currentIs1 != $cost['is1'])
+                        <tr>
+                            <td>{{ $cost['is1'] }}</td>
+                            @if ($selectedAgency == null)
+                                <td></td>
+                            @endif
+                            @foreach (range($header['yearStart'], $header['yearStart'] + $header['years']) as $year)
+                                <td></td>
+                            @endforeach
+                        </tr>
+                        <tr>
+                            <td style="padding-left: 21px;">A. Capital Outlay</td>
+                            @if ($selectedAgency == null)
+                                <td></td>
+                            @endif
+                            @foreach (range($header['yearStart'], $header['yearStart'] + $header['years']) as $year)
+                                <td></td>
+                            @endforeach
+                        </tr>
+                        @php
+                            $currentIs1 = $cost['is1'];
+                            $currentCategory = null;
+                        @endphp
+                    @endif
+
+                    @if ($currentCategory != $cost['category_name'])
+                        @if ($currentCategory !== null)
+                            <tr style="background-color: #D3D3D3">
+                                <td style="padding-left: 40px;"><strong>SUB TOTAL</strong></td>
+                                @if ($selectedAgency == null)
+                                    <td></td>
+                                @endif
+                                @foreach (range($header['yearStart'], $header['yearStart'] + $header['years']) as $year)
+                                    <td style="text-align: center;">
+                                        <strong>{{ $categoryQuantities[$currentCategory][$year] ?? 0 }}</strong></td>
+                                @endforeach
+                            </tr>
                         @endif
-                        @foreach (range($header['yearStart'], $header['yearStart'] + $header['years']) as $year)
-                            <td></td>
-                        @endforeach
-                    </tr>
+
+                        <tr style="background-color: yellow;">
+                            <td style="padding-left: 40px;"><b>{{ $cost['category_name'] }}</b></td>
+                            @if ($selectedAgency == null)
+                                <td></td>
+                            @endif
+                            @foreach (range($header['yearStart'], $header['yearStart'] + $header['years']) as $year)
+                                <td></td>
+                            @endforeach
+                        </tr>
+                        @php
+                            $currentCategory = $cost['category_name'];
+                            $categoryQuantities[$currentCategory] = [];
+                        @endphp
+                    @endif
+
                     <tr>
                         <td style="padding-left: 60px;">• {{ $cost['item_name'] }}</td>
                         @if ($selectedAgency == null)
                             <td>{{ $cost['office'] }}</td>
                         @endif
                         @foreach (range($header['yearStart'], $header['yearStart'] + $header['years']) as $year)
-                            <td style="text-align: center;">
-                                {{ $cost['quantities'][$year] ?? '' }}
-                            </td>
+                            @php
+                                $quantity = $cost['quantities'][$year] ?? 0;
+                                $categoryQuantities[$currentCategory][$year] =
+                                    ($categoryQuantities[$currentCategory][$year] ?? 0) + $quantity;
+                            @endphp
+                            <td style="text-align: center;">{{ $quantity }}</td>
                         @endforeach
                     </tr>
+
+                    @if ($currentCategory !== null)
+                        <tr style="background-color: #D3D3D3">
+                            <td style="padding-left: 40px;"><strong>SUB TOTAL</strong></td>
+                            @if ($selectedAgency == null)
+                                <td></td>
+                            @endif
+                            @foreach (range($header['yearStart'], $header['yearStart'] + $header['years']) as $year)
+                                <td style="text-align: center;">
+                                    <strong>{{ $categoryQuantities[$currentCategory][$year] ?? 0 }}</strong></td>
+                            @endforeach
+                        </tr>
+                    @endif
                 @endif
             @endforeach
-        
+
             {{-- B. MOOE --}}
             <tr>
                 <td style="padding-left: 21px;">B. MOOE</td>
@@ -281,7 +338,7 @@
                     <td></td>
                 @endforeach
             </tr>
-        
+
             @foreach ($groupedContinuingCosts as $cost)
                 @if ($cost['aclass'] == 2)
                     {{-- MOOE --}}
