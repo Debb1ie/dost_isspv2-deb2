@@ -1078,7 +1078,7 @@ class ReportController extends Controller
                 $query->where('prj_category', 1)
                     ->orWhere('prj_category', 2)  // Include GIA projects
                     ->orWhere('prj_category', 3)  // Include Cross Agency ICT Projects
-                    ->orWhere('prj_category', 4); // GAA projects
+                    ->orWhere('prj_category', 4); // The GAA projects
             })
             ->where('prj_yr_start', '<=', $cyEnd)
             ->where('prj_yr_end', '>=', $cyStart)

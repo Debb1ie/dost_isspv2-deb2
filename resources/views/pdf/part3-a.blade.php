@@ -120,7 +120,7 @@
         <p style="margin-left:35px">No GAA projects found.</p>
         @else
             @foreach($part3a as $project)
-                @if ($project->prj_category == '4') <!-- GAA Projects -->
+                @if ($project->prj_category == '4') <!-- The GAA Projects -->
                     <table class="part3a">
                         <colgroup>
                             <col>

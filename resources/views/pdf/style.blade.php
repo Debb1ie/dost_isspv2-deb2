@@ -145,7 +145,7 @@
         color: #17468f;
         /* font-family: 'Palatino Linotype', serif; */
         letter-spacing: 1px;
-        font-weight: bold
+        font-weight: bold;
         margin: 3px 0 0 0; 
     }
 
