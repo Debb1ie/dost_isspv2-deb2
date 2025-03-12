@@ -1,5 +1,3 @@
-
-
 {{-- Page Number --}}
 @php
     if(!isset($pages)) {
@@ -7,23 +5,22 @@
     }
 @endphp
 <!-- <div class="pagenum">Page {{ $pageCount++ }} of {{ $pages }}</div> -->
-    @if($is_generate_all == false)
-    {{-- Header --}}
-        <div class="header">
-            <div class="logo">
-                @include('pdf.logo')
-            </div>
-            <div class="title">
-                <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
-                <h3> {{ $header['cy'] }} </h3>
-            </div>
-            <!-- <hr> -->
-        </div>
-    @else
-        <div class="header-container-cover t-c">
-            @include('pdf.cover-logo')
-        </div>
-    @endif
+@if($is_generate_all == false)
+{{-- Header --}}
+<div class="header">
+    <div class="logo">
+        @include('pdf.logo')
+    </div>
+    <div class="title">
+        <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
+        <h3> {{ $header['cy'] }} </h3>
+    </div>
+</div>
+@else
+<div class="header-container-cover t-c">
+    @include('pdf.cover-logo')
+</div>
+@endif
 
 {{-- Body --}}
 <div class="container">
@@ -48,7 +45,7 @@
                                 $agencyName = $agencyNames[$project->prj_agn_id];
                             @endphp
                         @endif
-                        <table>
+                        <table class="part3b">
                             <colgroup>
                                 <col>
                                 <col>
