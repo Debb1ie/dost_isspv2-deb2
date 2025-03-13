@@ -88564,6 +88564,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   }
                 });
               };
+              console.log("🚀 ~ saveAsDraft ~ module, field, updatedValue, id, fieldIndex:", module, field, updatedValue, id, fieldIndex);
               autosave_field = field;
               if (module == 'ict_chart') {
                 if (autosave_field == 'existing_ict_org_struct_upload') {
@@ -88615,15 +88616,17 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                 updatedValue = updatedValue === undefined || updatedValue === null || updatedValue === '' ? '' : updatedValue;
                 formData.append(field, updatedValue);
               }
-              _context2.prev = 17;
-              _context2.next = 20;
+              _context2.prev = 18;
+              _context2.next = 21;
               return axios__WEBPACK_IMPORTED_MODULE_17__["default"].post('/save-as-draft-res-req', formData, {
                 headers: {
                   "X-CSRF-TOKEN": _this4.getCSRFToken()
                 }
               });
-            case 20:
+            case 21:
               response = _context2.sent;
+              console.log(response);
+
               // Handle autosave success
               output = response.data['updatedField']; // Assuming `response.data.success` indicates success
               _this4.ssp_id = response.data['sspID'];
@@ -88657,17 +88660,17 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               if (_this4.enable_autosave) {
                 _this4.handleAutoSave(autosave_field);
               }
-              _context2.next = 30;
+              _context2.next = 32;
               break;
-            case 27:
-              _context2.prev = 27;
-              _context2.t0 = _context2["catch"](17);
+            case 29:
+              _context2.prev = 29;
+              _context2.t0 = _context2["catch"](18);
               console.error('Error saving draft:', _context2.t0);
-            case 30:
+            case 32:
             case "end":
               return _context2.stop();
           }
-        }, _callee2, null, [[17, 27]]);
+        }, _callee2, null, [[18, 29]]);
       }))();
     },
     handleAutoSave: function handleAutoSave(autosave_field) {

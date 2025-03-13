@@ -1309,7 +1309,7 @@ class ResourceRequirementsController extends Controller
 
     //Auto save as draft per field
     public function saveAsDraftResReqs(Request $request){
-
+        return $request->all();
         $agencyID = $request->agencyID > 0 ? $request->agencyID : auth()->user()->usr_agn_id;
         $field = $request->field;
         $module = $request->module;
@@ -1499,7 +1499,7 @@ class ResourceRequirementsController extends Controller
             //         }
             //     } 
             // }   
-            if($revNo > 0 && $oldValue != $updatedValue){
+            if($oldValue != $updatedValue){
         
                 $auditTrail = AuditTrailLogsModel::select('log_old_value')->where('log_mod_field', $table_field)
                 ->where('log_ssp_revision', $revNo)
@@ -1550,6 +1550,36 @@ class ResourceRequirementsController extends Controller
         }else{
             //Save to Draft per altered position - Existing/Proposed Permanent/Contractual Positions
             if ($module === 'exist_prmnt') {
+                
+                
+                $fieldMappingsForAudit = [
+                    'male_filled_up' => 'No. of Filled-Up Actual Plantilla Positions - Male',
+                    'female_filled_up' => 'No. of Filled-Up Actual Plantilla Positions - Female',
+                    'male_contractual' => 'Filled-Up Plantilla Positions - Male',
+                    'female_contractual' => 'Filled-Up Plantilla Positions - Female',
+                    'male_non_permanent' => 'Contractual - Male',
+                    'female_non_permanent' => 'Contractual - Female',
+                    'present_ict_situation' => 'Present ICT Situtation'
+                ];
+
+                $mod_field = $fieldMappingsForAudit[$field] ?? $field;
+
+                $fieldMappings = [
+                    "male_filled_up" => "ssp_prmnt_male",
+                    "female_filled_up" => "ssp_prmnt_female",
+                    "male_contractual" => "ssp_cos_male",
+                    "female_contractual" => "ssp_cos_female",
+                    "male_non_permanent" => "ssp_nprmnt_male",
+                    "female_non_permanent" => "ssp_nprmnt_female",
+                    "present_ict_situation" => "ssp_ict_situation",
+                ];
+
+                $table_field = $fieldMappings[$field] ?? $field; 
+                $updatedValue = $request->updatedValue;
+                $newValues = [
+                    $table_field => $updatedValue,
+                ];
+
                 $exist_permanent_pos = $request->exist_permanent_pos;
                 // Convert to a collection
                 $filtered = collect($exist_permanent_pos)->where('prmnt_pos_id', $rowID)->values();
@@ -1617,6 +1647,53 @@ class ResourceRequirementsController extends Controller
                         );
                     }
                 }
+
+                $auditTrail = AuditTrailLogsModel::select('log_old_value')->where('log_mod_field', $table_field)
+                ->where('log_ssp_revision', $revNo)
+                ->where('log_usr_id', auth()->user()->usr_id)
+                ->where('log_ssp_id', $sspID)->first();
+        
+                if($auditTrail){
+                    // update new value only if old value is not empty
+                    if($auditTrail->log_old_value){
+                        // update trail log
+                        AuditTrailLogsModel::where([
+                            'log_usr_id' => auth()->user()->usr_id,
+                            'log_ssp_id' => $sspID,
+                            'log_ssp_revision' => $revNo,
+                            'log_mod_field' => $table_field,
+                        ])->update([
+                            'log_new_value' => $updatedValue,
+                            // 'log_old_value' => $oldValue,
+                        ]);
+                    }else{
+                        // update trail log and set old value only if old value is empty
+                        AuditTrailLogsModel::where([
+                            'log_usr_id' => auth()->user()->usr_id,
+                            'log_ssp_id' => $sspID,
+                            'log_ssp_revision' => $revNo,
+                            'log_mod_field' => $table_field,
+                        ])->update([
+                            'log_new_value' => $updatedValue,
+                            'log_old_value' => $oldValue,
+                        ]);
+                    }
+                }else{
+                    // insert trail log
+                    AuditTrailLogsModel::create(
+                        [
+                            'log_usr_id' => auth()->user()->usr_id,
+                            'log_ssp_id' =>  $sspID,
+                            'log_action' => 'Updated ' . $mod_field,
+                            'log_module' => $module_name,
+                            'log_mod_field' => $table_field,
+                            'log_new_value' => $updatedValue,
+                            'log_ssp_revision' => $revNo ?? '',
+                        ]
+                    );
+        
+                }
+                
 
                 $autosave_field = 'autosave_msg_exist_prmnt';
             }else if ($module === 'exist_cos') {

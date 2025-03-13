@@ -1559,6 +1559,7 @@ export default {
             }
         },
         async saveAsDraft(module, field, updatedValue, id, fieldIndex) {
+        console.log("🚀 ~ saveAsDraft ~ module, field, updatedValue, id, fieldIndex:", module, field, updatedValue, id, fieldIndex)
 
             let autosave_field = field;
 
@@ -1642,7 +1643,7 @@ export default {
                         "X-CSRF-TOKEN": this.getCSRFToken(),
                     }
                 });
-
+console.log(response);
 
                 // Handle autosave success
                 let output = response.data['updatedField']; // Assuming `response.data.success` indicates success
