@@ -77,36 +77,36 @@
                 </ol>
                 <table class="table-plain part2">
                     <tr>
-                        <th colspan="2" style="height: 40px">NAME OF INFORMATION SYSTEM/ SUB-SYSTEM</th>
+                        <th colspan="2" style="height: 40px; width: 135px">NAME OF INFORMATION SYSTEM/ SUB-SYSTEM</th>
                         <td></td>
                     </tr>
                     <tr>
-                        <th colspan="2" style="height: 95px">DESCRIPTION</th>
+                        <th colspan="2" style="height: 95px; width: 135px">DESCRIPTION</th>
                         <td></td>
                     </tr>
                     <tr>
-                        <th colspan="2">STATUS</th>
+                        <th colspan="2" style="width: 135px">STATUS</th>
                         <td></td>
                     </tr>
                     <tr>
-                        <th colspan="2">DEVELOPMENT STRATEGY</th>
+                        <th colspan="2" style="width: 135px">DEVELOPMENT STRATEGY</th>
                         <td></td>
                     </tr>
                     <tr>
-                        <th colspan="2">COMPUTING SCHEME</th>
+                        <th colspan="2" style="width: 135px">COMPUTING SCHEME</th>
                         <td></td>
                     </tr>
                     <tr>
-                        <th rowspan="2">USERS</th>
-                        <th>INTERNAL</th>
+                        <th rowspan="2" style="width: 65px">USERS</th>
+                        <th style="width: 65px">INTERNAL</th>
                         <td></td>
                     </tr>
                     <tr>
-                        <th>EXTERNAL</th>
+                        <th style="width: 65px">EXTERNAL</th>
                         <td></td>
                     </tr>
                     <tr>
-                        <th colspan="2" style="height: 32px">SYSTEM OWNER</th>
+                        <th colspan="2" style="height: 32px; width: 135px">SYSTEM OWNER</th>
                         <td></td>
                     </tr>
                 </table>
@@ -159,17 +159,16 @@
                     @endif
                     <table class="table-plain part2">
                         <tr>
-                            <th colspan="2" style="height: 40px">NAME OF INFORMATION SYSTEM/ SUB-SYSTEM</th>
+                            <th colspan="2" style="height: 40px; width: 135px">NAME OF INFORMATION SYSTEM/ SUB-SYSTEM</th>
                             <td><b>RANK: {{ $loop->iteration }}. {{ $item->sys_name }}</b></td>
                         </tr>
                         <tr>
-                            <th colspan="2" style="height: 95px">DESCRIPTION</th>
-
+                            <th colspan="2" style="height: 95px; width: 135px">DESCRIPTION</th>
                             {{-- add 'nl2br' function to display the data in exact format --}}
                             <td> {!! nl2br(e($item->sys_desc)) !!} </td>
                         </tr>
                         <tr>
-                            <th colspan="2">STATUS</th>
+                            <th colspan="2" style="width: 135px">STATUS</th>
                             <td>
                                 @php
                                     $STATUS = [
@@ -182,7 +181,7 @@
                             </td>
                         </tr>
                         <tr>
-                            <th colspan="2">DEVELOPMENT STRATEGY</th>
+                            <th colspan="2" style="width: 135px">DEVELOPMENT STRATEGY</th>
                             <td>
                                 @php
                                     $STRATEGY = [
@@ -197,20 +196,20 @@
                             </td>
                         </tr>
                         <tr>
-                            <th colspan="2">COMPUTING SCHEME</th>
+                            <th colspan="2" style="width: 135px">COMPUTING SCHEME</th>
                             <td> {{ $item->sys_scheme }} </td>
                         </tr>
                         <tr>
-                            <th rowspan="2">USERS</th>
-                            <th>INTERNAL</th>
+                            <th rowspan="2" style="width: 65px">USERS</th>
+                            <th style="width: 65px">INTERNAL</th>
                             <td> {{ $item->sys_int_user }} </td>
                         </tr>
                         <tr>
-                            <th>EXTERNAL</th>
+                            <th style="width: 65px">EXTERNAL</th>
                             <td> {{ $item->sys_ext_user }} </td>
                         </tr>
                         <tr>
-                            <th colspan="2" style="height: 32px">SYSTEM OWNER</th>
+                            <th colspan="2" style="height: 32px; width: 135px">SYSTEM OWNER</th>
                             <td> {{ $item->sys_owner }} </td>
                         </tr>
                     </table>
