@@ -1561,6 +1561,7 @@ export default {
         async saveAsDraft(module, field, updatedValue, id, fieldIndex) {
         console.log("🚀 ~ saveAsDraft ~ module, field, updatedValue, id, fieldIndex:", module, field, updatedValue, id, fieldIndex)
 
+
             let autosave_field = field;
 
             if(module == 'ict_chart'){
@@ -1581,11 +1582,10 @@ export default {
                 }
             }
 
-            
             // display saving label
             if(this.enable_autosave){
-            this.autosave_loading = { ...this.autosave_loading, [autosave_field] : 'Saving...'};
-            this.autosave = { ...this.autosave, [autosave_field] : ''};
+                this.autosave_loading = { ...this.autosave_loading, [autosave_field] : 'Saving...'};
+                this.autosave = { ...this.autosave, [autosave_field] : ''};
             }
 
             let agencyID = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
@@ -1601,6 +1601,7 @@ export default {
             formData.append('startYear', startYear);
             formData.append('endYear', endYear);
             formData.append('rowID', rowID);
+
 
             // Append the correct field data based on the field being saved
             function appendFormDataForModule(formData, moduleName, dataArray, checkVal) {
@@ -1625,17 +1626,27 @@ export default {
             }
 
             if (module === 'exist_prmnt') {
-                appendFormDataForModule(formData, 'exist_permanent_pos', this.exist_permanent_pos, 'prmnt_pos_desc');
+                rowID == 0 
+                    ?  appendFormDataForModule(formData, 'exist_permanent_pos', this.exist_permanent_pos, 'prmnt_pos_desc')
+                    : formData.append('updatedValue', this.exist_permanent_pos[fieldIndex][field]);
+                
             } else if (module === 'exist_cos') {
-                appendFormDataForModule(formData, 'exist_contractual_pos', this.exist_contractual_pos, 'cos_pos_desc');
+                rowID == 0 
+                    ?  appendFormDataForModule(formData, 'exist_contractual_pos', this.exist_contractual_pos, 'cos_pos_desc')
+                    : formData.append('updatedValue', this.exist_contractual_pos[fieldIndex][field]);
             } else if (module === 'prop_prmnt') {
-                appendFormDataForModule(formData, 'prop_permanent_pos', this.prop_permanent_pos, 'prmnt_pos_desc2');
+                rowID == 0 
+                    ?  appendFormDataForModule(formData, 'prop_permanent_pos', this.prop_permanent_pos, 'prmnt_pos_desc2')
+                    : formData.append('updatedValue', this.prop_permanent_pos[fieldIndex][field]);
             } else if (module === 'prop_cos') {
-                appendFormDataForModule(formData, 'prop_contractual_pos', this.prop_contractual_pos, 'cos_pos_desc2');
+                rowID == 0 
+                    ?  appendFormDataForModule(formData, 'prop_contractual_pos', this.prop_contractual_pos, 'cos_pos_desc2')
+                    : formData.append('updatedValue', this.prop_contractual_pos[fieldIndex][field]);
             } else {
                 updatedValue = updatedValue === undefined || updatedValue === null || updatedValue === '' ? '' : updatedValue;
                 formData.append(field, updatedValue);       
             }
+
             try {
                 // Make the API request to save the draft
                 const response = await axios.post('/save-as-draft-res-req', formData, {
@@ -1643,7 +1654,8 @@ export default {
                         "X-CSRF-TOKEN": this.getCSRFToken(),
                     }
                 });
-console.log(response);
+
+                console.log(response);
 
                 // Handle autosave success
                 let output = response.data['updatedField']; // Assuming `response.data.success` indicates success
@@ -1651,6 +1663,7 @@ console.log(response);
 
                 // Update the initialField with the new value only after saving
                 if (output) {
+                    this.enable_autosave = true;
                     if(module === 'exist_prmnt') {
                         this.initial_exist_permanent_pos = JSON.parse(JSON.stringify(this.exist_permanent_pos));
                         if(response.data['addedRowID']){
@@ -2539,6 +2552,8 @@ console.log(response);
                 if (isUpdated) {
                     console.log('Field has been updated.');
                     this.errors_pos[err] = [''];
+                    
+                    this.enable_autosave = true;
                     return true; // Proceed with saving the draft since there are updates
                 }
 

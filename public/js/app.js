@@ -88605,13 +88605,13 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               // Append the correct field data based on the field being saved
 
               if (module === 'exist_prmnt') {
-                appendFormDataForModule(formData, 'exist_permanent_pos', _this4.exist_permanent_pos, 'prmnt_pos_desc');
+                rowID == 0 ? appendFormDataForModule(formData, 'exist_permanent_pos', _this4.exist_permanent_pos, 'prmnt_pos_desc') : formData.append('updatedValue', _this4.exist_permanent_pos[fieldIndex][field]);
               } else if (module === 'exist_cos') {
-                appendFormDataForModule(formData, 'exist_contractual_pos', _this4.exist_contractual_pos, 'cos_pos_desc');
+                rowID == 0 ? appendFormDataForModule(formData, 'exist_contractual_pos', _this4.exist_contractual_pos, 'cos_pos_desc') : formData.append('updatedValue', _this4.exist_contractual_pos[fieldIndex][field]);
               } else if (module === 'prop_prmnt') {
-                appendFormDataForModule(formData, 'prop_permanent_pos', _this4.prop_permanent_pos, 'prmnt_pos_desc2');
+                rowID == 0 ? appendFormDataForModule(formData, 'prop_permanent_pos', _this4.prop_permanent_pos, 'prmnt_pos_desc2') : formData.append('updatedValue', _this4.prop_permanent_pos[fieldIndex][field]);
               } else if (module === 'prop_cos') {
-                appendFormDataForModule(formData, 'prop_contractual_pos', _this4.prop_contractual_pos, 'cos_pos_desc2');
+                rowID == 0 ? appendFormDataForModule(formData, 'prop_contractual_pos', _this4.prop_contractual_pos, 'cos_pos_desc2') : formData.append('updatedValue', _this4.prop_contractual_pos[fieldIndex][field]);
               } else {
                 updatedValue = updatedValue === undefined || updatedValue === null || updatedValue === '' ? '' : updatedValue;
                 formData.append(field, updatedValue);
@@ -88633,6 +88633,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
 
               // Update the initialField with the new value only after saving
               if (output) {
+                _this4.enable_autosave = true;
                 if (module === 'exist_prmnt') {
                   _this4.initial_exist_permanent_pos = JSON.parse(JSON.stringify(_this4.exist_permanent_pos));
                   if (response.data['addedRowID']) {
@@ -89673,6 +89674,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         if (isUpdated) {
           console.log('Field has been updated.');
           _this18.errors_pos[err] = [''];
+          _this18.enable_autosave = true;
           return true; // Proceed with saving the draft since there are updates
         }
         return false; // No changes detected
