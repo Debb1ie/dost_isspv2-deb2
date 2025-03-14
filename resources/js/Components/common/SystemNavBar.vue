@@ -13,7 +13,7 @@
             </div>
             <div class="flex gap-2">
                 <div class="flex items-center justify-center">
-                    <button v-if="this.notifications.length > 0 && this.$page.props.auth.user.usr_level !== 1" 
+                    <button v-if="this.notifications.length > 0 && this.$page.props.auth.user.usr_level !== 1  && stat_stage == 3" 
                             @click="setDropdownNotification(!isDropDownNotification)"
                             class="p-2 rounded-lg hover:scale-105 relative">
                         
@@ -24,7 +24,7 @@
                             </span>
                     </button>
                 </div>
-                <div v-if="isDropDownNotification && stat_stage > 0" class="absolute bg-white text-gray-800 rounded p-3 shadow-lg notif-drp-dwn" style="width: 300px; max-width: none; margin: auto;">
+                <div v-if="isDropDownNotification && stat_stage == 3" class="absolute bg-white text-gray-800 rounded p-3 shadow-lg notif-drp-dwn" style="width: 300px; max-width: none; margin: auto;">
                         <div class="overflow-auto max-h-64" style="max-height: 16rem; padding-right: 10px;">
                             <h2 class="border-b border-gray-400" style="color: #0C6787; font-weight: bolder;">Notifications</h2>
                             <ul v-for="notif in notifications" class="text-left flex flex-col gap-2 text-sm" style="display: flex; flex-wrap:wrap">
@@ -222,6 +222,8 @@ export default {
         fetchStatus(start, end, agency) {
             axios.get("/get-status/" + start + "/" + end + "/" + agency)
                 .then(response => {
+                    console.log("🚀 ~ fetchStatus ~ response:", response)
+                    
                     if(response.data.get_status){
                         //get issp status details
                         this.stat_remarks = response.data.get_status.sts_remarks ? response.data.get_status.sts_remarks : null;

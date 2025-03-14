@@ -119,7 +119,7 @@ class StrategicPlanController extends Controller
                 $getRevisions = AuditTrailLogsModel::orderByRaw('DATE_FORMAT(log_date, "%Y-%m-%d") DESC')->orderBy('log_module', "ASC")->join('tblusers', 'tblusers.usr_id', '=', 'tblaudit_trail_logs.log_usr_id')
                     ->join('tblrevision_history', 'log_ssp_revision', '=', 'rev_no');
 
-                    if($latestRevision > 0){
+                    if($latestRevision){
                         $getRevisions = $getRevisions->where('rev_no', $latestRevision->rev_no);
                     }
                  

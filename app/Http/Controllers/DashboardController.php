@@ -230,22 +230,22 @@ class DashboardController extends Controller
             );
             
             //Update revision no of ISSP to done or submitted for approval
-            // $revision_no =  $get_issp->ssp_revision ? substr($get_issp->ssp_revision, 0, -5) : null;
+            $revision_no =  $get_issp->ssp_revision ? substr($get_issp->ssp_revision, 0, -5) : null;
            
-            // $revision_no =  ($get_issp->ssp_revision && $get_issp->ssp_revision > 0) ? substr($get_issp->ssp_revision, 0, -5) : null;
-            // $get_issp->ssp_revision = ($revision_no !== null && $revision_no > 0) ? $revision_no . '-done' : null;
-            // $get_issp->save();
+            $revision_no =  ($get_issp->ssp_revision && $get_issp->ssp_revision > 0) ? substr($get_issp->ssp_revision, 0, -5) : null;
+            $get_issp->ssp_revision = ($revision_no !== null && $revision_no > 0) ? $revision_no . '-done' : null;
+            $get_issp->save();
            
 
             // Save revision history
-            // RevisionHistoryModel::updateOrCreate(
-            //     ['rev_ssp_id' => $get_issp->ssp_id, 'rev_no' => $revision_no],
-            //     [
-            //         'rev_ssp_id' => $get_issp->ssp_id,
-            //         'rev_no' => $revision_no,
-            //         'rev_date' => date('Y-m-d')
-            //     ]
-            // );
+            RevisionHistoryModel::updateOrCreate(
+                ['rev_ssp_id' => $get_issp->ssp_id, 'rev_no' => $revision_no],
+                [
+                    'rev_ssp_id' => $get_issp->ssp_id,
+                    'rev_no' => $revision_no,
+                    'rev_date' => date('Y-m-d')
+                ]
+            );
 
             //Save Logs
             $log->save_logs('Updated ISSP record Status to: ' . $status);

@@ -35,6 +35,7 @@
                             </a>
                         </li>
                     </ul>
+                    <RevisionModal :section="currentSection"></RevisionModal>
                 </div>
             </div>
 
@@ -69,6 +70,7 @@ import StrategicConcerns from "../Components/forms/StrategicConcerns.vue";
 import PresentICTSituationForm from "../Components/forms/PresentICTSituationForm.vue";
 import AgencyProfileForm from "../Components/forms/AgencyProfileForm.vue";
 import AgencyEnvironment from "../Components/forms/AgencyEnvironment.vue";
+import RevisionModal from "../Components/RevisionModal.vue";
 
 import jsPDF from "jspdf";
 
@@ -89,6 +91,7 @@ export default {
         StrategicConcerns,
         AgencyEnvironment,
         name: "pdf",
+        RevisionModal
     },
     props: ["data", "errors"],
     data() {
@@ -104,7 +107,8 @@ export default {
                 },
             ],
             tabPage: 0, // 0 - Vision/Mission Statement / 1 - Agency Profile/ 2 - Agency Environment/ 3 - Present ICT Situation/ 4 - Strategic Concerns
-            isLoading: false
+            isLoading: false,
+            currentSection: 'Agency Profile'
         };
     },
 
