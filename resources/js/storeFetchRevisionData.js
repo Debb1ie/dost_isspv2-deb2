@@ -2,7 +2,7 @@
 const storeRevisions = {
   namespaced: true,
   state: {
-    revisions: [],
+    revisions: {},
   },
 
   mutations: {
@@ -22,7 +22,7 @@ const storeRevisions = {
             commit("setRevisions", response.data);
         } catch (error) {
             console.error("Error fetching data:", error);
-            commit("setRevisions", []);
+            commit("setRevisions", {});
         } 
       // }, 1000);
     },

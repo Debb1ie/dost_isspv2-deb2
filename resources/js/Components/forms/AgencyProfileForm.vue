@@ -459,6 +459,7 @@ import Swal from "sweetalert2";
 import VueSelect from "vue-select";
 import { mapGetters, mapState, mapActions } from "vuex";
 import { faListSquares } from "@fortawesome/free-solid-svg-icons/faListSquares";
+import { first } from "ckeditor5";
 export default {
     components: {
         InputLabel,
@@ -522,9 +523,22 @@ export default {
     methods: {
         ...mapActions("revision_data", ["fetchRevisionData"]),
         handleRevisionsUpdate(newRevisions) {
-        // Handle the updated revisions data here
-        console.log("Handling revisions update:", newRevisions);
-        // You can update your form or perform other actions based on the new revisions data
+            // Handle the updated revisions data here
+            console.log("Handling revisions update:", newRevisions);
+
+            if (newRevisions && typeof newRevisions === "object") {
+                const firstKey = Object.keys(newRevisions)[0];
+                const revisionsArray = newRevisions[firstKey]; // Get the corresponding array
+                revisionsArray.forEach(revision => {
+                    console.log(revision);
+                    // if(firstKey == 0){
+                    if(revision.log_mod_field == 'agn_regional'){
+                        this.frmAgency.oc_no_reg_offices = revision.log_old_value;
+                    }
+                });
+            } else {
+                console.error("newRevisions is null or undefined!", newRevisions);
+            }
         },
         getCSRFToken() {
             return document
@@ -989,7 +1003,7 @@ export default {
         startYear: "checkYears",
         endYear: "checkYears",
         revisions(newRevisions) {
-        console.log("Revisions updated:", newRevisions);
+        // console.log("Revisions updated:", newRevisions);
         // Perform any actions needed when revisions are updated
             this.handleRevisionsUpdate(newRevisions);
         },

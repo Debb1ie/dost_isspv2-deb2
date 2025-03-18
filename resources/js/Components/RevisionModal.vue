@@ -355,11 +355,6 @@
                     this.isLoading = false;
                 }
             },
-            applyRevisionHistory(data){
-                console.log(data);
-
-
-            },
             formatDate(date) {
                 const optionsDate = { year: 'numeric', month: 'short', day: 'numeric' };
 
