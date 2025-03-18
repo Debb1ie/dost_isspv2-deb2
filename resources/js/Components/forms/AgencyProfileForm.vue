@@ -457,7 +457,7 @@ import FileUpload from "../FileUpload.vue";
 import axios from "axios";
 import Swal from "sweetalert2";
 import VueSelect from "vue-select";
-import { mapGetters, mapState } from "vuex";
+import { mapGetters, mapState, mapActions } from "vuex";
 import { faListSquares } from "@fortawesome/free-solid-svg-icons/faListSquares";
 export default {
     components: {
@@ -509,19 +509,23 @@ export default {
         //listen to year changes from the side menu
         ...mapGetters("year", ["startYear", "endYear"]),
         ...mapGetters("agency", ["agencyID"]),
-        ...mapState(['fetchRevisionData']),
-        fetchedData() {
-            return this.data; // You can also rename it if you want
-        },
+        ...mapState('revision_data', ['revisions']),
+       
     },
     created() {
-        // Log the fetched data when the component is created
-        if (!this.data) {
-            console.log('Fetched Data:', this.fetchedData);
-        // this.loadData(); // Ensure loadData is defined in this component or passed as a prop
-        }
+         // Log the fetched data when the component is created
+        //  if (!this.revisions) {
+        //     console.log('Fetched Data:', this.fetchedData);
+        // // this.loadData(); // Ensure loadData is defined in this component or passed as a prop
+        // }
     },
     methods: {
+        ...mapActions("revision_data", ["fetchRevisionData"]),
+        handleRevisionsUpdate(newRevisions) {
+        // Handle the updated revisions data here
+        console.log("Handling revisions update:", newRevisions);
+        // You can update your form or perform other actions based on the new revisions data
+        },
         getCSRFToken() {
             return document
                 .querySelector('meta[name="csrf-token"]')
@@ -973,17 +977,22 @@ export default {
         if (this.file_org_chart) {
             this.file_oc = this.file_org_chart;
         }
-
-        setTimeout(() => {
-        if (this.frmAgency.oc_no_reg_offices) {
-            this.frmAgency.oc_no_reg_offices = 15;
-        }
-        }, 5000); // 2000 milliseconds (2 seconds)
+        // console.log("Fetched Data in mounted hook:", this.fetchedData);
+        // setTimeout(() => {
+        // if (this.frmAgency.oc_no_reg_offices) {
+        //     this.frmAgency.oc_no_reg_offices = 15;
+        // }
+        // }, 5000); // 2000 milliseconds (2 seconds)
     },
     watch: {
         agencyID: "checkAgency",
         startYear: "checkYears",
         endYear: "checkYears",
+        revisions(newRevisions) {
+        console.log("Revisions updated:", newRevisions);
+        // Perform any actions needed when revisions are updated
+            this.handleRevisionsUpdate(newRevisions);
+        },
     },
 };
 </script>

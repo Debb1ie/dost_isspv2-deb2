@@ -287,17 +287,6 @@
                     axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
                     const response = await axios.get('/get-revisions/'+ this.section + '/' + agency + '/' + startYear + '/' + endYear + '/' + selectedTab + '/' + sspID);
 
-                    //TODO:fix loop
-                    this.fetchRevisionData({
-                        section: this.section,
-                        agency: agency,
-                        startYear: 2023,
-                        endYear: 2024,
-                        selectedTab: selectedTab,
-                        sspID: sspID
-                    });
-
-                    console.log(response.data);
                     //check array result
                     if (response.data && typeof response.data === 'object' && Object.keys(response.data).length > 0) {
                         this.isspRevisions = response.data;
@@ -334,7 +323,19 @@
                     const sspID = 0;
                     axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
                     const response = await axios.get('/get-revisions/' + this.section + '/' + agency + '/' + startYear + '/' + endYear + '/' + selectedTab + '/' + sspID + '/' + revisionNo);
-                    console.log(response.data);
+                    
+                    
+                    
+                    await this.fetchRevisionData({
+                        section: this.section,
+                        agency: agency,
+                        startYear: startYear,
+                        endYear: endYear,
+                        selectedTab: selectedTab,
+                        sspID: sspID
+                    });
+
+                    
                     //check array result
                     if (response.data && typeof response.data === 'object' && Object.keys(response.data).length > 0) {
                         this.isspRevisions = this.selectedRevision > 0 ? response.data : [];

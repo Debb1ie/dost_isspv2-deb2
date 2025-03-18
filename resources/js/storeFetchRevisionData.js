@@ -11,37 +11,25 @@ const storeRevisions = {
     },
   },
   actions: {
-    fetchData({ commit }, { section, agency, startYear, endYear, selectedTab, sspID }) {
+    async fetchRevisionData({ commit }, { section, agency, startYear, endYear, selectedTab, sspID }) {
       // Simulate fetching data
-      setTimeout(() => {
+      // setTimeout(() => {
         try {
-            const response = axios.get(
+            const response = await axios.get(
                 `/get-revisions/${section}/${agency}/${startYear}/${endYear}/${selectedTab}/${sspID}`
             );
+            console.log("Response data from store:", response.data);
             commit("setRevisions", response.data);
         } catch (error) {
             console.error("Error fetching data:", error);
             commit("setRevisions", []);
         } 
-      }, 1000);
+      // }, 1000);
     },
   },
-//   getters: {
-//     revisions: (state) => state.revisions,
-//   },
+  getters: {
+    revisions: (state) => state.revisions,
+  },
 };
 
 export default storeRevisions;
-
-
-// async fetchRevisions({ commit }, { section, agency, startYear, endYear, selectedTab, sspID }) {
-//     try {
-//       const response = await axios.get(
-//         `/get-revisions/${section}/${agency}/${startYear}/${endYear}/${selectedTab}/${sspID}`
-//       );
-//       commit("setRevisions", response.data);
-//     } catch (error) {
-//       console.error("Error fetching data:", error);
-//       commit("setRevisions", []);
-//     } 
-//   },

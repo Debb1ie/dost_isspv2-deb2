@@ -11,9 +11,9 @@ const store = createStore({
   modules: {
     year: storeYear,
     agency: storeAgency,
+    revision_data: storeRevisions,
     isp_version: storeVersion1,
     sel_version: storeVersion,
-    revision_data: storeRevisions
   }
 });
 
