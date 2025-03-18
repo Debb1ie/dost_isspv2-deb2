@@ -17,6 +17,7 @@ use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Webklex\PDFMerger\Facades\PDFMergerFacade as PDFMerger;
+use public\storage\file_upload;
 
 ini_set('max_execution_time', 1800); // 30 minutes
 class ReportController extends Controller
@@ -1145,13 +1146,19 @@ class ReportController extends Controller
         // return $part2d ? (array) $part2d : [];
         return $part2d;
     }
+
     //generate PDF Part III. A. Internal ICT Projects
     public function pdfPart3A($agency_id, $user_level, $cyStart, $cyEnd)
     {
         $part3a = DB::table('tblict_projects')
-            ->where('prj_category', 1)
-            ->whereNot('prj_yr_start', '>', $cyEnd)
-            ->whereNot('prj_yr_end', '<', $cyStart)
+            ->where(function($query) {
+                $query->where('prj_category', 1)
+                    ->orWhere('prj_category', 2)  // Include GIA projects
+                    ->orWhere('prj_category', 3)  // Include Cross Agency ICT Projects
+                    ->orWhere('prj_category', 4); // The GAA projects
+            })
+            ->where('prj_yr_start', '<=', $cyEnd)
+            ->where('prj_yr_end', '>=', $cyStart)
             ->orderBy('prj_rank', 'asc');
 
         if ($user_level == 1) {
@@ -1161,6 +1168,10 @@ class ReportController extends Controller
         }
         return $part3a;
     }
+
+    
+
+    
     //generate PDF Part III. B. Cross-Agency ICT Projects
     public function pdfPart3B($agency_id, $user_level, $cyStart, $cyEnd)
     {

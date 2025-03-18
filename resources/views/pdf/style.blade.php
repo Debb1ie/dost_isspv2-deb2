@@ -120,7 +120,7 @@
     .report-logo .logo-title {
         display: table-cell;
         width: 150px;
-        /* padding-left: 5px; */
+        padding-right: 45px;
         vertical-align: middle;
         text-align: center;
     }
@@ -137,6 +137,7 @@
         /* font-family: 'Palatino Linotype', serif; */
         color: #17468f;
         letter-spacing: 1px;
+        margin: 15px 0 0 0; 
     }
 
     .report-logo .logo-title p.department {
@@ -144,7 +145,8 @@
         color: #17468f;
         /* font-family: 'Palatino Linotype', serif; */
         letter-spacing: 1px;
-        font-weight: bold
+        font-weight: bold;
+        margin: 3px 0 0 0; 
     }
 
     .cover-num {
@@ -359,7 +361,7 @@
         display: flex;
         align-items: center;
         position: absolute;
-        left: 20px;
+        left: 10px;
         /* Adjust left positioning */
     }
 
@@ -379,7 +381,8 @@
     }
 
     .title {
-        padding-left: 100px;
+        /* padding-left: 95px; */
+        text-align: center;
     }
 
     .header .title {
@@ -431,10 +434,67 @@
     .subtitle-container h4 {
         font-family: Arial, Helvetica, sans-serif;
         margin: 0;
+        text-align: center;
     }
 
     /* Ordered List */
     /* Reset counters for the main ordered list */
+    /* Updated CSS for .GIA */
+    ol.GIA {
+        counter-reset: section;
+        list-style-type: none;
+        margin: 15px 0 15px 50px;
+        padding: 0;
+        /* Remove display:none to make it visible */
+    }
+
+    /* Remove list-item marker and numbering */
+    ol.GIA > li {
+        list-style-type: none;
+        counter-increment: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    /* Remove the numbering before the list item */
+    ol.GIA > li:before {
+        content: '';
+    }
+
+    /* Add spacing between the text */
+    ol.GIA > li b {
+        margin-top: 10px; /* Add top margin */
+        margin-bottom: 10px; /* Add bottom margin */
+    }
+
+    /* Updated CSS for .GIA */
+    ol.GAA {
+        counter-reset: section;
+        list-style-type: none;
+        margin: 15px 0 15px 50px;
+        padding: 0;
+        /* Remove display:none to make it visible */
+    }
+
+    /* Remove list-item marker and numbering */
+    ol.GAA > li {
+        list-style-type: none;
+        counter-increment: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    /* Remove the numbering before the list item */
+    ol.GAA > li:before {
+        content: '';
+    }
+
+    /* Add spacing between the text */
+    ol.GAA > li b {
+        margin-top: 10px; /* Add top margin */
+        margin-bottom: 10px; /* Add bottom margin */
+    }
+
     ol.A {
         counter-reset: section;
         list-style-type: none;
@@ -657,22 +717,63 @@
 
     /* Column width styling */
     .part3a colgroup col:nth-child(1) {
-        width: 25%;
+        width: 30%;
     }
 
     .part3a colgroup col:nth-child(2) {
-        width: 75%;
+        width: 70%;
     }
 
     /* Enforce column widths */
     .part3a th:nth-child(1),
     .part3a td:nth-child(1) {
-        width: 40%;
+        width: 30%;
     }
 
     .part3a th:nth-child(2),
     .part3a td:nth-child(2) {
-        width: 60%;
+        width: 70%;
+    }
+
+    table.part3b {
+        width: 95%;
+        border-collapse: collapse;
+        margin-top: 15px;
+        margin-left: 35px;
+        /* margin-right: 0.1in;
+        margin-left: 0.1in; */
+    }
+
+    table.part3b,
+    .part3b th,
+    .part3b td {
+        border: 1px solid black;
+    }
+
+    .part3b th,
+    .part3b td {
+        padding: 8px;
+        text-align: left;
+    }
+
+    /* Column width styling */
+    .part3b colgroup col:nth-child(1) {
+        width: 30%;
+    }
+
+    .part3b colgroup col:nth-child(2) {
+        width: 70%;
+    }
+
+    /* Enforce column widths */
+    .part3b th:nth-child(1),
+    .part3b td:nth-child(1) {
+        width: 30%;
+    }
+
+    .part3b th:nth-child(2),
+    .part3b td:nth-child(2) {
+        width: 70%;
     }
 
     /* Table styling */

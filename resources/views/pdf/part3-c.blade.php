@@ -47,12 +47,12 @@
                         <col>
                     </colgroup>
                     <tr>
-                        <th style="width: 31%;">Hierarchy of targeted results<span class="exponent-degree">1</span></th>
-                        <th style="width: 13%;">Objectively verifiable indicators (OVI)<span class="exponent-degree">2</span></th>
-                        <th style="width: 13%;">Baseline data<span class="exponent-degree">3</span></th>
-                        <th style="width: 13%;">Targets<span class="exponent-degree">4</span></th>
-                        <th style="width: 13%;">Data collection methods<span class="exponent-degree">5</span></th>
-                        <th style="width: 13%;">Responsibility to collect data<span class="exponent-degree">6</span></th>
+                        <th style="width: 31%;">Hierarchy of targeted results<span class="exponent-degree"></span></th>
+                        <th style="width: 13%;">Objectively verifiable indicators (OVI)<span class="exponent-degree"></span></th>
+                        <th style="width: 13%;">Baseline data<span class="exponent-degree"></span></th>
+                        <th style="width: 13%;">Targets<span class="exponent-degree"></span></th>
+                        <th style="width: 13%;">Data collection methods<span class="exponent-degree"></span></th>
+                        <th style="width: 13%;">Responsibility to collect data<span class="exponent-degree"></span></th>
                     </tr>
                     @php
                         // Decode JSON back to an array
