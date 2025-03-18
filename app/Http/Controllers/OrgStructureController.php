@@ -1154,7 +1154,7 @@ public function getFundingSources($agencyID)
                             [
                                 'log_usr_id' => auth()->user()->usr_id,
                                 'log_ssp_id' =>  $ssp_id,
-                                'log_action' => 'Added Strategic Concern for ICT Use entry with MFO name:<b>' . $new_mfo->mfo_desc.'</b>',
+                                'log_action' => 'Added Strategic Concern for ICT Use entry with MFO name: <b>' . $new_mfo->mfo_desc.'</b>',
                                 'log_module' => 'Strategic Plan / Organizational Structure', 
                                 'log_mod_id' => $newOrUpdatedMfoId, 
                                 'log_ssp_revision' => $old_ssp_revision

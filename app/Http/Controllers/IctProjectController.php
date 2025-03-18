@@ -181,7 +181,7 @@ class IctProjectController extends Controller
                         [
                             'log_usr_id' => auth()->user()->usr_id,
                             'log_ssp_id' => $checkIfExist ? $checkIfExist->ssp_id : 0,
-                            'log_action' => 'Added <b>' . $proj_category . ' ICT Project</b> with Project name:<b>'. $ict_project->prj_name . '</b>, for Cycle Year: <b>' . $ict_project->prj_yr_start . '-'. $ict_project->prj_yr_end.'</b>' ,
+                            'log_action' => 'Added <b>' . $proj_category . ' ICT Project</b> with Project name: <b>'. $ict_project->prj_name . '</b>, for Cycle Year: <b>' . $ict_project->prj_yr_start . '-'. $ict_project->prj_yr_end.'</b>' ,
                             // 'log_module' => $proj_category . ' ICT Project', 
                             'log_module' => 'Strategic Plan / ICT Projects', 
                             'log_mod_id' => $ict_project->prj_id, 

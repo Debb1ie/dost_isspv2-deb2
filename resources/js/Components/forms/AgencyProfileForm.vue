@@ -296,7 +296,7 @@
                                 "
                                 v-model="frmAgency.oc_no_reg_offices"
                                 class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] border-gray-300 bg-white block w-full rounded-md"
-                                :readonly="isDisabled"
+                                :readonly="isDisabled" :class="{'cursor-not-allowed': isDisabled}"
                                 @blur="
                                     checkAndSaveDraft(
                                         'agency',
@@ -336,7 +336,7 @@
                                 "
                                 v-model="frmAgency.oc_no_prov_offices"
                                 class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] border-gray-300 bg-white block w-full rounded-md"
-                                :readonly="isDisabled"
+                                :readonly="isDisabled" :class="{'cursor-not-allowed': isDisabled}"
                                 @blur="
                                     checkAndSaveDraft(
                                         'agency',
@@ -366,7 +366,7 @@
                                 "
                                 v-model="frmAgency.oc_no_other_offices"
                                 class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] border-gray-300 bg-white block w-full rounded-md"
-                                :readonly="isDisabled"
+                                :readonly="isDisabled" :class="{'cursor-not-allowed': isDisabled}"
                                 placeholder="e.g. District, Field, etc."
                                 @blur="
                                     checkAndSaveDraft(
@@ -397,7 +397,7 @@
                                 "
                                 v-model="frmAgency.oc_no_actual_plntlla_pos"
                                 class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] border-gray-300 bg-white block w-full rounded-md"
-                                :readonly="isDisabled"
+                                :readonly="isDisabled" :class="{'cursor-not-allowed': isDisabled}"
                                 @blur="
                                     checkAndSaveDraft(
                                         'agency',
@@ -457,7 +457,7 @@ import FileUpload from "../FileUpload.vue";
 import axios from "axios";
 import Swal from "sweetalert2";
 import VueSelect from "vue-select";
-import { mapGetters } from "vuex";
+import { mapGetters, mapState } from "vuex";
 import { faListSquares } from "@fortawesome/free-solid-svg-icons/faListSquares";
 export default {
     components: {
@@ -509,6 +509,17 @@ export default {
         //listen to year changes from the side menu
         ...mapGetters("year", ["startYear", "endYear"]),
         ...mapGetters("agency", ["agencyID"]),
+        ...mapState(['fetchRevisionData']),
+        fetchedData() {
+            return this.data; // You can also rename it if you want
+        },
+    },
+    created() {
+        // Log the fetched data when the component is created
+        if (!this.data) {
+            console.log('Fetched Data:', this.fetchedData);
+        // this.loadData(); // Ensure loadData is defined in this component or passed as a prop
+        }
     },
     methods: {
         getCSRFToken() {
@@ -962,6 +973,12 @@ export default {
         if (this.file_org_chart) {
             this.file_oc = this.file_org_chart;
         }
+
+        setTimeout(() => {
+        if (this.frmAgency.oc_no_reg_offices) {
+            this.frmAgency.oc_no_reg_offices = 15;
+        }
+        }, 5000); // 2000 milliseconds (2 seconds)
     },
     watch: {
         agencyID: "checkAgency",

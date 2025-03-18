@@ -1,15 +1,25 @@
  <template>
-    <div class="px-8 version-pd" v-show="hasRevision">
+    <div class="flex items-center space-x-2" v-show="hasRevision">
         <div class="relative inline-block text-left">
             <template v-if="this.$page.props.auth.user.usr_level === 1">
                 <h1 class="chart-title text-right ml-4 mr-6 px-3 py-2" style="color:black; font-size: medium;"><font-awesome-icon icon="fa-solid fa-file-pen" color="#973030"/> For Revision</h1>
             </template>
             <template v-else>
-                <!-- <button @click="viewRevModal()" class="text-start text-sm inline-flex justify-center w-full rounded-lg border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-cyan-800 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-100 focus:ring-indigo-500 appearance-none"> -->
-                <button @click="viewRevModal()" class="text-start inline-flex justify-center w-full rounded-lg border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-cyan-800 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-100 focus:ring-indigo-500 appearance-none">
-                    <font-awesome-icon class="w6-h-6" icon="fa-solid fa-clock-rotate-left"/>
-                    <!-- Revision History -->
-                </button>
+                <div class="flex gap-2">
+                    <div class="flex items-center gap-2">
+                        <label for="options" class="block text-base font-medium text-gray-700">Revision:</label>
+                        <select @change="getRevisionHistory" id="options" v-model="selectedRevision" name="options" class="mt-1 block w-16 px-3 py-2 text-sm border border-gray-300 bg-white rounded-lg shadow-sm focus:outline-none">
+                            <option value="0">0</option>
+                            <option v-for="num in  generateNumbers(1, totalRevisions)" :key="num" :value="num">
+                                {{ num }}
+                            </option>
+                        </select>
+                    </div>
+                    <!-- <button @click="viewRevModal()" class="text-start text-sm inline-flex justify-center w-full rounded-lg border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-cyan-800 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-100 focus:ring-indigo-500 appearance-none"> -->
+                        <button @click="viewRevModal()" class="inline-flex items-center justify-center w-full rounded-lg border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-cyan-800 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-100 focus:ring-indigo-500">
+                            <font-awesome-icon class="w-4 h-4" icon="fa-solid fa-clock-rotate-left"/>
+                        </button>
+                </div>
             </template>
         </div>
     </div>
@@ -38,7 +48,8 @@
                             
                 <div class="flex items-center gap-2">
                     <label for="options" class="block text-base font-medium text-gray-700">Revision:</label>
-                    <select @change="getRevisionHistory" id="options" v-model="selectedRevision" name="options" class="mt-1 block w-20 px-3 py-2 text-sm border border-gray-300 bg-white rounded-lg shadow-sm focus:outline-none">
+                    <select @change="getRevisionHistory" id="options" v-model="selectedRevision" name="options" class="mt-1 block w-16 px-3 py-2 text-sm border border-gray-300 bg-white rounded-lg shadow-sm focus:outline-none">
+                        <option value="0">0</option>
                         <option v-for="num in  generateNumbers(1, totalRevisions)" :key="num" :value="num">
                             {{ num }}
                         </option>
@@ -122,7 +133,7 @@
                                                     </ul> -->
                                                             <tr v-for="(item, index) in logs" :key="index" class="text-sm">
                                                                 <td class="text-xs border px-2 py-2">{{ formatDate(item.log_date) }} {{ formatTime(item.log_date) }}</td>
-                                                                <td class="text-xs border px-2 py-2">{{ item.usr_fname }}</td>
+                                                                <td class="text-xs border px-2 py-2">{{ item.usr_fname }} {{ item.usr_lname }}</td>
                                                                 <td class="text-xs border px-2 py-2">{{ item.log_module }}</td>
                                                                 <td class="text-xs border px-2 py-2" v-html="item.log_action"></td>
 
@@ -172,7 +183,7 @@
   
   <script>
     import { inject } from 'vue';
-    import { mapGetters } from 'vuex';
+    import { mapGetters, mapActions } from 'vuex';
     import Modal from "./Modal.vue";
     
     export default {
@@ -205,9 +216,13 @@
         computed: {
             //listen to year changes from the side menu (agency and cycle years)
             ...mapGetters('year', ['startYear', 'endYear']),
-            ...mapGetters('agency', ['agencyID'])
+            ...mapGetters('agency', ['agencyID']),
+            // ...mapState("revision_data", ["revisions"]),
         },
         methods: {
+            ...mapActions("revision_data", ["fetchRevisionData"]),
+
+   
             getSelCY() {
                 const globalState = inject('globalState');
                 this.startCY = globalState.globalStartCY;
@@ -266,20 +281,32 @@
                 try{
                     const startYear = (this.startYear > 0) ? this.startYear : (this.startCY > 0) ? this.startCY  : new Date().getFullYear();
                     const endYear = (this.endYear > 0) ? this.endYear : (this.endCY > 0) ? this.endCY  : new Date().getFullYear();
-                    const agency = ('agencyID', (this.agencyID > 0) ? this.agencyID : this.initialAgencyID);
                     const selectedTab = localStorage.getItem("versionNo");
                     const sspID = 0;
+                    const agency = ('agencyID', (this.agencyID > 0) ? this.agencyID : this.initialAgencyID);
                     axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
                     const response = await axios.get('/get-revisions/'+ this.section + '/' + agency + '/' + startYear + '/' + endYear + '/' + selectedTab + '/' + sspID);
+
+                    //TODO:fix loop
+                    this.fetchRevisionData({
+                        section: this.section,
+                        agency: agency,
+                        startYear: 2023,
+                        endYear: 2024,
+                        selectedTab: selectedTab,
+                        sspID: sspID
+                    });
+
                     console.log(response.data);
                     //check array result
                     if (response.data && typeof response.data === 'object' && Object.keys(response.data).length > 0) {
                         this.isspRevisions = response.data;
-                        console.log(this.isspRevisions);
+                        // console.log(this.isspRevisions);
                         const key = Object.keys(response.data)[0]; // Get the first key dynamically
                         this.totalRevisions  = key; // store lastest revision number
                         this.selectedRevision = key; // set value of latest revision number in select element
                         this.hasRevision = true;
+                        // this.applyRevisionHistory(response.data)
                     } else {
                         this.isspRevisions = [];
                         this.hasRevision = false;
@@ -310,11 +337,7 @@
                     console.log(response.data);
                     //check array result
                     if (response.data && typeof response.data === 'object' && Object.keys(response.data).length > 0) {
-                        this.isspRevisions = response.data;
-                        // console.log(this.isspRevisions);
-                        // const key = Object.keys(response.data)[0]; // Get the first key dynamically
-                        // this.totalRevisions  = key; // store lastest revision number
-                        // this.selectedRevision = key; // set value of latest revision number in select element
+                        this.isspRevisions = this.selectedRevision > 0 ? response.data : [];
                         this.hasRevision = true;
                     } else {
                         this.isspRevisions = [];
@@ -330,6 +353,11 @@
                     await new Promise(resolve => setTimeout(resolve, 1000));
                     this.isLoading = false;
                 }
+            },
+            applyRevisionHistory(data){
+                console.log(data);
+
+
             },
             formatDate(date) {
                 const optionsDate = { year: 'numeric', month: 'short', day: 'numeric' };

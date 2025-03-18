@@ -6,9 +6,7 @@
                 <!-- <SystemBreadCrumbs :navitem="navList" /> -->
             </div>
             <div class="mx-10 mt-3">
-                <div
-                    class="text-sm font-medium text-center text-black-500 flex justify-between"
-                >
+                <div class="flex justify-between items-center text-sm font-medium text-black-500">
                     <ul class="flex flex-wrap -mb-px">
                         <li class="mr-0.5 rounded-t-lg tab-border">
                             <p
@@ -35,6 +33,7 @@
                             </a>
                         </li>
                     </ul>
+                    
                     <RevisionModal :section="currentSection"></RevisionModal>
                 </div>
             </div>

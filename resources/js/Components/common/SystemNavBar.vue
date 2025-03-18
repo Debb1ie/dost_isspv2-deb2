@@ -222,7 +222,7 @@ export default {
         fetchStatus(start, end, agency) {
             axios.get("/get-status/" + start + "/" + end + "/" + agency)
                 .then(response => {
-                    console.log("🚀 ~ fetchStatus ~ response:", response)
+                    // console.log("🚀 ~ fetchStatus ~ response:", response)
                     
                     if(response.data.get_status){
                         //get issp status details

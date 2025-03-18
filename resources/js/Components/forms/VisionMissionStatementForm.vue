@@ -29,7 +29,7 @@
                         required
                         v-model="form.agn_legal_basis"
                         @input="clearError('agn_legal_basis')"
-                        :readonly="isDisabled"
+                        :readonly="isDisabled" :class="{'cursor-not-allowed': isDisabled}"
                         @blur="checkAndSaveDraft('mandate', 'agn_legal_basis')"
                     />
                     <p
@@ -63,7 +63,7 @@
                         required
                         v-model="form.agn_functions"
                         @input="clearError('agn_functions')"
-                        :readonly="isDisabled"
+                        :readonly="isDisabled" :class="{'cursor-not-allowed': isDisabled}"
                         @blur="checkAndSaveDraft('mandate', 'agn_functions')"
                     />
                     <p
@@ -113,7 +113,7 @@
                         required
                         v-model="form.agn_vision"
                         @input="clearError('agn_vision')"
-                        :readonly="isDisabled"
+                        :readonly="isDisabled" :class="{'cursor-not-allowed': isDisabled}"
                         @blur="checkAndSaveDraft('mandate', 'agn_vision')"
                     />
                     <p
@@ -162,7 +162,7 @@
                         required
                         v-model="form.agn_mission"
                         @input="clearError('agn_mission')"
-                        :readonly="isDisabled"
+                        :readonly="isDisabled" :class="{'cursor-not-allowed': isDisabled}"
                         @blur="checkAndSaveDraft('mandate', 'agn_mission')"
                     />
                     <p

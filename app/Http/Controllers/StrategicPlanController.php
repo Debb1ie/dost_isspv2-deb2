@@ -95,14 +95,15 @@ class StrategicPlanController extends Controller
             //         'Existing Permanent Position', 'Existing Contractual Position', 'Proposed Permanent Position', 'Proposed Contractual Position'];
             // }
 
-            if($revNo > 0){
+            if($revNo >= 0){
+                $revNo = $revNo <= 1 ? 1: $revNo;
                 $getRevisions = AuditTrailLogsModel::orderByRaw('DATE_FORMAT(log_date, "%Y-%m-%d") DESC')->orderBy('log_module', "ASC")->join('tblusers', 'tblusers.usr_id', '=', 'tblaudit_trail_logs.log_usr_id')
                     ->join('tblrevision_history', 'log_ssp_revision', '=', 'rev_no')
                     ->where('rev_no', $revNo)
                     ->where('log_ssp_id', $sspID)
                     ->where('rev_ssp_id', $sspID)
                     ->where('log_module', 'LIKE', '%' . $mainSection . '%')
-                    ->select('tblaudit_trail_logs.*', 'tblusers.usr_fname', 'tblusers.usr_photo', 'rev_no')
+                    ->select('tblaudit_trail_logs.*', 'tblusers.usr_fname',  'tblusers.usr_lname', 'tblusers.usr_photo', 'rev_no')
                     ->get();
             }else{
                 $latestRevision = AuditTrailLogsModel::join('tblusers', 'tblusers.usr_id', '=', 'tblaudit_trail_logs.log_usr_id')
@@ -110,7 +111,7 @@ class StrategicPlanController extends Controller
                 ->where('log_ssp_id', $sspID)
                 ->where('rev_ssp_id', $sspID)
                 ->where('log_module', 'LIKE', '%' . $mainSection . '%')
-                ->select('tblaudit_trail_logs.*', 'tblusers.usr_fname', 'tblusers.usr_photo', 'rev_no')
+                ->select('tblaudit_trail_logs.*', 'tblusers.usr_fname', 'tblusers.usr_lname', 'tblusers.usr_photo', 'rev_no')
                 ->orderBy('rev_no', 'DESC') // Ensure the latest revision comes first
                 ->orderByRaw('DATE_FORMAT(log_date, "%Y-%m-%d") DESC') // Ensure the latest log date within the revision
                 ->first(); // Get only the latest entry
@@ -126,7 +127,7 @@ class StrategicPlanController extends Controller
                     $getRevisions = $getRevisions->where('log_ssp_id', $sspID)
                     ->where('rev_ssp_id', $sspID)
                     ->where('log_module', 'LIKE', '%' . $mainSection . '%')
-                    ->select('tblaudit_trail_logs.*', 'tblusers.usr_fname', 'tblusers.usr_photo', 'rev_no')
+                    ->select('tblaudit_trail_logs.*', 'tblusers.usr_fname','tblusers.usr_lname', 'tblusers.usr_photo', 'rev_no')
                     ->get();
             }
                 // ->where('log_ssp_id', $sspID)->where('rev_ssp_id', $sspID)->whereIn('log_module', $sections)->select('tblaudit_trail_logs.*', 'tblusers.usr_fname', 'tblusers.usr_photo', 'rev_no')->get();
@@ -134,6 +135,7 @@ class StrategicPlanController extends Controller
             $getRevisions = [];
         }
         return response()->json($getRevisions ? $getRevisions->groupBy('rev_no') : []);
+        // return response()->json($getRevisions ?? []);
         //dd($getRevisions);
         // return response()->json($getRevisions ?
         //     $getRevisions->groupBy(function ($log) {
