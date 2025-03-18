@@ -51,27 +51,27 @@
                                 <col>
                             </colgroup>
                             <tr>
-                                <th>1. NAME/TITLE</th>
-                                <td><b>RANK: {{ $project->prj_rank }}</b><br>{{ $project->prj_name }}</td>
+                                <th>NAME/TITLE</th>
+                                <td><b>{{ $project->prj_rank }}</b> {{ $project->prj_name }}</td>
                             </tr>
                             <tr>
-                                <th>2. OBJECTIVES</th>
+                                <th>OBJECTIVES</th>
                                 <td>{{ $project->prj_objectives }}</td>
                             </tr>
                             <tr>
-                                <th>3. DURATION</th>
+                                <th>DURATION</th>
                                 <td>{{ $project->prj_yr_start }} - {{ $project->prj_yr_end }}</td>
                             </tr>
                             <tr>
-                                <th>4. DELIVERABLES</th>
+                                <th>DELIVERABLES</th>
                                 <td>{{ $project->prj_deliverables }}</td>
                             </tr>
                             <tr>
-                                <th>5. LEAD AGENCY</th>
+                                <th>LEAD AGENCY</th>
                                 <td>{{ $project->lead_agency_description }}</td>
                             </tr>
                             <tr>
-                                <th>6. IMPLEMENTING AGENCIES</th>
+                                <th>IMPLEMENTING AGENCIES</th>
                                 <td>{{ $project->implementing_agency_descriptions }}</td>
                             </tr>
                         </table>
