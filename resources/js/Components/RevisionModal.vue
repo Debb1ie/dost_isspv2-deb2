@@ -199,6 +199,7 @@
                 endCY: null,
                 totalRevisions: 0,
                 selectedRevision: 0,
+                latestRevision: '',
 
                 //selected agency for admin account
                 initialAgencyID: 0,
@@ -217,7 +218,6 @@
             //listen to year changes from the side menu (agency and cycle years)
             ...mapGetters('year', ['startYear', 'endYear']),
             ...mapGetters('agency', ['agencyID']),
-            // ...mapState("revision_data", ["revisions"]),
         },
         methods: {
             ...mapActions("revision_data", ["fetchRevisionData"]),
@@ -286,7 +286,15 @@
                     const sspID = 0;
                     const agency = ('agencyID', (this.agencyID > 0) ? this.agencyID : this.initialAgencyID);
                     axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
-                    const response = await axios.get('/get-revisions/'+ this.section + '/' + agency + '/' + startYear + '/' + endYear + '/' + selectedTab + '/' + sspID);
+
+                    let response;
+                    if(this.latestRevision == ''){
+                         response = await axios.get('/get-revisions/' + this.section + '/' + agency + '/' + startYear + '/' + endYear + '/' + selectedTab + '/' + sspID);
+                    }else{
+                        let revisionNo = this.selectedRevision;
+                         response = await axios.get('/get-revisions/' + this.section + '/' + agency + '/' + startYear + '/' + endYear + '/' + selectedTab + '/' + sspID + '/' + revisionNo);
+                    }
+                    
 
                     //check array result
                     if (response.data && typeof response.data === 'object' && Object.keys(response.data).length > 0) {
@@ -294,15 +302,25 @@
                         // console.log(this.isspRevisions);
                         const key = Object.keys(response.data)[0]; // Get the first key dynamically
                         this.totalRevisions  = key; // store lastest revision number
-                        this.selectedRevision = key; // set value of latest revision number in select element
+
+                        // set value of latest revision number in select element
+                        if(this.latestRevision == ''){
+                            this.latestRevision = key; 
+                            this.selectedRevision = key;
+                        }
+                        
                         this.updateSelectedVersion(this.selectedRevision);
                         this.hasRevision = true;
-                        // this.applyRevisionHistory(response.data)
                     } else {
                         this.isspRevisions = [];
                         this.hasRevision = false;
                         console.log('Unexpected response format', response.data);
                     }
+
+                    if(this.selectedRevision == 0){
+                        this.isspRevisions = [];
+                    }
+
                     //console.log(this.isspRevisions);
                     //this.hasRevision = this.isspRevisions.length > 0 ? true : false;
                 }catch (error) {

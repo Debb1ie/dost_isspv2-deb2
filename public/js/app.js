@@ -244300,6 +244300,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       endCY: null,
       totalRevisions: 0,
       selectedRevision: 0,
+      latestRevision: '',
       //selected agency for admin account
       initialAgencyID: 0,
       hasRevision: false,
@@ -244364,7 +244365,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     fetchRevisions: function fetchRevisions() {
       var _this = this;
       return _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime().mark(function _callee() {
-        var startYear, endYear, selectedTab, sspID, agency, response, key;
+        var startYear, endYear, selectedTab, sspID, agency, response, revisionNo, key;
         return _regeneratorRuntime().wrap(function _callee$(_context) {
           while (1) switch (_context.prev = _context.next) {
             case 0:
@@ -244377,47 +244378,68 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               sspID = 0;
               agency = ('agencyID', _this.agencyID > 0 ? _this.agencyID : _this.initialAgencyID);
               axios.defaults.headers.common['X-CSRF-TOKEN'] = _this.getCSRFToken();
-              _context.next = 11;
+              if (!(_this.latestRevision == '')) {
+                _context.next = 15;
+                break;
+              }
+              _context.next = 12;
               return axios.get('/get-revisions/' + _this.section + '/' + agency + '/' + startYear + '/' + endYear + '/' + selectedTab + '/' + sspID);
-            case 11:
+            case 12:
               response = _context.sent;
+              _context.next = 19;
+              break;
+            case 15:
+              revisionNo = _this.selectedRevision;
+              _context.next = 18;
+              return axios.get('/get-revisions/' + _this.section + '/' + agency + '/' + startYear + '/' + endYear + '/' + selectedTab + '/' + sspID + '/' + revisionNo);
+            case 18:
+              response = _context.sent;
+            case 19:
               //check array result
               if (response.data && _typeof(response.data) === 'object' && Object.keys(response.data).length > 0) {
                 _this.isspRevisions = response.data;
                 // console.log(this.isspRevisions);
                 key = Object.keys(response.data)[0]; // Get the first key dynamically
                 _this.totalRevisions = key; // store lastest revision number
-                _this.selectedRevision = key; // set value of latest revision number in select element
+
+                // set value of latest revision number in select element
+                if (_this.latestRevision == '') {
+                  _this.latestRevision = key;
+                  _this.selectedRevision = key;
+                }
                 _this.updateSelectedVersion(_this.selectedRevision);
                 _this.hasRevision = true;
-                // this.applyRevisionHistory(response.data)
               } else {
                 _this.isspRevisions = [];
                 _this.hasRevision = false;
                 console.log('Unexpected response format', response.data);
               }
+              if (_this.selectedRevision == 0) {
+                _this.isspRevisions = [];
+              }
+
               //console.log(this.isspRevisions);
               //this.hasRevision = this.isspRevisions.length > 0 ? true : false;
-              _context.next = 18;
+              _context.next = 26;
               break;
-            case 15:
-              _context.prev = 15;
+            case 23:
+              _context.prev = 23;
               _context.t0 = _context["catch"](2);
               console.error('Error fetching data:', _context.t0);
-            case 18:
-              _context.prev = 18;
-              _context.next = 21;
+            case 26:
+              _context.prev = 26;
+              _context.next = 29;
               return new Promise(function (resolve) {
                 return setTimeout(resolve, 1000);
               });
-            case 21:
+            case 29:
               _this.isLoading = false;
-              return _context.finish(18);
-            case 23:
+              return _context.finish(26);
+            case 31:
             case "end":
               return _context.stop();
           }
-        }, _callee, null, [[2, 15, 18, 23]]);
+        }, _callee, null, [[2, 23, 26, 31]]);
       }))();
     },
     getRevisionHistory: function getRevisionHistory(event) {
