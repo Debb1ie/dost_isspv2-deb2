@@ -244314,7 +244314,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     this.fetchRevisions();
   },
   computed: _objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_2__.mapGetters)('year', ['startYear', 'endYear'])), (0,vuex__WEBPACK_IMPORTED_MODULE_2__.mapGetters)('agency', ['agencyID'])),
-  methods: _objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_2__.mapActions)("revision_data", ["fetchRevisionData"])), {}, {
+  methods: _objectSpread(_objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_2__.mapActions)("revision_data", ["fetchRevisionData"])), (0,vuex__WEBPACK_IMPORTED_MODULE_2__.mapActions)('sel_version', ['updateSelectedVersion'])), {}, {
     getSelCY: function getSelCY() {
       var globalState = (0,vue__WEBPACK_IMPORTED_MODULE_0__.inject)('globalState');
       this.startCY = globalState.globalStartCY;
@@ -244388,6 +244388,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                 key = Object.keys(response.data)[0]; // Get the first key dynamically
                 _this.totalRevisions = key; // store lastest revision number
                 _this.selectedRevision = key; // set value of latest revision number in select element
+                _this.updateSelectedVersion(_this.selectedRevision);
                 _this.hasRevision = true;
                 // this.applyRevisionHistory(response.data)
               } else {
@@ -244427,20 +244428,21 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
           while (1) switch (_context2.prev = _context2.next) {
             case 0:
               revisionNo = event.target.value;
+              _this2.updateSelectedVersion(revisionNo);
               _this2.isLoading = true;
               _this2.isspRevisions = [];
-              _context2.prev = 3;
+              _context2.prev = 4;
               startYear = _this2.startYear > 0 ? _this2.startYear : _this2.startCY > 0 ? _this2.startCY : new Date().getFullYear();
               endYear = _this2.endYear > 0 ? _this2.endYear : _this2.endCY > 0 ? _this2.endCY : new Date().getFullYear();
               agency = ('agencyID', _this2.agencyID > 0 ? _this2.agencyID : _this2.initialAgencyID);
               selectedTab = localStorage.getItem("versionNo");
               sspID = 0;
               axios.defaults.headers.common['X-CSRF-TOKEN'] = _this2.getCSRFToken();
-              _context2.next = 12;
+              _context2.next = 13;
               return axios.get('/get-revisions/' + _this2.section + '/' + agency + '/' + startYear + '/' + endYear + '/' + selectedTab + '/' + sspID + '/' + revisionNo);
-            case 12:
+            case 13:
               response = _context2.sent;
-              _context2.next = 15;
+              _context2.next = 16;
               return _this2.fetchRevisionData({
                 section: _this2.section,
                 agency: agency,
@@ -244449,7 +244451,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                 selectedTab: selectedTab,
                 sspID: sspID
               });
-            case 15:
+            case 16:
               //check array result
               if (response.data && _typeof(response.data) === 'object' && Object.keys(response.data).length > 0) {
                 _this2.isspRevisions = _this2.selectedRevision > 0 ? response.data : [];
@@ -244461,26 +244463,26 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               }
               //console.log(this.isspRevisions);
               //this.hasRevision = this.isspRevisions.length > 0 ? true : false;
-              _context2.next = 21;
+              _context2.next = 22;
               break;
-            case 18:
-              _context2.prev = 18;
-              _context2.t0 = _context2["catch"](3);
+            case 19:
+              _context2.prev = 19;
+              _context2.t0 = _context2["catch"](4);
               console.error('Error fetching data:', _context2.t0);
-            case 21:
-              _context2.prev = 21;
-              _context2.next = 24;
+            case 22:
+              _context2.prev = 22;
+              _context2.next = 25;
               return new Promise(function (resolve) {
                 return setTimeout(resolve, 1000);
               });
-            case 24:
+            case 25:
               _this2.isLoading = false;
-              return _context2.finish(21);
-            case 26:
+              return _context2.finish(22);
+            case 27:
             case "end":
               return _context2.stop();
           }
-        }, _callee2, null, [[3, 18, 21, 26]]);
+        }, _callee2, null, [[4, 19, 22, 27]]);
       }))();
     },
     formatDate: function formatDate(date) {
@@ -246053,30 +246055,41 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         oc_no_other_offices: "",
         oc_no_actual_plntlla_pos: "",
         file_org_chart: ""
-      }
+      },
+      revNo: 0
     };
   },
-  computed: _objectSpread(_objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_11__.mapGetters)("year", ["startYear", "endYear"])), (0,vuex__WEBPACK_IMPORTED_MODULE_11__.mapGetters)("agency", ["agencyID"])), (0,vuex__WEBPACK_IMPORTED_MODULE_11__.mapState)('revision_data', ['revisions'])),
-  created: function created() {
-    // Log the fetched data when the component is created
-    //  if (!this.revisions) {
-    //     console.log('Fetched Data:', this.fetchedData);
-    // // this.loadData(); // Ensure loadData is defined in this component or passed as a prop
-    // }
-  },
-  methods: _objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_11__.mapActions)("revision_data", ["fetchRevisionData"])), {}, {
+  computed: _objectSpread(_objectSpread(_objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_11__.mapGetters)("year", ["startYear", "endYear"])), (0,vuex__WEBPACK_IMPORTED_MODULE_11__.mapGetters)("agency", ["agencyID"])), (0,vuex__WEBPACK_IMPORTED_MODULE_11__.mapState)('revision_data', ['revisions'])), (0,vuex__WEBPACK_IMPORTED_MODULE_11__.mapState)("sel_version", ["selectedVersion"])),
+  methods: {
     handleRevisionsUpdate: function handleRevisionsUpdate(newRevisions) {
       var _this = this;
       // Handle the updated revisions data here
       console.log("Handling revisions update:", newRevisions);
+      console.log("Handling revision number:", this.revNo);
       if (newRevisions && _typeof(newRevisions) === "object") {
         var firstKey = Object.keys(newRevisions)[0];
         var revisionsArray = newRevisions[firstKey]; // Get the corresponding array
+
+        var fieldMappings = {
+          "agn_regional": "oc_no_reg_offices",
+          "agn_provincial": "oc_no_prov_offices",
+          "agn_other_offices": "oc_no_other_offices",
+          "agn_plantilla": "oc_no_actual_plntlla_pos",
+          "agn_org_chart": "file_org_chart"
+        };
         revisionsArray.forEach(function (revision) {
-          console.log(revision);
-          // if(firstKey == 0){
-          if (revision.log_mod_field == 'agn_regional') {
-            _this.frmAgency.oc_no_reg_offices = revision.log_old_value;
+          // Directly get the corresponding field
+          var targetField = fieldMappings[revision.log_mod_field];
+
+          //TODO: display image
+          if (targetField) {
+            // Ensure mapping exists
+            if (targetField == 'file_org_chart') {
+              _this.file_org_chart = _this.revNo == 0 ? revision.log_old_value : revision.log_new_value;
+            } else {
+              _this.frmAgency[targetField] = _this.revNo == 0 ? revision.log_old_value // If revNo is 0, use old value
+              : revision.log_new_value; // Otherwise, use new value
+            }
           }
         });
       } else {
@@ -246432,7 +246445,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       this.startCY = globalState.globalStartCY;
       this.endCY = globalState.globalEndCY;
     }
-  }),
+  },
   mounted: function mounted() {
     this.getSelCY();
     this.getSelAgency();
@@ -246456,6 +246469,9 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       // console.log("Revisions updated:", newRevisions);
       // Perform any actions needed when revisions are updated
       this.handleRevisionsUpdate(newRevisions);
+    },
+    selectedVersion: function selectedVersion(newValue) {
+      this.revNo = newValue;
     }
   }
 });
@@ -366341,27 +366357,26 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
 /* harmony export */ });
-/* harmony import */ var vuex__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! vuex */ "./node_modules/vuex/dist/vuex.esm-bundler.js");
+/* harmony import */ var vuex__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! vuex */ "./node_modules/vuex/dist/vuex.esm-bundler.js");
 /* harmony import */ var _storeSelectedYear_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./storeSelectedYear.js */ "./resources/js/storeSelectedYear.js");
 /* harmony import */ var _storeSelectedAgency_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./storeSelectedAgency.js */ "./resources/js/storeSelectedAgency.js");
-/* harmony import */ var _storeSelectedVersion_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./storeSelectedVersion.js */ "./resources/js/storeSelectedVersion.js");
-/* harmony import */ var _storeSelectedVersion2_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./storeSelectedVersion2.js */ "./resources/js/storeSelectedVersion2.js");
-/* harmony import */ var _storeFetchRevisionData_js__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ./storeFetchRevisionData.js */ "./resources/js/storeFetchRevisionData.js");
+/* harmony import */ var _storeSelectedVersion2_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./storeSelectedVersion2.js */ "./resources/js/storeSelectedVersion2.js");
+/* harmony import */ var _storeFetchRevisionData_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./storeFetchRevisionData.js */ "./resources/js/storeFetchRevisionData.js");
 // store/index.js
 
  //store dynamically selected year from the side menu
  //store dynamically selected year from the side menu
- //store dynamically selected version from the side menu
+// import storeVersion1 from './storeSelectedVersion.js'; //store dynamically selected version from the side menu
  //store dynamically selected version from the side menu
  //store dynamically selected version from the side menu
 
-var store = (0,vuex__WEBPACK_IMPORTED_MODULE_5__.createStore)({
+var store = (0,vuex__WEBPACK_IMPORTED_MODULE_4__.createStore)({
   modules: {
     year: _storeSelectedYear_js__WEBPACK_IMPORTED_MODULE_0__["default"],
     agency: _storeSelectedAgency_js__WEBPACK_IMPORTED_MODULE_1__["default"],
-    revision_data: _storeFetchRevisionData_js__WEBPACK_IMPORTED_MODULE_4__["default"],
-    isp_version: _storeSelectedVersion_js__WEBPACK_IMPORTED_MODULE_2__["default"],
-    sel_version: _storeSelectedVersion2_js__WEBPACK_IMPORTED_MODULE_3__["default"]
+    revision_data: _storeFetchRevisionData_js__WEBPACK_IMPORTED_MODULE_3__["default"],
+    // isp_version: storeVersion1,
+    sel_version: _storeSelectedVersion2_js__WEBPACK_IMPORTED_MODULE_2__["default"]
   }
 });
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (store);
@@ -366472,48 +366487,6 @@ var storeAgency = {
   }
 };
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (storeAgency);
-
-/***/ }),
-
-/***/ "./resources/js/storeSelectedVersion.js":
-/*!**********************************************!*\
-  !*** ./resources/js/storeSelectedVersion.js ***!
-  \**********************************************/
-/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
-
-"use strict";
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
-/* harmony export */ });
-// this file serves as dynamic storing of the selected year from the side menu 
-// to dynamically fetch data and display to the table
-// import { createStore } from 'vuex';
-
-var storeVersion = {
-  namespaced: true,
-  state: {
-    versionNo: 0
-  },
-  mutations: {
-    setVersion: function setVersion(state, _ref) {
-      var versionNo = _ref.versionNo;
-      state.versionNo = versionNo;
-    }
-  },
-  actions: {
-    updateVersion: function updateVersion(_ref2, versionNo) {
-      var commit = _ref2.commit;
-      commit('setVersion', versionNo);
-    }
-  },
-  getters: {
-    versionNo: function versionNo(state) {
-      return state.versionNo;
-    }
-  }
-};
-/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (storeVersion);
 
 /***/ }),
 

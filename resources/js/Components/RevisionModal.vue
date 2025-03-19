@@ -221,6 +221,7 @@
         },
         methods: {
             ...mapActions("revision_data", ["fetchRevisionData"]),
+            ...mapActions('sel_version', ['updateSelectedVersion']),
 
    
             getSelCY() {
@@ -294,6 +295,7 @@
                         const key = Object.keys(response.data)[0]; // Get the first key dynamically
                         this.totalRevisions  = key; // store lastest revision number
                         this.selectedRevision = key; // set value of latest revision number in select element
+                        this.updateSelectedVersion(this.selectedRevision);
                         this.hasRevision = true;
                         // this.applyRevisionHistory(response.data)
                     } else {
@@ -313,6 +315,7 @@
             },
             async getRevisionHistory(event){
                 let revisionNo = event.target.value;
+                this.updateSelectedVersion(revisionNo);
                 this.isLoading = true;
                 this.isspRevisions = [];
                 try{
@@ -326,6 +329,7 @@
                     
                     
                     
+
                     await this.fetchRevisionData({
                         section: this.section,
                         agency: agency,

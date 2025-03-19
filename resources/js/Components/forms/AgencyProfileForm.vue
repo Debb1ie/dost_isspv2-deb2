@@ -504,6 +504,7 @@ export default {
                 oc_no_actual_plntlla_pos: "",
                 file_org_chart: "",
             },
+            revNo: 0,
         };
     },
     computed: {
@@ -511,31 +512,46 @@ export default {
         ...mapGetters("year", ["startYear", "endYear"]),
         ...mapGetters("agency", ["agencyID"]),
         ...mapState('revision_data', ['revisions']),
-       
-    },
-    created() {
-         // Log the fetched data when the component is created
-        //  if (!this.revisions) {
-        //     console.log('Fetched Data:', this.fetchedData);
-        // // this.loadData(); // Ensure loadData is defined in this component or passed as a prop
-        // }
+        ...mapState("sel_version", ["selectedVersion"]),
     },
     methods: {
-        ...mapActions("revision_data", ["fetchRevisionData"]),
         handleRevisionsUpdate(newRevisions) {
             // Handle the updated revisions data here
             console.log("Handling revisions update:", newRevisions);
+            console.log("Handling revision number:", this.revNo);
 
             if (newRevisions && typeof newRevisions === "object") {
                 const firstKey = Object.keys(newRevisions)[0];
                 const revisionsArray = newRevisions[firstKey]; // Get the corresponding array
+
+
+                const fieldMappings = {
+                    "agn_regional": "oc_no_reg_offices",
+                    "agn_provincial": "oc_no_prov_offices",
+                    "agn_other_offices": "oc_no_other_offices",
+                    "agn_plantilla": "oc_no_actual_plntlla_pos",
+                    "agn_org_chart": "file_org_chart",
+                };
+
                 revisionsArray.forEach(revision => {
-                    console.log(revision);
-                    // if(firstKey == 0){
-                    if(revision.log_mod_field == 'agn_regional'){
-                        this.frmAgency.oc_no_reg_offices = revision.log_old_value;
+                    // Directly get the corresponding field
+                    const targetField = fieldMappings[revision.log_mod_field];
+
+                    //TODO: display image
+                    if (targetField) { // Ensure mapping exists
+                        if(targetField == 'file_org_chart'){
+                            this.file_org_chart = (this.revNo == 0)
+                                ?  revision.log_old_value
+                                :  revision.log_new_value;
+                        }else{
+                            this.frmAgency[targetField] = (this.revNo == 0) 
+                                ? revision.log_old_value  // If revNo is 0, use old value
+                                : revision.log_new_value; // Otherwise, use new value
+                        }
+
                     }
                 });
+
             } else {
                 console.error("newRevisions is null or undefined!", newRevisions);
             }
@@ -1006,6 +1022,9 @@ export default {
         // console.log("Revisions updated:", newRevisions);
         // Perform any actions needed when revisions are updated
             this.handleRevisionsUpdate(newRevisions);
+        },
+        selectedVersion(newValue) {
+            this.revNo = newValue;
         },
     },
 };
