@@ -504,13 +504,14 @@ export default {
                 oc_no_actual_plntlla_pos: "",
                 file_org_chart: "",
             },
-            revNo: 0,
+            revNo: '',
         };
     },
     computed: {
         //listen to year changes from the side menu
         ...mapGetters("year", ["startYear", "endYear"]),
         ...mapGetters("agency", ["agencyID"]),
+        // listen to changes in revision data and revision number
         ...mapState('revision_data', ['revisions']),
         ...mapState("sel_version", ["selectedVersion"]),
     },
@@ -537,7 +538,6 @@ export default {
                     // Directly get the corresponding field
                     const targetField = fieldMappings[revision.log_mod_field];
 
-                    //TODO: display image
                     if (targetField) { // Ensure mapping exists
                         if(targetField == 'file_org_chart'){
                             this.file_org_chart = (this.revNo == 0)
@@ -768,6 +768,10 @@ export default {
         //call autosave data per field
         checkAndSaveDraft(module, field) {
 
+            if(this.revNo >= 0){
+                return;
+            }
+
             if(this.file_oc){
                 this.enable_autosave = true;
                 this.errors.file_org_chart = [""];
@@ -775,7 +779,6 @@ export default {
                 this.enable_autosave = false;
             }
       
-
             // Check if the value has changed
             const newValue =
                 field == "file_org_chart"
@@ -1018,11 +1021,11 @@ export default {
         agencyID: "checkAgency",
         startYear: "checkYears",
         endYear: "checkYears",
+        // apply past revisions data
         revisions(newRevisions) {
-        // console.log("Revisions updated:", newRevisions);
-        // Perform any actions needed when revisions are updated
             this.handleRevisionsUpdate(newRevisions);
         },
+        // get selected revision number
         selectedVersion(newValue) {
             this.revNo = newValue;
         },

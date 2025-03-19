@@ -273,7 +273,7 @@ import TextAreaInput from "../TextAreaInput.vue";
 import FileUpload from "../FileUpload.vue";
 import axios from "axios";
 import Swal from "sweetalert2";
-import { mapGetters } from "vuex";
+import { mapGetters, mapState, mapActions } from "vuex";
 export default {
     components: {
         InputLabel,
@@ -308,14 +308,58 @@ export default {
                 agn_mission: "",
                 file_func_chart: "",
             },
+            revNo: 0,
         };
     },
     computed: {
         //listen to year changes from the side menu
         ...mapGetters("year", ["startYear", "endYear"]),
         ...mapGetters("agency", ["agencyID"]),
+        ...mapState('revision_data', ['revisions']),
+        ...mapState("sel_version", ["selectedVersion"]),
     },
     methods: {
+        handleRevisionsUpdate(newRevisions) {
+            // Handle the updated revisions data here
+            console.log("Handling revisions update:", newRevisions);
+            console.log("Handling revision number:", this.revNo);
+
+            if (newRevisions && typeof newRevisions === "object") {
+                const firstKey = Object.keys(newRevisions)[0];
+                const revisionsArray = newRevisions[firstKey]; // Get the corresponding array
+
+                const fieldMappings = {
+                    "agn_mndt_legal": "agn_legal_basis",
+                    "agn_mndt_func": "agn_functions",
+                    "agn_vision": "agn_vision",
+                    "agn_mission": "agn_mission",
+                    "agn_func_chart": "file_func_chart",
+                };
+
+                revisionsArray.forEach(revision => {
+                    // Directly get the corresponding field
+                    const targetField = fieldMappings[revision.log_mod_field];
+
+                
+                    console.log(targetField, revision.log_old_value, revision.log_new_value);
+                    if (targetField) { // Ensure mapping exists
+                        if(targetField == 'file_func_chart'){
+                            this.file_func_chart = (this.revNo == 0)
+                                ?  revision.log_old_value
+                                :  revision.log_new_value;
+                        }else{
+                            this.form[targetField] = (this.revNo == 0) 
+                                ? revision.log_old_value  // If revNo is 0, use old value
+                                : revision.log_new_value; // Otherwise, use new value
+                        }
+
+                    }
+                });
+
+            } else {
+                console.error("newRevisions is null or undefined!", newRevisions);
+            }
+        },
         getCSRFToken() {
             return document
                 .querySelector('meta[name="csrf-token"]')
@@ -435,6 +479,10 @@ export default {
         //call autosave data per field
         checkAndSaveDraft(module, field) {
 
+            if(this.revNo >= 0){
+                return;
+            }
+            
             if(this.file_fic){
                 this.enable_autosave = true;
                 this.errors.file_func_chart = [""];
@@ -637,6 +685,14 @@ export default {
         startYear: "checkYears",
         endYear: "checkYears",
         agencyID: "checkAgency",
+        // apply past revisions data
+        revisions(newRevisions) {
+            this.handleRevisionsUpdate(newRevisions);
+        },
+        // get selected revision number
+        selectedVersion(newValue) {
+            this.revNo = newValue;
+        },
     },
 };
 </script>
