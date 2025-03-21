@@ -476,45 +476,6 @@
         @endif --}}
 
         {{-- Internal ICT Projects --}}
-        @php
-            $groupedInternalICTProjects = [];
-            if (isset($part4a['equipmentServices']['internalICTProjects']) && is_array($part4a['equipmentServices']['internalICTProjects'])) {
-                foreach ($part4a['equipmentServices']['internalICTProjects'] as $project) {
-                    $groupedInternalICTProjects[$project->res_id]['name'] = $project->res_name;
-                    $groupedInternalICTProjects[$project->res_id]['ofc_id'] = $project->res_ofc_id;
-                    $groupedInternalICTProjects[$project->res_id]['office'] = $project->ofc_name;
-                    $groupedInternalICTProjects[$project->res_id]['quantities'][$project->dst_year] = $project->total_qty;
-                    $groupedInternalICTProjects[$project->res_id]['aclass'] = $project->res_aclass;
-                    $groupedInternalICTProjects[$project->res_id]['category_name'] = $project->cat_name;
-                    $groupedInternalICTProjects[$project->res_id]['item_name'] = $project->itm_name;
-                    $groupedInternalICTProjects[$project->res_id]['category'] = $project->res_category;
-                    $groupedInternalICTProjects[$project->res_id]['rank'] = $project->rnk_name; // Add rank name
-                }
-            }
-        @endphp
-
-        @if (!empty($groupedInternalICTProjects))
-            <table>
-                <tr>
-                    <th style="width: 40%; text-align: left;" colspan="{{ $selectedAgency == null ? $header['years'] + 3 : $header['years'] + 2 }}">
-                        INTERNAL ICT PROJECTS
-                    </th>
-                </tr>
-                @foreach ($groupedInternalICTProjects as $project)
-                    <tr>
-                        <td style="padding-left: 20px;">{{ $project['item_name'] }}</td>
-                        @if ($selectedAgency == null)
-                            <td>{{ $project['office'] }}</td>
-                        @endif
-                        @foreach (range($header['yearStart'], $header['yearStart'] + $header['years']) as $year)
-                            <td style="text-align: center;">
-                                {{ $project['quantities'][$year] ?? '0' }}
-                            </td>
-                        @endforeach
-                    </tr>
-                @endforeach
-            </table>
-        @endif
 
         @php
             $internalICTProjects = json_decode(json_encode($part4a['equipmentServices']['internalICTProjects']), true);
