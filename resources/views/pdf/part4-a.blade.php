@@ -445,5 +445,102 @@
                 @endforeach
             @endforeach
         </table>
+
+        {{-- End of Continuing Costs --}}
+        {{-- ICT Projects --}}
+        {{-- @php
+            $groupedICTProjects = [];
+            if (isset($part4a['resourceRequirements']['ictProjects']) && is_array($part4a['resourceRequirements']['ictProjects'])) {
+                foreach ($part4a['resourceRequirements']['ictProjects'] as $project) {
+                    $groupedICTProjects[$project->res_id]['name'] = $project->res_name;
+                    $groupedICTProjects[$project->res_id]['ofc_id'] = $project->res_ofc_id;
+                    $groupedICTProjects[$project->res_id]['office'] = $project->ofc_name;
+                    $groupedICTProjects[$project->res_id]['quantities'][$project->dst_year] = $project->total_qty;
+                    $groupedICTProjects[$project->res_id]['aclass'] = $project->res_aclass;
+                    $groupedICTProjects[$project->res_id]['category_name'] = $project->cat_name;
+                    $groupedICTProjects[$project->res_id]['item_name'] = $project->itm_name;
+                    $groupedICTProjects[$project->res_id]['category'] = $project->res_category;
+                    $groupedICTProjects[$project->res_id]['rank'] = $project->rnk_name; // Add rank name
+                }
+            }
+        @endphp
+
+        @if (!empty($groupedICTProjects))
+            <table>
+                <tr>
+                    <th style="width: 40%; text-align: left;" colspan="{{ $selectedAgency == null ? $header['years'] + 3 : $header['years'] + 2 }}">
+                        ICT PROJECT {{ $project->rnk_name ?? '' }}: {{ $project->prj_name ?? '' }}
+                    </th>
+                </tr>
+            </table>
+        @endif --}}
+
+        {{-- Internal ICT Projects --}}
+        @php
+            $groupedInternalICTProjects = [];
+            if (isset($part4a['equipmentServices']['internalICTProjects']) && is_array($part4a['equipmentServices']['internalICTProjects'])) {
+                foreach ($part4a['equipmentServices']['internalICTProjects'] as $project) {
+                    $groupedInternalICTProjects[$project->res_id]['name'] = $project->res_name;
+                    $groupedInternalICTProjects[$project->res_id]['ofc_id'] = $project->res_ofc_id;
+                    $groupedInternalICTProjects[$project->res_id]['office'] = $project->ofc_name;
+                    $groupedInternalICTProjects[$project->res_id]['quantities'][$project->dst_year] = $project->total_qty;
+                    $groupedInternalICTProjects[$project->res_id]['aclass'] = $project->res_aclass;
+                    $groupedInternalICTProjects[$project->res_id]['category_name'] = $project->cat_name;
+                    $groupedInternalICTProjects[$project->res_id]['item_name'] = $project->itm_name;
+                    $groupedInternalICTProjects[$project->res_id]['category'] = $project->res_category;
+                    $groupedInternalICTProjects[$project->res_id]['rank'] = $project->rnk_name; // Add rank name
+                }
+            }
+        @endphp
+
+        @if (!empty($groupedInternalICTProjects))
+            <table>
+                <tr>
+                    <th style="width: 40%; text-align: left;" colspan="{{ $selectedAgency == null ? $header['years'] + 3 : $header['years'] + 2 }}">
+                        INTERNAL ICT PROJECTS
+                    </th>
+                </tr>
+                @foreach ($groupedInternalICTProjects as $project)
+                    <tr>
+                        <td style="padding-left: 20px;">{{ $project['item_name'] }}</td>
+                        @if ($selectedAgency == null)
+                            <td>{{ $project['office'] }}</td>
+                        @endif
+                        @foreach (range($header['yearStart'], $header['yearStart'] + $header['years']) as $year)
+                            <td style="text-align: center;">
+                                {{ $project['quantities'][$year] ?? '0' }}
+                            </td>
+                        @endforeach
+                    </tr>
+                @endforeach
+            </table>
+        @endif
+
+        @php
+            $internalICTProjects = json_decode(json_encode($part4a['equipmentServices']['internalICTProjects']), true);
+        @endphp
+
+        @if (!empty($internalICTProjects))
+            <table>
+                <tr>
+                    <th style="width: 40%; text-align: left;" colspan="{{ $selectedAgency == null ? $header['years'] + 3 : $header['years'] + 2 }}">
+                        INTERNAL ICT PROJECTS
+                    </th>
+                </tr>
+                @foreach ($internalICTProjects as $project)
+                    <tr>
+                        <td style="padding-left: 20px;">{{ $project['prj_name'] }}</td>
+                        @if ($selectedAgency == null)
+                            <td>{{ $project['ofc_name'] }}</td>
+                        @endif
+                        @foreach (range($header['yearStart'], $header['yearStart'] + $header['years']) as $year)
+                            <td style="text-align: center;">
+                                {{ $project['quantities'][$year] ?? '0' }}
+                            </td>
+                        @endforeach
+                    </tr>
+                @endforeach
+            </table>
+        @endif
     </div>
 </div>
