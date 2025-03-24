@@ -505,6 +505,7 @@ export default {
                 file_org_chart: "",
             },
             revNo: '',
+            statusStage:'',
         };
     },
     computed: {
@@ -512,7 +513,7 @@ export default {
         ...mapGetters("year", ["startYear", "endYear"]),
         ...mapGetters("agency", ["agencyID"]),
         // listen to changes in revision data and revision number
-        ...mapState('revision_data', ['revisions']),
+        ...mapState('revision_data', ['revisions', 'isspStatus']),
         ...mapState("sel_version", ["selectedVersion"]),
     },
     methods: {
@@ -767,11 +768,12 @@ export default {
         },
         //call autosave data per field
         checkAndSaveDraft(module, field) {
-
-            if(this.revNo >= 0){
+            
+            if(this.statusStage == 2 || this.statusStage == 5){
                 return;
             }
 
+            console.log('checkAndSaveDraft:',this.statusStage);
             if(this.file_oc){
                 this.enable_autosave = true;
                 this.errors.file_org_chart = [""];
@@ -1028,6 +1030,10 @@ export default {
         // get selected revision number
         selectedVersion(newValue) {
             this.revNo = newValue;
+        },
+        isspStatus(newValue) {
+            this.statusStage = newValue;
+            console.log("🚀 ~ isspStatus ~ statusStage:", this.statusStage)
         },
     },
 };

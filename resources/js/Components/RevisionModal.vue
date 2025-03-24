@@ -200,6 +200,7 @@
                 totalRevisions: 0,
                 selectedRevision: 0,
                 latestRevision: '',
+                isspStatus: '',
 
                 //selected agency for admin account
                 initialAgencyID: 0,
@@ -218,7 +219,7 @@
             //listen to year changes from the side menu (agency and cycle years)
             ...mapGetters('year', ['startYear', 'endYear']),
             ...mapGetters('agency', ['agencyID']),
-            ...mapState('revision_data', ['isTabClicked']),
+            ...mapState('revision_data', ['isTabClicked', 'isspStatus']),
         },
         methods: {
             ...mapActions("revision_data", ["fetchRevisionData", "storeLatestRevisionNo"]),
@@ -291,12 +292,14 @@
                     let response;
                     if(this.latestRevision == ''){
                          response = await axios.get('/get-revisions/' + this.section + '/' + agency + '/' + startYear + '/' + endYear + '/' + selectedTab + '/' + sspID);
+                         console.log('dapat ito yung route')
                     }else{
                         let revisionNo = this.selectedRevision;
+                        console.log('dapat ito yung route 2')
                          response = await axios.get('/get-revisions/' + this.section + '/' + agency + '/' + startYear + '/' + endYear + '/' + selectedTab + '/' + sspID + '/' + revisionNo);
                     }
                     
-                    // console.log("🚀 ~ fetchRevisions ~ response.data:", response.data)
+                    console.log("🚀 ~ fetchRevisions ~ response.data:", response.data)
 
                     //check array result
                     if (response.data && typeof response.data === 'object' && Object.keys(response.data).length > 0) {
@@ -409,6 +412,7 @@
             endYear: 'checkYears',
             agencyID: 'checkAgency',
             isTabClicked(newValue) {
+                console.log("🚀 ~ isTabClicked ~ newValue:", newValue)
                 this.selectedRevision = this.latestRevision;
             },
         },

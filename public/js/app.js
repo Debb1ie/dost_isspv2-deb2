@@ -244301,6 +244301,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       totalRevisions: 0,
       selectedRevision: 0,
       latestRevision: '',
+      isspStatus: '',
       //selected agency for admin account
       initialAgencyID: 0,
       hasRevision: false,
@@ -244314,7 +244315,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     this.getSelAgency();
     this.fetchRevisions();
   },
-  computed: _objectSpread(_objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_2__.mapGetters)('year', ['startYear', 'endYear'])), (0,vuex__WEBPACK_IMPORTED_MODULE_2__.mapGetters)('agency', ['agencyID'])), (0,vuex__WEBPACK_IMPORTED_MODULE_2__.mapState)('revision_data', ['isTabClicked'])),
+  computed: _objectSpread(_objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_2__.mapGetters)('year', ['startYear', 'endYear'])), (0,vuex__WEBPACK_IMPORTED_MODULE_2__.mapGetters)('agency', ['agencyID'])), (0,vuex__WEBPACK_IMPORTED_MODULE_2__.mapState)('revision_data', ['isTabClicked', 'isspStatus'])),
   methods: _objectSpread(_objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_2__.mapActions)("revision_data", ["fetchRevisionData", "storeLatestRevisionNo"])), (0,vuex__WEBPACK_IMPORTED_MODULE_2__.mapActions)('sel_version', ['updateSelectedVersion'])), {}, {
     getSelCY: function getSelCY() {
       var globalState = (0,vue__WEBPACK_IMPORTED_MODULE_0__.inject)('globalState');
@@ -244379,24 +244380,29 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               agency = ('agencyID', _this.agencyID > 0 ? _this.agencyID : _this.initialAgencyID);
               axios.defaults.headers.common['X-CSRF-TOKEN'] = _this.getCSRFToken();
               if (!(_this.latestRevision == '')) {
-                _context.next = 15;
+                _context.next = 16;
                 break;
               }
               _context.next = 12;
               return axios.get('/get-revisions/' + _this.section + '/' + agency + '/' + startYear + '/' + endYear + '/' + selectedTab + '/' + sspID);
             case 12:
               response = _context.sent;
-              _context.next = 19;
+              console.log('dapat ito yung route');
+              _context.next = 21;
               break;
-            case 15:
+            case 16:
               revisionNo = _this.selectedRevision;
-              _context.next = 18;
+              console.log('dapat ito yung route 2');
+              _context.next = 20;
               return axios.get('/get-revisions/' + _this.section + '/' + agency + '/' + startYear + '/' + endYear + '/' + selectedTab + '/' + sspID + '/' + revisionNo);
-            case 18:
+            case 20:
               response = _context.sent;
-            case 19:
+            case 21:
+              console.log("🚀 ~ fetchRevisions ~ response.data:", response.data);
+
+              //check array result
               if (!(response.data && _typeof(response.data) === 'object' && Object.keys(response.data).length > 0)) {
-                _context.next = 32;
+                _context.next = 35;
                 break;
               }
               _this.isspRevisions = response.data;
@@ -244406,51 +244412,51 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
 
               // set value of latest revision number in select element
               if (!(_this.latestRevision == '')) {
-                _context.next = 28;
+                _context.next = 31;
                 break;
               }
               _this.latestRevision = key;
               _this.selectedRevision = key;
-              _context.next = 28;
+              _context.next = 31;
               return _this.storeLatestRevisionNo({
                 latRevNo: key
               });
-            case 28:
+            case 31:
               _this.updateSelectedVersion(_this.selectedRevision);
               _this.hasRevision = true;
-              _context.next = 35;
+              _context.next = 38;
               break;
-            case 32:
+            case 35:
               _this.isspRevisions = [];
               _this.hasRevision = false;
               console.log('Unexpected response format', response.data);
-            case 35:
+            case 38:
               if (_this.selectedRevision == 0) {
                 _this.isspRevisions = [];
               }
 
               //console.log(this.isspRevisions);
               //this.hasRevision = this.isspRevisions.length > 0 ? true : false;
-              _context.next = 41;
+              _context.next = 44;
               break;
-            case 38:
-              _context.prev = 38;
-              _context.t0 = _context["catch"](2);
-              console.error('Error fetching data:', _context.t0);
             case 41:
               _context.prev = 41;
-              _context.next = 44;
+              _context.t0 = _context["catch"](2);
+              console.error('Error fetching data:', _context.t0);
+            case 44:
+              _context.prev = 44;
+              _context.next = 47;
               return new Promise(function (resolve) {
                 return setTimeout(resolve, 1000);
               });
-            case 44:
+            case 47:
               _this.isLoading = false;
-              return _context.finish(41);
-            case 46:
+              return _context.finish(44);
+            case 49:
             case "end":
               return _context.stop();
           }
-        }, _callee, null, [[2, 38, 41, 46]]);
+        }, _callee, null, [[2, 41, 44, 49]]);
       }))();
     },
     getRevisionHistory: function getRevisionHistory(event) {
@@ -244550,6 +244556,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     endYear: 'checkYears',
     agencyID: 'checkAgency',
     isTabClicked: function isTabClicked(newValue) {
+      console.log("🚀 ~ isTabClicked ~ newValue:", newValue);
       this.selectedRevision = this.latestRevision;
     }
   }
@@ -245553,7 +245560,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     this.getSelCY();
     this.loadValues();
   },
-  methods: _defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty({
+  methods: _objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_3__.mapActions)("revision_data", ["storeIsspStatus"])), {}, _defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty({
     getSelCY: function getSelCY() {
       var globalState = (0,vue__WEBPACK_IMPORTED_MODULE_2__.inject)('globalState');
       this.startCY = globalState.globalStartCY;
@@ -245634,6 +245641,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         _this3.stat_stage = response.data.get_status.sts_stage > 0 ? response.data.get_status.sts_stage : 0;
         //get notifications
         _this3.notifications = response.data.result;
+        _this3.storeIsspStatus(_this3.stat_stage);
       }
     })["catch"](function (error) {
       console.error('Error fetching agency profiles:', error);
@@ -245658,7 +245666,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     })["catch"](function (error) {
       console.error('Error fetching agency profiles:', error);
     });
-  })
+  }))
 });
 
 /***/ }),
@@ -246093,10 +246101,11 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         oc_no_actual_plntlla_pos: "",
         file_org_chart: ""
       },
-      revNo: ''
+      revNo: '',
+      statusStage: ''
     };
   },
-  computed: _objectSpread(_objectSpread(_objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_11__.mapGetters)("year", ["startYear", "endYear"])), (0,vuex__WEBPACK_IMPORTED_MODULE_11__.mapGetters)("agency", ["agencyID"])), (0,vuex__WEBPACK_IMPORTED_MODULE_11__.mapState)('revision_data', ['revisions'])), (0,vuex__WEBPACK_IMPORTED_MODULE_11__.mapState)("sel_version", ["selectedVersion"])),
+  computed: _objectSpread(_objectSpread(_objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_11__.mapGetters)("year", ["startYear", "endYear"])), (0,vuex__WEBPACK_IMPORTED_MODULE_11__.mapGetters)("agency", ["agencyID"])), (0,vuex__WEBPACK_IMPORTED_MODULE_11__.mapState)('revision_data', ['revisions', 'isspStatus'])), (0,vuex__WEBPACK_IMPORTED_MODULE_11__.mapState)("sel_version", ["selectedVersion"])),
   methods: {
     handleRevisionsUpdate: function handleRevisionsUpdate(newRevisions) {
       var _this = this;
@@ -246329,9 +246338,10 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     },
     //call autosave data per field
     checkAndSaveDraft: function checkAndSaveDraft(module, field) {
-      if (this.revNo >= 0) {
+      if (this.statusStage == 2 || this.statusStage == 5) {
         return;
       }
+      console.log('checkAndSaveDraft:', this.statusStage);
       if (this.file_oc) {
         this.enable_autosave = true;
         this.errors.file_org_chart = [""];
@@ -246510,6 +246520,10 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     // get selected revision number
     selectedVersion: function selectedVersion(newValue) {
       this.revNo = newValue;
+    },
+    isspStatus: function isspStatus(newValue) {
+      this.statusStage = newValue;
+      console.log("🚀 ~ isspStatus ~ statusStage:", this.statusStage);
     }
   }
 });
@@ -259897,9 +259911,11 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       tabPage: 0,
       // 0 - Vision/Mission Statement / 1 - Agency Profile/ 2 - Agency Environment/ 3 - Present ICT Situation/ 4 - Strategic Concerns
       isLoading: false,
-      currentSection: 'Agency Profile'
+      currentSection: 'Agency Profile',
+      statusStage: ''
     };
   },
+  computed: _objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_15__.mapState)('revision_data', ['isspStatus'])),
   methods: _objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_15__.mapActions)("revision_data", ["setDefaultRevisionData"])), {}, {
     // downloadPDF() {
     //     var pdf = new jsPDF();
@@ -259994,7 +260010,12 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         }, _callee2);
       }))();
     }
-  })
+  }),
+  watch: {
+    isspStatus: function isspStatus(newValue) {
+      this.statusStage = newValue;
+    }
+  }
 });
 
 /***/ }),
@@ -281097,14 +281118,17 @@ var _hoisted_6 = {
   "class": "mr-0.5 rounded-t-lg tab-border"
 };
 var _hoisted_7 = {
+  key: 0
+};
+var _hoisted_8 = {
   key: 0,
   "class": "loading-screen"
 };
-var _hoisted_8 = {
+var _hoisted_9 = {
   key: 1,
   "class": "ml-5 mr-2"
 };
-var _hoisted_9 = {
+var _hoisted_10 = {
   key: 2,
   "class": "ml-5 mr-2"
 };
@@ -281139,13 +281163,13 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
         icon: "fa-solid fa-rectangle-list",
         "class": "text-xl"
-      }), _cache[3] || (_cache[3] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Mandate "))], 2 /* CLASS */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_RevisionModal, {
+      }), _cache[3] || (_cache[3] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Mandate "))], 2 /* CLASS */)])]), $data.statusStage == 5 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_7, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_RevisionModal, {
         section: $data.currentSection
-      }, null, 8 /* PROPS */, ["section"])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" loading screen "), $data.isLoading == true ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_7, _cache[4] || (_cache[4] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+      }, null, 8 /* PROPS */, ["section"])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" loading screen "), $data.isLoading == true ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_8, _cache[4] || (_cache[4] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
         "class": "loadingio-spinner-ellipsis-2by998twmg8"
       }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
         "class": "ldio-yzaezf3dcmj"
-      }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div")])], -1 /* HOISTED */)]))) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), !$data.isLoading && $data.tabPage === 0 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_8, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_AgencyProfileForm)])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), !$data.isLoading && $data.tabPage === 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_9, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_VisionMissionStatementForm)])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])];
+      }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div")])], -1 /* HOISTED */)]))) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), !$data.isLoading && $data.tabPage === 0 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_9, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_AgencyProfileForm)])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), !$data.isLoading && $data.tabPage === 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_10, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_VisionMissionStatementForm)])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])];
     }),
     _: 1 /* STABLE */
   });
@@ -366496,17 +366520,21 @@ var storeRevisions = {
   state: {
     revisions: {},
     latestRevisionNo: '',
-    isTabClicked: false
+    isTabClicked: false,
+    isspStatus: ''
   },
   mutations: {
     setRevisions: function setRevisions(state, data) {
       state.revisions = data;
     },
-    setLatestRevisionNo: function setLatestRevisionNo(state, latRevNo) {
-      state.latRevNo = latRevNo;
+    setLatestRevisionNo: function setLatestRevisionNo(state, value) {
+      state.latRevNo = value;
     },
     setTabClicked: function setTabClicked(state, value) {
       state.isTabClicked = value;
+    },
+    setIsspStatus: function setIsspStatus(state, value) {
+      state.isspStatus = value;
     }
   },
   actions: {
@@ -366523,20 +366551,20 @@ var storeRevisions = {
               return axios.get("/get-revisions/".concat(section, "/").concat(agency, "/").concat(startYear, "/").concat(endYear, "/").concat(selectedTab, "/").concat(sspID, "/").concat(revNo));
             case 5:
               response = _context.sent;
-              // console.log("Response data from store:", response.data);
+              console.log("Response data from store:", response.data);
               commit("setRevisions", response.data);
-              _context.next = 13;
+              _context.next = 14;
               break;
-            case 9:
-              _context.prev = 9;
+            case 10:
+              _context.prev = 10;
               _context.t0 = _context["catch"](2);
               console.error("Error fetching data:", _context.t0);
               commit("setRevisions", {});
-            case 13:
+            case 14:
             case "end":
               return _context.stop();
           }
-        }, _callee, null, [[2, 9]]);
+        }, _callee, null, [[2, 10]]);
       }))();
     },
     storeLatestRevisionNo: function storeLatestRevisionNo(_ref3, _ref4) {
@@ -366547,9 +366575,9 @@ var storeRevisions = {
             case 0:
               commit = _ref3.commit;
               latRevNo = _ref4.latRevNo;
-              // console.log("🚀 ~ storeLatestRevisionNo ~ latRevNo:", latRevNo)
+              console.log("🚀 ~ storeLatestRevisionNo ~ latRevNo:", latRevNo);
               commit('setLatestRevisionNo', latRevNo);
-            case 3:
+            case 4:
             case "end":
               return _context2.stop();
           }
@@ -366560,6 +366588,11 @@ var storeRevisions = {
       var commit = _ref5.commit;
       // console.log("🚀 ~ setDefaultRevisionData ~ data:", data)
       commit('setTabClicked', data);
+    },
+    storeIsspStatus: function storeIsspStatus(_ref6, data) {
+      var commit = _ref6.commit;
+      console.log("🚀 ~ storeIsspStatus ~ data:", data);
+      commit('setIsspStatus', data);
     }
   },
   getters: {
@@ -366571,6 +366604,9 @@ var storeRevisions = {
     },
     isTabClicked: function isTabClicked(state) {
       return state.isTabClicked;
+    },
+    isspStatus: function isspStatus(state) {
+      return state.isspStatus;
     }
   }
 };

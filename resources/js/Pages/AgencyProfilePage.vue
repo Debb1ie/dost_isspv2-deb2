@@ -33,8 +33,9 @@
                             </a>
                         </li>
                     </ul>
-                    
-                    <RevisionModal :section="currentSection"></RevisionModal>
+                    <div v-if="statusStage == 5">
+                        <RevisionModal :section="currentSection"></RevisionModal>
+                    </div>
                 </div>
             </div>
 
@@ -108,10 +109,13 @@ export default {
             ],
             tabPage: 0, // 0 - Vision/Mission Statement / 1 - Agency Profile/ 2 - Agency Environment/ 3 - Present ICT Situation/ 4 - Strategic Concerns
             isLoading: false,
-            currentSection: 'Agency Profile'
+            currentSection: 'Agency Profile',
+            statusStage: '',
         };
     },
-
+    computed: {
+        ...mapState('revision_data', [ 'isspStatus']),
+    },
     methods: {
         ...mapActions("revision_data", ["setDefaultRevisionData"]),
         
@@ -200,5 +204,10 @@ export default {
             });
         }
     },
+    watch: { 
+        isspStatus(newValue) {
+            this.statusStage = newValue;
+        },
+    }
 };
 </script>

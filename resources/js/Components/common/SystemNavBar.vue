@@ -97,7 +97,7 @@
 import { Head, router } from "@inertiajs/vue3";
 import Dropdown from "../Dropdown.vue";
 import { inject } from 'vue';
-import { mapGetters } from 'vuex';
+import { mapGetters, mapActions } from 'vuex';
 export default {
     components: {
         Head,
@@ -134,6 +134,7 @@ export default {
         this.loadValues();
     },
     methods: {
+        ...mapActions("revision_data", ["storeIsspStatus"]),
         getSelCY() {
             const globalState = inject('globalState');
             this.startCY = globalState.globalStartCY;
@@ -230,6 +231,7 @@ export default {
                         this.stat_stage = response.data.get_status.sts_stage > 0 ? response.data.get_status.sts_stage : 0;
                         //get notifications
                         this.notifications = response.data.result;
+                        this.storeIsspStatus(this.stat_stage);
                     }
                 })
                 .catch(error => {
