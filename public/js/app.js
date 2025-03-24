@@ -244550,9 +244550,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     endYear: 'checkYears',
     agencyID: 'checkAgency',
     isTabClicked: function isTabClicked(newValue) {
-      if (newValue) {
-        this.selectedRevision = this.latestRevision;
-      }
+      this.selectedRevision = this.latestRevision;
     }
   }
 });
@@ -259969,7 +259967,10 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
             case 5:
               _this.isLoading = false;
               _this.setDefaultRevisionData(true);
-            case 7:
+              setTimeout(function () {
+                _this.setDefaultRevisionData(false);
+              }, 500);
+            case 8:
             case "end":
               return _context.stop();
           }

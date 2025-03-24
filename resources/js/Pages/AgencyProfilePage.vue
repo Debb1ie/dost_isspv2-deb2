@@ -188,7 +188,9 @@ export default {
             
             this.isLoading = false;
             this.setDefaultRevisionData(true);
-
+            setTimeout(() => {
+                this.setDefaultRevisionData(false);
+            }, 500);
         },
         async fetchTabData() {
             return new Promise(resolve => {

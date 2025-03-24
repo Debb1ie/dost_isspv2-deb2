@@ -409,9 +409,7 @@
             endYear: 'checkYears',
             agencyID: 'checkAgency',
             isTabClicked(newValue) {
-                if(newValue){
-                    this.selectedRevision = this.latestRevision;
-                }
+                this.selectedRevision = this.latestRevision;
             },
         },
     };
