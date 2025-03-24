@@ -70,6 +70,7 @@ import PresentICTSituationForm from "../Components/forms/PresentICTSituationForm
 import AgencyProfileForm from "../Components/forms/AgencyProfileForm.vue";
 import AgencyEnvironment from "../Components/forms/AgencyEnvironment.vue";
 import RevisionModal from "../Components/RevisionModal.vue";
+import { mapGetters, mapState, mapActions } from "vuex";
 
 import jsPDF from "jspdf";
 
@@ -112,6 +113,8 @@ export default {
     },
 
     methods: {
+        ...mapActions("revision_data", ["setDefaultRevisionData"]),
+        
         // downloadPDF() {
         //     var pdf = new jsPDF();
 
@@ -184,6 +187,8 @@ export default {
             await this.fetchTabData();
             
             this.isLoading = false;
+            this.setDefaultRevisionData(true);
+
         },
         async fetchTabData() {
             return new Promise(resolve => {

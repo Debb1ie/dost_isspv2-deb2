@@ -315,14 +315,14 @@ export default {
         //listen to year changes from the side menu
         ...mapGetters("year", ["startYear", "endYear"]),
         ...mapGetters("agency", ["agencyID"]),
-        ...mapState('revision_data', ['revisions']),
+        ...mapState('revision_data', ['revisions', 'latRevNo']),
         ...mapState("sel_version", ["selectedVersion"]),
     },
     methods: {
         handleRevisionsUpdate(newRevisions) {
             // Handle the updated revisions data here
-            console.log("Handling revisions update:", newRevisions);
-            console.log("Handling revision number:", this.revNo);
+            // console.log("Handling revisions update:", newRevisions);
+            // console.log("Handling revision number:", this.revNo);
 
             if (newRevisions && typeof newRevisions === "object") {
                 const firstKey = Object.keys(newRevisions)[0];
@@ -400,7 +400,7 @@ export default {
                         },
                     }
                 );
-                console.log(response.data);
+                // console.log(response.data);
                 if (response.data.status === "validation") {
                     // Update errors object with validation errors
                     this.errors = response.data.errors;
@@ -482,7 +482,7 @@ export default {
             if(this.revNo >= 0){
                 return;
             }
-            
+
             if(this.file_fic){
                 this.enable_autosave = true;
                 this.errors.file_func_chart = [""];

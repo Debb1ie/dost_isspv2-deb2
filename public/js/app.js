@@ -244314,8 +244314,8 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     this.getSelAgency();
     this.fetchRevisions();
   },
-  computed: _objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_2__.mapGetters)('year', ['startYear', 'endYear'])), (0,vuex__WEBPACK_IMPORTED_MODULE_2__.mapGetters)('agency', ['agencyID'])),
-  methods: _objectSpread(_objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_2__.mapActions)("revision_data", ["fetchRevisionData"])), (0,vuex__WEBPACK_IMPORTED_MODULE_2__.mapActions)('sel_version', ['updateSelectedVersion'])), {}, {
+  computed: _objectSpread(_objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_2__.mapGetters)('year', ['startYear', 'endYear'])), (0,vuex__WEBPACK_IMPORTED_MODULE_2__.mapGetters)('agency', ['agencyID'])), (0,vuex__WEBPACK_IMPORTED_MODULE_2__.mapState)('revision_data', ['isTabClicked'])),
+  methods: _objectSpread(_objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_2__.mapActions)("revision_data", ["fetchRevisionData", "storeLatestRevisionNo"])), (0,vuex__WEBPACK_IMPORTED_MODULE_2__.mapActions)('sel_version', ['updateSelectedVersion'])), {}, {
     getSelCY: function getSelCY() {
       var globalState = (0,vue__WEBPACK_IMPORTED_MODULE_0__.inject)('globalState');
       this.startCY = globalState.globalStartCY;
@@ -244395,51 +244395,62 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
             case 18:
               response = _context.sent;
             case 19:
-              //check array result
-              if (response.data && _typeof(response.data) === 'object' && Object.keys(response.data).length > 0) {
-                _this.isspRevisions = response.data;
-                // console.log(this.isspRevisions);
-                key = Object.keys(response.data)[0]; // Get the first key dynamically
-                _this.totalRevisions = key; // store lastest revision number
-
-                // set value of latest revision number in select element
-                if (_this.latestRevision == '') {
-                  _this.latestRevision = key;
-                  _this.selectedRevision = key;
-                }
-                _this.updateSelectedVersion(_this.selectedRevision);
-                _this.hasRevision = true;
-              } else {
-                _this.isspRevisions = [];
-                _this.hasRevision = false;
-                console.log('Unexpected response format', response.data);
+              if (!(response.data && _typeof(response.data) === 'object' && Object.keys(response.data).length > 0)) {
+                _context.next = 32;
+                break;
               }
+              _this.isspRevisions = response.data;
+              // console.log(this.isspRevisions);
+              key = Object.keys(response.data)[0]; // Get the first key dynamically
+              _this.totalRevisions = key; // store lastest revision number
+
+              // set value of latest revision number in select element
+              if (!(_this.latestRevision == '')) {
+                _context.next = 28;
+                break;
+              }
+              _this.latestRevision = key;
+              _this.selectedRevision = key;
+              _context.next = 28;
+              return _this.storeLatestRevisionNo({
+                latRevNo: key
+              });
+            case 28:
+              _this.updateSelectedVersion(_this.selectedRevision);
+              _this.hasRevision = true;
+              _context.next = 35;
+              break;
+            case 32:
+              _this.isspRevisions = [];
+              _this.hasRevision = false;
+              console.log('Unexpected response format', response.data);
+            case 35:
               if (_this.selectedRevision == 0) {
                 _this.isspRevisions = [];
               }
 
               //console.log(this.isspRevisions);
               //this.hasRevision = this.isspRevisions.length > 0 ? true : false;
-              _context.next = 26;
+              _context.next = 41;
               break;
-            case 23:
-              _context.prev = 23;
+            case 38:
+              _context.prev = 38;
               _context.t0 = _context["catch"](2);
               console.error('Error fetching data:', _context.t0);
-            case 26:
-              _context.prev = 26;
-              _context.next = 29;
+            case 41:
+              _context.prev = 41;
+              _context.next = 44;
               return new Promise(function (resolve) {
                 return setTimeout(resolve, 1000);
               });
-            case 29:
+            case 44:
               _this.isLoading = false;
-              return _context.finish(26);
-            case 31:
+              return _context.finish(41);
+            case 46:
             case "end":
               return _context.stop();
           }
-        }, _callee, null, [[2, 23, 26, 31]]);
+        }, _callee, null, [[2, 38, 41, 46]]);
       }))();
     },
     getRevisionHistory: function getRevisionHistory(event) {
@@ -244471,7 +244482,8 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                 startYear: startYear,
                 endYear: endYear,
                 selectedTab: selectedTab,
-                sspID: sspID
+                sspID: sspID,
+                revNo: revisionNo
               });
             case 16:
               //check array result
@@ -244536,7 +244548,12 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
   watch: {
     startYear: 'checkYears',
     endYear: 'checkYears',
-    agencyID: 'checkAgency'
+    agencyID: 'checkAgency',
+    isTabClicked: function isTabClicked(newValue) {
+      if (newValue) {
+        this.selectedRevision = this.latestRevision;
+      }
+    }
   }
 });
 
@@ -259119,13 +259136,14 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       revNo: 0
     };
   },
-  computed: _objectSpread(_objectSpread(_objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_8__.mapGetters)("year", ["startYear", "endYear"])), (0,vuex__WEBPACK_IMPORTED_MODULE_8__.mapGetters)("agency", ["agencyID"])), (0,vuex__WEBPACK_IMPORTED_MODULE_8__.mapState)('revision_data', ['revisions'])), (0,vuex__WEBPACK_IMPORTED_MODULE_8__.mapState)("sel_version", ["selectedVersion"])),
+  computed: _objectSpread(_objectSpread(_objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_8__.mapGetters)("year", ["startYear", "endYear"])), (0,vuex__WEBPACK_IMPORTED_MODULE_8__.mapGetters)("agency", ["agencyID"])), (0,vuex__WEBPACK_IMPORTED_MODULE_8__.mapState)('revision_data', ['revisions', 'latRevNo'])), (0,vuex__WEBPACK_IMPORTED_MODULE_8__.mapState)("sel_version", ["selectedVersion"])),
   methods: {
     handleRevisionsUpdate: function handleRevisionsUpdate(newRevisions) {
       var _this = this;
       // Handle the updated revisions data here
-      console.log("Handling revisions update:", newRevisions);
-      console.log("Handling revision number:", this.revNo);
+      // console.log("Handling revisions update:", newRevisions);
+      // console.log("Handling revision number:", this.revNo);
+
       if (newRevisions && _typeof(newRevisions) === "object") {
         var firstKey = Object.keys(newRevisions)[0];
         var revisionsArray = newRevisions[firstKey]; // Get the corresponding array
@@ -259188,7 +259206,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               });
             case 11:
               response = _context.sent;
-              console.log(response.data);
+              // console.log(response.data);
               if (response.data.status === "validation") {
                 // Update errors object with validation errors
                 _this2.errors = response.data.errors;
@@ -259216,10 +259234,10 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   _this2.getVisionMission();
                 });
               }
-              _context.next = 20;
+              _context.next = 19;
               break;
-            case 16:
-              _context.prev = 16;
+            case 15:
+              _context.prev = 15;
               _context.t0 = _context["catch"](0);
               // Handle network errors or other unexpected errors
               sweetalert2__WEBPACK_IMPORTED_MODULE_7___default().fire({
@@ -259228,15 +259246,15 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                 text: "There was a problem with the form submission."
               });
               console.error("There was a problem with the fetch operation:", _context.t0);
-            case 20:
-              _context.prev = 20;
+            case 19:
+              _context.prev = 19;
               _this2.isLoading = false;
-              return _context.finish(20);
-            case 23:
+              return _context.finish(19);
+            case 22:
             case "end":
               return _context.stop();
           }
-        }, _callee, null, [[0, 16, 20, 23]]);
+        }, _callee, null, [[0, 15, 19, 22]]);
       }))();
     },
     clearError: function clearError(field) {
@@ -259836,15 +259854,19 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _Components_forms_AgencyProfileForm_vue__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(/*! ../Components/forms/AgencyProfileForm.vue */ "./resources/js/Components/forms/AgencyProfileForm.vue");
 /* harmony import */ var _Components_forms_AgencyEnvironment_vue__WEBPACK_IMPORTED_MODULE_12__ = __webpack_require__(/*! ../Components/forms/AgencyEnvironment.vue */ "./resources/js/Components/forms/AgencyEnvironment.vue");
 /* harmony import */ var _Components_RevisionModal_vue__WEBPACK_IMPORTED_MODULE_13__ = __webpack_require__(/*! ../Components/RevisionModal.vue */ "./resources/js/Components/RevisionModal.vue");
+/* harmony import */ var vuex__WEBPACK_IMPORTED_MODULE_15__ = __webpack_require__(/*! vuex */ "./node_modules/vuex/dist/vuex.esm-bundler.js");
 /* harmony import */ var jspdf__WEBPACK_IMPORTED_MODULE_14__ = __webpack_require__(/*! jspdf */ "./node_modules/jspdf/dist/jspdf.es.min.js");
 var _components;
 function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
 function _regeneratorRuntime() { "use strict"; /*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/facebook/regenerator/blob/main/LICENSE */ _regeneratorRuntime = function _regeneratorRuntime() { return e; }; var t, e = {}, r = Object.prototype, n = r.hasOwnProperty, o = Object.defineProperty || function (t, e, r) { t[e] = r.value; }, i = "function" == typeof Symbol ? Symbol : {}, a = i.iterator || "@@iterator", c = i.asyncIterator || "@@asyncIterator", u = i.toStringTag || "@@toStringTag"; function define(t, e, r) { return Object.defineProperty(t, e, { value: r, enumerable: !0, configurable: !0, writable: !0 }), t[e]; } try { define({}, ""); } catch (t) { define = function define(t, e, r) { return t[e] = r; }; } function wrap(t, e, r, n) { var i = e && e.prototype instanceof Generator ? e : Generator, a = Object.create(i.prototype), c = new Context(n || []); return o(a, "_invoke", { value: makeInvokeMethod(t, r, c) }), a; } function tryCatch(t, e, r) { try { return { type: "normal", arg: t.call(e, r) }; } catch (t) { return { type: "throw", arg: t }; } } e.wrap = wrap; var h = "suspendedStart", l = "suspendedYield", f = "executing", s = "completed", y = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} var p = {}; define(p, a, function () { return this; }); var d = Object.getPrototypeOf, v = d && d(d(values([]))); v && v !== r && n.call(v, a) && (p = v); var g = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(p); function defineIteratorMethods(t) { ["next", "throw", "return"].forEach(function (e) { define(t, e, function (t) { return this._invoke(e, t); }); }); } function AsyncIterator(t, e) { function invoke(r, o, i, a) { var c = tryCatch(t[r], t, o); if ("throw" !== c.type) { var u = c.arg, h = u.value; return h && "object" == _typeof(h) && n.call(h, "__await") ? e.resolve(h.__await).then(function (t) { invoke("next", t, i, a); }, function (t) { invoke("throw", t, i, a); }) : e.resolve(h).then(function (t) { u.value = t, i(u); }, function (t) { return invoke("throw", t, i, a); }); } a(c.arg); } var r; o(this, "_invoke", { value: function value(t, n) { function callInvokeWithMethodAndArg() { return new e(function (e, r) { invoke(t, n, e, r); }); } return r = r ? r.then(callInvokeWithMethodAndArg, callInvokeWithMethodAndArg) : callInvokeWithMethodAndArg(); } }); } function makeInvokeMethod(e, r, n) { var o = h; return function (i, a) { if (o === f) throw Error("Generator is already running"); if (o === s) { if ("throw" === i) throw a; return { value: t, done: !0 }; } for (n.method = i, n.arg = a;;) { var c = n.delegate; if (c) { var u = maybeInvokeDelegate(c, n); if (u) { if (u === y) continue; return u; } } if ("next" === n.method) n.sent = n._sent = n.arg;else if ("throw" === n.method) { if (o === h) throw o = s, n.arg; n.dispatchException(n.arg); } else "return" === n.method && n.abrupt("return", n.arg); o = f; var p = tryCatch(e, r, n); if ("normal" === p.type) { if (o = n.done ? s : l, p.arg === y) continue; return { value: p.arg, done: n.done }; } "throw" === p.type && (o = s, n.method = "throw", n.arg = p.arg); } }; } function maybeInvokeDelegate(e, r) { var n = r.method, o = e.iterator[n]; if (o === t) return r.delegate = null, "throw" === n && e.iterator["return"] && (r.method = "return", r.arg = t, maybeInvokeDelegate(e, r), "throw" === r.method) || "return" !== n && (r.method = "throw", r.arg = new TypeError("The iterator does not provide a '" + n + "' method")), y; var i = tryCatch(o, e.iterator, r.arg); if ("throw" === i.type) return r.method = "throw", r.arg = i.arg, r.delegate = null, y; var a = i.arg; return a ? a.done ? (r[e.resultName] = a.value, r.next = e.nextLoc, "return" !== r.method && (r.method = "next", r.arg = t), r.delegate = null, y) : a : (r.method = "throw", r.arg = new TypeError("iterator result is not an object"), r.delegate = null, y); } function pushTryEntry(t) { var e = { tryLoc: t[0] }; 1 in t && (e.catchLoc = t[1]), 2 in t && (e.finallyLoc = t[2], e.afterLoc = t[3]), this.tryEntries.push(e); } function resetTryEntry(t) { var e = t.completion || {}; e.type = "normal", delete e.arg, t.completion = e; } function Context(t) { this.tryEntries = [{ tryLoc: "root" }], t.forEach(pushTryEntry, this), this.reset(!0); } function values(e) { if (e || "" === e) { var r = e[a]; if (r) return r.call(e); if ("function" == typeof e.next) return e; if (!isNaN(e.length)) { var o = -1, i = function next() { for (; ++o < e.length;) if (n.call(e, o)) return next.value = e[o], next.done = !1, next; return next.value = t, next.done = !0, next; }; return i.next = i; } } throw new TypeError(_typeof(e) + " is not iterable"); } return GeneratorFunction.prototype = GeneratorFunctionPrototype, o(g, "constructor", { value: GeneratorFunctionPrototype, configurable: !0 }), o(GeneratorFunctionPrototype, "constructor", { value: GeneratorFunction, configurable: !0 }), GeneratorFunction.displayName = define(GeneratorFunctionPrototype, u, "GeneratorFunction"), e.isGeneratorFunction = function (t) { var e = "function" == typeof t && t.constructor; return !!e && (e === GeneratorFunction || "GeneratorFunction" === (e.displayName || e.name)); }, e.mark = function (t) { return Object.setPrototypeOf ? Object.setPrototypeOf(t, GeneratorFunctionPrototype) : (t.__proto__ = GeneratorFunctionPrototype, define(t, u, "GeneratorFunction")), t.prototype = Object.create(g), t; }, e.awrap = function (t) { return { __await: t }; }, defineIteratorMethods(AsyncIterator.prototype), define(AsyncIterator.prototype, c, function () { return this; }), e.AsyncIterator = AsyncIterator, e.async = function (t, r, n, o, i) { void 0 === i && (i = Promise); var a = new AsyncIterator(wrap(t, r, n, o), i); return e.isGeneratorFunction(r) ? a : a.next().then(function (t) { return t.done ? t.value : a.next(); }); }, defineIteratorMethods(g), define(g, u, "Generator"), define(g, a, function () { return this; }), define(g, "toString", function () { return "[object Generator]"; }), e.keys = function (t) { var e = Object(t), r = []; for (var n in e) r.push(n); return r.reverse(), function next() { for (; r.length;) { var t = r.pop(); if (t in e) return next.value = t, next.done = !1, next; } return next.done = !0, next; }; }, e.values = values, Context.prototype = { constructor: Context, reset: function reset(e) { if (this.prev = 0, this.next = 0, this.sent = this._sent = t, this.done = !1, this.delegate = null, this.method = "next", this.arg = t, this.tryEntries.forEach(resetTryEntry), !e) for (var r in this) "t" === r.charAt(0) && n.call(this, r) && !isNaN(+r.slice(1)) && (this[r] = t); }, stop: function stop() { this.done = !0; var t = this.tryEntries[0].completion; if ("throw" === t.type) throw t.arg; return this.rval; }, dispatchException: function dispatchException(e) { if (this.done) throw e; var r = this; function handle(n, o) { return a.type = "throw", a.arg = e, r.next = n, o && (r.method = "next", r.arg = t), !!o; } for (var o = this.tryEntries.length - 1; o >= 0; --o) { var i = this.tryEntries[o], a = i.completion; if ("root" === i.tryLoc) return handle("end"); if (i.tryLoc <= this.prev) { var c = n.call(i, "catchLoc"), u = n.call(i, "finallyLoc"); if (c && u) { if (this.prev < i.catchLoc) return handle(i.catchLoc, !0); if (this.prev < i.finallyLoc) return handle(i.finallyLoc); } else if (c) { if (this.prev < i.catchLoc) return handle(i.catchLoc, !0); } else { if (!u) throw Error("try statement without catch or finally"); if (this.prev < i.finallyLoc) return handle(i.finallyLoc); } } } }, abrupt: function abrupt(t, e) { for (var r = this.tryEntries.length - 1; r >= 0; --r) { var o = this.tryEntries[r]; if (o.tryLoc <= this.prev && n.call(o, "finallyLoc") && this.prev < o.finallyLoc) { var i = o; break; } } i && ("break" === t || "continue" === t) && i.tryLoc <= e && e <= i.finallyLoc && (i = null); var a = i ? i.completion : {}; return a.type = t, a.arg = e, i ? (this.method = "next", this.next = i.finallyLoc, y) : this.complete(a); }, complete: function complete(t, e) { if ("throw" === t.type) throw t.arg; return "break" === t.type || "continue" === t.type ? this.next = t.arg : "return" === t.type ? (this.rval = this.arg = t.arg, this.method = "return", this.next = "end") : "normal" === t.type && e && (this.next = e), y; }, finish: function finish(t) { for (var e = this.tryEntries.length - 1; e >= 0; --e) { var r = this.tryEntries[e]; if (r.finallyLoc === t) return this.complete(r.completion, r.afterLoc), resetTryEntry(r), y; } }, "catch": function _catch(t) { for (var e = this.tryEntries.length - 1; e >= 0; --e) { var r = this.tryEntries[e]; if (r.tryLoc === t) { var n = r.completion; if ("throw" === n.type) { var o = n.arg; resetTryEntry(r); } return o; } } throw Error("illegal catch attempt"); }, delegateYield: function delegateYield(e, r, n) { return this.delegate = { iterator: values(e), resultName: r, nextLoc: n }, "next" === this.method && (this.arg = t), y; } }, e; }
 function asyncGeneratorStep(n, t, e, r, o, a, c) { try { var i = n[a](c), u = i.value; } catch (n) { return void e(n); } i.done ? t(u) : Promise.resolve(u).then(r, o); }
 function _asyncToGenerator(n) { return function () { var t = this, e = arguments; return new Promise(function (r, o) { var a = n.apply(t, e); function _next(n) { asyncGeneratorStep(a, r, o, _next, _throw, "next", n); } function _throw(n) { asyncGeneratorStep(a, r, o, _next, _throw, "throw", n); } _next(void 0); }); }; }
+function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
+function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
 function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
 function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
 function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
+
 
 
 
@@ -259880,7 +259902,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       currentSection: 'Agency Profile'
     };
   },
-  methods: {
+  methods: _objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_15__.mapActions)("revision_data", ["setDefaultRevisionData"])), {}, {
     // downloadPDF() {
     //     var pdf = new jsPDF();
     //     pdf.text("Hellow", 10, 10);
@@ -259946,7 +259968,8 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               return _this.fetchTabData();
             case 5:
               _this.isLoading = false;
-            case 6:
+              _this.setDefaultRevisionData(true);
+            case 7:
             case "end":
               return _context.stop();
           }
@@ -259970,7 +259993,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         }, _callee2);
       }))();
     }
-  }
+  })
 });
 
 /***/ }),
@@ -366470,47 +366493,83 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
 var storeRevisions = {
   namespaced: true,
   state: {
-    revisions: {}
+    revisions: {},
+    latestRevisionNo: '',
+    isTabClicked: false
   },
   mutations: {
     setRevisions: function setRevisions(state, data) {
       state.revisions = data;
+    },
+    setLatestRevisionNo: function setLatestRevisionNo(state, latRevNo) {
+      state.latRevNo = latRevNo;
+    },
+    setTabClicked: function setTabClicked(state, value) {
+      state.isTabClicked = value;
     }
   },
   actions: {
     fetchRevisionData: function fetchRevisionData(_ref, _ref2) {
       return _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime().mark(function _callee() {
-        var commit, section, agency, startYear, endYear, selectedTab, sspID, response;
+        var commit, section, agency, startYear, endYear, selectedTab, sspID, revNo, response;
         return _regeneratorRuntime().wrap(function _callee$(_context) {
           while (1) switch (_context.prev = _context.next) {
             case 0:
               commit = _ref.commit;
-              section = _ref2.section, agency = _ref2.agency, startYear = _ref2.startYear, endYear = _ref2.endYear, selectedTab = _ref2.selectedTab, sspID = _ref2.sspID;
+              section = _ref2.section, agency = _ref2.agency, startYear = _ref2.startYear, endYear = _ref2.endYear, selectedTab = _ref2.selectedTab, sspID = _ref2.sspID, revNo = _ref2.revNo;
               _context.prev = 2;
               _context.next = 5;
-              return axios.get("/get-revisions/".concat(section, "/").concat(agency, "/").concat(startYear, "/").concat(endYear, "/").concat(selectedTab, "/").concat(sspID));
+              return axios.get("/get-revisions/".concat(section, "/").concat(agency, "/").concat(startYear, "/").concat(endYear, "/").concat(selectedTab, "/").concat(sspID, "/").concat(revNo));
             case 5:
               response = _context.sent;
-              console.log("Response data from store:", response.data);
+              // console.log("Response data from store:", response.data);
               commit("setRevisions", response.data);
-              _context.next = 14;
+              _context.next = 13;
               break;
-            case 10:
-              _context.prev = 10;
+            case 9:
+              _context.prev = 9;
               _context.t0 = _context["catch"](2);
               console.error("Error fetching data:", _context.t0);
               commit("setRevisions", {});
-            case 14:
+            case 13:
             case "end":
               return _context.stop();
           }
-        }, _callee, null, [[2, 10]]);
+        }, _callee, null, [[2, 9]]);
       }))();
+    },
+    storeLatestRevisionNo: function storeLatestRevisionNo(_ref3, _ref4) {
+      return _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime().mark(function _callee2() {
+        var commit, latRevNo;
+        return _regeneratorRuntime().wrap(function _callee2$(_context2) {
+          while (1) switch (_context2.prev = _context2.next) {
+            case 0:
+              commit = _ref3.commit;
+              latRevNo = _ref4.latRevNo;
+              // console.log("🚀 ~ storeLatestRevisionNo ~ latRevNo:", latRevNo)
+              commit('setLatestRevisionNo', latRevNo);
+            case 3:
+            case "end":
+              return _context2.stop();
+          }
+        }, _callee2);
+      }))();
+    },
+    setDefaultRevisionData: function setDefaultRevisionData(_ref5, data) {
+      var commit = _ref5.commit;
+      // console.log("🚀 ~ setDefaultRevisionData ~ data:", data)
+      commit('setTabClicked', data);
     }
   },
   getters: {
     revisions: function revisions(state) {
       return state.revisions;
+    },
+    latRevNo: function latRevNo(state) {
+      return state.latRevNo;
+    },
+    isTabClicked: function isTabClicked(state) {
+      return state.isTabClicked;
     }
   }
 };

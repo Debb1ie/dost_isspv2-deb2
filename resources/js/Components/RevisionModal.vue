@@ -1,4 +1,4 @@
- <template>
+<template>
     <div class="flex items-center space-x-2" v-show="hasRevision">
         <div class="relative inline-block text-left">
             <template v-if="this.$page.props.auth.user.usr_level === 1">
@@ -179,11 +179,11 @@
             <div></div><div></div><div></div><div></div><div></div>
         </div></div>
     </div>
-  </template>
+</template>
   
   <script>
     import { inject } from 'vue';
-    import { mapGetters, mapActions } from 'vuex';
+    import { mapGetters, mapActions, mapState } from 'vuex';
     import Modal from "./Modal.vue";
     
     export default {
@@ -218,9 +218,10 @@
             //listen to year changes from the side menu (agency and cycle years)
             ...mapGetters('year', ['startYear', 'endYear']),
             ...mapGetters('agency', ['agencyID']),
+            ...mapState('revision_data', ['isTabClicked']),
         },
         methods: {
-            ...mapActions("revision_data", ["fetchRevisionData"]),
+            ...mapActions("revision_data", ["fetchRevisionData", "storeLatestRevisionNo"]),
             ...mapActions('sel_version', ['updateSelectedVersion']),
 
    
@@ -295,6 +296,7 @@
                          response = await axios.get('/get-revisions/' + this.section + '/' + agency + '/' + startYear + '/' + endYear + '/' + selectedTab + '/' + sspID + '/' + revisionNo);
                     }
                     
+                    // console.log("🚀 ~ fetchRevisions ~ response.data:", response.data)
 
                     //check array result
                     if (response.data && typeof response.data === 'object' && Object.keys(response.data).length > 0) {
@@ -307,8 +309,12 @@
                         if(this.latestRevision == ''){
                             this.latestRevision = key; 
                             this.selectedRevision = key;
+                            
+                            await this.storeLatestRevisionNo({
+                                latRevNo : key
+                            });
                         }
-                        
+
                         this.updateSelectedVersion(this.selectedRevision);
                         this.hasRevision = true;
                     } else {
@@ -345,8 +351,6 @@
                     axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
                     const response = await axios.get('/get-revisions/' + this.section + '/' + agency + '/' + startYear + '/' + endYear + '/' + selectedTab + '/' + sspID + '/' + revisionNo);
                     
-                    
-                    
 
                     await this.fetchRevisionData({
                         section: this.section,
@@ -354,7 +358,8 @@
                         startYear: startYear,
                         endYear: endYear,
                         selectedTab: selectedTab,
-                        sspID: sspID
+                        sspID: sspID,
+                        revNo : revisionNo
                     });
 
                     
@@ -403,6 +408,11 @@
             startYear: 'checkYears',
             endYear: 'checkYears',
             agencyID: 'checkAgency',
+            isTabClicked(newValue) {
+                if(newValue){
+                    this.selectedRevision = this.latestRevision;
+                }
+            },
         },
     };
   </script>
