@@ -309,13 +309,14 @@ export default {
                 file_func_chart: "",
             },
             revNo: 0,
+            statusStage: '',
         };
     },
     computed: {
         //listen to year changes from the side menu
         ...mapGetters("year", ["startYear", "endYear"]),
         ...mapGetters("agency", ["agencyID"]),
-        ...mapState('revision_data', ['revisions', 'latRevNo']),
+        ...mapState('revision_data', ['revisions', 'latRevNo','isspStatus']),
         ...mapState("sel_version", ["selectedVersion"]),
     },
     methods: {
@@ -479,16 +480,18 @@ export default {
         //call autosave data per field
         checkAndSaveDraft(module, field) {
 
-            if(this.revNo >= 0){
+            if(this.statusStage == 2 || this.statusStage == 5){
                 return;
             }
 
             if(this.file_fic){
                 this.enable_autosave = true;
                 this.errors.file_func_chart = [""];
-            }else{
-                this.enable_autosave = false;
             }
+            
+            // else{
+            //     this.enable_autosave = false;
+            // }
 
             // Check if the value has changed
             const newValue =
@@ -680,6 +683,7 @@ export default {
         if (this.file_func_chart) {
             this.file_fic = this.file_func_chart;
         }
+        this.statusStage = this.isspStatus;
     },
     watch: {
         startYear: "checkYears",
@@ -693,6 +697,10 @@ export default {
         selectedVersion(newValue) {
             this.revNo = newValue;
         },
+        // isspStatus(newValue) {
+        //     console.log("🚀 ~ isspStatus ~ newValue:", newValue)
+        //     this.statusStage = newValue;
+        // },
     },
 };
 </script>

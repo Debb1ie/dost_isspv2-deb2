@@ -773,7 +773,6 @@ export default {
                 return;
             }
 
-            console.log('checkAndSaveDraft:',this.statusStage);
             if(this.file_oc){
                 this.enable_autosave = true;
                 this.errors.file_org_chart = [""];
@@ -1012,6 +1011,7 @@ export default {
         if (this.file_org_chart) {
             this.file_oc = this.file_org_chart;
         }
+        this.statusStage = this.isspStatus;
         // console.log("Fetched Data in mounted hook:", this.fetchedData);
         // setTimeout(() => {
         // if (this.frmAgency.oc_no_reg_offices) {
@@ -1031,10 +1031,10 @@ export default {
         selectedVersion(newValue) {
             this.revNo = newValue;
         },
-        isspStatus(newValue) {
-            this.statusStage = newValue;
-            console.log("🚀 ~ isspStatus ~ statusStage:", this.statusStage)
-        },
+        // isspStatus(newValue) {
+        //     console.log("🚀 ~ isspStatus ~ newValue:", newValue)
+         
+        // },
     },
 };
 </script>

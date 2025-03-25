@@ -246341,7 +246341,6 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       if (this.statusStage == 2 || this.statusStage == 5) {
         return;
       }
-      console.log('checkAndSaveDraft:', this.statusStage);
       if (this.file_oc) {
         this.enable_autosave = true;
         this.errors.file_org_chart = [""];
@@ -246502,6 +246501,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     if (this.file_org_chart) {
       this.file_oc = this.file_org_chart;
     }
+    this.statusStage = this.isspStatus;
     // console.log("Fetched Data in mounted hook:", this.fetchedData);
     // setTimeout(() => {
     // if (this.frmAgency.oc_no_reg_offices) {
@@ -246520,11 +246520,9 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     // get selected revision number
     selectedVersion: function selectedVersion(newValue) {
       this.revNo = newValue;
-    },
-    isspStatus: function isspStatus(newValue) {
-      this.statusStage = newValue;
-      console.log("🚀 ~ isspStatus ~ statusStage:", this.statusStage);
-    }
+    } // isspStatus(newValue) {
+    //     console.log("🚀 ~ isspStatus ~ newValue:", newValue)
+    // },
   }
 });
 
@@ -259145,10 +259143,11 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         agn_mission: "",
         file_func_chart: ""
       },
-      revNo: 0
+      revNo: 0,
+      statusStage: ''
     };
   },
-  computed: _objectSpread(_objectSpread(_objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_8__.mapGetters)("year", ["startYear", "endYear"])), (0,vuex__WEBPACK_IMPORTED_MODULE_8__.mapGetters)("agency", ["agencyID"])), (0,vuex__WEBPACK_IMPORTED_MODULE_8__.mapState)('revision_data', ['revisions', 'latRevNo'])), (0,vuex__WEBPACK_IMPORTED_MODULE_8__.mapState)("sel_version", ["selectedVersion"])),
+  computed: _objectSpread(_objectSpread(_objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_8__.mapGetters)("year", ["startYear", "endYear"])), (0,vuex__WEBPACK_IMPORTED_MODULE_8__.mapGetters)("agency", ["agencyID"])), (0,vuex__WEBPACK_IMPORTED_MODULE_8__.mapState)('revision_data', ['revisions', 'latRevNo', 'isspStatus'])), (0,vuex__WEBPACK_IMPORTED_MODULE_8__.mapState)("sel_version", ["selectedVersion"])),
   methods: {
     handleRevisionsUpdate: function handleRevisionsUpdate(newRevisions) {
       var _this = this;
@@ -259301,15 +259300,17 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     },
     //call autosave data per field
     checkAndSaveDraft: function checkAndSaveDraft(module, field) {
-      if (this.revNo >= 0) {
+      if (this.statusStage == 2 || this.statusStage == 5) {
         return;
       }
       if (this.file_fic) {
         this.enable_autosave = true;
         this.errors.file_func_chart = [""];
-      } else {
-        this.enable_autosave = false;
       }
+
+      // else{
+      //     this.enable_autosave = false;
+      // }
 
       // Check if the value has changed
       var newValue = field == "file_func_chart" ? this.file_fic : this.form[field];
@@ -259485,6 +259486,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     if (this.file_func_chart) {
       this.file_fic = this.file_func_chart;
     }
+    this.statusStage = this.isspStatus;
   },
   watch: {
     startYear: "checkYears",
@@ -259497,7 +259499,10 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     // get selected revision number
     selectedVersion: function selectedVersion(newValue) {
       this.revNo = newValue;
-    }
+    } // isspStatus(newValue) {
+    //     console.log("🚀 ~ isspStatus ~ newValue:", newValue)
+    //     this.statusStage = newValue;
+    // },
   }
 });
 

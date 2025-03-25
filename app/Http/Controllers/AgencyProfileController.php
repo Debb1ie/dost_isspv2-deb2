@@ -12,6 +12,7 @@ use App\Models\VisionMissionStatement;
 use App\Models\ISPStatusModel;
 use App\Models\AuditTrailLogsModel;
 use App\Models\HumanResourceModel;
+use App\Models\ResourceOrganizationalStructure;
 use App\Models\RevisionHistoryModel;
 // use App\Http\Controllers\AgencyProfileController;
 use Carbon\Carbon;
@@ -287,8 +288,45 @@ class AgencyProfileController extends Controller
         ->whereBetween('ssp_date', [$start.'-01-01', $end.'-12-31'])
         ->select('ssp_id', 'ssp_revision')->first();
 
-        $sspID = $get_issp->ssp_id;
+        $sspID = $get_issp->ssp_id ?? 0;
         $revNo = $get_issp->ssp_revision ?? 0;
+
+        if($sspID == 0){
+
+            //save new ssp record
+            $humanResource = HumanResourceModel::create([
+                'ssp_agn_id' => $agencyID,
+                'ssp_date' => $start == date('Y') ? date('Y-m-d') : $start . '-01-01',
+                'ssp_prmnt_male' => 0,
+                'ssp_prmnt_female' => 0,
+                'ssp_cos_male' => 0,
+                'ssp_cos_female' => 0,
+                'ssp_nprmnt_male' => 0,
+                'ssp_nprmnt_female' => 0,
+            ]);
+            $sspID = $humanResource->ssp_id;
+
+            ResourceOrganizationalStructure::create([
+                'ssp_id' => $sspID,
+                'ssp_ict_situation' => '',
+                'ssp_isdiagram' => '',
+                'ssp_ntwrklayout' => '',
+                'ssp_ict_orgchart' => '',
+                'ssp_ict_orgplcmnt' => '',
+            ]);
+
+            
+            VisionMissionStatement::create([
+                'agn_id' => $agencyID,
+                'agn_mndt_legal' => '',
+                'agn_mndt_func' => '',
+                'agn_vision' => '',
+                'agn_mission' => '',
+                'agn_func_chart' => '',
+                'agn_org_chart' => '',
+                'agn_ict_orgchart' => '',
+            ]);
+        }
 
         // check if revision no. exist then remove -curr or -done to be stored in audito trail logs
         if($revNo != 0){
@@ -346,7 +384,7 @@ class AgencyProfileController extends Controller
             // Perform the update if a valid field is found
             if ($field == 'file_org_chart') {
 
-                $oldValue = VisionMissionStatement::where('agn_id', $agencyID)->first()->$table_field;
+                $oldValue = VisionMissionStatement::where('agn_id', $agencyID)->first()->$table_field ?? '';
 
                 if ($request->hasFile('file_org_chart')) {
                     $originalFile = $request->file('file_org_chart');
@@ -364,7 +402,7 @@ class AgencyProfileController extends Controller
                 
             } else {
 
-                $oldValue = AgencyProfileModel::where('agn_id', $agencyID)->first()->$table_field;
+                $oldValue = AgencyProfileModel::where('agn_id', $agencyID)->first()->$table_field ?? '';
 
                 $updatedValue = $request->updatedValue;
                 AgencyProfileModel::where('agn_id', $agencyID)
@@ -372,6 +410,7 @@ class AgencyProfileController extends Controller
                         $table_field => $updatedValue,
                     ]); 
             }
+
             //return the response
             // $updatedField = "Successfully saved as draft as of: " . Carbon::now()->format('M d, Y | h:i A');
 
@@ -380,8 +419,8 @@ class AgencyProfileController extends Controller
             $module = 'Agency Profile / Mandate';
 
             $fieldMappingsForAudit = [
-                'agn_mndt_legal' => 'Legal Basis',
-                'agn_mndt_func' => 'Functions',
+                'agn_legal_basis' => 'Legal Basis',
+                'agn_functions' => 'Functions',
                 'agn_vision' => 'Vision',
                 'agn_mission' => 'Mission',
                 'file_func_chart' => 'Functional Interface Chart'
@@ -412,7 +451,7 @@ class AgencyProfileController extends Controller
                 $updatedValue = $request->updatedValue;
             }
 
-            $oldValue = VisionMissionStatement::where('agn_id', $agencyID)->first()->$table_field;
+            $oldValue = VisionMissionStatement::where('agn_id', $agencyID)->first()->$table_field ?? '';
 
             VisionMissionStatement::where('agn_id', $agencyID)
                 ->update([
