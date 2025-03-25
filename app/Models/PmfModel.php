@@ -18,4 +18,16 @@ class PMFModel extends Model
         'msm_rspnsble',
     ];
     public $timestamps = false;
+
+    // Relationship to fetch project name
+    public function project()
+    {
+        return $this->belongsTo(ProjectOvisModel::class, 'msm_prj_id', 'prj_id');
+    }
+
+    // Relationship to fetch project category
+    public function category()
+    {
+        return $this->belongsTo(ProjectOvisModel::class, 'msm_hierarchy', 'prj_category');
+    }
 }

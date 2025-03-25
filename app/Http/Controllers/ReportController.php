@@ -1231,7 +1231,17 @@ class ReportController extends Controller
             'msm_hierarchy as hierarchy',
             'msm_outcome as outcome',
             'msm_method as methods',
-            'msm_rspnsble as rspnsble'
+            'msm_rspnsble as rspnsble',
+            'prj.prj_name', // Include prj_name in the select statement
+            'prj.prj_category', // Include prj_category in the select statement
+            DB::raw("CASE 
+            WHEN prj.prj_category = '1' THEN 'Internal ICT Projects'
+            WHEN prj.prj_category = '2' THEN 'GIA'
+            WHEN prj.prj_category = '3' THEN 'Cross Agency ICT Projects'
+            WHEN prj.prj_category = '4' THEN 'GAA'
+            ELSE 'Unknown'
+            END AS category_name") // Add mapping for category names
+
         )
             ->join('tblict_project_ovis', 'ovi_msm_id', '=', 'msm_id')
             ->join('tblict_projects AS prj', 'msm_prj_id', '=', 'prj_id')
@@ -1239,7 +1249,7 @@ class ReportController extends Controller
             ->whereNot('prj.prj_yr_end', '<', $cyStart)
             ->where('prj_agn_id', $agency_id);
         // Group by necessary fields and order the results
-        $part3c = $part3c->groupBy('msm_id', 'msm_hierarchy', 'msm_outcome', 'msm_method', 'msm_rspnsble')
+        $part3c = $part3c->groupBy('msm_id', 'msm_hierarchy', 'msm_outcome', 'msm_method', 'msm_rspnsble', 'prj.prj_name', 'prj.prj_category', 'category_name') // Include prj_name in the group by
             ->orderBy('msm_hierarchy', 'asc')
             ->get();
 
@@ -1258,6 +1268,10 @@ class ReportController extends Controller
                 'targets' => ProjectOvisModel::select('ovi_target')->where('ovi_msm_id', $row['msm_id'])->get(),
                 'methods' => $row['methods'],
                 'responsibility' => $row['rspnsble'],
+                'project_name' => $row['prj_name'], // Add project_name to the data structure
+                'prj_category' => $row['prj_category'], // Add prj_category to the data structure
+                'category_name' => $row['category_name'], // Add category_name to the data structure
+
             ];
 
             array_push($pmfArray, $data);
