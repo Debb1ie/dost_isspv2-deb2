@@ -187,7 +187,7 @@
                         }
                         $mooeCategorized[$categoryName][$requirement['item_name']][] = [
                             'office' => $requirement['office'],
-                            'quantities' => $requirement['quantities']
+                            'quantities' => $requirement['quantities'],
                         ];
                     }
                 }
@@ -237,9 +237,11 @@
                         @foreach (range($header['yearStart'], $header['yearStart'] + $header['years']) as $year)
                             <td style="text-align: center;">
                                 <strong>
-                                    {{ array_sum(array_map(function($office) use ($year) {
-                                        return $office['quantities'][$year] ?? 0;
-                                    }, $offices)) }}
+                                    {{ array_sum(
+                                        array_map(function ($office) use ($year) {
+                                            return $office['quantities'][$year] ?? 0;
+                                        }, $offices),
+                                    ) }}
                                 </strong>
                             </td>
                         @endforeach
@@ -385,7 +387,7 @@
                         }
                         $mooeContinuingCosts[$categoryName][$cost['item_name']][] = [
                             'office' => $cost['office'],
-                            'quantities' => $cost['quantities']
+                            'quantities' => $cost['quantities'],
                         ];
                     }
                 }
@@ -435,9 +437,11 @@
                         @foreach (range($header['yearStart'], $header['yearStart'] + $header['years']) as $year)
                             <td style="text-align: center;">
                                 <strong>
-                                    {{ array_sum(array_map(function($office) use ($year) {
-                                        return $office['quantities'][$year] ?? 0;
-                                    }, $offices)) }}
+                                    {{ array_sum(
+                                        array_map(function ($office) use ($year) {
+                                            return $office['quantities'][$year] ?? 0;
+                                        }, $offices),
+                                    ) }}
                                 </strong>
                             </td>
                         @endforeach
@@ -446,51 +450,35 @@
             @endforeach
         </table>
 
-        {{-- End of Continuing Costs --}}
-        {{-- ICT Projects --}}
-        {{-- @php
-            $groupedICTProjects = [];
-            if (isset($part4a['resourceRequirements']['ictProjects']) && is_array($part4a['resourceRequirements']['ictProjects'])) {
-                foreach ($part4a['resourceRequirements']['ictProjects'] as $project) {
-                    $groupedICTProjects[$project->res_id]['name'] = $project->res_name;
-                    $groupedICTProjects[$project->res_id]['ofc_id'] = $project->res_ofc_id;
-                    $groupedICTProjects[$project->res_id]['office'] = $project->ofc_name;
-                    $groupedICTProjects[$project->res_id]['quantities'][$project->dst_year] = $project->total_qty;
-                    $groupedICTProjects[$project->res_id]['aclass'] = $project->res_aclass;
-                    $groupedICTProjects[$project->res_id]['category_name'] = $project->cat_name;
-                    $groupedICTProjects[$project->res_id]['item_name'] = $project->itm_name;
-                    $groupedICTProjects[$project->res_id]['category'] = $project->res_category;
-                    $groupedICTProjects[$project->res_id]['rank'] = $project->rnk_name; // Add rank name
-                }
-            }
-        @endphp
-
-        @if (!empty($groupedICTProjects))
-            <table>
-                <tr>
-                    <th style="width: 40%; text-align: left;" colspan="{{ $selectedAgency == null ? $header['years'] + 3 : $header['years'] + 2 }}">
-                        ICT PROJECT {{ $project->rnk_name ?? '' }}: {{ $project->prj_name ?? '' }}
-                    </th>
-                </tr>
-            </table>
-        @endif --}}
-
         {{-- Internal ICT Projects --}}
-
         @php
             $internalICTProjects = json_decode(json_encode($part4a['equipmentServices']['internalICTProjects']), true);
         @endphp
 
         @if (!empty($internalICTProjects))
-            <table>
-                <tr>
-                    <th style="width: 40%; text-align: left;" colspan="{{ $selectedAgency == null ? $header['years'] + 3 : $header['years'] + 2 }}">
-                        INTERNAL ICT PROJECTS
+            {{-- add a page-break for every tables --}}
+            @php
+                $pageCount=1;
+            @endphp
+
+            @foreach ($internalICTProjects as $project)
+            <div style="page-break-before: always;"></div>
+            <table class="table-plain">
+                <tr style="background-color: yellow">
+                    <th style="width: 40%; text-align: left;"
+                        colspan="{{ $selectedAgency == null ? $header['years'] + 3 : $header['years'] + 2 }}">
+                        INTERNAL ICT PROJECTS {{$pageCount}}: {{ $project['prj_name'] }}
                     </th>
                 </tr>
-                @foreach ($internalICTProjects as $project)
+                {{-- Capital Outlay --}}
+                <tr style="background-color: #fce5cc">
+                    <th style="width: 40%; text-align: left;"
+                        colspan="{{ $selectedAgency == null ? $header['years'] + 3 : $header['years'] + 2 }}">
+                        CAPITAL OUTLAY
+                    </th>
+                </tr>
                     <tr>
-                        <td style="padding-left: 20px;">{{ $project['prj_name'] }}</td>
+                        <td>{{ $project['itm_name'] }}</td>
                         @if ($selectedAgency == null)
                             <td>{{ $project['ofc_name'] }}</td>
                         @endif
@@ -500,8 +488,12 @@
                             </td>
                         @endforeach
                     </tr>
-                @endforeach
+                {{-- @endforeach --}}
             </table>
+            @php
+                $pageCount++;
+            @endphp
+            @endforeach
         @endif
     </div>
 </div>
