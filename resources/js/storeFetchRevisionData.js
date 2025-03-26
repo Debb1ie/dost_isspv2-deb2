@@ -22,13 +22,14 @@ const storeRevisions = {
       state.isspStatus = value;
     },
   },
+ 
   actions: {
     async fetchRevisionData({ commit }, { section, agency, startYear, endYear, selectedTab, sspID, revNo }) {
         try {
             const response = await axios.get(
                 `/get-revisions/${section}/${agency}/${startYear}/${endYear}/${selectedTab}/${sspID}/${revNo}`
             );
-            console.log("Response data from store:", response.data);
+            // console.log("Response data from store:", response.data);
             commit("setRevisions", response.data);
         } catch (error) {
             console.error("Error fetching data:", error);
@@ -36,7 +37,7 @@ const storeRevisions = {
         } 
     },
     async storeLatestRevisionNo({ commit }, {latRevNo}) {
-      console.log("🚀 ~ storeLatestRevisionNo ~ latRevNo:", latRevNo)
+      // console.log("🚀 ~ storeLatestRevisionNo ~ latRevNo:", latRevNo)
       commit('setLatestRevisionNo', latRevNo);
     },
     setDefaultRevisionData({ commit },  data ) {
@@ -44,7 +45,7 @@ const storeRevisions = {
       commit('setTabClicked', data);
     },
     storeIsspStatus({ commit },  data ) {
-      console.log("🚀 ~ storeIsspStatus ~ data:", data)
+      // console.log("🚀 ~ storeIsspStatus ~ data:", data)
       commit('setIsspStatus', data);
     }
   },

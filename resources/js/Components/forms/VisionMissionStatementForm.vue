@@ -345,13 +345,9 @@ export default {
                     console.log(targetField, revision.log_old_value, revision.log_new_value);
                     if (targetField) { // Ensure mapping exists
                         if(targetField == 'file_func_chart'){
-                            this.file_func_chart = (this.revNo == 0)
-                                ?  revision.log_old_value
-                                :  revision.log_new_value;
+                            this.file_func_chart = revision.log_new_value;
                         }else{
-                            this.form[targetField] = (this.revNo == 0) 
-                                ? revision.log_old_value  // If revNo is 0, use old value
-                                : revision.log_new_value; // Otherwise, use new value
+                            this.form[targetField] = revision.log_new_value; // Otherwise, use new value
                         }
 
                     }

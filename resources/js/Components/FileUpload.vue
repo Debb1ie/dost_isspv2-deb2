@@ -100,7 +100,7 @@ export default {
         };
     },
     mounted() {
-        console.log('Initial value:', this.initialValue);
+        // console.log('Initial value:', this.initialValue);
         // Set initial value if provided
         this.displayImage(this.initialValue);
     },

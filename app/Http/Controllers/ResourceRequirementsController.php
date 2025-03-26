@@ -207,12 +207,13 @@ class ResourceRequirementsController extends Controller
             $sts_stat = $getLastStatus;
             $getAlteredData = AuditTrailLogsModel::where('log_ssp_id', $sspID)->orderBy('log_ssp_revision', 'DESC')->first();
             $existingRecord = HumanResourceModel::find($sspID);
+            $old_ssp_revision = $getAlteredData->log_ssp_revision;
             //update versions
             if(strpos($existingRecord->ssp_revision, '-curr')){
-                $old_ssp_revision = substr($existingRecord->ssp_revision, 0, -5); 
+                // $old_ssp_revision = substr($existingRecord->ssp_revision, 0, -5); 
                 $new_ssp_revision = $existingRecord->ssp_revision;
             }else{
-                $old_ssp_revision =  $getAlteredData && $getAlteredData->log_ssp_revision > 0 ? $getAlteredData->log_ssp_revision + 1 : 1;
+                // $old_ssp_revision =  $getAlteredData && $getAlteredData->log_ssp_revision > 0 ? $getAlteredData->log_ssp_revision + 1 : 1;
                 $new_ssp_revision =  $old_ssp_revision + 1 . '-curr';
             }
             //Modify the verison of the ISSP
@@ -588,11 +589,12 @@ class ResourceRequirementsController extends Controller
             $sts_stat = $getLastStatus;
             $getAlteredData = AuditTrailLogsModel::where('log_ssp_id', $sspID)->orderBy('log_ssp_revision', 'DESC')->first();
             $issp_record = HumanResourceModel::find($sspID);
-            if(strpos($issp_record->ssp_revision, '-curr')){
-                $old_ssp_revision = substr($issp_record->ssp_revision, 0, -5); 
-            }else{
-                $old_ssp_revision =  $getAlteredData && $getAlteredData->log_ssp_revision > 0 ? $getAlteredData->log_ssp_revision + 1 : 1;
-            }
+            $old_ssp_revision = $getAlteredData->log_ssp_revision;
+            // if(strpos($issp_record->ssp_revision, '-curr')){
+            //     $old_ssp_revision = substr($issp_record->ssp_revision, 0, -5); 
+            // }else{
+            //     $old_ssp_revision =  $getAlteredData && $getAlteredData->log_ssp_revision > 0 ? $getAlteredData->log_ssp_revision + 1 : 1;
+            // }
             $newValues = [];
             $alteredData = [];
             $previousRecord = [];
@@ -1364,14 +1366,15 @@ class ResourceRequirementsController extends Controller
             $sspID = $sspID;
             $getAlteredData = AuditTrailLogsModel::where('log_ssp_id', $sspID)->orderBy('log_ssp_revision', 'DESC')->first();
             $existingISSPRecord = HumanResourceModel::find($sspID);
+            $old_ssp_revision = $getAlteredData->log_ssp_revision;
             //update versions
-            if(strpos($existingISSPRecord->ssp_revision, '-curr')){
-                $old_ssp_revision = substr($existingISSPRecord->ssp_revision, 0, -5); 
-                $new_ssp_revision = $existingISSPRecord->ssp_revision;
-            }else{
-                $old_ssp_revision =  $getAlteredData && $getAlteredData->log_ssp_revision > 0 ? $getAlteredData->log_ssp_revision + 1 : 1;
-                $new_ssp_revision =  $old_ssp_revision + 1 . '-curr';
-            }
+            // if(strpos($existingISSPRecord->ssp_revision, '-curr')){
+            //     $old_ssp_revision = substr($existingISSPRecord->ssp_revision, 0, -5); 
+            //     $new_ssp_revision = $existingISSPRecord->ssp_revision;
+            // }else{
+            //     $old_ssp_revision =  $getAlteredData && $getAlteredData->log_ssp_revision > 0 ? $getAlteredData->log_ssp_revision + 1 : 1;
+            //     $new_ssp_revision =  $old_ssp_revision + 1 . '-curr';
+            // }
         }else{
             //save new ssp record
             $humanResource = HumanResourceModel::create([

@@ -243496,7 +243496,7 @@ __webpack_require__.r(__webpack_exports__);
     };
   },
   mounted: function mounted() {
-    console.log('Initial value:', this.initialValue);
+    // console.log('Initial value:', this.initialValue);
     // Set initial value if provided
     this.displayImage(this.initialValue);
   },
@@ -244380,29 +244380,24 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               agency = ('agencyID', _this.agencyID > 0 ? _this.agencyID : _this.initialAgencyID);
               axios.defaults.headers.common['X-CSRF-TOKEN'] = _this.getCSRFToken();
               if (!(_this.latestRevision == '')) {
-                _context.next = 16;
+                _context.next = 15;
                 break;
               }
               _context.next = 12;
               return axios.get('/get-revisions/' + _this.section + '/' + agency + '/' + startYear + '/' + endYear + '/' + selectedTab + '/' + sspID);
             case 12:
               response = _context.sent;
-              console.log('dapat ito yung route');
-              _context.next = 21;
+              _context.next = 19;
               break;
-            case 16:
+            case 15:
               revisionNo = _this.selectedRevision;
-              console.log('dapat ito yung route 2');
-              _context.next = 20;
+              _context.next = 18;
               return axios.get('/get-revisions/' + _this.section + '/' + agency + '/' + startYear + '/' + endYear + '/' + selectedTab + '/' + sspID + '/' + revisionNo);
-            case 20:
+            case 18:
               response = _context.sent;
-            case 21:
-              console.log("🚀 ~ fetchRevisions ~ response.data:", response.data);
-
-              //check array result
+            case 19:
               if (!(response.data && _typeof(response.data) === 'object' && Object.keys(response.data).length > 0)) {
-                _context.next = 35;
+                _context.next = 32;
                 break;
               }
               _this.isspRevisions = response.data;
@@ -244412,51 +244407,53 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
 
               // set value of latest revision number in select element
               if (!(_this.latestRevision == '')) {
-                _context.next = 31;
+                _context.next = 28;
                 break;
               }
               _this.latestRevision = key;
               _this.selectedRevision = key;
-              _context.next = 31;
+              _context.next = 28;
               return _this.storeLatestRevisionNo({
                 latRevNo: key
               });
-            case 31:
+            case 28:
               _this.updateSelectedVersion(_this.selectedRevision);
-              _this.hasRevision = true;
-              _context.next = 38;
+              if (key > 0) {
+                _this.hasRevision = true;
+              }
+              _context.next = 35;
               break;
-            case 35:
+            case 32:
               _this.isspRevisions = [];
               _this.hasRevision = false;
               console.log('Unexpected response format', response.data);
-            case 38:
+            case 35:
               if (_this.selectedRevision == 0) {
                 _this.isspRevisions = [];
               }
 
               //console.log(this.isspRevisions);
               //this.hasRevision = this.isspRevisions.length > 0 ? true : false;
-              _context.next = 44;
+              _context.next = 41;
               break;
-            case 41:
-              _context.prev = 41;
+            case 38:
+              _context.prev = 38;
               _context.t0 = _context["catch"](2);
               console.error('Error fetching data:', _context.t0);
-            case 44:
-              _context.prev = 44;
-              _context.next = 47;
+            case 41:
+              _context.prev = 41;
+              _context.next = 44;
               return new Promise(function (resolve) {
                 return setTimeout(resolve, 1000);
               });
-            case 47:
+            case 44:
               _this.isLoading = false;
-              return _context.finish(44);
-            case 49:
+              return _context.finish(41);
+            case 46:
             case "end":
               return _context.stop();
           }
-        }, _callee, null, [[2, 41, 44, 49]]);
+        }, _callee, null, [[2, 38, 41, 46]]);
       }))();
     },
     getRevisionHistory: function getRevisionHistory(event) {
@@ -244481,7 +244478,8 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               return axios.get('/get-revisions/' + _this2.section + '/' + agency + '/' + startYear + '/' + endYear + '/' + selectedTab + '/' + sspID + '/' + revisionNo);
             case 13:
               response = _context2.sent;
-              _context2.next = 16;
+              console.log("🚀 ~ getRevisionHistory ~ response:", response);
+              _context2.next = 17;
               return _this2.fetchRevisionData({
                 section: _this2.section,
                 agency: agency,
@@ -244491,10 +244489,11 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                 sspID: sspID,
                 revNo: revisionNo
               });
-            case 16:
+            case 17:
               //check array result
               if (response.data && _typeof(response.data) === 'object' && Object.keys(response.data).length > 0) {
-                _this2.isspRevisions = _this2.selectedRevision > 0 ? response.data : [];
+                // this.isspRevisions = this.selectedRevision > 0 ? response.data : [];
+                _this2.isspRevisions = response.data;
                 _this2.hasRevision = true;
               } else {
                 _this2.isspRevisions = [];
@@ -244503,26 +244502,26 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               }
               //console.log(this.isspRevisions);
               //this.hasRevision = this.isspRevisions.length > 0 ? true : false;
-              _context2.next = 22;
+              _context2.next = 23;
               break;
-            case 19:
-              _context2.prev = 19;
+            case 20:
+              _context2.prev = 20;
               _context2.t0 = _context2["catch"](4);
               console.error('Error fetching data:', _context2.t0);
-            case 22:
-              _context2.prev = 22;
-              _context2.next = 25;
+            case 23:
+              _context2.prev = 23;
+              _context2.next = 26;
               return new Promise(function (resolve) {
                 return setTimeout(resolve, 1000);
               });
-            case 25:
+            case 26:
               _this2.isLoading = false;
-              return _context2.finish(22);
-            case 27:
+              return _context2.finish(23);
+            case 28:
             case "end":
               return _context2.stop();
           }
-        }, _callee2, null, [[4, 19, 22, 27]]);
+        }, _callee2, null, [[4, 20, 23, 28]]);
       }))();
     },
     formatDate: function formatDate(date) {
@@ -246110,8 +246109,9 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     handleRevisionsUpdate: function handleRevisionsUpdate(newRevisions) {
       var _this = this;
       // Handle the updated revisions data here
-      console.log("Handling revisions update:", newRevisions);
-      console.log("Handling revision number:", this.revNo);
+      // console.log("Handling revisions update:", newRevisions);
+      // console.log("Handling revision number:", this.revNo);
+
       if (newRevisions && _typeof(newRevisions) === "object") {
         var firstKey = Object.keys(newRevisions)[0];
         var revisionsArray = newRevisions[firstKey]; // Get the corresponding array
@@ -246129,10 +246129,9 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
           if (targetField) {
             // Ensure mapping exists
             if (targetField == 'file_org_chart') {
-              _this.file_org_chart = _this.revNo == 0 ? revision.log_old_value : revision.log_new_value;
+              _this.file_org_chart = revision.log_new_value;
             } else {
-              _this.frmAgency[targetField] = _this.revNo == 0 ? revision.log_old_value // If revNo is 0, use old value
-              : revision.log_new_value; // Otherwise, use new value
+              _this.frmAgency[targetField] = revision.log_new_value; // Otherwise, use new value
             }
           }
         });
@@ -259173,10 +259172,9 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
           if (targetField) {
             // Ensure mapping exists
             if (targetField == 'file_func_chart') {
-              _this.file_func_chart = _this.revNo == 0 ? revision.log_old_value : revision.log_new_value;
+              _this.file_func_chart = revision.log_new_value;
             } else {
-              _this.form[targetField] = _this.revNo == 0 ? revision.log_old_value // If revNo is 0, use old value
-              : revision.log_new_value; // Otherwise, use new value
+              _this.form[targetField] = revision.log_new_value; // Otherwise, use new value
             }
           }
         });
@@ -281168,7 +281166,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
         icon: "fa-solid fa-rectangle-list",
         "class": "text-xl"
-      }), _cache[3] || (_cache[3] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Mandate "))], 2 /* CLASS */)])]), $data.statusStage == 5 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_7, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_RevisionModal, {
+      }), _cache[3] || (_cache[3] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Mandate "))], 2 /* CLASS */)])]), $data.statusStage != 3 && $data.statusStage != 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_7, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_RevisionModal, {
         section: $data.currentSection
       }, null, 8 /* PROPS */, ["section"])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" loading screen "), $data.isLoading == true ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_8, _cache[4] || (_cache[4] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
         "class": "loadingio-spinner-ellipsis-2by998twmg8"
@@ -366556,20 +366554,20 @@ var storeRevisions = {
               return axios.get("/get-revisions/".concat(section, "/").concat(agency, "/").concat(startYear, "/").concat(endYear, "/").concat(selectedTab, "/").concat(sspID, "/").concat(revNo));
             case 5:
               response = _context.sent;
-              console.log("Response data from store:", response.data);
+              // console.log("Response data from store:", response.data);
               commit("setRevisions", response.data);
-              _context.next = 14;
+              _context.next = 13;
               break;
-            case 10:
-              _context.prev = 10;
+            case 9:
+              _context.prev = 9;
               _context.t0 = _context["catch"](2);
               console.error("Error fetching data:", _context.t0);
               commit("setRevisions", {});
-            case 14:
+            case 13:
             case "end":
               return _context.stop();
           }
-        }, _callee, null, [[2, 10]]);
+        }, _callee, null, [[2, 9]]);
       }))();
     },
     storeLatestRevisionNo: function storeLatestRevisionNo(_ref3, _ref4) {
@@ -366580,9 +366578,9 @@ var storeRevisions = {
             case 0:
               commit = _ref3.commit;
               latRevNo = _ref4.latRevNo;
-              console.log("🚀 ~ storeLatestRevisionNo ~ latRevNo:", latRevNo);
+              // console.log("🚀 ~ storeLatestRevisionNo ~ latRevNo:", latRevNo)
               commit('setLatestRevisionNo', latRevNo);
-            case 4:
+            case 3:
             case "end":
               return _context2.stop();
           }
@@ -366596,7 +366594,7 @@ var storeRevisions = {
     },
     storeIsspStatus: function storeIsspStatus(_ref6, data) {
       var commit = _ref6.commit;
-      console.log("🚀 ~ storeIsspStatus ~ data:", data);
+      // console.log("🚀 ~ storeIsspStatus ~ data:", data)
       commit('setIsspStatus', data);
     }
   },

@@ -292,14 +292,13 @@
                     let response;
                     if(this.latestRevision == ''){
                          response = await axios.get('/get-revisions/' + this.section + '/' + agency + '/' + startYear + '/' + endYear + '/' + selectedTab + '/' + sspID);
-                         console.log('dapat ito yung route')
+
                     }else{
                         let revisionNo = this.selectedRevision;
-                        console.log('dapat ito yung route 2')
+              
                          response = await axios.get('/get-revisions/' + this.section + '/' + agency + '/' + startYear + '/' + endYear + '/' + selectedTab + '/' + sspID + '/' + revisionNo);
                     }
                     
-                    console.log("🚀 ~ fetchRevisions ~ response.data:", response.data)
 
                     //check array result
                     if (response.data && typeof response.data === 'object' && Object.keys(response.data).length > 0) {
@@ -319,7 +318,11 @@
                         }
 
                         this.updateSelectedVersion(this.selectedRevision);
-                        this.hasRevision = true;
+
+                        if(key > 0){
+                            this.hasRevision = true;
+                        }
+                        
                     } else {
                         this.isspRevisions = [];
                         this.hasRevision = false;
@@ -353,6 +356,7 @@
                     const sspID = 0;
                     axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
                     const response = await axios.get('/get-revisions/' + this.section + '/' + agency + '/' + startYear + '/' + endYear + '/' + selectedTab + '/' + sspID + '/' + revisionNo);
+                    console.log("🚀 ~ getRevisionHistory ~ response:", response)
                     
 
                     await this.fetchRevisionData({
@@ -368,7 +372,8 @@
                     
                     //check array result
                     if (response.data && typeof response.data === 'object' && Object.keys(response.data).length > 0) {
-                        this.isspRevisions = this.selectedRevision > 0 ? response.data : [];
+                        // this.isspRevisions = this.selectedRevision > 0 ? response.data : [];
+                        this.isspRevisions = response.data;
                         this.hasRevision = true;
                     } else {
                         this.isspRevisions = [];

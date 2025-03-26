@@ -73,7 +73,7 @@ class StrategicPlanController extends Controller
             $sspID = $sspID;
         }else{
             $get_issp = HumanResourceModel::orderBy('ssp_date', 'DESC')->where('ssp_agn_id', $agencyID)->whereBetween('ssp_date', [$start.'-01-01', $end.'-12-31'])->select('ssp_id','ssp_revision')->first();
-            $sspID = $get_issp->ssp_id;
+            $sspID = $get_issp->ssp_id ?? null;
         }
         $check_status = new AgencyProfileController();
         $getLastStatus = $check_status->cnt_status($sspID);
@@ -95,8 +95,10 @@ class StrategicPlanController extends Controller
             //         'Existing Permanent Position', 'Existing Contractual Position', 'Proposed Permanent Position', 'Proposed Contractual Position'];
             // }
 
+            // if($revNo >= 0 & $revNo != null){
+            //     $revNo = $revNo <= 1 ? 1: $revNo;
             if($revNo >= 0 & $revNo != null){
-                $revNo = $revNo <= 1 ? 1: $revNo;
+                // $revNo = $revNo <= 1 ? 1: $revNo;
                 $getRevisions = AuditTrailLogsModel::orderByRaw('DATE_FORMAT(log_date, "%Y-%m-%d") DESC')->orderBy('log_module', "ASC")->join('tblusers', 'tblusers.usr_id', '=', 'tblaudit_trail_logs.log_usr_id')
                     ->join('tblrevision_history', 'log_ssp_revision', '=', 'rev_no')
                     ->where('rev_no', $revNo)

@@ -1108,20 +1108,26 @@ public function getFundingSources($agencyID)
                             'ssp_ict_orgplcmnt' => '',
                         ]);
                     }
+
+                    //TODO: modify added trail logs in ssp revision
                     $check_status = new AgencyProfileController();
                     $getLastStatus = $check_status->cnt_status($ssp_id);
                     $sts_stat = $getLastStatus;
                     $issp_record = HumanResourceModel::find($ssp_id);
                     // Update or create the record if not for revision or existing for revision
                     $getAlteredData = AuditTrailLogsModel::where('log_ssp_id', $ssp_id)->orderBy('log_ssp_revision', 'DESC')->first();
+
+                    $old_ssp_revision = $getAlteredData->log_ssp_revision;
+
                     //update versions
-                    if(strpos($issp_record->ssp_revision, '-curr')){
-                        $old_ssp_revision = substr($issp_record->ssp_revision, 0, -5); 
-                        //$new_ssp_revision = $existingRecord->ssp_revision;
-                    }else{
-                        $old_ssp_revision =  $getAlteredData && $getAlteredData->log_ssp_revision > 0 ? $getAlteredData->log_ssp_revision + 1 : 1;
-                        //$new_ssp_revision =  $old_ssp_revision + 1 . '-curr';
-                    }
+                    //   `  if(strpos($issp_record->ssp_revision, '-curr')){
+                    //         $old_ssp_revision = substr($issp_record->ssp_revision, 0, -5); 
+                    //         //$new_ssp_revision = $existingRecord->ssp_revision;
+                    //     }else{
+                    //         $old_ssp_revision =  $getAlteredData && $getAlteredData->log_ssp_revision > 0 ? $getAlteredData->log_ssp_revision + 1 : 1;
+                    //         //`$new_ssp_revision =  $old_ssp_revision + 1 . '-curr';
+                    //     }
+                    
                     $alteredData = [];
                     $newValues = [];
                     $previousRecord = [];
@@ -1715,7 +1721,7 @@ public function getFundingSources($agencyID)
                                 'log_ssp_id' =>  $sspID,
                                 'log_action' => 'Added Fund Source:<b>' . $fund_source->fnd_name . '(' . $fund_source->fnd_code . ')</b>, amounting to: <b>₱' . $ict_budget['budget_amount'].'</b>',
                                 'log_module' => 'Strategic Plan / Organizational Strutcture / ICT Budget', 
-                                'log_mod_id' => $fund_source->fnd_time, 
+                                'log_mod_id' => $fund_source->fnd_datetime, 
                             ]
                         );
                     }

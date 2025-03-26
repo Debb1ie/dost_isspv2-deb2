@@ -33,7 +33,7 @@
                             </a>
                         </li>
                     </ul>
-                    <div v-if="statusStage == 5">
+                    <div v-if="statusStage != 3 && statusStage != 1">
                         <RevisionModal :section="currentSection"></RevisionModal>
                     </div>
                 </div>

@@ -87,11 +87,12 @@ class IctProjectController extends Controller
                     $getLastStatus = $check_status->cnt_status($checkIfExist->ssp_id);
                     $sts_stat = $getLastStatus;
                     $getAlteredData = AuditTrailLogsModel::where('log_ssp_id', $checkIfExist->ssp_id)->orderBy('log_ssp_revision', 'DESC')->first();
-                    if(strpos($checkIfExist->ssp_revision, '-curr')){
-                        $old_ssp_revision = substr($checkIfExist->ssp_revision, 0, -5); 
-                    }else{
-                        $old_ssp_revision =  $getAlteredData && $getAlteredData->log_ssp_revision > 0 ? $getAlteredData->log_ssp_revision + 1 : 1;
-                    }
+                    $old_ssp_revision = $getAlteredData->log_ssp_revision;
+                    // if(strpos($checkIfExist->ssp_revision, '-curr')){
+                    //     $old_ssp_revision = substr($checkIfExist->ssp_revision, 0, -5); 
+                    // }else{
+                    //     $old_ssp_revision =  $getAlteredData && $getAlteredData->log_ssp_revision > 0 ? $getAlteredData->log_ssp_revision + 1 : 1;
+                    // }
                     $newValues = [];
                     if($getLastStatus === 3){
                         $newValues += [
@@ -355,11 +356,15 @@ class IctProjectController extends Controller
                 $getLastStatus = $check_status->cnt_status($checkIfExist->ssp_id);
                 $sts_stat = $getLastStatus;
                 $getAlteredData = AuditTrailLogsModel::where('log_ssp_id', $checkIfExist->ssp_id)->orderBy('log_ssp_revision', 'DESC')->first();
-                if(strpos($checkIfExist->ssp_revision, '-curr')){
-                    $old_ssp_revision = substr($checkIfExist->ssp_revision, 0, -5); 
-                }else{
-                    $old_ssp_revision =  $getAlteredData && $getAlteredData->log_ssp_revision > 0 ? $getAlteredData->log_ssp_revision + 1 : 1;
-                }
+   
+                $old_ssp_revision = $getAlteredData->log_ssp_revision;
+
+                // if(strpos($checkIfExist->ssp_revision, '-curr')){
+                //     $old_ssp_revision = substr($checkIfExist->ssp_revision, 0, -5); 
+                // }else{
+                //     $old_ssp_revision =  $getAlteredData && $getAlteredData->log_ssp_revision > 0 ? $getAlteredData->log_ssp_revision + 1 : 1;
+                // }
+
                 $newValues = [];
                 $alteredData = [];
                 $previousRecord = [];
@@ -903,11 +908,13 @@ class IctProjectController extends Controller
             $getLastStatus = $check_status->cnt_status($checkIfExist->ssp_id);
             $sts_stat = $getLastStatus;
             $getAlteredData = AuditTrailLogsModel::where('log_ssp_id', $checkIfExist->ssp_id)->orderBy('log_ssp_revision', 'DESC')->first();
-            if(strpos($checkIfExist->ssp_revision, '-curr')){
-                $old_ssp_revision = substr($checkIfExist->ssp_revision, 0, -5); 
-            }else{
-                $old_ssp_revision =  $getAlteredData && $getAlteredData->log_ssp_revision > 0 ? $getAlteredData->log_ssp_revision + 1 : 1;
-            }
+
+            $old_ssp_revision =  $getAlteredData->log_ssp_revision;
+            // if(strpos($checkIfExist->ssp_revision, '-curr')){
+            //     $old_ssp_revision = substr($checkIfExist->ssp_revision, 0, -5); 
+            // }else{
+            //     $old_ssp_revision =  $getAlteredData && $getAlteredData->log_ssp_revision > 0 ? $getAlteredData->log_ssp_revision + 1 : 1;
+            // }
             $newValues = [];
             $alteredData = [];
             $previousRecord = [];

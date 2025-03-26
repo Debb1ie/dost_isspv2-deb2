@@ -519,8 +519,8 @@ export default {
     methods: {
         handleRevisionsUpdate(newRevisions) {
             // Handle the updated revisions data here
-            console.log("Handling revisions update:", newRevisions);
-            console.log("Handling revision number:", this.revNo);
+            // console.log("Handling revisions update:", newRevisions);
+            // console.log("Handling revision number:", this.revNo);
 
             if (newRevisions && typeof newRevisions === "object") {
                 const firstKey = Object.keys(newRevisions)[0];
@@ -541,13 +541,9 @@ export default {
 
                     if (targetField) { // Ensure mapping exists
                         if(targetField == 'file_org_chart'){
-                            this.file_org_chart = (this.revNo == 0)
-                                ?  revision.log_old_value
-                                :  revision.log_new_value;
+                            this.file_org_chart = revision.log_new_value;
                         }else{
-                            this.frmAgency[targetField] = (this.revNo == 0) 
-                                ? revision.log_old_value  // If revNo is 0, use old value
-                                : revision.log_new_value; // Otherwise, use new value
+                            this.frmAgency[targetField] = revision.log_new_value; // Otherwise, use new value
                         }
 
                     }

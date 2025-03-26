@@ -181,11 +181,12 @@ class IsStrategyController extends Controller
                     //Update or create the record if not for revision or existing for revision
                     $getAlteredData = AuditTrailLogsModel::where('log_ssp_id', $sspID)->orderBy('log_ssp_revision', 'DESC')->first();
                     $issp_record = HumanResourceModel::find($sspID);
-                    if (strpos($issp_record->ssp_revision, '-curr')) {
-                        $old_ssp_revision = substr($issp_record->ssp_revision, 0, -5);
-                    } else {
-                        $old_ssp_revision =  $getAlteredData && $getAlteredData->log_ssp_revision > 0 ? $getAlteredData->log_ssp_revision + 1 : 1;
-                    }
+                    $old_ssp_revision = $getAlteredData->log_ssp_revision;
+                    // if (strpos($issp_record->ssp_revision, '-curr')) {
+                    //     $old_ssp_revision = substr($issp_record->ssp_revision, 0, -5);
+                    // } else {
+                    //     $old_ssp_revision =  $getAlteredData && $getAlteredData->log_ssp_revision > 0 ? $getAlteredData->log_ssp_revision + 1 : 1;
+                    // }
                     //Modify the verison of the ISSP
                     if ($getLastStatus === 3) {
                         $getPropIS = ProposedISModel::where('sys_id', $id)->first();
@@ -411,11 +412,13 @@ class IsStrategyController extends Controller
                     //Update or create the record if not for revision or existing for revision
                     $getAlteredData = AuditTrailLogsModel::where('log_ssp_id', $sspID)->orderBy('log_ssp_revision', 'DESC')->first();
                     $issp_record = HumanResourceModel::find($sspID);
-                    if (strpos($issp_record->ssp_revision, '-curr')) {
-                        $old_ssp_revision = substr($issp_record->ssp_revision, 0, -5);
-                    } else {
-                        $old_ssp_revision =  $getAlteredData && $getAlteredData->log_ssp_revision > 0 ? $getAlteredData->log_ssp_revision + 1 : 1;
-                    }
+                    $old_ssp_revision = $getAlteredData->log_ssp_revision;
+
+                    // if (strpos($issp_record->ssp_revision, '-curr')) {
+                    //     $old_ssp_revision = substr($issp_record->ssp_revision, 0, -5);
+                    // } else {
+                    //     $old_ssp_revision =  $getAlteredData && $getAlteredData->log_ssp_revision > 0 ? $getAlteredData->log_ssp_revision + 1 : 1;
+                    // }
                     //Modify the verison of the ISSP
                     if ($getLastStatus === 3) {
                         $getDBReq = DatabaseRequiredModel::where('db_id', $id)->first();
