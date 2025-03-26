@@ -274,10 +274,23 @@ public function getFundingSources($agencyID)
     ]);
 }
 
+public function getOfficeName($userAgencyID)
+{
+    $office = LibraryOffices::where('ofc_agn_id', $userAgencyID)->first();
 
+    if (!$office) {
+        return response()->json([
+            'success' => false,
+            'message' => 'No matching office found for agency ID ' . $userAgencyID,
+            'data' => 'No Office'
+        ]);
+    }
 
-
-
+    return response()->json([
+        'success' => true,
+        'data' => $office->ofc_name ?? 'No Office'
+    ]);
+}
 
 
     public function generateOrgStructurePdf($start, $end, $agencyID)

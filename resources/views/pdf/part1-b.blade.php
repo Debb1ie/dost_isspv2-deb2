@@ -73,23 +73,25 @@
                 </div>
             </div>
         @endif
-        @if ($part1b['own_agency']->isp_office != null)
-            <div style="margin-left: 60px;">
-                <div style="display: flex; align-items: flex-start;">
-                    <span style="display: inline-block; width: 150px;">Organizational Unit</span>
-                    <span style="display: inline-block; width: 30px;">:</span>
-                    <span style="display: inline-block; padding-left: 10px;">{{ $part1b['own_agency']->isp_office }}</span>
-                </div>
-            </div>
-        @else
-            <div style="margin-left: 60px;">
-                <div style="display: flex; align-items: flex-start;">
-                    <span style="display: inline-block; width: 150px;">Organizational Unit</span>
-                    <span style="display: inline-block; width: 30px;">:</span>
-                    <span style="display: inline-block; padding-left: 10px;">No Office</span>
-                </div>
-            </div>
-        @endif
+        {{-- Office --}}
+@if (!empty($officeName) && $officeName != 'No Office')
+<div style="margin-left: 60px;">
+    <div style="display: flex; align-items: flex-start;">
+        <span style="display: inline-block; width: 150px;">Organizational Unit</span>
+        <span style="display: inline-block; width: 30px;">:</span>
+        <span style="display: inline-block; padding-left: 10px;">{{ $officeName }}</span>
+    </div>
+</div>
+@else
+<div style="margin-left: 60px;">
+    <div style="display: flex; align-items: flex-start;">
+        <span style="display: inline-block; width: 150px;">Organizational Unit</span>
+        <span style="display: inline-block; width: 30px;">:</span>
+        <span style="display: inline-block; padding-left: 10px;">No Office</span>
+    </div>
+</div>
+@endif
+
         @if ($part1b['own_agency']->isp_email != null)
             <div style="margin-left: 60px;">
                 <div style="display: flex; align-items: flex-start;">
