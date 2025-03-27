@@ -1007,7 +1007,6 @@ export default {
         if (this.file_org_chart) {
             this.file_oc = this.file_org_chart;
         }
-        this.statusStage = this.isspStatus;
         // console.log("Fetched Data in mounted hook:", this.fetchedData);
         // setTimeout(() => {
         // if (this.frmAgency.oc_no_reg_offices) {
@@ -1027,10 +1026,9 @@ export default {
         selectedVersion(newValue) {
             this.revNo = newValue;
         },
-        // isspStatus(newValue) {
-        //     console.log("🚀 ~ isspStatus ~ newValue:", newValue)
-         
-        // },
+        isspStatus(newValue) {
+            this.statusStage = newValue;
+        },
     },
 };
 </script>

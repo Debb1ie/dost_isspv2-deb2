@@ -245,6 +245,7 @@
             },
             closeModal(){
                 this.isOpen = false;
+                // this.latestRevision = '';
             },
             showImage(image){
                 return image ? '/storage/user_photos/' + image : '/storage/user_photos/default-avatar.png';
@@ -279,6 +280,7 @@
                 return specialModules.includes(logModule);
             },
             async fetchRevisions(){
+                
                 this.isLoading = true;
                 this.isspRevisions = [];
                 try{
@@ -290,12 +292,12 @@
                     axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
 
                     let response;
-                    if(this.latestRevision == ''){
-                         response = await axios.get('/get-revisions/' + this.section + '/' + agency + '/' + startYear + '/' + endYear + '/' + selectedTab + '/' + sspID);
 
+                    if(this.latestRevision == ''){
+                        response = await axios.get('/get-revisions/' + this.section + '/' + agency + '/' + startYear + '/' + endYear + '/' + selectedTab + '/' + sspID);
+                         
                     }else{
                         let revisionNo = this.selectedRevision;
-              
                          response = await axios.get('/get-revisions/' + this.section + '/' + agency + '/' + startYear + '/' + endYear + '/' + selectedTab + '/' + sspID + '/' + revisionNo);
                     }
                     
@@ -305,33 +307,32 @@
                         this.isspRevisions = response.data;
                         // console.log(this.isspRevisions);
                         const key = Object.keys(response.data)[0]; // Get the first key dynamically
-                        this.totalRevisions  = key; // store lastest revision number
 
                         // set value of latest revision number in select element
                         if(this.latestRevision == ''){
                             this.latestRevision = key; 
-                            this.selectedRevision = key;
+                            this.totalRevisions  = key; // store lastest revision number
                             
                             await this.storeLatestRevisionNo({
                                 latRevNo : key
                             });
                         }
 
+                        this.selectedRevision = key;
+
                         this.updateSelectedVersion(this.selectedRevision);
 
                         if(key > 0){
-                            this.hasRevision = true;
+                            this.hasRevision = true;                                                                                                          
                         }
-                        
+
                     } else {
                         this.isspRevisions = [];
                         this.hasRevision = false;
                         console.log('Unexpected response format', response.data);
                     }
 
-                    if(this.selectedRevision == 0){
-                        this.isspRevisions = [];
-                    }
+                   
 
                     //console.log(this.isspRevisions);
                     //this.hasRevision = this.isspRevisions.length > 0 ? true : false;
@@ -356,7 +357,7 @@
                     const sspID = 0;
                     axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
                     const response = await axios.get('/get-revisions/' + this.section + '/' + agency + '/' + startYear + '/' + endYear + '/' + selectedTab + '/' + sspID + '/' + revisionNo);
-                    console.log("🚀 ~ getRevisionHistory ~ response:", response)
+                    // console.log("🚀 ~ getRevisionHistory ~ response:", response)
                     
 
                     await this.fetchRevisionData({
@@ -417,7 +418,7 @@
             endYear: 'checkYears',
             agencyID: 'checkAgency',
             isTabClicked(newValue) {
-                console.log("🚀 ~ isTabClicked ~ newValue:", newValue)
+                // console.log("🚀 ~ isTabClicked ~ newValue:", newValue)
                 this.selectedRevision = this.latestRevision;
             },
         },

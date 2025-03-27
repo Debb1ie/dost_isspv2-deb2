@@ -600,10 +600,47 @@ export default {
         //listen to year & agency changes from the side menu
         ...mapGetters('year', ['startYear', 'endYear']),
         ...mapGetters('agency', ['agencyID']),
-        // ...mapState('sel_version', ['selectedVersion']),
+        // listen to changes in revision data and revision number
+        ...mapState('revision_data', ['revisions', 'isspStatus']),
     },
 
     methods: {
+        handleRevisionsUpdate(newRevisions) {
+            // Handle the updated revisions data here
+            console.log("Handling revisions update:", newRevisions);
+            // console.log("Handling revision number:", this.revNo);
+
+            if (newRevisions && typeof newRevisions === "object") {
+                const firstKey = Object.keys(newRevisions)[0];
+                const revisionsArray = newRevisions[firstKey]; // Get the corresponding array
+
+
+                // const fieldMappings = {
+                //     "agn_regional": "oc_no_reg_offices",
+                //     "agn_provincial": "oc_no_prov_offices",
+                //     "agn_other_offices": "oc_no_other_offices",
+                //     "agn_plantilla": "oc_no_actual_plntlla_pos",
+                //     "agn_org_chart": "file_org_chart",
+                // };
+
+                // revisionsArray.forEach(revision => {
+                //     // Directly get the corresponding field
+                //     const targetField = fieldMappings[revision.log_mod_field];
+
+                //     if (targetField) { // Ensure mapping exists
+                //         if(targetField == 'file_org_chart'){
+                //             this.file_org_chart = revision.log_new_value;
+                //         }else{
+                //             this.frmAgency[targetField] = revision.log_new_value; // Otherwise, use new value
+                //         }
+
+                //     }
+                // });
+
+            } else {
+                console.error("newRevisions is null or undefined!", newRevisions);
+            }
+        },
         getCSRFToken() {
             return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
         },
@@ -1580,9 +1617,10 @@ export default {
         startYear: 'checkYears',
         endYear: 'checkYears',
         agencyID: 'checkAgency',
-        // selectedVersion(newValue) {
-        //     this.getSelVersion(newValue);
-        // },
+        // apply past revisions data
+        revisions(newRevisions) {
+            this.handleRevisionsUpdate(newRevisions);
+        },
     },
 };
 </script>
