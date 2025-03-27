@@ -456,43 +456,103 @@
         @endphp
 
         @if (!empty($internalICTProjects))
-            {{-- add a page-break for every tables --}}
             @php
-                $pageCount=1;
+                $pageCount = 1;
             @endphp
 
             @foreach ($internalICTProjects as $project)
-            <div style="page-break-before: always;"></div>
-            <table class="table-plain">
-                <tr style="background-color: yellow">
-                    <th style="width: 40%; text-align: left;"
-                        colspan="{{ $selectedAgency == null ? $header['years'] + 3 : $header['years'] + 2 }}">
-                        INTERNAL ICT PROJECTS {{$pageCount}}: {{ $project['prj_name'] }}
-                    </th>
-                </tr>
-                {{-- Capital Outlay --}}
-                <tr style="background-color: #fce5cc">
-                    <th style="width: 40%; text-align: left;"
-                        colspan="{{ $selectedAgency == null ? $header['years'] + 3 : $header['years'] + 2 }}">
-                        CAPITAL OUTLAY
-                    </th>
-                </tr>
-                    <tr>
-                        <td>{{ $project['itm_name'] }}</td>
-                        @if ($selectedAgency == null)
-                            <td>{{ $project['ofc_name'] }}</td>
+                <div style="page-break-before: always;"></div>
+                <div class="header">
+                    <div class="logo">
+                        @include('pdf.logo')
+                    </div>
+                    <div class="title">
+                        <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
+                        <h3> {{ $header['cy'] }} </h3>
+                    </div>
+                    <!-- <hr> -->
+                </div>
+
+                <div style="margin-top: 50px;">
+                    <table class="table-plain">
+                        <tr style="background-color: yellow">
+                            <th style="width: 40%; text-align: left;"
+                                colspan="{{ $selectedAgency == null ? $header['years'] + 3 : $header['years'] + 2 }}">
+                                INTERNAL ICT PROJECTS {{$pageCount}}: {{ $project['prj_name'] }}
+                            </th>
+                        </tr>
+                        {{-- Capital Outlay --}}
+                        <tr style="background-color: #fce5cc">
+                            <th style="width: 40%; text-align: left;"
+                                colspan="{{ $selectedAgency == null ? $header['years'] + 3 : $header['years'] + 2 }}">
+                                CAPITAL OUTLAY
+                            </th>
+                        </tr>
+                        @if (isset($project['items']) && is_array($project['items']))
+                            {{-- Display Capital Outlay items --}}
+                            @foreach ($project['items'] as $item)
+                                @if (isset($item['aclass']) && $item['aclass'] == 1)
+                                    <tr>
+                                        <td>{{ $item['itm_name'] }}</td>
+                                        @if ($selectedAgency == null)
+                                            @if (!isset($lastOffice) || $lastOffice != $item['ofc_name'])
+                                                <?php $sameOfficeCount = count(array_filter($project['items'], function($i) use ($item) { 
+                                                    return $i['ofc_name'] == $item['ofc_name'] && $i['aclass'] == 1; 
+                                                })); ?>
+                                                <td rowspan="{{ $sameOfficeCount }}" style="text-align: center;">{{ $item['ofc_name'] }}</td>
+                                                <?php $lastOffice = $item['ofc_name']; ?>
+                                            @endif
+                                        @endif
+                                        @foreach (range($header['yearStart'], $header['yearStart'] + $header['years']) as $year)
+                                            <td style="text-align: center;">
+                                                {{ $item['quantities'][$year] ?? '0' }}
+                                            </td>
+                                        @endforeach
+                                    </tr>
+                                @endif
+                            @endforeach
+
+                            {{-- Add MOOE header after all Capital Outlay items --}}
+                            <tr style="background-color: #89c0de">
+                                <th style="width: 40%; text-align: left;"
+                                    colspan="{{ $selectedAgency == null ? $header['years'] + 3 : $header['years'] + 2 }}">
+                                    MAINTENANCE AND OTHER OPERATING EXPENSES
+                                </th>
+                            </tr>
+
+                            {{-- Display MOOE items --}}
+                            @php $lastOffice = null; @endphp
+                            @foreach ($project['items'] as $item)
+                                @if ($item['aclass'] == 2)
+                                    <tr>
+                                        <td>{{ $item['itm_name'] }}</td>
+                                        @if ($selectedAgency == null)
+                                            @if (!isset($lastOffice) || $lastOffice != $item['ofc_name'])
+                                                <?php $sameOfficeCount = count(array_filter($project['items'], function($i) use ($item) { 
+                                                    return $i['ofc_name'] == $item['ofc_name'] && $i['aclass'] == 2; 
+                                                })); ?>
+                                                <td rowspan="{{ $sameOfficeCount }}" style="text-align: center;">{{ $item['ofc_name'] }}</td>
+                                                <?php $lastOffice = $item['ofc_name']; ?>
+                                            @endif
+                                        @endif
+                                        @foreach (range($header['yearStart'], $header['yearStart'] + $header['years']) as $year)
+                                            <td style="text-align: center;">
+                                                {{ $item['quantities'][$year] ?? '0' }}
+                                            </td>
+                                        @endforeach
+                                    </tr>
+                                @endif
+                            @endforeach
+                        @else
+                            <tr>
+                                <td colspan="{{ $header['years'] + 3 }}">No items available for this project</td>
+                            </tr>
                         @endif
-                        @foreach (range($header['yearStart'], $header['yearStart'] + $header['years']) as $year)
-                            <td style="text-align: center;">
-                                {{ $project['quantities'][$year] ?? '0' }}
-                            </td>
-                        @endforeach
-                    </tr>
-                {{-- @endforeach --}}
-            </table>
-            @php
-                $pageCount++;
-            @endphp
+                    </table>
+                </div>
+                @php
+                    $pageCount++;
+                @endphp
             @endforeach
         @endif
     </div>

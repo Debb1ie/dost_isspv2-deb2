@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Barryvdh\DomPDF\Facade\Pdf;
-use Webklex\PDFMerger\Facades\PDFMergerFacade as PDFMerger;
+use Webklex\PDFMerger\Facades\PDFMerger;
 
 ini_set('max_execution_time', 1800); // 30 minutes
 class ReportController extends Controller
@@ -1374,6 +1374,45 @@ class ReportController extends Controller
                 'c.cat_datetime',
             );
 
+        if ($user_level == 1) {
+            if ($selectedAgency != null) {
+            $internalICTProjects = $internalICTProjectsQuery->where('es.ict_agn_id', $selectedAgency)->get();
+            } else {
+            $internalICTProjects = $internalICTProjectsQuery->get(); 
+            }
+        } else {
+            $internalICTProjects = $internalICTProjectsQuery->where('es.ict_agn_id', $agency_id)->get();
+        }
+
+        $internalICTProjects = $internalICTProjects->groupBy('prj_id')->map(function ($group) use ($agency_id, $user_level, $selectedAgency) {
+            // Get the project based on agency
+            $project = $user_level == 1 
+            ? ($selectedAgency 
+                ? $group->where('ict_agn_id', $selectedAgency)->first() 
+                : $group->first())
+            : $group->where('ict_agn_id', $agency_id)->first();
+            
+            return [
+            'prj_id' => $project->prj_id,
+            'prj_name' => $project->prj_name,
+            'prj_rank' => $project->prj_rank,
+            'prj_objectives' => $project->prj_objectives,
+            'prj_yr_start' => $project->prj_yr_start,
+            'prj_yr_end' => $project->prj_yr_end,
+            'prj_deliverables' => $project->prj_deliverables,
+            'items' => $group->map(function ($item) {
+                return [
+                'itm_name' => $item->itm_name,
+                'ofc_name' => $item->ofc_name,
+                'quantities' => [
+                    $item->dst_year => $item->total_qty,
+                ],
+                'aclass' => $item->ict_aclass,
+                ];
+            })->toArray(),
+            ];
+        })->values()->toArray();
+
         $crossAgencyICTProjectsQuery = DB::table('tblict_equipment_distributions as e')
             ->join('tblict_equipment_services as es', 'e.dst_ict_id', '=', 'es.ict_id')
             ->join('tblict_projects as p', 'es.ict_prj_id', '=', 'p.prj_id')
@@ -1558,18 +1597,15 @@ class ReportController extends Controller
         if ($user_level == 1) {
             if ($selectedAgency != null) {
                 $officeProductivity = $officeProductivityQuery->where('r.res_agn_id', $selectedAgency)->get();
-                $internalICTProjects = $internalICTProjectsQuery->where('es.ict_agn_id', $selectedAgency)->get();
                 $crossAgencyICTProjects = $crossAgencyICTProjectsQuery->where('es.ict_agn_id', $selectedAgency)->get();
                 $continuingCosts = $continuingCostsQuery->where('r.res_agn_id', $selectedAgency)->get();
             } else {
                 $officeProductivity = $officeProductivityQuery->get();
-                $internalICTProjects = $internalICTProjectsQuery->get();
                 $crossAgencyICTProjects = $crossAgencyICTProjectsQuery->get();
                 $continuingCosts = $continuingCostsQuery->get();
             }
         } else {
             $officeProductivity = $officeProductivityQuery->where('r.res_agn_id', $agency_id)->get();
-            $internalICTProjects = $internalICTProjectsQuery->where('es.ict_agn_id', $agency_id)->get();
             $crossAgencyICTProjects = $crossAgencyICTProjectsQuery->where('es.ict_agn_id', $agency_id)->get();
             $continuingCosts = $continuingCostsQuery->where('r.res_agn_id', $agency_id)->get();
         }
@@ -2342,17 +2378,6 @@ class ReportController extends Controller
         //     ->join('tbldost_agency_offices as o', 'r.res_ofc_id', '=', 'o.ofc_id')
         //     ->select(
         //         'e.dst_ict_id', 'e.dst_year', DB::raw('SUM(e.dst_qty) as total_qty'), DB::raw('SUM(e.dst_cost) as total_cost'), 'e.dst_res_id',
-        //         'r.res_id', 'r.res_agn_id', 'r.res_ofc_id', 'r.res_category', 'r.res_classif',
-        //         'r.res_classif_related', 'r.res_aclass', 'r.res_itm_id', 'r.res_name', 'r.res_classif_rel_name', 'r.res_ict_ongoing',
-        //         'i.itm_id', 'i.itm_name', 'i.itm_desc', 'i.itm_cost', 'i.itm_cost_date', 'i.itm_unit', 'i.itm_cat_id',
-        //         'c.cat_id', 'c.cat_name', 'c.cat_datetime',
-        //         'o.ofc_id', 'o.ofc_agn_id', 'o.ofc_code', 'o.ofc_name', 'o.ofc_head_fname', 'o.ofc_head_mi', 
-        //         'o.ofc_head_lname', 'o.ofc_head_sfx', 'o.ofc_ofc_id'
-        //     )
-        //     ->where('r.res_category', 2) // Continuing Costs
-        //     ->whereIn('e.dst_year', [$cyStart, $cyStart + 1, $cyEnd])
-        //     ->groupBy(
-        //         'e.dst_ict_id', 'e.dst_year', 'e.dst_res_id',
         //         'r.res_id', 'r.res_agn_id', 'r.res_ofc_id', 'r.res_category', 'r.res_classif',
         //         'r.res_classif_related', 'r.res_aclass', 'r.res_itm_id', 'r.res_name', 'r.res_classif_rel_name', 'r.res_ict_ongoing',
         //         'i.itm_id', 'i.itm_name', 'i.itm_desc', 'i.itm_cost', 'i.itm_cost_date', 'i.itm_unit', 'i.itm_cat_id',
