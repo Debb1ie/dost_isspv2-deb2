@@ -84,6 +84,52 @@
                 </div>
                 <div class="mb-8"></div>
             </div>
+
+            <!-- E. Organizational Outcome -->
+            <div class="mt-12 bg-white rounded-pnl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]">
+                <p class="font-bold text-black card-title mt-5 ml-5">
+                    Organizational Outcome
+                    <hr class="title-hr" />
+                </p>
+                <p class="note-lbl mt-5 ml-5">
+                    State the organization’s scope and operations that assert its basic purpose, specify its principal products/services that set it apart/distinguish it from others.
+                </p>
+                <div class="mt-8 mx-5">
+                    
+                    <select id="agn_outcome" 
+                        class="mt-1 block w-full border-1 border-gray-400 bg-white shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] rounded-md"
+                            required 
+                                v-model="form.agn_outcome" 
+                            :disabled="isDisabled" 
+                        @change="checkAndSaveDraft('mandate', 'agn_outcome')">
+                        <option value="" disabled>Select Organizational Outcome</option>
+                    <option value="Strategic Science and Technology (S&T) Program">
+                        Strategic Science and Technology (S&T) Program
+                    </option>
+                    <option value="S&T Program for Regional and Countryside Development">
+                        S&T Program for Regional and Countryside Development
+                    </option>
+                    </select>
+
+                    <p v-if="errors.agn_outcome" class="text-red-500 text-sm text-error">
+                        {{ errors.agn_outcome[0] }}
+                    </p>
+                    <p v-if="autosave.agn_outcome" class="text-gray-500 text-sm italic">
+                        <font-awesome-icon color="blue" icon="fa-solid fa-circle-info"/>
+                        {{ autosave.agn_outcome }}
+                    </p>
+
+                    <span class="flex flex-row label-text mt-6 mb-6"> Org Outcome
+                        &nbsp;</span>
+
+                    <TextAreaInput id="agn_org_outcome" rows="4" type="text" class="mt-2 mb-4 block w-full border-1 border-gray-400 bg-white shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] rounded-md"
+                        required v-model="form.agn_org_outcome" @input="clearError('agn_org_outcome')" :readonly="isDisabled" @blur="checkAndSaveDraft('mandate', 'agn_org_outcome')"/>
+                        <p v-if="errors.agn_org_outcome" class="text-red-500 text-sm text-error">{{ errors.agn_org_outcome[0] }}</p>
+                        <p v-if="autosave.agn_org_outcome" class="text-gray-500 text-sm italic"><font-awesome-icon color="blue" icon="fa-solid fa-circle-info"/>{{ autosave.agn_org_outcome }}</p>
+                </div>
+                <div class="mb-8"></div>
+            </div>
+
             <div class="flex flex-row justify-end mt-12">
                 <div class="flex flex-row gap-3">
                     <button type="button"
@@ -143,7 +189,9 @@ export default {
                 agn_functions: "",
                 agn_vision: "",
                 agn_mission: "",
-                file_func_chart: ""
+                file_func_chart: "",
+                agn_org_outcome: "",
+                agn_outcome: ""
             } 
         };
     },
@@ -315,6 +363,8 @@ export default {
                 agn_functions: this.$page.props.agency_profile2 && this.$page.props.agency_profile2.agn_mndt_func ? this.$page.props.agency_profile2.agn_mndt_func : '',
                 agn_vision: this.$page.props.agency_profile2 && this.$page.props.agency_profile2.agn_vision ? this.$page.props.agency_profile2.agn_vision : '',
                 agn_mission: this.$page.props.agency_profile2 && this.$page.props.agency_profile2.agn_mission ? this.$page.props.agency_profile2.agn_mission : '',
+                agn_org_outcome: this.$page.props.agency_profile2 && this.$page.props.agency_profile2.agn_org_outcome ? this.$page.props.agency_profile2.agn_org_outcome : '',
+                agn_outcome: this.$page.props.agency_profile2 && this.$page.props.agency_profile2.agn_outcome ? this.$page.props.agency_profile2.agn_outcome : '',
             };
         },
         updateForm() {
@@ -330,6 +380,8 @@ export default {
                 agn_vision: this.form.agn_vision,
                 agn_mission: this.form.agn_mission,
                 file_func_chart: this.file_func_chart,
+                agn_org_outcome: this.form.agn_org_outcome,
+                agn_outcome: this.form.agn_outcome,
             }
         },
         getSelAgency() {

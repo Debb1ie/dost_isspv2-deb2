@@ -824,7 +824,7 @@ class ReportController extends Controller
                 'agn_prf.agn_mndt_legal AS legal',
                 'agn_prf.agn_mndt_func AS function',
                 'agn_prf.agn_vision AS vision',
-                'agn_prf.agn_mission AS mission'
+                'agn_prf.agn_mission AS mission',
             )
             ->where('agn_prf.agn_id', '=', $agency_id)
             ->first();

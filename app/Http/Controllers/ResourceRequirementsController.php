@@ -165,6 +165,8 @@ class ResourceRequirementsController extends Controller
                         'agn_vision' => '',
                         'agn_mission' => '',
                         'agn_func_chart' => '',
+                        'agn_org_outcome' => '',
+                        'agn_outcome' => '',
                         'agn_org_chart' => '',
                         'agn_ict_orgchart' =>  $data['existing_ict_org_struct_upload']
                     ]

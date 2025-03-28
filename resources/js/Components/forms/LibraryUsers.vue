@@ -300,8 +300,8 @@
                         <div
                             class="mt-5 mx-5"
                             v-if="
-                                this.$page.props.auth.user.usr_level === 1 ||
-                                this.$page.props.auth.user.usr_level === 0
+                                this.$page.props.auth.user.usr_level === 0 ||
+                                this.$page.props.auth.user.usr_level === 3
                             "
                         >
                             <span class="flex flex-row label-text">Office</span>

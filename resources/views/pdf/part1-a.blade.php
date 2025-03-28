@@ -76,7 +76,7 @@ function formatTextWithNewLineBeforeNumbers($text) {
                                             @if (preg_match('/^(\d+\.)\s*(.*)/', trim($line), $matches))
                                                 <tr>
                                                     <!-- Number column -->
-                                                    <td valign="top" style="width: 3%; white-space: nowrap;">
+                                                    <td valign="top" style="width: 3%; text-align: right; padding-right: 5px;">
                                                         {{ $matches[1] }}
                                                     </td>
                                                     <!-- Text column with space after the sentence -->

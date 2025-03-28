@@ -106,6 +106,8 @@ class AgencyProfileController extends Controller
                             'agn_vision' => '',
                             'agn_mission' => '',
                             'agn_func_chart' => '',
+                            'agn_org_outcome' => '',
+                            'agn_outcome' => '',
                             'agn_org_chart' => $data['file_org_chart'],
                             'agn_ict_orgchart' => '',
                         ]);
@@ -135,6 +137,8 @@ class AgencyProfileController extends Controller
                 'agn_vision' => 'required',
                 'agn_mission' => 'required',
                 'file_func_chart' => 'required',
+                'agn_org_outcome' => 'required',
+                'agn_outcome' => 'required',
             ], $messages);
     
     
@@ -171,6 +175,8 @@ class AgencyProfileController extends Controller
                             'agn_vision' => $data['agn_vision'],
                             'agn_mission' => $data['agn_mission'],
                             'agn_func_chart' => $data['file_func_chart'],
+                            'agn_org_outcome' => $data['agn_org_outcome'],
+                            'agn_outcome' => $data['agn_outcome'],
                         ]);
                     }else{
                         $visMis = VisionMissionStatement::create([
@@ -180,6 +186,8 @@ class AgencyProfileController extends Controller
                             'agn_vision' => $data['agn_vision'],
                             'agn_mission' => $data['agn_mission'],
                             'agn_func_chart' => $data['file_func_chart'],
+                            'agn_org_outcome' => $data['agn_org_outcome'],
+                            'agn_outcome' => $data['agn_outcome'],
                             'agn_org_chart' => '',
                             'agn_ict_orgchart' => '',
                         ]);
