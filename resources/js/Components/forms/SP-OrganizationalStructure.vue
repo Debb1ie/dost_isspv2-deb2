@@ -582,6 +582,7 @@ export default {
                 present_ict_situation: "",
             },
             initialValue_budget: reactive([{ budget_fnd_time: "", budget_src_fund: "", budget_amount: "" }]),
+            statusStage:'',
         };
     },
 
@@ -614,28 +615,48 @@ export default {
                 const firstKey = Object.keys(newRevisions)[0];
                 const revisionsArray = newRevisions[firstKey]; // Get the corresponding array
 
+                const fieldMappings = {
+                    "ssp_prmnt_male": "male_filled_up",
+                    "ssp_prmnt_female": "female_filled_up",
+                    "ssp_cos_male": "male_contractual",
+                    "ssp_cos_female": "female_contractual",
+                    "ssp_nprmnt_male": "male_non_permanent",
+                    "ssp_nprmnt_female": "female_non_permanent",
+                    "ssp_ict_situation": "present_ict_situation",
+                };
 
-                // const fieldMappings = {
-                //     "agn_regional": "oc_no_reg_offices",
-                //     "agn_provincial": "oc_no_prov_offices",
-                //     "agn_other_offices": "oc_no_other_offices",
-                //     "agn_plantilla": "oc_no_actual_plntlla_pos",
-                //     "agn_org_chart": "file_org_chart",
-                // };
 
-                // revisionsArray.forEach(revision => {
-                //     // Directly get the corresponding field
-                //     const targetField = fieldMappings[revision.log_mod_field];
+                revisionsArray.forEach(revision => {
+                    // Directly get the corresponding field
+                    const targetField = fieldMappings[revision.log_mod_field];
 
-                //     if (targetField) { // Ensure mapping exists
-                //         if(targetField == 'file_org_chart'){
-                //             this.file_org_chart = revision.log_new_value;
-                //         }else{
-                //             this.frmAgency[targetField] = revision.log_new_value; // Otherwise, use new value
-                //         }
+                    if (targetField) { // Ensure mapping exists
+                        if(targetField == 'file_org_chart'){
+                            this.file_org_chart = revision.log_new_value;
+                        }else{
+                            // display human resources data
+                            this.formOrgStructure[targetField] = revision.log_new_value;
+                  
+                            // Get total numbers of Employees
+                            const totalFilledUp = parseInt(this.formOrgStructure.male_filled_up) + parseInt(this.formOrgStructure.female_filled_up);
+                            const totalCOS = parseInt(this.formOrgStructure.male_contractual) + parseInt(this.formOrgStructure.female_contractual);
+                            const totalNonPmnt = parseInt(this.formOrgStructure.male_non_permanent) + parseInt(this.formOrgStructure.female_non_permanent);
+                            const totalMale = parseInt(this.formOrgStructure.male_filled_up) + parseInt(this.formOrgStructure.male_contractual) + parseInt(this.formOrgStructure.male_non_permanent);
+                            const totalFemale = parseInt(this.formOrgStructure.female_filled_up) + parseInt(this.formOrgStructure.female_contractual) + parseInt(this.formOrgStructure.female_non_permanent);
+                            const totalEmployees = totalMale + totalFemale;
+                            this.totalEmp = {
+                                totalFilledUpElement: totalFilledUp >= 0 ? totalFilledUp : '',
+                                totalContractualElement:  totalCOS >= 0 ? totalCOS : '',
+                                totalNonPermanentElement: totalNonPmnt >= 0 ? totalNonPmnt : '',
+                                totalMaleElement: totalMale >= 0 ? totalMale : '',
+                                totalFemaleElement: totalFemale >= 0 ? totalFemale : '',
+                                totalEmployeesElement: totalEmployees >= 0 ? totalEmployees : '',
+                            };
 
-                //     }
-                // });
+                        }
+
+                    }
+                });
 
             } else {
                 console.error("newRevisions is null or undefined!", newRevisions);
@@ -1620,6 +1641,9 @@ export default {
         // apply past revisions data
         revisions(newRevisions) {
             this.handleRevisionsUpdate(newRevisions);
+        },
+        isspStatus(newValue) {
+            this.statusStage = newValue;
         },
     },
 };

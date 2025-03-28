@@ -514,7 +514,7 @@ export default {
         ...mapGetters("agency", ["agencyID"]),
         // listen to changes in revision data and revision number
         ...mapState('revision_data', ['revisions', 'isspStatus']),
-        ...mapState("sel_version", ["selectedVersion"]),
+        // ...mapState("sel_version", ["selectedVersion"]),
     },
     methods: {
         handleRevisionsUpdate(newRevisions) {
@@ -764,7 +764,7 @@ export default {
         },
         //call autosave data per field
         checkAndSaveDraft(module, field) {
-            
+
             if(this.statusStage == 2 || this.statusStage == 5){
                 return;
             }
@@ -1023,9 +1023,9 @@ export default {
             this.handleRevisionsUpdate(newRevisions);
         },
         // get selected revision number
-        selectedVersion(newValue) {
-            this.revNo = newValue;
-        },
+        // selectedVersion(newValue) {
+        //     this.revNo = newValue;
+        // },
         isspStatus(newValue) {
             this.statusStage = newValue;
         },
