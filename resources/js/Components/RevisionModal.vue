@@ -280,7 +280,7 @@
                 return specialModules.includes(logModule);
             },
             async fetchRevisions(){
-                
+                console.log('section: ',this.section);
                 this.isLoading = true;
                 this.isspRevisions = [];
                 try{

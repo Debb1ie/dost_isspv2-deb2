@@ -581,6 +581,9 @@ export default {
                 female_non_permanent: "",
                 present_ict_situation: "",
             },
+            
+            filteredBudget: [], // Stores filtered items temporarily
+            hiddenBudget: [], // Stores filtered items temporarily
             initialValue_budget: reactive([{ budget_fnd_time: "", budget_src_fund: "", budget_amount: "" }]),
             statusStage:'',
         };
@@ -605,12 +608,25 @@ export default {
         ...mapState('revision_data', ['revisions', 'isspStatus']),
     },
 
-    methods: {
+    _methods: {
+        formatDateTime(dateTimeString) {
+            const date = new Date(dateTimeString);
+
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, "0");
+            const day = String(date.getDate()).padStart(2, "0");
+            const hours = String(date.getHours()).padStart(2, "0");
+            const minutes = String(date.getMinutes()).padStart(2, "0");
+            const seconds = String(date.getSeconds()).padStart(2, "0");
+
+            return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+        },
         handleRevisionsUpdate(newRevisions) {
             // Handle the updated revisions data here
             console.log("Handling revisions update:", newRevisions);
             // console.log("Handling revision number:", this.revNo);
-
+            console.log('budget: ', this.budget);
+            
             if (newRevisions && typeof newRevisions === "object") {
                 const firstKey = Object.keys(newRevisions)[0];
                 const revisionsArray = newRevisions[firstKey]; // Get the corresponding array
@@ -631,32 +647,62 @@ export default {
                     const targetField = fieldMappings[revision.log_mod_field];
 
                     if (targetField) { // Ensure mapping exists
-                        if(targetField == 'file_org_chart'){
-                            this.file_org_chart = revision.log_new_value;
-                        }else{
-                            // display human resources data
-                            this.formOrgStructure[targetField] = revision.log_new_value;
-                  
-                            // Get total numbers of Employees
-                            const totalFilledUp = parseInt(this.formOrgStructure.male_filled_up) + parseInt(this.formOrgStructure.female_filled_up);
-                            const totalCOS = parseInt(this.formOrgStructure.male_contractual) + parseInt(this.formOrgStructure.female_contractual);
-                            const totalNonPmnt = parseInt(this.formOrgStructure.male_non_permanent) + parseInt(this.formOrgStructure.female_non_permanent);
-                            const totalMale = parseInt(this.formOrgStructure.male_filled_up) + parseInt(this.formOrgStructure.male_contractual) + parseInt(this.formOrgStructure.male_non_permanent);
-                            const totalFemale = parseInt(this.formOrgStructure.female_filled_up) + parseInt(this.formOrgStructure.female_contractual) + parseInt(this.formOrgStructure.female_non_permanent);
-                            const totalEmployees = totalMale + totalFemale;
-                            this.totalEmp = {
-                                totalFilledUpElement: totalFilledUp >= 0 ? totalFilledUp : '',
-                                totalContractualElement:  totalCOS >= 0 ? totalCOS : '',
-                                totalNonPermanentElement: totalNonPmnt >= 0 ? totalNonPmnt : '',
-                                totalMaleElement: totalMale >= 0 ? totalMale : '',
-                                totalFemaleElement: totalFemale >= 0 ? totalFemale : '',
-                                totalEmployeesElement: totalEmployees >= 0 ? totalEmployees : '',
-                            };
+                        // display human resources data
+                        this.formOrgStructure[targetField] = revision.log_new_value;
 
-                        }
+                        // Get total numbers of Employees
+                        const totalFilledUp = parseInt(this.formOrgStructure.male_filled_up) + parseInt(this.formOrgStructure.female_filled_up);
+                        const totalCOS = parseInt(this.formOrgStructure.male_contractual) + parseInt(this.formOrgStructure.female_contractual);
+                        const totalNonPmnt = parseInt(this.formOrgStructure.male_non_permanent) + parseInt(this.formOrgStructure.female_non_permanent);
+                        const totalMale = parseInt(this.formOrgStructure.male_filled_up) + parseInt(this.formOrgStructure.male_contractual) + parseInt(this.formOrgStructure.male_non_permanent);
+                        const totalFemale = parseInt(this.formOrgStructure.female_filled_up) + parseInt(this.formOrgStructure.female_contractual) + parseInt(this.formOrgStructure.female_non_permanent);
+                        const totalEmployees = totalMale + totalFemale;
+                        this.totalEmp = {
+                            totalFilledUpElement: totalFilledUp >= 0 ? totalFilledUp : '',
+                            totalContractualElement: totalCOS >= 0 ? totalCOS : '',
+                            totalNonPermanentElement: totalNonPmnt >= 0 ? totalNonPmnt : '',
+                            totalMaleElement: totalMale >= 0 ? totalMale : '',
+                            totalFemaleElement: totalFemale >= 0 ? totalFemale : '',
+                            totalEmployeesElement: totalEmployees >= 0 ? totalEmployees : '',
+                        };
 
                     }
                 });
+
+                this.budget = this.initialValue_budget; // Reset budget to initial value
+                console.log("🚀 ~ handleRevisionsUpdate ~ initialValue_budget:", this.initialValue_budget)
+                
+                this.budget.forEach((item) => {
+                let revisionArr = revisionsArray.find((revision) => revision.log_mod_id === item.budget_fnd_time);
+                
+                if (revisionArr) {
+                    if(revisionArr.log_mod_field == 'fnd_amount'){
+                        item.budget_amount = revisionArr.log_new_value; // Update amount
+                    }
+                    
+                    if(revisionArr.log_mod_field == 'fnd_source'){
+                        item.src_fund = revisionArr.log_new_value; // Update fund source
+                    }
+
+                }
+
+                // Store the items that were removed
+                // this.hiddenBudget = this.budget.filter(item =>
+                // !revisionsArray.some(revision => revision.log_mod_id === item.budget_fnd_time)
+                // );
+
+                
+                // console.log('hiddend budget:', this.hiddenBudget);
+                this.budget =  this.budget.filter(item =>
+                revisionsArray.some(revision => revision.log_mod_id === item.budget_fnd_time)
+                );
+
+                // this.budget = budget;
+                // console.log('new budget:', this.budget);
+
+
+            });
+
 
             } else {
                 console.error("newRevisions is null or undefined!", newRevisions);
@@ -670,8 +716,7 @@ export default {
                 return this.paginatedData;
             } else {
                 const searchLower = this.searchInput.toLowerCase();
-                const filteredData = this.tableData.filter(row =>
-                    row.mfo_desc.toLowerCase().includes(searchLower) ||
+                const filteredData = this.tableData.filter(row => row.mfo_desc.toLowerCase().includes(searchLower) ||
                     row.ops_desc.toLowerCase().includes(searchLower) ||
                     row.con_desc.toLowerCase().includes(searchLower) ||
                     row.use_desc.toLowerCase().includes(searchLower)
@@ -714,13 +759,13 @@ export default {
         },
         checkSelectedValue(value) {
             if (value !== null && value !== 'null' && value !== '') {
-            //if (value !== null || value !== 'null') {
+                //if (value !== null || value !== 'null') {
                 //value = value.mfo_desc; 
                 this.major_final_output = value;
-                this.errors_mod.major_final_output  = [''];
-            }else{
+                this.errors_mod.major_final_output = [''];
+            } else {
                 this.major_final_output = '';
-                this.errors_mod.major_final_output  = ['This field is required.'];
+                this.errors_mod.major_final_output = ['This field is required.'];
             }
         },
         triggerSearch() {
@@ -731,8 +776,8 @@ export default {
             const value = parseFloat(item[field].replace(/,/g, ''));
             const roundedValue = value.toFixed(2);
             const formattedValue = parseFloat(roundedValue).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-            item[field] =  isNaN(value) ? '' : formattedValue;
-            this.errors[`budget.${index}.budget_amount`] = isNaN(value) ?  ['This field is required.'] : [''];
+            item[field] = isNaN(value) ? '' : formattedValue;
+            this.errors[`budget.${index}.budget_amount`] = isNaN(value) ? ['This field is required.'] : [''];
         },
         hasStratConcernType(rows, type) {
             return rows.some((row) => row.strat_concern_type === type);
@@ -743,39 +788,39 @@ export default {
         //Get Oranizational Structure data
         async getOrgStructureData() {
             try {
-                this.isLoading = true;	
-                let start,end;
-                if(this.startYear > 0 && this.endYear > 0){ //dynamic year value
+                this.isLoading = true;
+                let start, end;
+                if (this.startYear > 0 && this.endYear > 0) { //dynamic year value
                     start = this.startYear;
                     end = this.endYear;
-                }else if(this.startCY > 0 && this.endCY > 0){ // initial year value if any
+                } else if (this.startCY > 0 && this.endCY > 0) { // initial year value if any
                     start = this.startCY;
                     end = this.endCY;
-                }else{
+                } else {
                     start = new Date().getFullYear();
                     end = new Date().getFullYear();
                 }
                 //check if initial or dynamic agency id variables has value
                 let agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
                 //validation to check for editable fields
-                console.log(start,end,agency);
+                console.log(start, end, agency);
                 this.fetchUserData(agency, start, end);
                 await axios
                     .get("/get-org-structure/" + start + "/" + end + "/" + agency)
                     .then((res) => {
                         //this.tableData = res.data;
                         this.agn_name = res.data.agn_name,
-                        this.no_actual_plntlla_pstn = res.data.agn_plantilla,
-                        this.ssp_id = res.data.ssp_id ?? 0,
-                        this.formOrgStructure = {
-                            male_filled_up: res.data.ssp_prmnt_male > 0 ? res.data.ssp_prmnt_male : '', 
-                            female_filled_up: res.data.ssp_prmnt_female > 0 ? res.data.ssp_prmnt_female : '',
-                            male_contractual: res.data.ssp_cos_male > 0 ? res.data.ssp_cos_male : '',
-                            female_contractual: res.data.ssp_cos_female > 0 ? res.data.ssp_cos_female : '',
-                            male_non_permanent: res.data.ssp_nprmnt_male > 0 ? res.data.ssp_nprmnt_male : '',
-                            female_non_permanent: res.data.ssp_nprmnt_female > 0 ? res.data.ssp_nprmnt_female : '',
-                            present_ict_situation: res.data.ssp_ict_situation != null ? res.data.ssp_ict_situation : '',
-                        };
+                            this.no_actual_plntlla_pstn = res.data.agn_plantilla,
+                            this.ssp_id = res.data.ssp_id ?? 0,
+                            this.formOrgStructure = {
+                                male_filled_up: res.data.ssp_prmnt_male > 0 ? res.data.ssp_prmnt_male : '',
+                                female_filled_up: res.data.ssp_prmnt_female > 0 ? res.data.ssp_prmnt_female : '',
+                                male_contractual: res.data.ssp_cos_male > 0 ? res.data.ssp_cos_male : '',
+                                female_contractual: res.data.ssp_cos_female > 0 ? res.data.ssp_cos_female : '',
+                                male_non_permanent: res.data.ssp_nprmnt_male > 0 ? res.data.ssp_nprmnt_male : '',
+                                female_non_permanent: res.data.ssp_nprmnt_female > 0 ? res.data.ssp_nprmnt_female : '',
+                                present_ict_situation: res.data.ssp_ict_situation != null ? res.data.ssp_ict_situation : '',
+                            };
                         //load Strategic Concerns for ICT Use records (MFOs)
                         this.mfoTable.changeRoute("/get-strat-concerns/" + this.ssp_id + "/" + start + "/" + end);
                         this.fetchBudgetData(this.ssp_id + "-" + start + "-" + end);
@@ -789,7 +834,7 @@ export default {
                             male_non_permanent: this.formOrgStructure.male_non_permanent,
                             female_non_permanent: this.formOrgStructure.female_non_permanent,
                             present_ict_situation: this.formOrgStructure.present_ict_situation,
-                        }
+                        };
                         //Get total numbers of Employees
                         const totalFilledUp = this.formOrgStructure.male_filled_up + this.formOrgStructure.female_filled_up;
                         const totalCOS = this.formOrgStructure.male_contractual + this.formOrgStructure.female_contractual;
@@ -799,7 +844,7 @@ export default {
                         const totalEmployees = totalMale + totalFemale;
                         this.totalEmp = {
                             totalFilledUpElement: totalFilledUp >= 0 ? totalFilledUp : '',
-                            totalContractualElement:  totalCOS >= 0 ? totalCOS : '',
+                            totalContractualElement: totalCOS >= 0 ? totalCOS : '',
                             totalNonPermanentElement: totalNonPmnt >= 0 ? totalNonPmnt : '',
                             totalMaleElement: totalMale >= 0 ? totalMale : '',
                             totalFemaleElement: totalFemale >= 0 ? totalFemale : '',
@@ -810,12 +855,17 @@ export default {
                     .catch();
             } catch (error) {
                 console.error('There was a problem with the fetch operation:', error);
-            }finally{
-                this.isLoading = false;	
+            } finally {
+                this.isLoading = false;
             }
         },
         //call autosave data per field
         checkAndSaveDraft(module, field, err) {
+
+            if(this.statusStage == 2 || this.statusStage == 5){
+                return;
+            }
+
             // Check if the value has changed
             if (module === 'ict_budget') {
                 // Iterate through each item in the budget array and compare it to initialValue_budget
@@ -827,24 +877,22 @@ export default {
                     }
 
                     // Check if any field is empty or undefined before checking for changes
-                    if ( 
-                        !newItem.budget_src_fund || 
+                    if (!newItem.budget_src_fund ||
                         !newItem.budget_amount ||
                         newItem.budget_src_fund === "" ||
-                        newItem.budget_amount === ""
-                    ) {
+                        newItem.budget_amount === "") {
                         console.log('Cannot save as draft: Some fields are empty or undefined.');
                         return false; // Skip the save action if any field is empty or undefined
                     }
 
-                     // Check for duplicate budget_src_fund in the entire budget array
+                    // Check for duplicate budget_src_fund in the entire budget array
                     const isDuplicate = this.budget.some((otherItem, otherIndex) => {
                         return (
                             otherIndex !== index && // Don't compare to itself
                             otherItem.budget_src_fund === newItem.budget_src_fund // Same src_fund value
                         );
                     });
-                    
+
                     if (isDuplicate && field == 'budget_src_fund') {
                         console.log(`Cannot save as draft: Duplicate budget_src_fund found: ${newItem.budget_src_fund}`);
                         this.errors[err] = ['This source of funds has already been selected.'];
@@ -852,7 +900,6 @@ export default {
                     }
 
                     // Compare field by field. We check if the user updated any of the fields.
-
                     switch (field) {
                         case 'budget_fnd_time':
                             return newItem.budget_fnd_time !== initialItem.budget_fnd_time;
@@ -872,36 +919,36 @@ export default {
                     this.saveAsDraft(module, field, this.budget);
                     this.errors[err] = [''];
                 }
-            }else{
+            } else {
                 const newValue = this.formOrgStructure[field];
                 if (newValue !== this.initialField[field]) {
                     // If the value has changed, save the draft
                     this.saveAsDraft(module, field, newValue);
-                }else{
+                } else {
                     // this.autosave = false;
-                    this.autosave_loading = { ...this.autosave_loading, [field] : ''};
-                    this.autosave = { ...this.autosave, [field] : ''};
+                    this.autosave_loading = { ...this.autosave_loading, [field]: '' };
+                    this.autosave = { ...this.autosave, [field]: '' };
                 }
             }
         },
         async saveAsDraft(module, field, updatedValue) {
-       
+
             // display saving label
             let autosave_field = field;
 
-            if(autosave_field == 'budget_amount' || autosave_field == 'budget_src_fund'){
+            if (autosave_field == 'budget_amount' || autosave_field == 'budget_src_fund') {
                 autosave_field = 'budget';
-            }else if(autosave_field == 'present_ict_situation'){
+            } else if (autosave_field == 'present_ict_situation') {
                 autosave_field = 'situation';
-            }else{
+            } else {
                 autosave_field = 'human_resources';
             }
-            this.autosave_loading = { ...this.autosave_loading, [autosave_field] : 'Saving...'};
-            this.autosave = { ...this.autosave, [autosave_field] : ''};
+            this.autosave_loading = { ...this.autosave_loading, [autosave_field]: 'Saving...' };
+            this.autosave = { ...this.autosave, [autosave_field]: '' };
 
             let agencyID = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
-            const startYear = (this.startYear > 0) ? this.startYear : (this.startCY > 0) ? this.startCY  : new Date().getFullYear();
-            const endYear = (this.endYear > 0) ? this.endYear : (this.endCY > 0) ? this.endCY  : new Date().getFullYear();
+            const startYear = (this.startYear > 0) ? this.startYear : (this.startCY > 0) ? this.startCY : new Date().getFullYear();
+            const endYear = (this.endYear > 0) ? this.endYear : (this.endCY > 0) ? this.endCY : new Date().getFullYear();
             const formData = new FormData();
             formData.append('agencyID', agencyID);
             formData.append('sspID', this.ssp_id);
@@ -910,7 +957,7 @@ export default {
             formData.append('startYear', startYear);
             formData.append('endYear', endYear);
             // Append budget data
-            if(module == 'ict_budget'){
+            if (module == 'ict_budget') {
                 this.budget.forEach((budgetItem, index) => {
                     for (const key in budgetItem) {
                         if (budgetItem.hasOwnProperty(key)) {
@@ -918,51 +965,51 @@ export default {
                         }
                     }
                 });
-            }else{
+            } else {
                 formData.append('updatedValue', updatedValue);
             }
-            
+
             const response = await axios.post('/save-as-draft-org-structure', formData, {
                 headers: {
                     "X-CSRF-TOKEN": this.getCSRFToken(),
                 }
             });
 
-            console.log(response.data['updatedField'])
+            console.log(response.data['updatedField']);
             // this.autosave = response.data['updatedField'];
             this.ssp_id = response.data['sspID'];
-            
+
             this.handleAutoSave(autosave_field);
-            
+
             //Set the initial value to the latest one
-            if(module == 'ict_budget'){
+            if (module == 'ict_budget') {
                 this.fetchBudgetData(this.ssp_id + "-" + startYear + "-" + endYear);
-            }else{
+            } else {
                 this.initialField[field] = this.formOrgStructure[field];
             }
         },
         handleAutoSave(autosave_field) {
-              // display saved label and hide loading label
-              setTimeout(() => {
-                    // this.autosave_message = response.data;
-                    this.autosave_loading = { ...this.autosave_loading, [autosave_field] : ''};
-                    this.autosave = { ...this.autosave, [autosave_field] : 'Saved.'};
-                }, 3000);
+            // display saved label and hide loading label
+            setTimeout(() => {
+                // this.autosave_message = response.data;
+                this.autosave_loading = { ...this.autosave_loading, [autosave_field]: '' };
+                this.autosave = { ...this.autosave, [autosave_field]: 'Saved.' };
+            }, 3000);
 
-                // hide saved label
-                setTimeout(() => {
-                    // this.autosave = false;
-                    this.autosave = { ...this.autosave, [autosave_field] : ''};
-                }, 7000);
+            // hide saved label
+            setTimeout(() => {
+                // this.autosave = false;
+                this.autosave = { ...this.autosave, [autosave_field]: '' };
+            }, 7000);
         },
-        validateValue(value){
-            if(value !== null || value !== 'undefined'){
+        validateValue(value) {
+            if (value !== null || value !== 'undefined') {
                 return value;
-            }else{
+            } else {
                 return '';
             }
         },
-        formatText(val){
+        formatText(val) {
             const formattedUseDesc = val.replace(/\r\n/g, '<br>').replace(/\n/g, '<br>');
             return formattedUseDesc;
         },
@@ -971,10 +1018,11 @@ export default {
             axios
                 .get("/get-ict-budget/" + data)
                 .then((res) => {
-                    if(res.data.length > 0){
-                        this.budget.splice(0);// Clear existing data 
-                        this.initialValue_budget.splice(0);// Clear existing data 
-                         // Create a deep copy of the initial data and store it separately
+                    if (res.data.length > 0) {
+                        this.budget.splice(0); // Clear existing data 
+                        this.initialValue_budget.splice(0); // Clear existing data 
+
+                        // Create a deep copy of the initial data and store it separately
                         this.initialValue_budget = res.data.map(item => ({
                             budget_fnd_time: item.fnd_time,
                             budget_src_fund: item.fnd_source,
@@ -992,11 +1040,11 @@ export default {
                             };
                             this.budget.push(newItem); // Assign each mapped item to budget using the index
                         });
-                    }else{
-                        this.budget.splice(0); 
+                    } else {
+                        this.budget.splice(0);
                         this.budget.push({ budget_fnd_time: "", budget_src_fund: "", budget_amount: "" });
                         this.initialValue_budget = [{ budget_fnd_time: "", budget_src_fund: "", budget_amount: "" }];
-                    }    
+                    }
                 })
                 .catch((error) => {
                     console.error('Error fetching budget data:', error);
@@ -1007,7 +1055,7 @@ export default {
                 this.isLoading = true;
                 const formData = new FormData();
                 for (const key in this.formOrgStructure) {
-                    formData.append(key, this.formOrgStructure[key]);  
+                    formData.append(key, this.formOrgStructure[key]);
                 }
                 // Append budget data
                 this.budget.forEach((budgetItem, index) => {
@@ -1018,8 +1066,8 @@ export default {
                     }
                 });
                 //append ISSP ID
-                const startYear = (this.startYear > 0) ? this.startYear : (this.startCY > 0) ? this.startCY  : new Date().getFullYear();
-                const endYear = (this.endYear > 0) ? this.endYear : (this.endCY > 0) ? this.endCY  : new Date().getFullYear();
+                const startYear = (this.startYear > 0) ? this.startYear : (this.startCY > 0) ? this.startCY : new Date().getFullYear();
+                const endYear = (this.endYear > 0) ? this.endYear : (this.endCY > 0) ? this.endCY : new Date().getFullYear();
                 const agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
                 formData.append('ssp_id', this.ssp_id);
                 formData.append('ssp_startYear', startYear);
@@ -1038,21 +1086,21 @@ export default {
                 if (response.data.status === 'validation') {
                     // Update errors object with validation errors
                     this.errors = response.data.errors;
-                }else if (response.data.status === 'failed') {
+                } else if (response.data.status === 'failed') {
                     // Handle other failure cases, if any
                     Swal.fire({
                         icon: 'error',
                         title: 'Oops...',
                         text: response.data.error,
                     });
-                }else if (response.data.status === 'invalid') {
+                } else if (response.data.status === 'invalid') {
                     // Handle other failure cases, if any
                     Swal.fire({
                         icon: 'error',
                         title: 'Non-existing affiliated Agency!',
                         text: response.data.error,
                     });
-                }else {
+                } else {
                     // Success case
                     Swal.fire({
                         icon: 'success',
@@ -1065,7 +1113,7 @@ export default {
                 }
             } catch (error) {
                 // Handle network errors or other unexpected errors
-                if(error.code == 419){
+                if (error.code == 419) {
                     window.location.reload();
                 }
                 Swal.fire({
@@ -1085,7 +1133,7 @@ export default {
                 const formData = new FormData();
                 //Append Org. Structure data
                 for (const key in this.formOrgStructure) {
-                    formData.append(key, this.formOrgStructure[key]);  
+                    formData.append(key, this.formOrgStructure[key]);
                 }
                 // Append budget data
                 this.budget.forEach((budgetItem, index) => {
@@ -1106,10 +1154,10 @@ export default {
                 //alert(this.major_final_output);
                 if (typeof this.major_final_output === 'object' && this.major_final_output !== null) {
                     // Extract the relevant property from the object (e.g., id)
-                    this.major_final_output = this.major_final_output.mfo_desc; 
-                }else if(this.major_final_output !== null && this.major_final_output !== 'null' && this.major_final_output !== 'undefined'){
-                    this.major_final_output = this.major_final_output; 
-                }else{
+                    this.major_final_output = this.major_final_output.mfo_desc;
+                } else if (this.major_final_output !== null && this.major_final_output !== 'null' && this.major_final_output !== 'undefined') {
+                    this.major_final_output = this.major_final_output;
+                } else {
                     this.major_final_output = '';
                 }
                 //append ISSP ID and others
@@ -1118,8 +1166,8 @@ export default {
                 formData.append('ops_id', this.ops_id);
                 formData.append('major_final_output', this.major_final_output);
                 formData.append('critical_mngt', this.critical_mngt);
-                const startYear = (this.startYear > 0) ? this.startYear : (this.startCY > 0) ? this.startCY  : new Date().getFullYear();
-                const endYear = (this.endYear > 0) ? this.endYear : (this.endCY > 0) ? this.endCY  : new Date().getFullYear();
+                const startYear = (this.startYear > 0) ? this.startYear : (this.startCY > 0) ? this.startCY : new Date().getFullYear();
+                const endYear = (this.endYear > 0) ? this.endYear : (this.endCY > 0) ? this.endCY : new Date().getFullYear();
                 formData.append('ssp_startYear', startYear);
                 formData.append('ssp_endYear', endYear);
                 formData.append('agencyID', (this.agencyID > 0) ? this.agencyID : this.initialAgencyID);
@@ -1136,14 +1184,14 @@ export default {
                     // Update errors object with validation errors
                     this.errors_mod = response.data.errors;
                     this.isLoading = false;
-                }else if (response.data.status === 'failed') {
+                } else if (response.data.status === 'failed') {
                     // Handle other failure cases, if any
                     Swal.fire({
                         icon: 'error',
                         title: 'Oops...',
                         text: response.data.error,
                     });
-                }else if (response.data.status === 'invalid') {
+                } else if (response.data.status === 'invalid') {
                     // Handle other failure cases, if any
                     Swal.fire({
                         icon: 'error',
@@ -1152,7 +1200,7 @@ export default {
                     }).then(() => {
                         this.closeModal();
                     });
-                }else{
+                } else {
                     const msg = this.editMode === false ? 'added' : 'updated';
                     // Success case
                     Swal.fire({
@@ -1163,7 +1211,7 @@ export default {
                         this.closeModal();
                         this.isLoading = true;
                         let operationPromise;
-                        this.mfoTable.resetTable(); 
+                        this.mfoTable.resetTable();
                         // Determine which operation to perform based on `ssp_id`
                         operationPromise = this.getOrgStructureData();
 
@@ -1183,12 +1231,12 @@ export default {
                     text: 'There was a problem with the form submission.',
                 });
                 console.error('There was a problem with the fetch operation:', error);
-            }finally{
+            } finally {
                 this.isLoading = false;
             }
         },
         //load database required list
-         async loadMFOs() {
+        async loadMFOs() {
             try {
                 const response = await fetch("/get-mfos/" + this.ssp_id);
                 const mfos = await response.json();
@@ -1323,10 +1371,10 @@ export default {
                     if (item[field] === '') {
                         // Show error if the field is empty
                         this.errors[err] = ['This field is required.'];
-                    }else if (isValidNumber1 && isValidNumber2) {
+                    } else if (isValidNumber1 && isValidNumber2) {
                         this.errors[err] = [];
-                        if(!isValidNumber2){
-                            this.errors[err] = ['This field only accepts numeric values.'];  
+                        if (!isValidNumber2) {
+                            this.errors[err] = ['This field only accepts numeric values.'];
                         }
                     } else {
                         // Set an error if the cleaned value is not a valid number format
@@ -1334,7 +1382,7 @@ export default {
                     }
                     // Update the model value
                     item[field] = cleanedValue;
-                } 
+                }
             } else {
                 this.errors_mod[err] = item[field] ? null : ['This field is required.'];
             }
@@ -1347,16 +1395,16 @@ export default {
                 // Check if problem or intended field is empty
                 if (item.problem === "" && item.intended === "") {
                     // Handle empty fields (example: log to console or set an error flag)
-                    this.errors_mod[`ict_use.${i}.problem`]  = ['This field is required.'];
-                    this.errors_mod[`ict_use.${i}.intended`]  = ['This field is required.'];
+                    this.errors_mod[`ict_use.${i}.problem`] = ['This field is required.'];
+                    this.errors_mod[`ict_use.${i}.intended`] = ['This field is required.'];
                     return;
-                }else if(item.problem === ""){
-                    this.errors_mod[`ict_use.${i}.problem`]  = ['This field is required.'];
+                } else if (item.problem === "") {
+                    this.errors_mod[`ict_use.${i}.problem`] = ['This field is required.'];
                     return;
-                }else if(item.intended === ""){
-                    this.errors_mod[`ict_use.${i}.intended`]  = ['This field is required.'];
+                } else if (item.intended === "") {
+                    this.errors_mod[`ict_use.${i}.intended`] = ['This field is required.'];
                     return;
-                }else{
+                } else {
                     this.errors_mod[`ict_use.${i}.problem`] = [''];
                     this.errors_mod[`ict_use.${i}.intended`] = [''];
                 }
@@ -1371,16 +1419,16 @@ export default {
                 // Check if budget_src_fund or budget_amount field is empty
                 if (item.budget_src_fund === "" && item.budget_amount === "") {
                     // Handle empty fields (example: log to console or set an error flag)
-                    this.errors[`budget.${i}.budget_src_fund`]  = ['This field is required.'];
-                    this.errors[`budget.${i}.budget_amount`]  = ['This field is required.'];
+                    this.errors[`budget.${i}.budget_src_fund`] = ['This field is required.'];
+                    this.errors[`budget.${i}.budget_amount`] = ['This field is required.'];
                     return;
-                }else if(item.budget_src_fund === ""){
-                    this.errors[`budget.${i}.budget_src_fund`]  = ['This field is required.'];
+                } else if (item.budget_src_fund === "") {
+                    this.errors[`budget.${i}.budget_src_fund`] = ['This field is required.'];
                     return;
-                }else if(item.budget_amount === ""){
-                    this.errors[`budget.${i}.budget_amount`]  = ['This field is required.'];
+                } else if (item.budget_amount === "") {
+                    this.errors[`budget.${i}.budget_amount`] = ['This field is required.'];
                     return;
-                }else{
+                } else {
                     this.errors[`budget.${i}.budget_src_fund`] = [''];
                     this.errors[`budget.${i}.budget_amount`] = [''];
                 }
@@ -1419,7 +1467,7 @@ export default {
                             title: 'Current Annual ICT Budget deleted successfully.',
                             confirmButtonColor: '#0c6bcb',
                         }).then(() => {
-                            if(fnd_time != null){
+                            if (fnd_time != null) {
                                 this.delStratConcern(fnd_time, type);
                             }
                             this.errors[`budget.${index}.budget_src_fund`] = [''];
@@ -1449,7 +1497,7 @@ export default {
                             title: 'Problem and Intended Use of ICT deleted successfully.',
                             confirmButtonColor: '#0c6bcb',
                         }).then(() => {
-                            if(id > 0){
+                            if (id > 0) {
                                 this.delStratConcern(id, type);
                             }
                             this.errors_mod[`ict_use.${index}.problem`] = [''];
@@ -1471,7 +1519,7 @@ export default {
                 console.error('Error deleting item:', error);
             }
         },
-        validateNumber: function(event, field) {
+        validateNumber: function (event, field) {
             this.calculateTotals();
             if (!this.formOrgStructure[field]) {
                 this.errors[field] = ['This field is required.'];
@@ -1525,7 +1573,7 @@ export default {
             this.major_final_output = mfo_desc;
             this.critical_mngt = ops_desc;
             this.editMode = true;
-            
+
             // Ensure that the selected itm_unit value is correctly set in the <v-select> component
             // Find the index of the selected itm_unit in unitsArray
             const unitIndex = this.MFOsArray.findIndex(mfo => mfo.mfo_desc === mfo_desc);
@@ -1538,11 +1586,11 @@ export default {
             this.getICTUses(ops_id);
         },
         //load problems and intended ict use
-        getICTUses(ops_id){
+        getICTUses(ops_id) {
             axios
                 .get("/get-ict-uses/" + ops_id)
                 .then((res) => {
-                    if(res.data.length > 0){
+                    if (res.data.length > 0) {
                         this.ict_use.splice(0); // Clear existing data
                         res.data.forEach((item, index) => {
                             // Map each item to a new object with desired property names
@@ -1554,10 +1602,10 @@ export default {
                             };
                             this.ict_use.push(newItem); // Assign each mapped item to budget using the index
                         });
-                    }else{
-                        this.ict_use.splice(0); 
+                    } else {
+                        this.ict_use.splice(0);
                         this.ict_use.push({ con_id: 0, int_time: "", problem: "", intended: "" });
-                    }    
+                    }
                     this.isLoading = false;
                 })
                 .catch((error) => {
@@ -1565,36 +1613,36 @@ export default {
                 });
         },
         //Delete entire Strat concerns for ICT USe
-        delRecord(type){
+        delRecord(type) {
             Swal.fire({
-                    title: "Are you sure you want to delete this item?",
-                    icon: "warning",
-                    showCancelButton: true,
-                    confirmButtonColor: "#ea0606",
-                    cancelButtonColor: "#8392ab",
-                    confirmButtonText: "Delete",
-                    cancelButtonText: "Cancel",
-                    reverseButtons: true,
-                    focusCancel: true,
-                }).then((result) => {
-                    if (result.isConfirmed == true) {
-                        //Delete from the database if entry is from existing
-                        if(this.mfo_id){
-                            this.delStratConcern(this.mfo_id, type);
-                        }
-                        //Success case
-                        Swal.fire({
-                            icon: 'success',
-                            title: 'Strategic Concern for ICT Use deleted successfully.',
-                            confirmButtonColor: '#0c6bcb',
-                        }).then(() => {
-                            this.closeModal();  
-                            this.isLoading = true;
-                            this.mfoTable.resetTable();
-                            this.loadMFOs();
-                        });
+                title: "Are you sure you want to delete this item?",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonColor: "#ea0606",
+                cancelButtonColor: "#8392ab",
+                confirmButtonText: "Delete",
+                cancelButtonText: "Cancel",
+                reverseButtons: true,
+                focusCancel: true,
+            }).then((result) => {
+                if (result.isConfirmed == true) {
+                    //Delete from the database if entry is from existing
+                    if (this.mfo_id) {
+                        this.delStratConcern(this.mfo_id, type);
                     }
-                });  
+                    //Success case
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Strategic Concern for ICT Use deleted successfully.',
+                        confirmButtonColor: '#0c6bcb',
+                    }).then(() => {
+                        this.closeModal();
+                        this.isLoading = true;
+                        this.mfoTable.resetTable();
+                        this.loadMFOs();
+                    });
+                }
+            });
         },
         checkYears() {
             this.getOrgStructureData();
@@ -1616,13 +1664,12 @@ export default {
             const globalStateAgency = inject('globalStateAgency');
             this.initialAgencyID = globalStateAgency.globalAgencyID;
         },
-        // getSelVersion(version) {
-        //     //Call Your method logic here
-        //     this.selVersion = version;
-        //     this.getOrgStructureData();
-        //     this.errors.present_ict_situation = [''];
-        //     //console.log('Method called with value:', version);
-        // },
+    },
+    get methods() {
+        return this._methods;
+    },
+    set methods(value) {
+        this._methods = value;
     },
     // created(){
     //     this.selVersion = localStorage.getItem("versionNo");
@@ -1633,6 +1680,7 @@ export default {
         this.getSelAgency();
         this.getOrgStructureData();
         this.loadFundSources();
+        this.statusStage = this.isspStatus;
     },
     watch: {
         startYear: 'checkYears',

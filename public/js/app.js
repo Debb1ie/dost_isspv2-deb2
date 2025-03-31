@@ -244371,9 +244371,10 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         return _regeneratorRuntime().wrap(function _callee$(_context) {
           while (1) switch (_context.prev = _context.next) {
             case 0:
+              console.log('section: ', _this.section);
               _this.isLoading = true;
               _this.isspRevisions = [];
-              _context.prev = 2;
+              _context.prev = 3;
               startYear = _this.startYear > 0 ? _this.startYear : _this.startCY > 0 ? _this.startCY : new Date().getFullYear();
               endYear = _this.endYear > 0 ? _this.endYear : _this.endCY > 0 ? _this.endCY : new Date().getFullYear();
               selectedTab = localStorage.getItem("versionNo");
@@ -244381,24 +244382,24 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               agency = ('agencyID', _this.agencyID > 0 ? _this.agencyID : _this.initialAgencyID);
               axios.defaults.headers.common['X-CSRF-TOKEN'] = _this.getCSRFToken();
               if (!(_this.latestRevision == '')) {
-                _context.next = 15;
+                _context.next = 16;
                 break;
               }
-              _context.next = 12;
+              _context.next = 13;
               return axios.get('/get-revisions/' + _this.section + '/' + agency + '/' + startYear + '/' + endYear + '/' + selectedTab + '/' + sspID);
-            case 12:
+            case 13:
               response = _context.sent;
-              _context.next = 19;
+              _context.next = 20;
               break;
-            case 15:
+            case 16:
               revisionNo = _this.selectedRevision;
-              _context.next = 18;
+              _context.next = 19;
               return axios.get('/get-revisions/' + _this.section + '/' + agency + '/' + startYear + '/' + endYear + '/' + selectedTab + '/' + sspID + '/' + revisionNo);
-            case 18:
-              response = _context.sent;
             case 19:
+              response = _context.sent;
+            case 20:
               if (!(response.data && _typeof(response.data) === 'object' && Object.keys(response.data).length > 0)) {
-                _context.next = 32;
+                _context.next = 33;
                 break;
               }
               _this.isspRevisions = response.data;
@@ -244406,48 +244407,48 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               key = Object.keys(response.data)[0]; // Get the first key dynamically
               // set value of latest revision number in select element
               if (!(_this.latestRevision == '')) {
-                _context.next = 27;
+                _context.next = 28;
                 break;
               }
               _this.latestRevision = key;
               _this.totalRevisions = key; // store lastest revision number
-              _context.next = 27;
+              _context.next = 28;
               return _this.storeLatestRevisionNo({
                 latRevNo: key
               });
-            case 27:
+            case 28:
               _this.selectedRevision = key;
               _this.updateSelectedVersion(_this.selectedRevision);
               if (key > 0) {
                 _this.hasRevision = true;
               }
-              _context.next = 35;
+              _context.next = 36;
               break;
-            case 32:
+            case 33:
               _this.isspRevisions = [];
               _this.hasRevision = false;
               console.log('Unexpected response format', response.data);
-            case 35:
-              _context.next = 40;
+            case 36:
+              _context.next = 41;
               break;
-            case 37:
-              _context.prev = 37;
-              _context.t0 = _context["catch"](2);
+            case 38:
+              _context.prev = 38;
+              _context.t0 = _context["catch"](3);
               console.error('Error fetching data:', _context.t0);
-            case 40:
-              _context.prev = 40;
-              _context.next = 43;
+            case 41:
+              _context.prev = 41;
+              _context.next = 44;
               return new Promise(function (resolve) {
                 return setTimeout(resolve, 1000);
               });
-            case 43:
+            case 44:
               _this.isLoading = false;
-              return _context.finish(40);
-            case 45:
+              return _context.finish(41);
+            case 46:
             case "end":
               return _context.stop();
           }
-        }, _callee, null, [[2, 37, 40, 45]]);
+        }, _callee, null, [[3, 38, 41, 46]]);
       }))();
     },
     getRevisionHistory: function getRevisionHistory(event) {
@@ -255642,6 +255643,10 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         female_non_permanent: "",
         present_ict_situation: ""
       },
+      filteredBudget: [],
+      // Stores filtered items temporarily
+      hiddenBudget: [],
+      // Stores filtered items temporarily
       initialValue_budget: (0,vue__WEBPACK_IMPORTED_MODULE_1__.reactive)([{
         budget_fnd_time: "",
         budget_src_fund: "",
@@ -255661,13 +255666,23 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     };
   },
   computed: _objectSpread(_objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_14__.mapGetters)('year', ['startYear', 'endYear'])), (0,vuex__WEBPACK_IMPORTED_MODULE_14__.mapGetters)('agency', ['agencyID'])), (0,vuex__WEBPACK_IMPORTED_MODULE_14__.mapState)('revision_data', ['revisions', 'isspStatus'])),
-  methods: {
+  _methods: {
+    formatDateTime: function formatDateTime(dateTimeString) {
+      var date = new Date(dateTimeString);
+      var year = date.getFullYear();
+      var month = String(date.getMonth() + 1).padStart(2, "0");
+      var day = String(date.getDate()).padStart(2, "0");
+      var hours = String(date.getHours()).padStart(2, "0");
+      var minutes = String(date.getMinutes()).padStart(2, "0");
+      var seconds = String(date.getSeconds()).padStart(2, "0");
+      return "".concat(year, "-").concat(month, "-").concat(day, " ").concat(hours, ":").concat(minutes, ":").concat(seconds);
+    },
     handleRevisionsUpdate: function handleRevisionsUpdate(newRevisions) {
       var _this = this;
       // Handle the updated revisions data here
       console.log("Handling revisions update:", newRevisions);
       // console.log("Handling revision number:", this.revNo);
-
+      console.log('budget: ', this.budget);
       if (newRevisions && _typeof(newRevisions) === "object") {
         var firstKey = Object.keys(newRevisions)[0];
         var revisionsArray = newRevisions[firstKey]; // Get the corresponding array
@@ -255686,29 +255701,55 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
           var targetField = fieldMappings[revision.log_mod_field];
           if (targetField) {
             // Ensure mapping exists
-            if (targetField == 'file_org_chart') {
-              _this.file_org_chart = revision.log_new_value;
-            } else {
-              // display human resources data
-              _this.formOrgStructure[targetField] = revision.log_new_value;
+            // display human resources data
+            _this.formOrgStructure[targetField] = revision.log_new_value;
 
-              // Get total numbers of Employees
-              var totalFilledUp = parseInt(_this.formOrgStructure.male_filled_up) + parseInt(_this.formOrgStructure.female_filled_up);
-              var totalCOS = parseInt(_this.formOrgStructure.male_contractual) + parseInt(_this.formOrgStructure.female_contractual);
-              var totalNonPmnt = parseInt(_this.formOrgStructure.male_non_permanent) + parseInt(_this.formOrgStructure.female_non_permanent);
-              var totalMale = parseInt(_this.formOrgStructure.male_filled_up) + parseInt(_this.formOrgStructure.male_contractual) + parseInt(_this.formOrgStructure.male_non_permanent);
-              var totalFemale = parseInt(_this.formOrgStructure.female_filled_up) + parseInt(_this.formOrgStructure.female_contractual) + parseInt(_this.formOrgStructure.female_non_permanent);
-              var totalEmployees = totalMale + totalFemale;
-              _this.totalEmp = {
-                totalFilledUpElement: totalFilledUp >= 0 ? totalFilledUp : '',
-                totalContractualElement: totalCOS >= 0 ? totalCOS : '',
-                totalNonPermanentElement: totalNonPmnt >= 0 ? totalNonPmnt : '',
-                totalMaleElement: totalMale >= 0 ? totalMale : '',
-                totalFemaleElement: totalFemale >= 0 ? totalFemale : '',
-                totalEmployeesElement: totalEmployees >= 0 ? totalEmployees : ''
-              };
+            // Get total numbers of Employees
+            var totalFilledUp = parseInt(_this.formOrgStructure.male_filled_up) + parseInt(_this.formOrgStructure.female_filled_up);
+            var totalCOS = parseInt(_this.formOrgStructure.male_contractual) + parseInt(_this.formOrgStructure.female_contractual);
+            var totalNonPmnt = parseInt(_this.formOrgStructure.male_non_permanent) + parseInt(_this.formOrgStructure.female_non_permanent);
+            var totalMale = parseInt(_this.formOrgStructure.male_filled_up) + parseInt(_this.formOrgStructure.male_contractual) + parseInt(_this.formOrgStructure.male_non_permanent);
+            var totalFemale = parseInt(_this.formOrgStructure.female_filled_up) + parseInt(_this.formOrgStructure.female_contractual) + parseInt(_this.formOrgStructure.female_non_permanent);
+            var totalEmployees = totalMale + totalFemale;
+            _this.totalEmp = {
+              totalFilledUpElement: totalFilledUp >= 0 ? totalFilledUp : '',
+              totalContractualElement: totalCOS >= 0 ? totalCOS : '',
+              totalNonPermanentElement: totalNonPmnt >= 0 ? totalNonPmnt : '',
+              totalMaleElement: totalMale >= 0 ? totalMale : '',
+              totalFemaleElement: totalFemale >= 0 ? totalFemale : '',
+              totalEmployeesElement: totalEmployees >= 0 ? totalEmployees : ''
+            };
+          }
+        });
+        this.budget = this.initialValue_budget; // Reset budget to initial value
+        console.log("🚀 ~ handleRevisionsUpdate ~ initialValue_budget:", this.initialValue_budget);
+        this.budget.forEach(function (item) {
+          var revisionArr = revisionsArray.find(function (revision) {
+            return revision.log_mod_id === item.budget_fnd_time;
+          });
+          if (revisionArr) {
+            if (revisionArr.log_mod_field == 'fnd_amount') {
+              item.budget_amount = revisionArr.log_new_value; // Update amount
+            }
+            if (revisionArr.log_mod_field == 'fnd_source') {
+              item.src_fund = revisionArr.log_new_value; // Update fund source
             }
           }
+
+          // Store the items that were removed
+          // this.hiddenBudget = this.budget.filter(item =>
+          // !revisionsArray.some(revision => revision.log_mod_id === item.budget_fnd_time)
+          // );
+
+          // console.log('hiddend budget:', this.hiddenBudget);
+          _this.budget = _this.budget.filter(function (item) {
+            return revisionsArray.some(function (revision) {
+              return revision.log_mod_id === item.budget_fnd_time;
+            });
+          });
+
+          // this.budget = budget;
+          // console.log('new budget:', this.budget);
         });
       } else {
         console.error("newRevisions is null or undefined!", newRevisions);
@@ -255887,6 +255928,10 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     //call autosave data per field
     checkAndSaveDraft: function checkAndSaveDraft(module, field, err) {
       var _this4 = this;
+      if (this.statusStage == 2 || this.statusStage == 5) {
+        return;
+      }
+
       // Check if the value has changed
       if (module === 'ict_budget') {
         // Iterate through each item in the budget array and compare it to initialValue_budget
@@ -255917,7 +255962,6 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
           }
 
           // Compare field by field. We check if the user updated any of the fields.
-
           switch (field) {
             case 'budget_fnd_time':
               return newItem.budget_fnd_time !== initialItem.budget_fnd_time;
@@ -256045,6 +256089,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         if (res.data.length > 0) {
           _this7.budget.splice(0); // Clear existing data 
           _this7.initialValue_budget.splice(0); // Clear existing data 
+
           // Create a deep copy of the initial data and store it separately
           _this7.initialValue_budget = res.data.map(function (item) {
             return {
@@ -256800,13 +256845,13 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     getSelAgency: function getSelAgency() {
       var globalStateAgency = (0,vue__WEBPACK_IMPORTED_MODULE_1__.inject)('globalStateAgency');
       this.initialAgencyID = globalStateAgency.globalAgencyID;
-    } // getSelVersion(version) {
-    //     //Call Your method logic here
-    //     this.selVersion = version;
-    //     this.getOrgStructureData();
-    //     this.errors.present_ict_situation = [''];
-    //     //console.log('Method called with value:', version);
-    // },
+    }
+  },
+  get methods() {
+    return this._methods;
+  },
+  set methods(value) {
+    this._methods = value;
   },
   // created(){
   //     this.selVersion = localStorage.getItem("versionNo");
@@ -256817,6 +256862,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     this.getSelAgency();
     this.getOrgStructureData();
     this.loadFundSources();
+    this.statusStage = this.isspStatus;
   },
   watch: {
     startYear: 'checkYears',
@@ -277753,7 +277799,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     "class": "bg-sidebar border-2 py-3 px-5 text-left text-white font-bold"
   }, " FILLED-UP PLANTILLA POSITIONS ", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Male Filled Up Input "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_10, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     onInput: _cache[0] || (_cache[0] = function ($event) {
-      return $options.validateNumber($event, 'male_filled_up');
+      return _ctx.validateNumber($event, 'male_filled_up');
     }),
     "onUpdate:modelValue": _cache[1] || (_cache[1] = function ($event) {
       return $data.formOrgStructure.male_filled_up = $event;
@@ -277764,11 +277810,11 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     }, "male-filled-up-input border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm"]),
     placeholder: "Number of Employees",
     onBlur: _cache[2] || (_cache[2] = function ($event) {
-      return $options.checkAndSaveDraft('org_structure', 'male_filled_up', '');
+      return _ctx.checkAndSaveDraft('org_structure', 'male_filled_up', '');
     })
   }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_11), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.formOrgStructure.male_filled_up]]), $data.errors.male_filled_up ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_12, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.male_filled_up[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Female Filled Up Input "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_13, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     onInput: _cache[3] || (_cache[3] = function ($event) {
-      return $options.validateNumber($event, 'female_filled_up');
+      return _ctx.validateNumber($event, 'female_filled_up');
     }),
     "onUpdate:modelValue": _cache[4] || (_cache[4] = function ($event) {
       return $data.formOrgStructure.female_filled_up = $event;
@@ -277779,13 +277825,13 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     readonly: _ctx.isDisabled,
     placeholder: "Number of Employees",
     onBlur: _cache[5] || (_cache[5] = function ($event) {
-      return $options.checkAndSaveDraft('org_structure', 'female_filled_up', '');
+      return _ctx.checkAndSaveDraft('org_structure', 'female_filled_up', '');
     })
   }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_14), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.formOrgStructure.female_filled_up]]), $data.errors.female_filled_up ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_15, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.female_filled_up[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" total filled up "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_16, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.totalEmp.totalFilledUpElement), 1 /* TEXT */)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tr", null, [_cache[37] || (_cache[37] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
     "class": "bg-sidebar border-2 py-3 px-5 text-left text-white font-bold"
   }, " CONTRACTUAL ", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Male Contractual Input "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_17, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     onInput: _cache[6] || (_cache[6] = function ($event) {
-      return $options.validateNumber($event, 'male_contractual');
+      return _ctx.validateNumber($event, 'male_contractual');
     }),
     "onUpdate:modelValue": _cache[7] || (_cache[7] = function ($event) {
       return $data.formOrgStructure.male_contractual = $event;
@@ -277796,11 +277842,11 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     readonly: _ctx.isDisabled,
     placeholder: "Number of Employees",
     onBlur: _cache[8] || (_cache[8] = function ($event) {
-      return $options.checkAndSaveDraft('org_structure', 'male_contractual', '');
+      return _ctx.checkAndSaveDraft('org_structure', 'male_contractual', '');
     })
   }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_18), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.formOrgStructure.male_contractual]]), $data.errors.male_contractual ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_19, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.male_contractual[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Female Contractual Input "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_20, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     onInput: _cache[9] || (_cache[9] = function ($event) {
-      return $options.validateNumber($event, 'female_contractual');
+      return _ctx.validateNumber($event, 'female_contractual');
     }),
     "onUpdate:modelValue": _cache[10] || (_cache[10] = function ($event) {
       return $data.formOrgStructure.female_contractual = $event;
@@ -277811,13 +277857,13 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     readonly: _ctx.isDisabled,
     placeholder: "Number of Employees",
     onBlur: _cache[11] || (_cache[11] = function ($event) {
-      return $options.checkAndSaveDraft('org_structure', 'female_contractual', '');
+      return _ctx.checkAndSaveDraft('org_structure', 'female_contractual', '');
     })
   }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_21), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.formOrgStructure.female_contractual]]), $data.errors.female_contractual ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_22, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.female_contractual[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" total contractual "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_23, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.totalEmp.totalContractualElement), 1 /* TEXT */)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tr", null, [_cache[38] || (_cache[38] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
     "class": "bg-sidebar border-2 py-3 px-5 text-left text-white font-bold"
   }, " NON-PERMANENT ", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Male NonPermanent Input "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_24, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     onInput: _cache[12] || (_cache[12] = function ($event) {
-      return $options.validateNumber($event, 'male_non_permanent');
+      return _ctx.validateNumber($event, 'male_non_permanent');
     }),
     "onUpdate:modelValue": _cache[13] || (_cache[13] = function ($event) {
       return $data.formOrgStructure.male_non_permanent = $event;
@@ -277828,11 +277874,11 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     readonly: _ctx.isDisabled,
     placeholder: "Number of Employees",
     onBlur: _cache[14] || (_cache[14] = function ($event) {
-      return $options.checkAndSaveDraft('org_structure', 'male_non_permanent', '');
+      return _ctx.checkAndSaveDraft('org_structure', 'male_non_permanent', '');
     })
   }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_25), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.formOrgStructure.male_non_permanent]]), $data.errors.male_non_permanent ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_26, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.male_non_permanent[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Female Filled Up Input "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_27, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     onInput: _cache[15] || (_cache[15] = function ($event) {
-      return $options.validateNumber($event, 'female_non_permanent');
+      return _ctx.validateNumber($event, 'female_non_permanent');
     }),
     "onUpdate:modelValue": _cache[16] || (_cache[16] = function ($event) {
       return $data.formOrgStructure.female_non_permanent = $event;
@@ -277843,7 +277889,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     readonly: _ctx.isDisabled,
     placeholder: "Number of Employees",
     onBlur: _cache[17] || (_cache[17] = function ($event) {
-      return $options.checkAndSaveDraft('org_structure', 'female_non_permanent', '');
+      return _ctx.checkAndSaveDraft('org_structure', 'female_non_permanent', '');
     })
   }, null, 42 /* CLASS, PROPS, NEED_HYDRATION */, _hoisted_28), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $data.formOrgStructure.female_non_permanent]]), $data.errors.female_non_permanent ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_29, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.female_non_permanent[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" total non-permanent "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_30, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.totalEmp.totalNonPermanentElement), 1 /* TEXT */)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tr", null, [_cache[39] || (_cache[39] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
     "class": "bg-sidebar border-2 py-3 px-5 text-white font-bold"
@@ -277887,7 +277933,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         'cursor-not-allowed': _ctx.isDisabled
       }, "border-gray-300 block w-full shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] rounded-md"]),
       onChange: function onChange($event) {
-        return $options.handleInput($event, item, "budget.".concat(index, ".budget_src_fund"), 'budget_src_fund', 'frm'), $options.checkAndSaveDraft('ict_budget', 'budget_src_fund', "budget.".concat(index, ".budget_src_fund"));
+        return _ctx.handleInput($event, item, "budget.".concat(index, ".budget_src_fund"), 'budget_src_fund', 'frm'), _ctx.checkAndSaveDraft('ict_budget', 'budget_src_fund', "budget.".concat(index, ".budget_src_fund"));
       }
     }, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($data.fundSourcesArray, function (fund, fundIndex) {
       return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("option", {
@@ -277910,10 +277956,10 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       id: "budget_amount",
       placeholder: "Amount in Peso (₱)",
       onInput: function onInput($event) {
-        return $options.handleInput($event, item, "budget.".concat(index, ".budget_amount"), 'budget_amount', 'frm');
+        return _ctx.handleInput($event, item, "budget.".concat(index, ".budget_amount"), 'budget_amount', 'frm');
       },
       onBlur: function onBlur($event) {
-        return $options.formatAmount(item, 'budget_amount', index), $options.checkAndSaveDraft('ict_budget', 'budget_amount', "budget.".concat(index, ".budget_amount"));
+        return _ctx.formatAmount(item, 'budget_amount', index), _ctx.checkAndSaveDraft('ict_budget', 'budget_amount', "budget.".concat(index, ".budget_amount"));
       }
     }, null, 8 /* PROPS */, ["modelValue", "onUpdate:modelValue", "disabled", "class", "onInput", "onBlur"]), $data.errors["budget.".concat(index, ".budget_amount")] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_44, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors["budget.".concat(index, ".budget_amount")][0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Button add and minus "), index === $data.budget.length - 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_45, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
       icon: "fa-solid fa-circle-plus",
@@ -277925,7 +277971,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         "color": "#0B6687"
       },
       onClick: function onClick($event) {
-        return !_ctx.isDisabled && $options.addRowBudget(index);
+        return !_ctx.isDisabled && _ctx.addRowBudget(index);
       }
     }, null, 8 /* PROPS */, ["class", "onClick"])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), index < $data.budget.length - 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_46, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
       icon: "fa-solid fa-circle-minus",
@@ -277937,7 +277983,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         "color": "#0B6687"
       },
       onClick: function onClick($event) {
-        return !_ctx.isDisabled && $options.removeRow(index, item.budget_fnd_time, 'budget');
+        return !_ctx.isDisabled && _ctx.removeRow(index, item.budget_fnd_time, 'budget');
       }
     }, null, 8 /* PROPS */, ["class", "onClick"])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])])]);
   }), 128 /* KEYED_FRAGMENT */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", _hoisted_47, [$data.autosave_loading.budget ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)(_component_font_awesome_icon, {
@@ -277960,12 +278006,12 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     modelValue: $data.formOrgStructure.present_ict_situation,
     "onUpdate:modelValue": [_cache[18] || (_cache[18] = function ($event) {
       return $data.formOrgStructure.present_ict_situation = $event;
-    }), $options.getValue],
+    }), _ctx.getValue],
     "class": "w-full",
     readonly: _ctx.isDisabled,
     id: "textEditorReadOnly",
     onMouseleave: _cache[19] || (_cache[19] = function ($event) {
-      return $options.checkAndSaveDraft('org_structure', 'present_ict_situation', '');
+      return _ctx.checkAndSaveDraft('org_structure', 'present_ict_situation', '');
     })
   }, null, 8 /* PROPS */, ["modelValue", "onUpdate:modelValue", "readonly"]), $data.errors.present_ict_situation ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_50, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors.present_ict_situation[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", _hoisted_51, [$data.autosave_loading.situation ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)(_component_font_awesome_icon, {
     key: 0,
@@ -277982,7 +278028,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
   }, " Strategic Concerns for ICT Use ", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Button "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_54, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Input Box "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <input @input=\"mfoTable.search(searchInput)\" v-if=\"showSearchInput\" type=\"text\" v-model=\"searchInput\" placeholder=\"Search...\" class=\"never-disable mt-4 mr-1 border border-gray-400 rounded px-3 py-1 transition-width duration-300 search-input\" />\n                        <font-awesome-icon icon=\"fa-solid fa-magnifying-glass\" color=\"#0C6787\" class=\"text-xl mt-4 mr-3\" @click=\"toggleExpanded('is')\"/> "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
     type: "button",
     onClick: _cache[20] || (_cache[20] = function ($event) {
-      return $options.openModal(true);
+      return _ctx.openModal(true);
     }),
     disabled: _ctx.isDisabled,
     "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)([{
@@ -278024,14 +278070,14 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("tr", {
       key: row.mfo_id,
       onClick: function onClick($event) {
-        return $options.edit_strat_con(row.mfo_id, row.mfo_desc, row.ops_id, row.ops_desc);
+        return _ctx.edit_strat_con(row.mfo_id, row.mfo_desc, row.ops_id, row.ops_desc);
       },
       "class": "border mx-5 text-left odd:white even:bg-gray-100 hover:bg-gray-200 italic"
     }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_64, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(row.mfo_desc), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_65, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(row.ops_desc), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_66, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("ul", null, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)(row.con_desc.split('|'), function (item1) {
       return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("li", _hoisted_67, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(item1), 1 /* TEXT */);
     }), 256 /* UNKEYED_FRAGMENT */))])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_68, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("ul", null, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)(row.use_desc.split('|'), function (item2) {
       return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("li", _hoisted_69, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
-        innerHTML: $options.formatText(item2)
+        innerHTML: _ctx.formatText(item2)
       }, null, 8 /* PROPS */, _hoisted_70)]);
     }), 256 /* UNKEYED_FRAGMENT */))])])], 8 /* PROPS */, _hoisted_63);
   }), 128 /* KEYED_FRAGMENT */))])) : $setup.mfoTable.checker.value == true && $setup.mfoTable.loading_stat.value != '' ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("tr", _hoisted_71, _cache[62] || (_cache[62] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
@@ -278048,7 +278094,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       'cursor-not-allowed': _ctx.isDisabled
     }]),
     onClick: _cache[22] || (_cache[22] = function () {
-      return $options.saveOrgStructure && $options.saveOrgStructure.apply($options, arguments);
+      return _ctx.saveOrgStructure && _ctx.saveOrgStructure.apply(_ctx, arguments);
     }),
     disabled: _ctx.isDisabled
   }, " Save ", 10 /* CLASS, PROPS */, _hoisted_76)])])], 32 /* NEED_HYDRATION */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" modal "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_Modal, {
@@ -278057,7 +278103,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     "default": (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(function () {
       return [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)(((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_77, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", _hoisted_78, [_cache[66] || (_cache[66] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Strategic Concerns for ICT Use ")), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
         onClick: _cache[24] || (_cache[24] = function ($event) {
-          return $options.closeModal();
+          return _ctx.closeModal();
         }),
         "class": "never-disable"
       }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
@@ -278078,7 +278124,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         single: "",
         taggable: "",
         "push-tags": "",
-        "onUpdate:modelValue": [$options.checkSelectedValue, _cache[25] || (_cache[25] = function ($event) {
+        "onUpdate:modelValue": [_ctx.checkSelectedValue, _cache[25] || (_cache[25] = function ($event) {
           return $data.major_final_output = $event;
         })],
         "class": "my-1 block border-gray-400 w-full rounded-md",
@@ -278100,7 +278146,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
           return $data.critical_mngt = $event;
         }),
         onInput: _cache[27] || (_cache[27] = function ($event) {
-          return $options.onInputChange($event, 'critical_mngt', 'mod');
+          return _ctx.onInputChange($event, 'critical_mngt', 'mod');
         })
       }, null, 8 /* PROPS */, ["modelValue"]), $data.errors_mod.critical_mngt ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_83, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_mod.critical_mngt[0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_84, [_cache[71] || (_cache[71] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
         "class": "flex space-x-4"
@@ -278144,7 +278190,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
             return item.problem = $event;
           },
           onInput: function onInput($event) {
-            return $options.handleInput($event, item, "ict_use.".concat(index, ".problem"), 'problem', 'mod');
+            return _ctx.handleInput($event, item, "ict_use.".concat(index, ".problem"), 'problem', 'mod');
           }
         }, null, 8 /* PROPS */, ["modelValue", "onUpdate:modelValue", "onInput"]), $data.errors_mod["ict_use.".concat(index, ".problem")] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_89, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_mod["ict_use.".concat(index, ".problem")][0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_90, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_TextAreaInput, {
           id: "intended",
@@ -278156,7 +278202,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
             return item.intended = $event;
           },
           onInput: function onInput($event) {
-            return $options.handleInput($event, item, "ict_use.".concat(index, ".intended"), 'intended', 'mod');
+            return _ctx.handleInput($event, item, "ict_use.".concat(index, ".intended"), 'intended', 'mod');
           }
         }, null, 8 /* PROPS */, ["modelValue", "onUpdate:modelValue", "onInput"]), $data.errors_mod["ict_use.".concat(index, ".intended")] ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_91, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errors_mod["ict_use.".concat(index, ".intended")][0]), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_92, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Button add and minus "), index === $data.ict_use.length - 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_93, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
           icon: "fa-solid fa-circle-plus",
@@ -278168,7 +278214,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
             "color": "#0B6687"
           },
           onClick: function onClick($event) {
-            return !_ctx.isDisabled && $options.addICT_Use(index);
+            return !_ctx.isDisabled && _ctx.addICT_Use(index);
           }
         }, null, 8 /* PROPS */, ["class", "onClick"])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), index < $data.ict_use.length - 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_94, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
           icon: "fa-solid fa-circle-minus",
@@ -278180,7 +278226,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
             "color": "#0B6687"
           },
           onClick: function onClick($event) {
-            return !_ctx.isDisabled && $options.removeICT_Use(index, item.con_id, 'ict_use');
+            return !_ctx.isDisabled && _ctx.removeICT_Use(index, item.con_id, 'ict_use');
           }
         }, null, 8 /* PROPS */, ["class", "onClick"])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])])]);
       }), 128 /* KEYED_FRAGMENT */))]), _cache[76] || (_cache[76] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
@@ -278188,7 +278234,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       }, null, -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" save and update button "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_95, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_SecondaryButton, {
         "class": "border-btn text-base no_spacing never-disable",
         onClick: _cache[28] || (_cache[28] = function ($event) {
-          return $options.closeModal();
+          return _ctx.closeModal();
         })
       }, {
         "default": (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(function () {
@@ -278198,7 +278244,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       })], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, !$data.editMode]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_96, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_SecondaryButton, {
         "class": "border-btn text-base no_spacing",
         onClick: _cache[29] || (_cache[29] = function ($event) {
-          return $options.delRecord('strat-concern');
+          return _ctx.delRecord('strat-concern');
         })
       }, {
         "default": (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(function () {
@@ -278208,7 +278254,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       })], 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vShow, $data.editMode]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_PrimaryButton, {
         type: "button",
         "class": "bg-sidebar text-base no_spacing",
-        onClick: $options.saveStratConcerns
+        onClick: _ctx.saveStratConcerns
       }, {
         "default": (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(function () {
           return _cache[74] || (_cache[74] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Save ")]);
