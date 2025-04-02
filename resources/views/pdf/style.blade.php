@@ -433,7 +433,7 @@
 
     .subtitle-container h4 {
         font-family: Arial, Helvetica, sans-serif;
-        font-size: 10;
+        font-size: 12;
         margin: 0 0 15px 20px;
         text-align: auto;
     }
@@ -578,7 +578,7 @@
 
     .message-body {
         font-family: Arial, Helvetica, sans-serif;
-        font-size: 10;
+        font-size: 12;
         /* margin-top:15px; */
         /* border: 1px solid red;
         margin:0;
@@ -779,10 +779,15 @@
 
     /* Table styling */
     table.part3c {
-        width: 95%;
+        width: 100%;
         border-collapse: collapse;
-        margin-top: 15px;
+        margin-top: 0px;
         margin-left: 0px;
+        font-size: 12px;
+    }
+
+    .small-font {
+    font-size: 10px; /* Adjust the size as needed */
     }
 
     table.part3c,
@@ -795,6 +800,7 @@
     .part3c td {
         padding: 8px;
         text-align: left;
+        font-size: 14px;
     }
 
     /* Column width styling */
