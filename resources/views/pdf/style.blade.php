@@ -782,7 +782,7 @@
         width: 95%;
         border-collapse: collapse;
         margin-top: 15px;
-        margin-left: 35px;
+        margin-left: 0px;
     }
 
     table.part3c,
