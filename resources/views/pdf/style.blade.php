@@ -433,8 +433,9 @@
 
     .subtitle-container h4 {
         font-family: Arial, Helvetica, sans-serif;
-        margin: 0;
-        text-align: center;
+        font-size: 10;
+        margin: 0 0 15px 20px;
+        text-align: auto;
     }
 
     /* Ordered List */
@@ -498,7 +499,7 @@
     ol.A {
         counter-reset: section;
         list-style-type: none;
-        margin: 0 0 15px 50px;
+        margin: 0 0 15px 35px;
         padding: 0;
         /* border:1px solid red;/ */
 
@@ -717,22 +718,22 @@
 
     /* Column width styling */
     .part3a colgroup col:nth-child(1) {
-        width: 30%;
+        width: 15%;
     }
 
     .part3a colgroup col:nth-child(2) {
-        width: 70%;
+        width: 85%;
     }
 
     /* Enforce column widths */
     .part3a th:nth-child(1),
     .part3a td:nth-child(1) {
-        width: 30%;
+        width: 15%;
     }
 
     .part3a th:nth-child(2),
     .part3a td:nth-child(2) {
-        width: 70%;
+        width: 85%;
     }
 
     table.part3b {

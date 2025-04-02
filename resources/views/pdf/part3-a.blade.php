@@ -55,7 +55,7 @@
                             <col>
                         </colgroup>
                         <tr>
-                            <th>NAME/TITLE</th>
+                            <th>NAME / TITLE</th>
                             <td><b>{{ $project->prj_rank }} {{ $project->prj_name }}</b></td>
                         </tr>
                         <tr>
