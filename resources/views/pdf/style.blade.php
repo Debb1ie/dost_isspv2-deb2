@@ -740,7 +740,7 @@
         width: 95%;
         border-collapse: collapse;
         margin-top: 15px;
-        margin-left: 35px;
+        margin-left: 0px;
         /* margin-right: 0.1in;
         margin-left: 0.1in; */
     }
@@ -759,22 +759,22 @@
 
     /* Column width styling */
     .part3b colgroup col:nth-child(1) {
-        width: 30%;
+        width: 15%;
     }
 
     .part3b colgroup col:nth-child(2) {
-        width: 70%;
+        width: 85%;
     }
 
     /* Enforce column widths */
     .part3b th:nth-child(1),
     .part3b td:nth-child(1) {
-        width: 30%;
+        width: 15%;
     }
 
     .part3b th:nth-child(2),
     .part3b td:nth-child(2) {
-        width: 70%;
+        width: 85%;
     }
 
     /* Table styling */

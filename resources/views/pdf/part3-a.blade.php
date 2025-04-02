@@ -77,7 +77,7 @@
 
         {{-- GIA Projects Section --}}
         <ol class="GIA">
-            <li><b>GRANTS-IN-AID(GIA) PROJECTS</b></li>
+            <li><b>GRANTS-IN-AID (GIA) PROJECTS</b></li>
         </ol>
 
         @if($part3a->where('prj_category', '2')->isEmpty())
