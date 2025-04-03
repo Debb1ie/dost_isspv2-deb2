@@ -801,6 +801,7 @@
         padding: 8px;
         text-align: left;
         font-size: 14px;
+        vertical-align: top; /* Align text to the top */
     }
 
     /* Column width styling */
@@ -818,6 +819,10 @@
 
     .part3c th {
         text-align: center;
+        font-weight: bold;
+        font-size: 14px;
+        vertical-align: top;
+
     }
 
     table.part4a {
