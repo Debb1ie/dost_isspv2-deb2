@@ -51,7 +51,7 @@
                     @foreach ($groupedPmf as $type => $projects)
                         <h5>{{ strtoupper($type) }}</h5> {{-- Add section header for each project type --}}
                         @foreach ($projects as $item)
-                        <h6>{{ $item['category_name'] ?? 'N/A' }} : {{ $item['project_name'] ?? 'N/A' }}</h6>
+                        <h4>{{ $item['category_name'] ?? 'N/A' }} : {{ $item['project_name'] ?? 'N/A' }}</h4>
                         <table class="part3c">
                                 <colgroup>
                                     <col>
@@ -63,12 +63,12 @@
                                     <col>
                                 </colgroup>
                                 <tr>
-                                    <th style="width: 25%;">Hierarchy of targeted results</th>
-                                    <th style="width: 13%;">Objectively verifiable indicators (OVI)</th>
-                                    <th style="width: 13%;">Baseline data</th>
-                                    <th style="width: 13%;">Targets</th>
-                                    <th style="width: 13%;">Data collection methods</th>
-                                    <th style="width: 13%;">Responsibility to collect data</th>
+                                    <th style="width: 25%;">HIERARCHY OF TARGETED RESULTS</th>
+                                    <th style="width: 13%;">OBJECTIVELY VERIFIABLE INDICATORS (OVI)</th>
+                                    <th style="width: 13%;">BASELINE DATA</th>
+                                    <th style="width: 13%;">TARGETS</th>
+                                    <th style="width: 13%;">DATA COLLECTION METHODS</th>
+                                    <th style="width: 13%;">RESPONSIBILITY TO COLLECT DATA</th>
                                 </tr>
                                 <tr>
                                     <td><b>{{ getHierarchy($item['hierarchy']) }}</b> of {{ $item['outcome'] }}</td>

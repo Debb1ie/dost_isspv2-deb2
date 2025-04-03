@@ -1166,6 +1166,11 @@ class ReportController extends Controller
         } else {
             $part3a = $part3a->where('prj_agn_id', $agency_id)->get();
         }
+          // Check if there are no projects
+        if ($part3a->isEmpty()) {
+            return response()->json(['message' => 'No projects found.'], 404); // Adjust this line as needed
+        }
+        
         return $part3a;
     }
 

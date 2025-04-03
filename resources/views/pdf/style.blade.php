@@ -433,8 +433,9 @@
 
     .subtitle-container h4 {
         font-family: Arial, Helvetica, sans-serif;
-        margin: 0;
-        text-align: center;
+        font-size: 12;
+        margin: 0 0 15px 20px;
+        text-align: auto;
     }
 
     /* Ordered List */
@@ -498,7 +499,7 @@
     ol.A {
         counter-reset: section;
         list-style-type: none;
-        margin: 0 0 15px 50px;
+        margin: 0 0 15px 35px;
         padding: 0;
         /* border:1px solid red;/ */
 
@@ -577,7 +578,7 @@
 
     .message-body {
         font-family: Arial, Helvetica, sans-serif;
-        font-size: 10;
+        font-size: 12;
         /* margin-top:15px; */
         /* border: 1px solid red;
         margin:0;
@@ -717,29 +718,29 @@
 
     /* Column width styling */
     .part3a colgroup col:nth-child(1) {
-        width: 30%;
+        width: 15%;
     }
 
     .part3a colgroup col:nth-child(2) {
-        width: 70%;
+        width: 85%;
     }
 
     /* Enforce column widths */
     .part3a th:nth-child(1),
     .part3a td:nth-child(1) {
-        width: 30%;
+        width: 15%;
     }
 
     .part3a th:nth-child(2),
     .part3a td:nth-child(2) {
-        width: 70%;
+        width: 85%;
     }
 
     table.part3b {
         width: 95%;
         border-collapse: collapse;
         margin-top: 15px;
-        margin-left: 35px;
+        margin-left: 0px;
         /* margin-right: 0.1in;
         margin-left: 0.1in; */
     }
@@ -758,30 +759,35 @@
 
     /* Column width styling */
     .part3b colgroup col:nth-child(1) {
-        width: 30%;
+        width: 15%;
     }
 
     .part3b colgroup col:nth-child(2) {
-        width: 70%;
+        width: 85%;
     }
 
     /* Enforce column widths */
     .part3b th:nth-child(1),
     .part3b td:nth-child(1) {
-        width: 30%;
+        width: 15%;
     }
 
     .part3b th:nth-child(2),
     .part3b td:nth-child(2) {
-        width: 70%;
+        width: 85%;
     }
 
     /* Table styling */
     table.part3c {
-        width: 95%;
+        width: 100%;
         border-collapse: collapse;
-        margin-top: 15px;
-        margin-left: 35px;
+        margin-top: 0px;
+        margin-left: 0px;
+        font-size: 12px;
+    }
+
+    .small-font {
+    font-size: 10px; /* Adjust the size as needed */
     }
 
     table.part3c,
@@ -794,6 +800,8 @@
     .part3c td {
         padding: 8px;
         text-align: left;
+        font-size: 14px;
+        vertical-align: top; /* Align text to the top */
     }
 
     /* Column width styling */
@@ -811,6 +819,10 @@
 
     .part3c th {
         text-align: center;
+        font-weight: bold;
+        font-size: 14px;
+        vertical-align: top;
+
     }
 
     table.part4a {
