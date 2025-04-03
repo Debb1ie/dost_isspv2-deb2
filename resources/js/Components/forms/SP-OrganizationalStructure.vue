@@ -583,7 +583,6 @@ export default {
             },
             
             filteredBudget: [], // Stores filtered items temporarily
-            hiddenBudget: [], // Stores filtered items temporarily
             initialValue_budget: reactive([{ budget_fnd_time: "", budget_src_fund: "", budget_amount: "" }]),
             statusStage:'',
         };
@@ -685,6 +684,7 @@ export default {
                     }
 
                 }
+                
 
                 // Store the items that were removed
                 // this.hiddenBudget = this.budget.filter(item =>
@@ -693,14 +693,26 @@ export default {
 
                 
                 // console.log('hiddend budget:', this.hiddenBudget);
+
                 this.budget =  this.budget.filter(item =>
                 revisionsArray.some(revision => revision.log_mod_id === item.budget_fnd_time)
                 );
 
                 // this.budget = budget;
-                // console.log('new budget:', this.budget);
+                console.log('new budget:', this.budget);
+                console.log('initial budget:', this.initialValue_budget);
+          
 
+                // this.filteredBudget = this.initialValue_budget.filter(item => 
+                // !this.budget.some(existing => existing.budget_fnd_time === item.budget_fnd_time)
+                // );
 
+                      
+                // this.budget = this.budget.concat(this.filteredBudget.filter(item => 
+                //     !this.budget.some(existing => existing.budget_fnd_time === item.budget_fnd_time)
+                // ));
+
+                // console.log('filtered budget:',   this.filteredBudget);
             });
 
 
