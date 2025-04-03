@@ -583,6 +583,7 @@ export default {
             },
             
             filteredBudget: [], // Stores filtered items temporarily
+            addedBudget: [], // Stores filtered items temporarily
             initialValue_budget: reactive([{ budget_fnd_time: "", budget_src_fund: "", budget_amount: "" }]),
             statusStage:'',
         };
@@ -698,9 +699,17 @@ export default {
                 revisionsArray.some(revision => revision.log_mod_id === item.budget_fnd_time)
                 );
 
+                this.addedBudget = this.initialValue_budget.filter(item => 
+                    this.revisionsArray.some(revision => 
+                    revision.log_mod_id === item.budget_fnd_time
+                    && revision.log_action.includes('Added'))
+                );
+
+
                 // this.budget = budget;
                 console.log('new budget:', this.budget);
                 console.log('initial budget:', this.initialValue_budget);
+                console.log('added budget:', this.addedBudget);
           
 
                 // this.filteredBudget = this.initialValue_budget.filter(item => 

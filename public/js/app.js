@@ -255645,6 +255645,8 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       },
       filteredBudget: [],
       // Stores filtered items temporarily
+      addedBudget: [],
+      // Stores filtered items temporarily
       initialValue_budget: (0,vue__WEBPACK_IMPORTED_MODULE_1__.reactive)([{
         budget_fnd_time: "",
         budget_src_fund: "",
@@ -255746,10 +255748,16 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               return revision.log_mod_id === item.budget_fnd_time;
             });
           });
+          _this.addedBudget = _this.initialValue_budget.filter(function (item) {
+            return _this.revisionsArray.some(function (revision) {
+              return revision.log_mod_id === item.budget_fnd_time && revision.log_action.includes('Added');
+            });
+          });
 
           // this.budget = budget;
           console.log('new budget:', _this.budget);
           console.log('initial budget:', _this.initialValue_budget);
+          console.log('added budget:', _this.addedBudget);
 
           // this.filteredBudget = this.initialValue_budget.filter(item => 
           // !this.budget.some(existing => existing.budget_fnd_time === item.budget_fnd_time)
