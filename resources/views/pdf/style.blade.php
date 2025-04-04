@@ -436,6 +436,7 @@
         font-size: 12;
         margin: 0 0 15px 20px;
         text-align: auto;
+        text-transform: capitalize;
     }
 
     /* Ordered List */
@@ -710,11 +711,23 @@
         border: 1px solid black;
     }
 
-    .part3a th,
+    .part3a th {
+    padding: 10px; /* Keep the padding for better spacing */
+    text-align: left; /* Center-align header text */
+    font-weight: bold; /* Make header text bold */
+    font-size: 16px; /* Increase font size for headers */
+    transform: capitalize; /* Transform text to uppercase */
+    vertical-align: middle; /* Align text to the top */
+    background-color: #f2f2f2; /* Optional: Add background color to header */
+}
+
+
     .part3a td {
-        padding: 8px;
-        text-align: left;
-    }
+    padding: 10px; /* Keep the padding for better spacing */
+    text-align: left; /* Keep text left-aligned for readability */
+    font-size: 14px; /* Set font size for table cells */
+    vertical-align: top; /* Align text to the top */
+}
 
     /* Column width styling */
     .part3a colgroup col:nth-child(1) {
@@ -790,6 +803,11 @@
     font-size: 12px; /* Adjust the size as needed */
     }
 
+    .uppercase-text {
+    font-size: 16px; /* Adjust the size as needed */
+    text-transform: uppercase; /* Transform text to uppercase */
+    }
+
     table.part3c,
     .part3c th,
     .part3c td {
@@ -800,7 +818,7 @@
     text-align: center; /* Center-align header text */
     font-weight: bold; /* Make header text bold */
     font-size: 16px; /* Increase font size for headers */
-    vertical-align: top; /* Align text to the top */
+    vertical-align: middle; /* Align text to the top */
     background-color: #f2f2f2; /* Optional: Add background color to header */
 }
 
@@ -813,7 +831,7 @@
 
     /* Column width styling */
     .part3c colgroup col:nth-child(1) {
-        width: 30%;
+        width: 20%;
     }
 
     .part3c colgroup col:nth-child(2),
@@ -821,7 +839,7 @@
     .part3c colgroup col:nth-child(4),
     .part3c colgroup col:nth-child(5),
     .part3c colgroup col:nth-child(6) {
-        width: 14%;
+        width: 16%;
     }
 
     /*.part3c th {

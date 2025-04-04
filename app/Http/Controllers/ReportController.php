@@ -1239,6 +1239,7 @@ class ReportController extends Controller
             'msm_rspnsble as rspnsble',
             'prj.prj_name', // Include prj_name in the select statement
             'prj.prj_category', // Include prj_category in the select statement
+            'prj.prj_yr_start', // Include prj_yr_start for sorting
             DB::raw("CASE 
             WHEN prj.prj_category = '1' THEN 'Internal ICT Projects'
             WHEN prj.prj_category = '2' THEN 'GIA'
@@ -1254,8 +1255,9 @@ class ReportController extends Controller
             ->whereNot('prj.prj_yr_end', '<', $cyStart)
             ->where('prj_agn_id', $agency_id);
         // Group by necessary fields and order the results
-        $part3c = $part3c->groupBy('msm_id', 'msm_hierarchy', 'msm_outcome', 'msm_method', 'msm_rspnsble', 'prj.prj_name', 'prj.prj_category', 'category_name') // Include prj_name in the group by
-            ->orderBy('msm_hierarchy', 'asc')
+        $part3c = $part3c->groupBy('msm_id', 'msm_hierarchy', 'msm_outcome', 'msm_method', 'msm_rspnsble', 'prj.prj_name', 'prj.prj_category', 'prj.prj_yr_start' , 'category_name') // Include prj_name in the group by
+            ->orderByRaw("FIELD(prj.prj_category, 1, 2, 3, 4) ASC") // Sort by project category
+            ->orderBy('prj.prj_yr_start', 'asc')
             ->get();
 
         $pmfArray = [];
