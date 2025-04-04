@@ -1236,7 +1236,7 @@ class ReportController extends Controller
                 'o.ofc_ofc_id'
             )
             ->where('r.res_category', 1) // Office Productivity
-            ->whereIn('e.dst_year', [$cyStart, $cyStart + 1, $cyEnd])
+            ->whereBetween('e.dst_year', [$cyStart, $cyEnd])
             ->groupBy(
                 'e.dst_ict_id',
                 'e.dst_year',
@@ -1327,7 +1327,7 @@ class ReportController extends Controller
             )
             // ->where('es.ict_category', 2) 
             ->where('p.prj_category', 1)
-            ->whereIn('e.dst_year', [$cyStart, $cyStart + 1, $cyEnd])
+            ->whereBetween('e.dst_year', [$cyStart, $cyEnd])
             ->orderBy('p.prj_rank')
             ->groupBy(
                 'e.dst_ict_id',
@@ -1466,7 +1466,7 @@ class ReportController extends Controller
             )
             // ->where('es.ict_category', 3) 
             ->where('p.prj_category', 3)
-            ->whereIn('e.dst_year', [$cyStart, $cyStart + 1, $cyEnd])
+            ->whereBetween('e.dst_year', [$cyStart, $cyEnd])
             ->orderBy('p.prj_rank')
             ->groupBy(
                 'e.dst_ict_id',
@@ -1556,7 +1556,7 @@ class ReportController extends Controller
                 'o.ofc_ofc_id'
             )
             ->where('r.res_category', 2) // Continuing Costs
-            ->whereIn('e.dst_year', [$cyStart, $cyStart + 1, $cyEnd])
+            ->whereBetween('e.dst_year', [$cyStart, $cyEnd])
             ->groupBy(
                 'e.dst_ict_id',
                 'e.dst_year',
