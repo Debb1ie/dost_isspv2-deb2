@@ -711,11 +711,23 @@
         border: 1px solid black;
     }
 
-    .part3a th,
+    .part3a th {
+    padding: 10px; /* Keep the padding for better spacing */
+    text-align: left; /* Center-align header text */
+    font-weight: bold; /* Make header text bold */
+    font-size: 16px; /* Increase font size for headers */
+    transform: capitalize; /* Transform text to uppercase */
+    vertical-align: middle; /* Align text to the top */
+    background-color: #f2f2f2; /* Optional: Add background color to header */
+}
+
+
     .part3a td {
-        padding: 8px;
-        text-align: left;
-    }
+    padding: 10px; /* Keep the padding for better spacing */
+    text-align: left; /* Keep text left-aligned for readability */
+    font-size: 14px; /* Set font size for table cells */
+    vertical-align: top; /* Align text to the top */
+}
 
     /* Column width styling */
     .part3a colgroup col:nth-child(1) {
