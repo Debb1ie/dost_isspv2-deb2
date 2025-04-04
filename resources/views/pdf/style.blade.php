@@ -436,6 +436,7 @@
         font-size: 12;
         margin: 0 0 15px 20px;
         text-align: auto;
+        text-transform: capitalize;
     }
 
     /* Ordered List */
@@ -790,6 +791,11 @@
     font-size: 12px; /* Adjust the size as needed */
     }
 
+    .uppercase-text {
+    font-size: 16px; /* Adjust the size as needed */
+    text-transform: uppercase; /* Transform text to uppercase */
+    }
+
     table.part3c,
     .part3c th,
     .part3c td {
@@ -800,7 +806,7 @@
     text-align: center; /* Center-align header text */
     font-weight: bold; /* Make header text bold */
     font-size: 16px; /* Increase font size for headers */
-    vertical-align: top; /* Align text to the top */
+    vertical-align: middle; /* Align text to the top */
     background-color: #f2f2f2; /* Optional: Add background color to header */
 }
 
@@ -813,7 +819,7 @@
 
     /* Column width styling */
     .part3c colgroup col:nth-child(1) {
-        width: 30%;
+        width: 20%;
     }
 
     .part3c colgroup col:nth-child(2),
@@ -821,7 +827,7 @@
     .part3c colgroup col:nth-child(4),
     .part3c colgroup col:nth-child(5),
     .part3c colgroup col:nth-child(6) {
-        width: 14%;
+        width: 16%;
     }
 
     /*.part3c th {
