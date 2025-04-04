@@ -673,7 +673,7 @@ export default {
                 console.log("🚀 ~ handleRevisionsUpdate ~ initialValue_budget:", this.initialValue_budget)
                 
                 this.budget.forEach((item) => {
-                let revisionArr = revisionsArray.find((revision) => revision.log_mod_id === item.budget_fnd_time);
+                let revisionArr = revisionsArray.find((revision) => revision.log_mod_id === item.budget_fnd_time && revision.log_action.includes('Updated'));
                 
                 if (revisionArr) {
                     if(revisionArr.log_mod_field == 'fnd_amount'){
@@ -699,17 +699,17 @@ export default {
                 revisionsArray.some(revision => revision.log_mod_id === item.budget_fnd_time)
                 );
 
-                this.addedBudget = this.initialValue_budget.filter(item => 
-                    this.revisionsArray.some(revision => 
-                    revision.log_mod_id === item.budget_fnd_time
-                    && revision.log_action.includes('Added'))
-                );
+                // this.addedBudget = this.initialValue_budget.filter(item => 
+                //     revisionsArray.some(revision => 
+                //     revision.log_mod_id === item.budget_fnd_time
+                //     && revision.log_action.includes('Added'))
+                // );
 
 
-                // this.budget = budget;
-                console.log('new budget:', this.budget);
-                console.log('initial budget:', this.initialValue_budget);
-                console.log('added budget:', this.addedBudget);
+                // // this.budget = budget;
+                // console.log('new budget:', this.budget);
+                // console.log('initial budget:', this.initialValue_budget);
+                // console.log('added budget:', this.addedBudget);
           
 
                 // this.filteredBudget = this.initialValue_budget.filter(item => 
@@ -722,6 +722,19 @@ export default {
                 // ));
 
                 // console.log('filtered budget:',   this.filteredBudget);
+
+
+                // this.MFOsArray =  this.MFOsArray.filter(item =>
+                // revisionsArray.some(revision => revision.log_mod_id === item.budget_fnd_time)
+                // );
+
+                this.mfoTable.data.value =  this.mfoTable.data.value.filter(item =>
+                revisionsArray.some(revision => revision.log_mod_id === item.mfo)
+                );
+                
+                console.log('mfo: ', this.mfoTable.data.value);
+
+     
             });
 
 

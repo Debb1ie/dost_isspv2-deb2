@@ -255725,7 +255725,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         console.log("🚀 ~ handleRevisionsUpdate ~ initialValue_budget:", this.initialValue_budget);
         this.budget.forEach(function (item) {
           var revisionArr = revisionsArray.find(function (revision) {
-            return revision.log_mod_id === item.budget_fnd_time;
+            return revision.log_mod_id === item.budget_fnd_time && revision.log_action.includes('Updated');
           });
           if (revisionArr) {
             if (revisionArr.log_mod_field == 'fnd_amount') {
@@ -255748,16 +255748,17 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               return revision.log_mod_id === item.budget_fnd_time;
             });
           });
-          _this.addedBudget = _this.initialValue_budget.filter(function (item) {
-            return _this.revisionsArray.some(function (revision) {
-              return revision.log_mod_id === item.budget_fnd_time && revision.log_action.includes('Added');
-            });
-          });
 
-          // this.budget = budget;
-          console.log('new budget:', _this.budget);
-          console.log('initial budget:', _this.initialValue_budget);
-          console.log('added budget:', _this.addedBudget);
+          // this.addedBudget = this.initialValue_budget.filter(item => 
+          //     revisionsArray.some(revision => 
+          //     revision.log_mod_id === item.budget_fnd_time
+          //     && revision.log_action.includes('Added'))
+          // );
+
+          // // this.budget = budget;
+          // console.log('new budget:', this.budget);
+          // console.log('initial budget:', this.initialValue_budget);
+          // console.log('added budget:', this.addedBudget);
 
           // this.filteredBudget = this.initialValue_budget.filter(item => 
           // !this.budget.some(existing => existing.budget_fnd_time === item.budget_fnd_time)
@@ -255768,6 +255769,17 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
           // ));
 
           // console.log('filtered budget:',   this.filteredBudget);
+
+          // this.MFOsArray =  this.MFOsArray.filter(item =>
+          // revisionsArray.some(revision => revision.log_mod_id === item.budget_fnd_time)
+          // );
+
+          _this.mfoTable.data.value = _this.mfoTable.data.value.filter(function (item) {
+            return revisionsArray.some(function (revision) {
+              return revision.log_mod_id === item.mfo;
+            });
+          });
+          console.log('mfo: ', _this.mfoTable.data.value);
         });
       } else {
         console.error("newRevisions is null or undefined!", newRevisions);

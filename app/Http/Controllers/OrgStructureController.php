@@ -1720,8 +1720,9 @@ public function getFundingSources($agencyID)
                                 'log_usr_id' => auth()->user()->usr_id,
                                 'log_ssp_id' =>  $sspID,
                                 'log_action' => 'Added Fund Source:<b>' . $fund_source->fnd_name . '(' . $fund_source->fnd_code . ')</b>, amounting to: <b>₱' . $ict_budget['budget_amount'].'</b>',
-                                'log_module' => 'Strategic Plan / Organizational Strutcture / ICT Budget', 
+                                'log_module' => 'Strategic Plan / Organizational Structure / ICT Budget', 
                                 'log_mod_id' => $fund_source->fnd_datetime, 
+                                'log_ssp_revision' => $revNo,
                             ]
                         );
                     }
