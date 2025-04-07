@@ -33,7 +33,7 @@
         <ol class="B">
             <li><b>CROSS-AGENCY ICT PROJECTS</b>
                 @if($part3b->isEmpty())
-                <p style="margin-left:35px">No projects found.</p>
+                <p style="margin-left:35px">No data to display.</p>
                 @else
                     @php
                         $agencyName = null; 
