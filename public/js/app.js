@@ -255682,7 +255682,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     handleRevisionsUpdate: function handleRevisionsUpdate(newRevisions) {
       var _this = this;
       // Handle the updated revisions data here
-      // console.log("Handling revisions update:", newRevisions);
+      console.log("Handling revisions update:", newRevisions);
       // console.log("Handling revision number:", this.revNo);
       // console.log('budget: ', this.budget);
 
@@ -255747,8 +255747,8 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         });
         this.mfoTable = this.mfoTableInitial;
         // console.log('mfo array: ', this.MFOsArray);
-        console.log('mfo: ', this.mfoTable.data.value);
-        console.log('initial mfo: ', this.mfoTableInitial.data.value);
+        // console.log('mfo: ', this.mfoTable.data.value);
+        //     console.log('initial mfo: ', this.mfoTableInitial.data.value);
         this.mfoTable.data.value = this.mfoTable.data.value.filter(function (item) {
           return revisionsArray.some(function (revision) {
             return revision.log_mod_id == item.mfo_id && revision.log_action.includes('Added Strategic Concern');
@@ -255756,7 +255756,8 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         }
         // revisionsArray.some(revision => revision.log_mod_id == item.mfo_id)
         );
-        console.log('new mfo: ', this.mfoTable.data.value);
+
+        // console.log('new mfo: ', this.mfoTable.data.value);
       } else {
         console.error("newRevisions is null or undefined!", newRevisions);
       }

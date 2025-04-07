@@ -625,7 +625,7 @@ export default {
         },
         handleRevisionsUpdate(newRevisions) {
             // Handle the updated revisions data here
-            // console.log("Handling revisions update:", newRevisions);
+            console.log("Handling revisions update:", newRevisions);
             // console.log("Handling revision number:", this.revNo);
             // console.log('budget: ', this.budget);
             
@@ -697,14 +697,14 @@ export default {
 
                 this.mfoTable  = this.mfoTableInitial;
             // console.log('mfo array: ', this.MFOsArray);
-            console.log('mfo: ', this.mfoTable.data.value);
-                console.log('initial mfo: ', this.mfoTableInitial.data.value);
+            // console.log('mfo: ', this.mfoTable.data.value);
+            //     console.log('initial mfo: ', this.mfoTableInitial.data.value);
                 this.mfoTable.data.value =  this.mfoTable.data.value.filter(item =>
                     revisionsArray.some(revision => revision.log_mod_id == item.mfo_id && revision.log_action.includes('Added Strategic Concern'))
                     // revisionsArray.some(revision => revision.log_mod_id == item.mfo_id)
                 );
                 
-                console.log('new mfo: ', this.mfoTable.data.value);
+                // console.log('new mfo: ', this.mfoTable.data.value);
 
 
             } else {
