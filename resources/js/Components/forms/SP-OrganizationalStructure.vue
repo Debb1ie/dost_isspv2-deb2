@@ -593,7 +593,9 @@ export default {
         const mfo_ssp_id = ref(0);
         const mfo_start = ref(0);
         const mfo_end = ref(0);
-        const mfoTableInitial =  {};
+        // const mfoTableInitial =  reactive([]);
+        // const mfoTableInitial =  ref([]);
+        const mfoTableInitial = null;
         //const version = ref(0);
         const mfoTable  = useTableData(`/get-strat-concerns/${mfo_ssp_id.value}/${mfo_start.value}/${mfo_end.value}`, 'mfo_desc');
         // const mfoTableInitial  = useTableData(`/get-strat-concerns/${mfo_ssp_id.value}/${mfo_start.value}/${mfo_end.value}`, 'mfo_desc');
@@ -694,8 +696,9 @@ export default {
                     );
 
                 });
-
-                this.mfoTable  = this.mfoTableInitial;
+                console.log('mfoTableInitial: ', this.mfoTableInitial.data.value)
+                // myArray.push({ ...reactiveObject }); // ✅ plain object
+                this.mfoTable.push(this.mfoTableInitial.data.value);
             // console.log('mfo array: ', this.MFOsArray);
             // console.log('mfo: ', this.mfoTable.data.value);
             //     console.log('initial mfo: ', this.mfoTableInitial.data.value);

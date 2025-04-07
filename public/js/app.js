@@ -255659,7 +255659,9 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     var mfo_ssp_id = (0,vue__WEBPACK_IMPORTED_MODULE_1__.ref)(0);
     var mfo_start = (0,vue__WEBPACK_IMPORTED_MODULE_1__.ref)(0);
     var mfo_end = (0,vue__WEBPACK_IMPORTED_MODULE_1__.ref)(0);
-    var mfoTableInitial = {};
+    // const mfoTableInitial =  reactive([]);
+    // const mfoTableInitial =  ref([]);
+    var mfoTableInitial = null;
     //const version = ref(0);
     var mfoTable = (0,_composables_tables_js__WEBPACK_IMPORTED_MODULE_11__.useTableData)("/get-strat-concerns/".concat(mfo_ssp_id.value, "/").concat(mfo_start.value, "/").concat(mfo_end.value), 'mfo_desc');
     // const mfoTableInitial  = useTableData(`/get-strat-concerns/${mfo_ssp_id.value}/${mfo_start.value}/${mfo_end.value}`, 'mfo_desc');
@@ -255745,7 +255747,9 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
             });
           });
         });
-        this.mfoTable = this.mfoTableInitial;
+        console.log('mfoTableInitial: ', this.mfoTableInitial.data.value);
+        // myArray.push({ ...reactiveObject }); // ✅ plain object
+        this.mfoTable.push(this.mfoTableInitial.data.value);
         // console.log('mfo array: ', this.MFOsArray);
         // console.log('mfo: ', this.mfoTable.data.value);
         //     console.log('initial mfo: ', this.mfoTableInitial.data.value);
