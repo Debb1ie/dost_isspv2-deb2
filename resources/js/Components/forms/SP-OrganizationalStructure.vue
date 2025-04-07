@@ -593,8 +593,10 @@ export default {
         const mfo_ssp_id = ref(0);
         const mfo_start = ref(0);
         const mfo_end = ref(0);
+        const mfoTableInitial =  {};
         //const version = ref(0);
         const mfoTable  = useTableData(`/get-strat-concerns/${mfo_ssp_id.value}/${mfo_start.value}/${mfo_end.value}`, 'mfo_desc');
+        // const mfoTableInitial  = useTableData(`/get-strat-concerns/${mfo_ssp_id.value}/${mfo_start.value}/${mfo_end.value}`, 'mfo_desc');
         return {
             mfoTable
         };
@@ -623,9 +625,9 @@ export default {
         },
         handleRevisionsUpdate(newRevisions) {
             // Handle the updated revisions data here
-            console.log("Handling revisions update:", newRevisions);
+            // console.log("Handling revisions update:", newRevisions);
             // console.log("Handling revision number:", this.revNo);
-            console.log('budget: ', this.budget);
+            // console.log('budget: ', this.budget);
             
             if (newRevisions && typeof newRevisions === "object") {
                 const firstKey = Object.keys(newRevisions)[0];
@@ -670,72 +672,39 @@ export default {
                 });
 
                 this.budget = this.initialValue_budget; // Reset budget to initial value
-                console.log("🚀 ~ handleRevisionsUpdate ~ initialValue_budget:", this.initialValue_budget)
+                // console.log("🚀 ~ handleRevisionsUpdate ~ initialValue_budget:", this.initialValue_budget)
                 
                 this.budget.forEach((item) => {
-                let revisionArr = revisionsArray.find((revision) => revision.log_mod_id === item.budget_fnd_time && revision.log_action.includes('Updated'));
-                
-                if (revisionArr) {
-                    if(revisionArr.log_mod_field == 'fnd_amount'){
-                        item.budget_amount = revisionArr.log_new_value; // Update amount
+                    let revisionArr = revisionsArray.find((revision) => revision.log_mod_id === item.budget_fnd_time && revision.log_action.includes('Updated'));
+                    
+                    if (revisionArr) {
+                        if(revisionArr.log_mod_field == 'fnd_amount'){
+                            item.budget_amount = revisionArr.log_new_value; // Update amount
+                        }
+                        
+                        if(revisionArr.log_mod_field == 'fnd_source'){
+                            item.src_fund = revisionArr.log_new_value; // Update fund source
+                        }
+
                     }
                     
-                    if(revisionArr.log_mod_field == 'fnd_source'){
-                        item.src_fund = revisionArr.log_new_value; // Update fund source
-                    }
 
-                }
-                
+                    this.budget =  this.budget.filter(item =>
+                    revisionsArray.some(revision => revision.log_mod_id === item.budget_fnd_time)
+                    );
 
-                // Store the items that were removed
-                // this.hiddenBudget = this.budget.filter(item =>
-                // !revisionsArray.some(revision => revision.log_mod_id === item.budget_fnd_time)
-                // );
+                });
 
-                
-                // console.log('hiddend budget:', this.hiddenBudget);
-
-                this.budget =  this.budget.filter(item =>
-                revisionsArray.some(revision => revision.log_mod_id === item.budget_fnd_time)
-                );
-
-                // this.addedBudget = this.initialValue_budget.filter(item => 
-                //     revisionsArray.some(revision => 
-                //     revision.log_mod_id === item.budget_fnd_time
-                //     && revision.log_action.includes('Added'))
-                // );
-
-
-                // // this.budget = budget;
-                // console.log('new budget:', this.budget);
-                // console.log('initial budget:', this.initialValue_budget);
-                // console.log('added budget:', this.addedBudget);
-          
-
-                // this.filteredBudget = this.initialValue_budget.filter(item => 
-                // !this.budget.some(existing => existing.budget_fnd_time === item.budget_fnd_time)
-                // );
-
-                      
-                // this.budget = this.budget.concat(this.filteredBudget.filter(item => 
-                //     !this.budget.some(existing => existing.budget_fnd_time === item.budget_fnd_time)
-                // ));
-
-                // console.log('filtered budget:',   this.filteredBudget);
-
-
-                // this.MFOsArray =  this.MFOsArray.filter(item =>
-                // revisionsArray.some(revision => revision.log_mod_id === item.budget_fnd_time)
-                // );
-
+                this.mfoTable  = this.mfoTableInitial;
+            // console.log('mfo array: ', this.MFOsArray);
+            console.log('mfo: ', this.mfoTable.data.value);
+                console.log('initial mfo: ', this.mfoTableInitial.data.value);
                 this.mfoTable.data.value =  this.mfoTable.data.value.filter(item =>
-                revisionsArray.some(revision => revision.log_mod_id === item.mfo)
+                    revisionsArray.some(revision => revision.log_mod_id == item.mfo_id && revision.log_action.includes('Added Strategic Concern'))
+                    // revisionsArray.some(revision => revision.log_mod_id == item.mfo_id)
                 );
                 
-                console.log('mfo: ', this.mfoTable.data.value);
-
-     
-            });
+                console.log('new mfo: ', this.mfoTable.data.value);
 
 
             } else {
@@ -856,7 +825,10 @@ export default {
                                 present_ict_situation: res.data.ssp_ict_situation != null ? res.data.ssp_ict_situation : '',
                             };
                         //load Strategic Concerns for ICT Use records (MFOs)
-                        this.mfoTable.changeRoute("/get-strat-concerns/" + this.ssp_id + "/" + start + "/" + end);
+                        let getMfo = this.mfoTable.changeRoute("/get-strat-concerns/" + this.ssp_id + "/" + start + "/" + end);
+                    
+                        // this.mfoTableInitial = this.mfoTable;
+                        // console.log("🚀 ~ .then ~ this.mfoTableInitial:", this.mfoTableInitial.data.value)
                         this.fetchBudgetData(this.ssp_id + "-" + start + "-" + end);
                         this.loadMFOs();
                         //assign fetched values to initial values
@@ -885,6 +857,12 @@ export default {
                             totalEmployeesElement: totalEmployees >= 0 ? totalEmployees : '',
                         };
                         this.errors = {};
+
+
+                        setTimeout(() => {
+                            this.mfoTableInitial = this.mfoTable;
+                            console.log("🚀 ~ .t`hen ~ getMfo:", this.mfoTableInitial.data.value)
+                        }, 1000);
                     })
                     .catch();
             } catch (error) {

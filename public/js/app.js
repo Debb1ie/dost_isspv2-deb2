@@ -255659,8 +255659,10 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     var mfo_ssp_id = (0,vue__WEBPACK_IMPORTED_MODULE_1__.ref)(0);
     var mfo_start = (0,vue__WEBPACK_IMPORTED_MODULE_1__.ref)(0);
     var mfo_end = (0,vue__WEBPACK_IMPORTED_MODULE_1__.ref)(0);
+    var mfoTableInitial = {};
     //const version = ref(0);
     var mfoTable = (0,_composables_tables_js__WEBPACK_IMPORTED_MODULE_11__.useTableData)("/get-strat-concerns/".concat(mfo_ssp_id.value, "/").concat(mfo_start.value, "/").concat(mfo_end.value), 'mfo_desc');
+    // const mfoTableInitial  = useTableData(`/get-strat-concerns/${mfo_ssp_id.value}/${mfo_start.value}/${mfo_end.value}`, 'mfo_desc');
     return {
       mfoTable: mfoTable
     };
@@ -255680,9 +255682,10 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     handleRevisionsUpdate: function handleRevisionsUpdate(newRevisions) {
       var _this = this;
       // Handle the updated revisions data here
-      console.log("Handling revisions update:", newRevisions);
+      // console.log("Handling revisions update:", newRevisions);
       // console.log("Handling revision number:", this.revNo);
-      console.log('budget: ', this.budget);
+      // console.log('budget: ', this.budget);
+
       if (newRevisions && _typeof(newRevisions) === "object") {
         var firstKey = Object.keys(newRevisions)[0];
         var revisionsArray = newRevisions[firstKey]; // Get the corresponding array
@@ -255722,7 +255725,8 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
           }
         });
         this.budget = this.initialValue_budget; // Reset budget to initial value
-        console.log("🚀 ~ handleRevisionsUpdate ~ initialValue_budget:", this.initialValue_budget);
+        // console.log("🚀 ~ handleRevisionsUpdate ~ initialValue_budget:", this.initialValue_budget)
+
         this.budget.forEach(function (item) {
           var revisionArr = revisionsArray.find(function (revision) {
             return revision.log_mod_id === item.budget_fnd_time && revision.log_action.includes('Updated');
@@ -255735,52 +255739,24 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               item.src_fund = revisionArr.log_new_value; // Update fund source
             }
           }
-
-          // Store the items that were removed
-          // this.hiddenBudget = this.budget.filter(item =>
-          // !revisionsArray.some(revision => revision.log_mod_id === item.budget_fnd_time)
-          // );
-
-          // console.log('hiddend budget:', this.hiddenBudget);
-
           _this.budget = _this.budget.filter(function (item) {
             return revisionsArray.some(function (revision) {
               return revision.log_mod_id === item.budget_fnd_time;
             });
           });
-
-          // this.addedBudget = this.initialValue_budget.filter(item => 
-          //     revisionsArray.some(revision => 
-          //     revision.log_mod_id === item.budget_fnd_time
-          //     && revision.log_action.includes('Added'))
-          // );
-
-          // // this.budget = budget;
-          // console.log('new budget:', this.budget);
-          // console.log('initial budget:', this.initialValue_budget);
-          // console.log('added budget:', this.addedBudget);
-
-          // this.filteredBudget = this.initialValue_budget.filter(item => 
-          // !this.budget.some(existing => existing.budget_fnd_time === item.budget_fnd_time)
-          // );
-
-          // this.budget = this.budget.concat(this.filteredBudget.filter(item => 
-          //     !this.budget.some(existing => existing.budget_fnd_time === item.budget_fnd_time)
-          // ));
-
-          // console.log('filtered budget:',   this.filteredBudget);
-
-          // this.MFOsArray =  this.MFOsArray.filter(item =>
-          // revisionsArray.some(revision => revision.log_mod_id === item.budget_fnd_time)
-          // );
-
-          _this.mfoTable.data.value = _this.mfoTable.data.value.filter(function (item) {
-            return revisionsArray.some(function (revision) {
-              return revision.log_mod_id === item.mfo;
-            });
-          });
-          console.log('mfo: ', _this.mfoTable.data.value);
         });
+        this.mfoTable = this.mfoTableInitial;
+        // console.log('mfo array: ', this.MFOsArray);
+        console.log('mfo: ', this.mfoTable.data.value);
+        console.log('initial mfo: ', this.mfoTableInitial.data.value);
+        this.mfoTable.data.value = this.mfoTable.data.value.filter(function (item) {
+          return revisionsArray.some(function (revision) {
+            return revision.log_mod_id == item.mfo_id && revision.log_action.includes('Added Strategic Concern');
+          });
+        }
+        // revisionsArray.some(revision => revision.log_mod_id == item.mfo_id)
+        );
+        console.log('new mfo: ', this.mfoTable.data.value);
       } else {
         console.error("newRevisions is null or undefined!", newRevisions);
       }
@@ -255907,7 +255883,10 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   present_ict_situation: res.data.ssp_ict_situation != null ? res.data.ssp_ict_situation : ''
                 };
                 //load Strategic Concerns for ICT Use records (MFOs)
-                _this3.mfoTable.changeRoute("/get-strat-concerns/" + _this3.ssp_id + "/" + start + "/" + end);
+                var getMfo = _this3.mfoTable.changeRoute("/get-strat-concerns/" + _this3.ssp_id + "/" + start + "/" + end);
+
+                // this.mfoTableInitial = this.mfoTable;
+                // console.log("🚀 ~ .then ~ this.mfoTableInitial:", this.mfoTableInitial.data.value)
                 _this3.fetchBudgetData(_this3.ssp_id + "-" + start + "-" + end);
                 _this3.loadMFOs();
                 //assign fetched values to initial values
@@ -255936,6 +255915,10 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   totalEmployeesElement: totalEmployees >= 0 ? totalEmployees : ''
                 };
                 _this3.errors = {};
+                setTimeout(function () {
+                  _this3.mfoTableInitial = _this3.mfoTable;
+                  console.log("🚀 ~ .t`hen ~ getMfo:", _this3.mfoTableInitial.data.value);
+                }, 1000);
               })["catch"]();
             case 8:
               _context.next = 13;
