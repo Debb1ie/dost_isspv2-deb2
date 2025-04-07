@@ -44,7 +44,7 @@
                 </colgroup>
                 <tr>
                     <th>NAME / TITLE</th>
-                    <td><b>{{ $project->prj_rank }} {{ $project->prj_name }}</b></td>
+                    <td><b>{{ $project->prj_rank }} </b> {{ $project->prj_name }}</td>
                 </tr>
                 <tr>
                     <th>OBJECTIVES</th>
@@ -79,7 +79,7 @@
                 </colgroup>
                 <tr>
                     <th>NAME/TITLE</th>
-                    <th><b>{{ $project->prj_rank }} {{ $project->prj_name }}</b></th>
+                    <td><b>{{ $project->prj_rank }} </b> {{ $project->prj_name }}</td>
                 </tr>
                 <tr>
                     <th>OBJECTIVES</th>
@@ -114,7 +114,7 @@
                 </colgroup>
                 <tr>
                     <th>NAME/TITLE</th>
-                    <th><b>{{ $project->prj_rank }} {{ $project->prj_name }}</b></th>
+                    <td><b>{{ $project->prj_rank }} </b> {{ $project->prj_name }}</td>
                 </tr>
                 <tr>
                     <th>OBJECTIVES</th>
