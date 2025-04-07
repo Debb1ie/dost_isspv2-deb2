@@ -715,7 +715,7 @@
     padding: 10px; /* Keep the padding for better spacing */
     text-align: left; /* Center-align header text */
     font-weight: bold; /* Make header text bold */
-    font-size: 16px; /* Increase font size for headers */
+    font-size: 14px; /* Increase font size for headers */
     transform: capitalize; /* Transform text to uppercase */ 
     vertical-align: middle; /* Align text to the top */
     background-color: #f2f2f2; /* Optional: Add background color to header */
