@@ -67,7 +67,7 @@ class StrategicPlanController extends Controller
 
     //Get ISSP Revisions based on selected cycle years per tab
     public function getRevisions($mainSection, $agencyID, $start, $end, $section, $sspID, $revNo = null){
-        $sections = [];
+        // $sections = [];
         $agencyID = $agencyID > 0 ? $agencyID : auth()->user()->usr_agn_id;
         if($sspID > 0){
             $sspID = $sspID;

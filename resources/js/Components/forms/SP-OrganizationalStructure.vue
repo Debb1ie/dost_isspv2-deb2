@@ -497,6 +497,8 @@ import { vInfiniteScroll } from '@vueuse/components';
 import { useTableData } from "../composables/tables.js";
 import { errorMessages } from "vue/compiler-sfc";
 
+import { toRaw } from 'vue';
+
 export default {
     directives: {
         'infinite-scroll': vInfiniteScroll
@@ -581,11 +583,10 @@ export default {
                 female_non_permanent: "",
                 present_ict_situation: "",
             },
-            
-            filteredBudget: [], // Stores filtered items temporarily
-            addedBudget: [], // Stores filtered items temporarily
+
             initialValue_budget: reactive([{ budget_fnd_time: "", budget_src_fund: "", budget_amount: "" }]),
             statusStage:'',
+            mfoTableCombined : [],
         };
     },
 
@@ -627,7 +628,7 @@ export default {
         },
         handleRevisionsUpdate(newRevisions) {
             // Handle the updated revisions data here
-            console.log("Handling revisions update:", newRevisions);
+            // console.log("Handling revisions update:", newRevisions);
             // console.log("Handling revision number:", this.revNo);
             // console.log('budget: ', this.budget);
             
@@ -692,22 +693,23 @@ export default {
                     
 
                     this.budget =  this.budget.filter(item =>
-                    revisionsArray.some(revision => revision.log_mod_id === item.budget_fnd_time)
+                        revisionsArray.some(revision => revision.log_mod_id === item.budget_fnd_time)
                     );
 
                 });
-                console.log('mfoTableInitial: ', this.mfoTableInitial.data.value)
-                // myArray.push({ ...reactiveObject }); // ✅ plain object
-                this.mfoTable.push(this.mfoTableInitial.data.value);
-            // console.log('mfo array: ', this.MFOsArray);
-            // console.log('mfo: ', this.mfoTable.data.value);
-            //     console.log('initial mfo: ', this.mfoTableInitial.data.value);
-                this.mfoTable.data.value =  this.mfoTable.data.value.filter(item =>
+             
+
+                const filteredData = this.mfoTableInitial.filter(item =>
                     revisionsArray.some(revision => revision.log_mod_id == item.mfo_id && revision.log_action.includes('Added Strategic Concern'))
-                    // revisionsArray.some(revision => revision.log_mod_id == item.mfo_id)
                 );
-                
-                // console.log('new mfo: ', this.mfoTable.data.value);
+
+                this.mfoTable.data.value = filteredData;
+   
+                // Concatenate new values into mfoTableCombined
+                this.mfoTableCombined = JSON.parse(JSON.stringify(toRaw(this.mfoTableCombined))).concat(filteredData);
+                // console.log("🚀 ~ handleRevisionsUpdate ~ this.mfoTableCombined:", this.mfoTableCombined);
+                //TODO: to be continue, get and store all revision history in global variable
+               
 
 
             } else {
@@ -863,8 +865,8 @@ export default {
 
 
                         setTimeout(() => {
-                            this.mfoTableInitial = this.mfoTable;
-                            console.log("🚀 ~ .t`hen ~ getMfo:", this.mfoTableInitial.data.value)
+                            this.mfoTableInitial = JSON.parse(JSON.stringify(toRaw(this.mfoTable.data.value)));
+                            console.log("🚀 ~ .then ~ getMfo:", this.mfoTableInitial);
                         }, 1000);
                     })
                     .catch();
@@ -1703,6 +1705,7 @@ export default {
         agencyID: 'checkAgency',
         // apply past revisions data
         revisions(newRevisions) {
+            // console.log("🚀 ~ revisions ~ newRevisions:", newRevisions)
             this.handleRevisionsUpdate(newRevisions);
         },
         isspStatus(newValue) {

@@ -340,9 +340,7 @@ export default {
                 revisionsArray.forEach(revision => {
                     // Directly get the corresponding field
                     const targetField = fieldMappings[revision.log_mod_field];
-
                 
-                    console.log(targetField, revision.log_old_value, revision.log_new_value);
                     if (targetField) { // Ensure mapping exists
                         if(targetField == 'file_func_chart'){
                             this.file_func_chart = revision.log_new_value;

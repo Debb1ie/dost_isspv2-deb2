@@ -316,6 +316,8 @@
                             await this.storeLatestRevisionNo({
                                 latRevNo : key
                             });
+
+                            console.log('no latest revision');
                         }
 
                         this.selectedRevision = key;
@@ -356,12 +358,13 @@
                     const selectedTab = localStorage.getItem("versionNo");
                     const sspID = 0;
                     axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
-                    const response = await axios.get('/get-revisions/' + this.section + '/' + agency + '/' + startYear + '/' + endYear + '/' + selectedTab + '/' + sspID + '/' + revisionNo);
-                    // console.log("🚀 ~ getRevisionHistory ~ response:", response)
+                    // const response = await axios.get('/get-revisions/' + this.section + '/' + agency + '/' + startYear + '/' + endYear + '/' + selectedTab + '/' + sspID + '/' + revisionNo);
+                    const response = await axios.get('/get-revisions/' + selectedTab + '/' + agency + '/' + startYear + '/' + endYear + '/' + selectedTab + '/' + sspID + '/' + revisionNo);
+                    console.log("🚀 ~ getRevisionHistory ~ response:", response)
                     
 
                     await this.fetchRevisionData({
-                        section: this.section,
+                        section: selectedTab,
                         agency: agency,
                         startYear: startYear,
                         endYear: endYear,
@@ -418,7 +421,7 @@
             endYear: 'checkYears',
             agencyID: 'checkAgency',
             isTabClicked(newValue) {
-                // console.log("🚀 ~ isTabClicked ~ newValue:", newValue)
+                console.log("🚀 ~ isTabClicked ~ newValue:", newValue)
                 this.selectedRevision = this.latestRevision;
             },
         },

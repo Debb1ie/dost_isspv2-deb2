@@ -1517,6 +1517,9 @@ export default {
             endCY: null,
             //selected agency for admin account
             initialAgencyID: 0,
+            
+            statusStage:'',
+            // revisionDataCombined : [],
         };
     },
 
@@ -1567,6 +1570,8 @@ export default {
         ...mapGetters("year", ["startYear", "endYear"]),
         ...mapGetters("agency", ["agencyID"]),
         ...mapState("sel_version", ["selectedVersion"]),
+        // listen to changes in revision data and revision number
+        ...mapState('revision_data', ['revisions', 'isspStatus']),
     },
     mounted() {
         //Get selected agency / years if has selected value initially
@@ -1597,8 +1602,51 @@ export default {
             .catch((error) => {
                 console.error("Error fetching initial data:", error);
             });
+        this.statusStage = this.isspStatus;
     },
     methods: {
+        handleRevisionsUpdate(newRevisions) {
+            // Handle the updated revisions data here
+            // console.log("Handling revisions update:", newRevisions);
+            // return false;
+            // console.log("Handling revision number:", this.revNo);
+            // console.log('budget: ', this.budget);
+            
+            if (newRevisions && typeof newRevisions === "object") {
+                const firstKey = Object.keys(newRevisions)[0];
+                const revisionsArray = newRevisions[firstKey]; // Get the corresponding array
+
+                const fieldMappings = {
+                    "ssp_isdiagram": "file_is_interface_chart",
+                    "ssp_existing_ntwrklayout": "existing_ntwrk_layout_chart",
+                    "ssp_ntwrklayout": "proposed_ntwrk_layout_chart",
+                };
+
+                revisionsArray.forEach(revision => {
+                    // Directly get the corresponding field
+                    const targetField = fieldMappings[revision.log_mod_field];
+                
+                    if (targetField) { // Ensure mapping exists
+                        this[targetField] = revision.log_new_value;
+                    }
+                });
+
+        
+                // const filteredData = this.mfoTableInitial.filter(item =>
+                //     revisionsArray.some(revision => revision.log_mod_id == item.mfo_id && revision.log_action.includes('Added Strategic Concern'))
+                // );
+
+                // this.mfoTable.data.value = filteredData;
+   
+                // // Concatenate new values into mfoTableCombined
+                // this.mfoTableCombined = JSON.parse(JSON.stringify(toRaw(this.mfoTableCombined))).concat(filteredData);
+               
+
+
+            } else {
+                console.error("newRevisions is null or undefined!", newRevisions);
+            }
+        },
         getCSRFToken() {
             return document
                 .querySelector('meta[name="csrf-token"]')
@@ -2217,6 +2265,11 @@ export default {
         },
         //call autosave data per field
         checkAndSaveDraft(field) {
+
+            if(this.statusStage == 2 || this.statusStage == 5){
+                return;
+            }
+
             // Check if the value has changed
             let newValue;
             if (field === "file_is_interface_chart") {
@@ -2993,9 +3046,13 @@ export default {
         startYear: "checkYears",
         endYear: "checkYears",
         agencyID: "checkAgency",
-        // selectedVersion(newValue) {
-        //     this.getSelVersion(newValue);
-        // },
+        // apply past revisions data
+        revisions(newRevisions) {
+            this.handleRevisionsUpdate(newRevisions);
+        },
+        isspStatus(newValue) {
+            this.statusStage = newValue;
+        },
     },
 };
 </script>
