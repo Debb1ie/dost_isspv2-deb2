@@ -594,8 +594,6 @@ export default {
         const mfo_ssp_id = ref(0);
         const mfo_start = ref(0);
         const mfo_end = ref(0);
-        // const mfoTableInitial =  reactive([]);
-        // const mfoTableInitial =  ref([]);
         const mfoTableInitial = null;
         //const version = ref(0);
         const mfoTable  = useTableData(`/get-strat-concerns/${mfo_ssp_id.value}/${mfo_start.value}/${mfo_end.value}`, 'mfo_desc');
@@ -704,10 +702,10 @@ export default {
                 );
 
                 this.mfoTable.data.value = filteredData;
+                console.log("🚀 ~ handleRevisionsUpdate ~ this.mfoTable:", this.mfoTable)
    
                 // Concatenate new values into mfoTableCombined
                 this.mfoTableCombined = JSON.parse(JSON.stringify(toRaw(this.mfoTableCombined))).concat(filteredData);
-                // console.log("🚀 ~ handleRevisionsUpdate ~ this.mfoTableCombined:", this.mfoTableCombined);
                 //TODO: to be continue, get and store all revision history in global variable
                
 
@@ -829,11 +827,9 @@ export default {
                                 female_non_permanent: res.data.ssp_nprmnt_female > 0 ? res.data.ssp_nprmnt_female : '',
                                 present_ict_situation: res.data.ssp_ict_situation != null ? res.data.ssp_ict_situation : '',
                             };
+
                         //load Strategic Concerns for ICT Use records (MFOs)
-                        let getMfo = this.mfoTable.changeRoute("/get-strat-concerns/" + this.ssp_id + "/" + start + "/" + end);
-                    
-                        // this.mfoTableInitial = this.mfoTable;
-                        // console.log("🚀 ~ .then ~ this.mfoTableInitial:", this.mfoTableInitial.data.value)
+                        this.mfoTable.changeRoute("/get-strat-concerns/" + this.ssp_id + "/" + start + "/" + end);
                         this.fetchBudgetData(this.ssp_id + "-" + start + "-" + end);
                         this.loadMFOs();
                         //assign fetched values to initial values
@@ -863,10 +859,9 @@ export default {
                         };
                         this.errors = {};
 
-
                         setTimeout(() => {
                             this.mfoTableInitial = JSON.parse(JSON.stringify(toRaw(this.mfoTable.data.value)));
-                            console.log("🚀 ~ .then ~ getMfo:", this.mfoTableInitial);
+                            // console.log("🚀 ~ .then ~ getMfo:", this.mfoTableInitial);
                         }, 1000);
                     })
                     .catch();

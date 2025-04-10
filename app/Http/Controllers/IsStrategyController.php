@@ -285,7 +285,7 @@ class IsStrategyController extends Controller
                                 'log_action' => 'Added Proposed IS entry with IS name:<b>' . $prop_is->sys_name . '</b>, Status:<b>' . $prop_is->sys_status . 
                                     '</b>, Dev. Strategy:<b>' . $prop_is->sys_strategy. '</b> and System Owner:<b>' . $prop_is->sys_owner . '</b>',
                                 'log_module' => 'Strategic Plan / IS Strategy',  
-                                'log_mod_id' => $prop_is->id,
+                                'log_mod_id' => $prop_is->sys_id,
                                 'log_ssp_revision' => $old_ssp_revision ?? 0
                             ]
                         );

@@ -316,8 +316,6 @@
                             await this.storeLatestRevisionNo({
                                 latRevNo : key
                             });
-
-                            console.log('no latest revision');
                         }
 
                         this.selectedRevision = key;
@@ -360,7 +358,7 @@
                     axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
                     // const response = await axios.get('/get-revisions/' + this.section + '/' + agency + '/' + startYear + '/' + endYear + '/' + selectedTab + '/' + sspID + '/' + revisionNo);
                     const response = await axios.get('/get-revisions/' + selectedTab + '/' + agency + '/' + startYear + '/' + endYear + '/' + selectedTab + '/' + sspID + '/' + revisionNo);
-                    console.log("🚀 ~ getRevisionHistory ~ response:", response)
+                    // console.log("🚀 ~ getRevisionHistory ~ response:", response)
                     
 
                     await this.fetchRevisionData({
@@ -421,7 +419,7 @@
             endYear: 'checkYears',
             agencyID: 'checkAgency',
             isTabClicked(newValue) {
-                console.log("🚀 ~ isTabClicked ~ newValue:", newValue)
+                // console.log("🚀 ~ isTabClicked ~ newValue:", newValue)
                 this.selectedRevision = this.latestRevision;
             },
         },

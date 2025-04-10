@@ -1355,6 +1355,9 @@ import { mapGetters, useStore, mapState } from "vuex";
 import { vInfiniteScroll } from "@vueuse/components";
 import { useTableData } from "../composables/tables.js";
 
+import { toRaw } from 'vue';
+
+
 export default {
     setup() {
         const store = useStore();
@@ -1394,6 +1397,10 @@ export default {
             `/get-dbreq-list/${start.value}/${end.value}/${agencyID}`,
             "db_name"
         );
+        
+        const proposedISTableInitial = null;
+        const databaseTableInitial = null;
+
         return { proposedISTable, databaseTable };
     },
     directives: {
@@ -1631,15 +1638,27 @@ export default {
                     }
                 });
 
-        
-                // const filteredData = this.mfoTableInitial.filter(item =>
-                //     revisionsArray.some(revision => revision.log_mod_id == item.mfo_id && revision.log_action.includes('Added Strategic Concern'))
-                // );
+                // display version of proposed is
+                const filteredProposedData = this.proposedISTableInitial.filter(item =>
+                    revisionsArray.some(revision => revision.log_mod_id == item.sys_id && revision.log_action.includes('Added Proposed IS'))
+                );
 
-                // this.mfoTable.data.value = filteredData;
+                this.proposedISTable.data.value = filteredProposedData;
+                console.log("🚀 ~ handleRevisionsUpdate ~ this.proposedISTable:", this.proposedISTable.data.value)
    
-                // // Concatenate new values into mfoTableCombined
+                
+                // display versions of databases
+                const filteredDatabaseData = this.databaseTableInitial.filter(item =>
+                    revisionsArray.some(revision => revision.log_mod_id == item.db_id && revision.log_action.includes('Added Database'))
+                );
+
+                this.databaseTable.data.value = filteredDatabaseData;
+                console.log("🚀 ~ handleRevisionsUpdate ~ this.databaseTable:", this.databaseTable)
+
+
+                // Concatenate new values into mfoTableCombined
                 // this.mfoTableCombined = JSON.parse(JSON.stringify(toRaw(this.mfoTableCombined))).concat(filteredData);
+                // TODO: combine all revision data
                
 
 
@@ -2257,6 +2276,13 @@ export default {
                     proposed_ntwrk_layout_chart: data.ssp_ntwrklayout ?? "",
                     existing_ntwrk_layout_chart: data.ssp_existing_ntwrklayout ?? "",
                 };
+
+                setTimeout(() => {
+                    console.log('timeout: ', this.proposedISTable.data.value);
+                    this.proposedISTableInitial = JSON.parse(JSON.stringify(toRaw(this.proposedISTable.data.value)));
+                    this.databaseTableInitial = JSON.parse(JSON.stringify(toRaw(this.databaseTable.data.value)));
+                }, 1000);
+
             } catch (error) {
                 console.error("Error fetching data:", error);
             } finally {

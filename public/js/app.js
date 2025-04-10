@@ -244399,7 +244399,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               response = _context.sent;
             case 20:
               if (!(response.data && _typeof(response.data) === 'object' && Object.keys(response.data).length > 0)) {
-                _context.next = 34;
+                _context.next = 33;
                 break;
               }
               _this.isspRevisions = response.data;
@@ -244407,7 +244407,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               key = Object.keys(response.data)[0]; // Get the first key dynamically
               // set value of latest revision number in select element
               if (!(_this.latestRevision == '')) {
-                _context.next = 29;
+                _context.next = 28;
                 break;
               }
               _this.latestRevision = key;
@@ -244417,40 +244417,38 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                 latRevNo: key
               });
             case 28:
-              console.log('no latest revision');
-            case 29:
               _this.selectedRevision = key;
               _this.updateSelectedVersion(_this.selectedRevision);
               if (key > 0) {
                 _this.hasRevision = true;
               }
-              _context.next = 37;
+              _context.next = 36;
               break;
-            case 34:
+            case 33:
               _this.isspRevisions = [];
               _this.hasRevision = false;
               console.log('Unexpected response format', response.data);
-            case 37:
-              _context.next = 42;
+            case 36:
+              _context.next = 41;
               break;
-            case 39:
-              _context.prev = 39;
+            case 38:
+              _context.prev = 38;
               _context.t0 = _context["catch"](3);
               console.error('Error fetching data:', _context.t0);
-            case 42:
-              _context.prev = 42;
-              _context.next = 45;
+            case 41:
+              _context.prev = 41;
+              _context.next = 44;
               return new Promise(function (resolve) {
                 return setTimeout(resolve, 1000);
               });
-            case 45:
+            case 44:
               _this.isLoading = false;
-              return _context.finish(42);
-            case 47:
+              return _context.finish(41);
+            case 46:
             case "end":
               return _context.stop();
           }
-        }, _callee, null, [[3, 39, 42, 47]]);
+        }, _callee, null, [[3, 38, 41, 46]]);
       }))();
     },
     getRevisionHistory: function getRevisionHistory(event) {
@@ -244476,8 +244474,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               return axios.get('/get-revisions/' + selectedTab + '/' + agency + '/' + startYear + '/' + endYear + '/' + selectedTab + '/' + sspID + '/' + revisionNo);
             case 13:
               response = _context2.sent;
-              console.log("🚀 ~ getRevisionHistory ~ response:", response);
-              _context2.next = 17;
+              _context2.next = 16;
               return _this2.fetchRevisionData({
                 section: selectedTab,
                 agency: agency,
@@ -244487,7 +244484,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                 sspID: sspID,
                 revNo: revisionNo
               });
-            case 17:
+            case 16:
               //check array result
               if (response.data && _typeof(response.data) === 'object' && Object.keys(response.data).length > 0) {
                 // this.isspRevisions = this.selectedRevision > 0 ? response.data : [];
@@ -244500,26 +244497,26 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               }
               //console.log(this.isspRevisions);
               //this.hasRevision = this.isspRevisions.length > 0 ? true : false;
-              _context2.next = 23;
+              _context2.next = 22;
               break;
-            case 20:
-              _context2.prev = 20;
+            case 19:
+              _context2.prev = 19;
               _context2.t0 = _context2["catch"](4);
               console.error('Error fetching data:', _context2.t0);
-            case 23:
-              _context2.prev = 23;
-              _context2.next = 26;
+            case 22:
+              _context2.prev = 22;
+              _context2.next = 25;
               return new Promise(function (resolve) {
                 return setTimeout(resolve, 1000);
               });
-            case 26:
+            case 25:
               _this2.isLoading = false;
-              return _context2.finish(23);
-            case 28:
+              return _context2.finish(22);
+            case 27:
             case "end":
               return _context2.stop();
           }
-        }, _callee2, null, [[4, 20, 23, 28]]);
+        }, _callee2, null, [[4, 19, 22, 27]]);
       }))();
     },
     formatDate: function formatDate(date) {
@@ -244553,7 +244550,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     endYear: 'checkYears',
     agencyID: 'checkAgency',
     isTabClicked: function isTabClicked(newValue) {
-      console.log("🚀 ~ isTabClicked ~ newValue:", newValue);
+      // console.log("🚀 ~ isTabClicked ~ newValue:", newValue)
       this.selectedRevision = this.latestRevision;
     }
   }
@@ -253783,6 +253780,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
 
 
 
+
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = ({
   setup: function setup() {
     var store = (0,vuex__WEBPACK_IMPORTED_MODULE_16__.useStore)();
@@ -253815,6 +253813,8 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     agencyID = agencyID > 0 ? agencyID : initialAgencyID;
     var proposedISTable = (0,_composables_tables_js__WEBPACK_IMPORTED_MODULE_15__.useTableData)("/get-is-list/".concat(start.value, "/").concat(end.value, "/").concat(agencyID), null);
     var databaseTable = (0,_composables_tables_js__WEBPACK_IMPORTED_MODULE_15__.useTableData)("/get-dbreq-list/".concat(start.value, "/").concat(end.value, "/").concat(agencyID), "db_name");
+    var proposedISTableInitial = null;
+    var databaseTableInitial = null;
     return {
       proposedISTable: proposedISTable,
       databaseTable: databaseTable
@@ -254044,14 +254044,27 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
           }
         });
 
-        // const filteredData = this.mfoTableInitial.filter(item =>
-        //     revisionsArray.some(revision => revision.log_mod_id == item.mfo_id && revision.log_action.includes('Added Strategic Concern'))
-        // );
+        // display version of proposed is
+        var filteredProposedData = this.proposedISTableInitial.filter(function (item) {
+          return revisionsArray.some(function (revision) {
+            return revision.log_mod_id == item.sys_id && revision.log_action.includes('Added Proposed IS');
+          });
+        });
+        this.proposedISTable.data.value = filteredProposedData;
+        console.log("🚀 ~ handleRevisionsUpdate ~ this.proposedISTable:", this.proposedISTable.data.value);
 
-        // this.mfoTable.data.value = filteredData;
+        // display versions of databases
+        var filteredDatabaseData = this.databaseTableInitial.filter(function (item) {
+          return revisionsArray.some(function (revision) {
+            return revision.log_mod_id == item.db_id && revision.log_action.includes('Added Database');
+          });
+        });
+        this.databaseTable.data.value = filteredDatabaseData;
+        console.log("🚀 ~ handleRevisionsUpdate ~ this.databaseTable:", this.databaseTable);
 
-        // // Concatenate new values into mfoTableCombined
+        // Concatenate new values into mfoTableCombined
         // this.mfoTableCombined = JSON.parse(JSON.stringify(toRaw(this.mfoTableCombined))).concat(filteredData);
+        // TODO: combine all revision data
       } else {
         console.error("newRevisions is null or undefined!", newRevisions);
       }
@@ -254699,21 +254712,26 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                 proposed_ntwrk_layout_chart: (_data$ssp_ntwrklayout2 = data.ssp_ntwrklayout) !== null && _data$ssp_ntwrklayout2 !== void 0 ? _data$ssp_ntwrklayout2 : "",
                 existing_ntwrk_layout_chart: (_data$ssp_existing_nt2 = data.ssp_existing_ntwrklayout) !== null && _data$ssp_existing_nt2 !== void 0 ? _data$ssp_existing_nt2 : ""
               };
-              _context7.next = 22;
+              setTimeout(function () {
+                console.log('timeout: ', _this12.proposedISTable.data.value);
+                _this12.proposedISTableInitial = JSON.parse(JSON.stringify((0,vue__WEBPACK_IMPORTED_MODULE_1__.toRaw)(_this12.proposedISTable.data.value)));
+                _this12.databaseTableInitial = JSON.parse(JSON.stringify((0,vue__WEBPACK_IMPORTED_MODULE_1__.toRaw)(_this12.databaseTable.data.value)));
+              }, 1000);
+              _context7.next = 23;
               break;
-            case 19:
-              _context7.prev = 19;
+            case 20:
+              _context7.prev = 20;
               _context7.t0 = _context7["catch"](2);
               console.error("Error fetching data:", _context7.t0);
-            case 22:
-              _context7.prev = 22;
+            case 23:
+              _context7.prev = 23;
               _this12.isLoading = false;
-              return _context7.finish(22);
-            case 25:
+              return _context7.finish(23);
+            case 26:
             case "end":
               return _context7.stop();
           }
-        }, _callee7, null, [[2, 19, 22, 25]]);
+        }, _callee7, null, [[2, 20, 23, 26]]);
       }))();
     },
     //call autosave data per field
@@ -255710,8 +255728,6 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     var mfo_ssp_id = (0,vue__WEBPACK_IMPORTED_MODULE_1__.ref)(0);
     var mfo_start = (0,vue__WEBPACK_IMPORTED_MODULE_1__.ref)(0);
     var mfo_end = (0,vue__WEBPACK_IMPORTED_MODULE_1__.ref)(0);
-    // const mfoTableInitial =  reactive([]);
-    // const mfoTableInitial =  ref([]);
     var mfoTableInitial = null;
     //const version = ref(0);
     var mfoTable = (0,_composables_tables_js__WEBPACK_IMPORTED_MODULE_11__.useTableData)("/get-strat-concerns/".concat(mfo_ssp_id.value, "/").concat(mfo_start.value, "/").concat(mfo_end.value), 'mfo_desc');
@@ -255804,10 +255820,10 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
           });
         });
         this.mfoTable.data.value = filteredData;
+        console.log("🚀 ~ handleRevisionsUpdate ~ this.mfoTable:", this.mfoTable);
 
         // Concatenate new values into mfoTableCombined
         this.mfoTableCombined = JSON.parse(JSON.stringify((0,vue__WEBPACK_IMPORTED_MODULE_1__.toRaw)(this.mfoTableCombined))).concat(filteredData);
-        // console.log("🚀 ~ handleRevisionsUpdate ~ this.mfoTableCombined:", this.mfoTableCombined);
         //TODO: to be continue, get and store all revision history in global variable
       } else {
         console.error("newRevisions is null or undefined!", newRevisions);
@@ -255934,11 +255950,9 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   female_non_permanent: res.data.ssp_nprmnt_female > 0 ? res.data.ssp_nprmnt_female : '',
                   present_ict_situation: res.data.ssp_ict_situation != null ? res.data.ssp_ict_situation : ''
                 };
-                //load Strategic Concerns for ICT Use records (MFOs)
-                var getMfo = _this3.mfoTable.changeRoute("/get-strat-concerns/" + _this3.ssp_id + "/" + start + "/" + end);
 
-                // this.mfoTableInitial = this.mfoTable;
-                // console.log("🚀 ~ .then ~ this.mfoTableInitial:", this.mfoTableInitial.data.value)
+                //load Strategic Concerns for ICT Use records (MFOs)
+                _this3.mfoTable.changeRoute("/get-strat-concerns/" + _this3.ssp_id + "/" + start + "/" + end);
                 _this3.fetchBudgetData(_this3.ssp_id + "-" + start + "-" + end);
                 _this3.loadMFOs();
                 //assign fetched values to initial values
@@ -255969,7 +255983,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                 _this3.errors = {};
                 setTimeout(function () {
                   _this3.mfoTableInitial = JSON.parse(JSON.stringify((0,vue__WEBPACK_IMPORTED_MODULE_1__.toRaw)(_this3.mfoTable.data.value)));
-                  console.log("🚀 ~ .then ~ getMfo:", _this3.mfoTableInitial);
+                  // console.log("🚀 ~ .then ~ getMfo:", this.mfoTableInitial);
                 }, 1000);
               })["catch"]();
             case 8:
