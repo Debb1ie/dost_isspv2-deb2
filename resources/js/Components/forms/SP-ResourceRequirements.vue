@@ -1160,6 +1160,8 @@ import '@vuepic/vue-datepicker/dist/main.css'
 import { mapGetters, mapState } from 'vuex';
 import { EditingController, FileLoader } from "ckeditor5";
 
+import { toRaw } from 'vue';
+
 export default {
     components: {
         InputLabel,
@@ -1291,7 +1293,9 @@ export default {
             totalPropPermanent: 0,
             totalPropContractual: 0,
             filterByAllotmentClass: 0, 
-            filterByItemCategory: 0
+            filterByItemCategory: 0,
+            
+            statusStage:'',
         };
     },
     computed: {
@@ -1299,6 +1303,7 @@ export default {
         ...mapGetters('year', ['startYear', 'endYear']),
         ...mapGetters('agency', ['agencyID']),
         ...mapState('sel_version', ['selectedVersion']),
+        ...mapState('revision_data', ['revisions', 'isspStatus']),
     },
     // created(){
     //     this.selVersion = localStorage.getItem("versionNo");
@@ -1318,8 +1323,96 @@ export default {
         this.fetchInfoSysOptions();
         this.fetchDatabaseOptions();
         this.getPositions();
+        this.statusStage = this.isspStatus;
     },
     methods: {
+        handleRevisionsUpdate(newRevisions) {
+            console.log("🚀 ~ handleRevisionsUpdate ~ newRevisions:", newRevisions)
+            // Handle the updated revisions data here
+
+            // console.log("Handling revision number:", this.revNo);
+            // console.log('budget: ', this.budget);
+            
+            if (newRevisions && typeof newRevisions === "object") {
+                const firstKey = Object.keys(newRevisions)[0];
+                const revisionsArray = newRevisions[firstKey]; // Get the corresponding array
+
+                const fieldMappings = {
+                    "agn_ict_orgchart": "existing_ict_org_struct_upload",
+                    "ssp_ict_orgchart": "proposed_ict_org_struct_upload",
+                    "ssp_ict_orgplcmnt": "placement_ict_org_struct_upload",
+                };
+
+                revisionsArray.forEach(revision => {
+                    // Directly get the corresponding field
+                    const targetField = fieldMappings[revision.log_mod_field];
+
+                    if (targetField) { // Ensure mapping exists
+
+                        // display human resources data
+                        if(targetField == 'existing_ict_org_struct_upload'){
+                            console.log("🚀 ~ handleRevisionsUpdate ~ targetField:", targetField, revision.log_new_value)
+                            // this.file_existing_ictos = revision.log_new_value;
+                            this.$refs.img_file1.displayImage(revision.log_new_value);
+                        }
+                        
+                        if(targetField == 'proposed_ict_org_struct_upload'){
+                            console.log("🚀 ~ handleRevisionsUpdate ~ targetField:", targetField, revision.log_new_value)
+                            // this.file_proposed_ictos = revision.log_new_value;
+                            this.$refs.img_file2.displayImage(revision.log_new_value);
+                        }
+                        
+                        if(targetField == 'placement_ict_org_struct_upload'){  
+                            console.log("🚀 ~ handleRevisionsUpdate ~ targetField:", targetField, revision.log_new_value)
+                            // this.file_placement_ictos = revision.log_new_value;
+                            this.$refs.img_file3.displayImage(revision.log_new_value);
+                        }
+
+                    }
+                });
+
+                // this.budget = this.initialValue_budget; // Reset budget to initial value
+                // // console.log("🚀 ~ handleRevisionsUpdate ~ initialValue_budget:", this.initialValue_budget)
+                
+                // this.budget.forEach((item) => {
+                //     let revisionArr = revisionsArray.find((revision) => revision.log_mod_id === item.budget_fnd_time && revision.log_action.includes('Updated'));
+                    
+                //     if (revisionArr) {
+                //         if(revisionArr.log_mod_field == 'fnd_amount'){
+                //             item.budget_amount = revisionArr.log_new_value; // Update amount
+                //         }
+                        
+                //         if(revisionArr.log_mod_field == 'fnd_source'){
+                //             item.src_fund = revisionArr.log_new_value; // Update fund source
+                //         }
+
+                //     }
+                    
+
+                //     this.budget =  this.budget.filter(item =>
+                //         revisionsArray.some(revision => revision.log_mod_id === item.budget_fnd_time)
+                //     );
+
+                // });
+             
+
+                // const filteredData = this.mfoTableInitial.filter(item =>
+                //     revisionsArray.some(revision => revision.log_mod_id == item.mfo_id && revision.log_action.includes('Added Strategic Concern'))
+                // );
+
+                // this.mfoTable.data.value = filteredData;
+                // console.log("🚀 ~ handleRevisionsUpdate ~ this.mfoTable:", this.mfoTable)
+   
+                // // Concatenate new values into mfoTableCombined
+                // this.mfoTableCombined = JSON.parse(JSON.stringify(toRaw(this.mfoTableCombined))).concat(filteredData);
+                // //TODO: to be continue, get and store all revision history in global variable
+               
+
+
+            } else {
+                console.error("newRevisions is null or undefined!", newRevisions);
+            }
+        },
         getCSRFToken(){
             return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
         },
@@ -1508,6 +1601,12 @@ export default {
         },
         //call autosave data per field
         checkAndSaveDraft1(field) {
+
+            
+            if(this.statusStage == 2 || this.statusStage == 5){
+                return;
+            }
+
             // Check if the value has changed
             let newValue;
             newValue = this.file_existing_ictos; 
@@ -1525,6 +1624,12 @@ export default {
             }
         },
         checkAndSaveDraft2(field) {
+
+            
+            if(this.statusStage == 2 || this.statusStage == 5){
+                return;
+            }
+
             // Check if the value has changed
             let newValue;
             newValue = this.file_proposed_ictos;
@@ -1542,6 +1647,12 @@ export default {
             }
         },
         checkAndSaveDraft3(field) {
+
+            
+            if(this.statusStage == 2 || this.statusStage == 5){
+                return;
+            }
+            
             // Check if the value has changed
             let newValue;
             newValue = this.file_placement_ictos; 
@@ -1559,7 +1670,7 @@ export default {
             }
         },
         async saveAsDraft(module, field, updatedValue, id, fieldIndex) {
-        console.log("🚀 ~ saveAsDraft ~ module, field, updatedValue, id, fieldIndex:", module, field, updatedValue, id, fieldIndex)
+        // console.log("🚀 ~ saveAsDraft ~ module, field, updatedValue, id, fieldIndex:", module, field, updatedValue, id, fieldIndex)
 
 
             let autosave_field = field;
@@ -2466,6 +2577,11 @@ export default {
         },
         // Now, this function can be used in both 'exist_prmnt' and 'exist_cos' cases:
         checkAndSaveDraft(module, field, err, id, index) {
+
+            
+            if(this.statusStage == 2 || this.statusStage == 5){
+                return;
+            }
            
         const isChanged = this.checkAndSaveChanges(module, field, err, id);
             if(isChanged) {
@@ -2825,9 +2941,15 @@ export default {
         startYear: 'checkYears',
         endYear: 'checkYears',
         agencyID: 'checkAgency',
-        // selectedVersion(newValue) {
-        //     this.getSelVersion(newValue);
-        // },
+        // apply past revisions data
+        revisions(newRevisions) {
+            // console.log("🚀 ~ revisions ~ newRevisions:", newRevisions)
+            this.handleRevisionsUpdate(newRevisions);
+        },
+        isspStatus(newValue) {
+            console.log("🚀 ~ isspStatus ~ newValue:", newValue)
+            this.statusStage = newValue;
+        },
     }
 };
 
