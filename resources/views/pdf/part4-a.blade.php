@@ -3,13 +3,13 @@
     $pageCount = $pageCount ?? 1; // Initialize if not set
     $pages = $pages ?? 1; // Initialize pages if not set
     $selectedAgency = '';
-    
+
     // Initialize header array with default values if not set
     $header = $header ?? [];
     $header['cy'] = $header['cy'] ?? '';
     $header['years'] = $header['years'] ?? 1;
     $header['yearStart'] = $header['yearStart'] ?? date('Y');
-    
+
     // Calculate how many 3-year tables we need
     $totalYears = $header['years'] + 1;
     $tableCount = ceil($totalYears / 3);
@@ -49,7 +49,7 @@
 
         @for ($tableIndex = 0; $tableIndex < $tableCount; $tableIndex++)
             @php
-                $startYear = $header['yearStart'] + ($tableIndex * 3);
+                $startYear = $header['yearStart'] + $tableIndex * 3;
                 $endYear = min($startYear + 2, $header['yearStart'] + $header['years']);
                 $yearsInThisTable = $endYear - $startYear + 1;
             @endphp
@@ -61,7 +61,8 @@
                     @if ($selectedAgency == null)
                         <th style="width: 25%">NAME OF OFFICE<br>ORGANIZATIONAL UNIT</th>
                     @endif
-                    <th colspan="{{ $yearsInThisTable }}">PROPOSED NUMBER OF UNITS ({{ $startYear }}-{{ $endYear }})</th>
+                    <th colspan="{{ $yearsInThisTable }}">PROPOSED NUMBER OF UNITS
+                        ({{ $startYear }}-{{ $endYear }})</th>
                 </tr>
 
                 {{-- Second Row --}}
@@ -92,7 +93,8 @@
                         $groupedOfficeProductivity[$requirement->res_id]['name'] = $requirement->res_name;
                         $groupedOfficeProductivity[$requirement->res_id]['ofc_id'] = $requirement->res_ofc_id;
                         $groupedOfficeProductivity[$requirement->res_id]['office'] = $requirement->ofc_name;
-                        $groupedOfficeProductivity[$requirement->res_id]['quantities'][$requirement->dst_year] = $requirement->total_qty;
+                        $groupedOfficeProductivity[$requirement->res_id]['quantities'][$requirement->dst_year] =
+                            $requirement->total_qty;
                         $groupedOfficeProductivity[$requirement->res_id]['aclass'] = $requirement->res_aclass;
                         $groupedOfficeProductivity[$requirement->res_id]['category_name'] = $requirement->cat_name;
                         $groupedOfficeProductivity[$requirement->res_id]['item_name'] = $requirement->itm_name;
@@ -216,7 +218,8 @@
 
                     @foreach ($items as $itemName => $offices)
                         <tr>
-                            <td style="padding-left: 60px;" rowspan="{{ count($offices) + 1 }}">{{ $itemName }}</td>
+                            <td style="padding-left: 60px;" rowspan="{{ count($offices) + 1 }}">{{ $itemName }}
+                            </td>
                             @if ($selectedAgency == null)
                                 <td>{{ $offices[0]['office'] }}</td>
                             @endif
@@ -325,7 +328,8 @@
                     {{-- Loop through items in each category --}}
                     @foreach ($items as $itemName => $offices)
                         <tr>
-                            <td style="padding-left: 60px;" rowspan="{{ count($offices) + 1 }}">{{ $itemName }}</td>
+                            <td style="padding-left: 60px;" rowspan="{{ count($offices) + 1 }}">{{ $itemName }}
+                            </td>
                             @if ($selectedAgency == null)
                                 <td>{{ $offices[0]['office'] }}</td>
                             @endif
@@ -408,7 +412,8 @@
 
                     @foreach ($items as $itemName => $offices)
                         <tr>
-                            <td style="padding-left: 60px;" rowspan="{{ count($offices) + 1 }}">{{ $itemName }}</td>
+                            <td style="padding-left: 60px;" rowspan="{{ count($offices) + 1 }}">{{ $itemName }}
+                            </td>
                             @if ($selectedAgency == null)
                                 <td>{{ $offices[0]['office'] }}</td>
                             @endif
@@ -450,158 +455,522 @@
                         </tr>
                     @endforeach
                 @endforeach
+
             </table>
 
-            {{-- Add page break if this isn't the last table --}}
             @if ($tableIndex < $tableCount - 1)
                 <div style="page-break-before: always;"></div>
-                
-                {{-- Repeat header for new page --}}
-                <div class="header">
-                    <div class="logo">
-                        @include('pdf.logo')
-                    </div>
-                    <div class="title">
-                        <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
-                        <h3> {{ $header['cy'] }} </h3>
-                    </div>
-                </div>
-                
-                <div class="subtitle-container">
-                    <h4>PART IV. RESOURCE REQUIREMENTS (CONTINUED)</h4>
-                </div>
+                <ol class="A">
+                    <li>
+                        <b>DEPLOYMENT OF ICT EQUIPMENT AND SERVICE (Continued)</b>
+                    </li>
+                </ol>
             @endif
         @endfor
 
-        {{-- Internal ICT Projects --}}
-        @php
-            $internalICTProjects = json_decode(json_encode($part4a['equipmentServices']['internalICTProjects']), true);
-        @endphp
+        <div style="page-break-before: always;"></div>
 
-        @if (!empty($internalICTProjects))
+        {{-- Internal ICT Projects --}}
+        @for ($tableIndex = 0; $tableIndex < $tableCount; $tableIndex++)
             @php
-                $pageCount = 1;
+                $startYear = $header['yearStart'] + $tableIndex * 3;
+                $endYear = min($startYear + 2, $header['yearStart'] + $header['years']);
+                $yearsInThisTable = $endYear - $startYear + 1;
             @endphp
 
-            @foreach ($internalICTProjects as $project)
-                <div style="page-break-before: always;"></div>
-                <div class="header">
-                    <div class="logo">
-                        @include('pdf.logo')
-                    </div>
-                    <div class="title">
-                        <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
-                        <h3> {{ $header['cy'] }} </h3>
-                    </div>
+            <div class="header">
+                <div class="logo">
+                    @include('pdf.logo')
                 </div>
+                <div class="title">
+                    <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
+                    <h3> {{ $header['cy'] }} </h3>
+                </div>
+            </div>
 
-                {{-- Display project tables in 3-year chunks --}}
-                @for ($tableIndex = 0; $tableIndex < $tableCount; $tableIndex++)
+            @foreach ($part4a['equipmentServices']['internalICTProjects'] as $project)
+                <table class="table-plain" style="margin-bottom: 10px;">
+                    <tr>
+                        <th colspan="{{ $selectedAgency == null ? $yearsInThisTable + 2 : $yearsInThisTable + 1 }}"
+                            style="text-align: left; background-color: yellow">ICT
+                            PROJECT {{ $loop->iteration }}: {{ $project['prj_name'] }}</th>
+                    </tr>
+
+
+                    {{-- Capital Outlay --}}
+                    <tr>
+                        <th colspan="{{ $selectedAgency == null ? $yearsInThisTable + 2 : $yearsInThisTable + 1 }}"
+                            style="text-align: left; background-color: #fce5cc">CAPITAL OUTLAY</th>
+                    </tr>
+
                     @php
-                        $startYear = $header['yearStart'] + ($tableIndex * 3);
-                        $endYear = min($startYear + 2, $header['yearStart'] + $header['years']);
-                        $yearsInThisTable = $endYear - $startYear + 1;
+                        $groupedInternalICTProjects = [];
+                        foreach ($part4a['equipmentServices']['internalICTProjects'] as $internalICTProjects) {
+                        }
                     @endphp
+                    {{-- Capital Outlay --}}
+                    @foreach ($project['categories'] as $category)
+                        @php
+                            // Check if category has any Capital Outlay items
+                            $hasCapitalOutlayItems = false;
+                            foreach ($category['items'] as $item) {
+                                if ($item['aclass'] == 1) {
+                                    $hasCapitalOutlayItems = true;
+                                    break;
+                                }
+                            }
+                        @endphp
 
-                    <div style="margin-top: 50px;">
-                        <table class="table-plain">
-                            <tr style="background-color: yellow">
-                                <th style="width: 40%; text-align: left;"
+                        @if ($hasCapitalOutlayItems)
+                            <tr>
+                                <th style="text-align: left; background-color: #fce5cc"
                                     colspan="{{ $selectedAgency == null ? $yearsInThisTable + 2 : $yearsInThisTable + 1 }}">
-                                    INTERNAL ICT PROJECTS {{$pageCount}}: {{ $project['prj_name'] }} ({{ $startYear }}-{{ $endYear }})
+                                    {{ $category['cat_name'] }}
                                 </th>
                             </tr>
-                            {{-- Capital Outlay --}}
-                            <tr style="background-color: #fce5cc">
-                                <th style="width: 40%; text-align: left;"
+                            @php
+                                // Group items by office
+                                $itemsByOffice = [];
+                                foreach ($category['items'] as $item) {
+                                    if ($item['aclass'] == 1) {
+                                        // Capital Outlay
+                                        $officeName = $item['ofc_name'];
+                                        if (!isset($itemsByOffice[$officeName])) {
+                                            $itemsByOffice[$officeName] = [];
+                                        }
+                                        $itemsByOffice[$officeName][] = $item;
+                                    }
+                                }
+                            @endphp
+
+                            @foreach ($itemsByOffice as $officeName => $items)
+                                @foreach ($items as $index => $item)
+                                    <tr>
+                                        @if ($index === 0)
+                                            <td style="padding-left: 20px;" rowspan="{{ count($items) + 1 }}">
+                                                {{ $item['itm_name'] }}</td>
+                                        @endif
+                                        @if ($selectedAgency == null)
+                                            @if ($index === 0)
+                                                <td rowspan="{{ count($items) }}">{{ $officeName }}</td>
+                                            @endif
+                                        @endif
+                                        @for ($year = $startYear; $year <= $endYear; $year++)
+                                            <td style="text-align: center;">{{ $item['quantities'][$year] ?? '0' }}
+                                            </td>
+                                        @endfor
+                                    </tr>
+                                @endforeach
+                                <tr style="background-color: #D3D3D3">
+                                    @if ($selectedAgency == null)
+                                        <td><strong>SUB TOTAL</strong></td>
+                                    @endif
+                                    @for ($year = $startYear; $year <= $endYear; $year++)
+                                        <td style="text-align: center;">
+                                            <strong>
+                                                {{ array_sum(
+                                                    array_map(function ($item) use ($year) {
+                                                        return $item['quantities'][$year] ?? 0;
+                                                    }, $items),
+                                                ) }}
+                                            </strong>
+                                        </td>
+                                    @endfor
+                                </tr>
+                            @endforeach
+                        @endif
+                    @endforeach
+
+                    {{-- MOOE --}}
+                    <tr>
+                        <th colspan="{{ $selectedAgency == null ? $yearsInThisTable + 2 : $yearsInThisTable + 1 }}"
+                            style="text-align: left; background-color: #89c0de; border-bottom: none;">MAINTENANCE AND
+                            OTHER OPERATING EXPENSES</th>
+                    </tr>
+
+                    @foreach ($project['categories'] as $category)
+                        <tr>
+                            @php
+                                $hasMOOEItems = false;
+                                foreach ($category['items'] as $item) {
+                                    if ($item['aclass'] == 2) {
+                                        // Check if there are MOOE items
+                                        $hasMOOEItems = true;
+                                    }
+                                }
+                            @endphp
+                            @if ($hasMOOEItems)
+                                <th style="text-align: left; background-color: #89c0de"
                                     colspan="{{ $selectedAgency == null ? $yearsInThisTable + 2 : $yearsInThisTable + 1 }}">
-                                    CAPITAL OUTLAY
+                                    {{ $category['cat_name'] }}
                                 </th>
-                            </tr>
-                            @if (isset($project['items']) && is_array($project['items']))
-                                {{-- Display Capital Outlay items --}}
-                                @foreach ($project['items'] as $item)
-                                    @if (isset($item['aclass']) && $item['aclass'] == 1)
-                                        <tr>
-                                            <td>{{ $item['itm_name'] }}</td>
-                                            @if ($selectedAgency == null)
-                                                @if (!isset($lastOffice) || $lastOffice != $item['ofc_name'])
-                                                    <?php $sameOfficeCount = count(array_filter($project['items'], function($i) use ($item) { 
-                                                        return $i['ofc_name'] == $item['ofc_name'] && $i['aclass'] == 1; 
-                                                    })); ?>
-                                                    <td rowspan="{{ $sameOfficeCount }}" style="text-align: center;">{{ $item['ofc_name'] }}</td>
-                                                    <?php $lastOffice = $item['ofc_name']; ?>
-                                                @endif
-                                            @endif
-                                            @for ($year = $startYear; $year <= $endYear; $year++)
-                                                <td style="text-align: center;">
-                                                    {{ $item['quantities'][$year] ?? '0' }}
-                                                </td>
-                                            @endfor
-                                        </tr>
-                                    @endif
-                                @endforeach
-
-                                {{-- Add MOOE header after all Capital Outlay items --}}
-                                <tr style="background-color: #fce5cc">
-                                    <th style="width: 40%; text-align: left;"
-                                        colspan="{{ $selectedAgency == null ? $yearsInThisTable + 2 : $yearsInThisTable + 1 }}">
-                                        MAINTENANCE AND OTHER OPERATING EXPENSES
-                                    </th>
-                                </tr>
-
-                                {{-- Display MOOE items --}}
-                                @php $lastOffice = null; @endphp
-                                @foreach ($project['items'] as $item)
-                                    @if ($item['aclass'] == 2)
-                                        <tr>
-                                            <td>{{ $item['itm_name'] }}</td>
-                                            @if ($selectedAgency == null)
-                                                @if (!isset($lastOffice) || $lastOffice != $item['ofc_name'])
-                                                    <?php $sameOfficeCount = count(array_filter($project['items'], function($i) use ($item) { 
-                                                        return $i['ofc_name'] == $item['ofc_name'] && $i['aclass'] == 2; 
-                                                    })); ?>
-                                                    <td rowspan="{{ $sameOfficeCount }}" style="text-align: center;">{{ $item['ofc_name'] }}</td>
-                                                    <?php $lastOffice = $item['ofc_name']; ?>
-                                                @endif
-                                            @endif
-                                            @for ($year = $startYear; $year <= $endYear; $year++)
-                                                <td style="text-align: center;">
-                                                    {{ $item['quantities'][$year] ?? '0' }}
-                                                </td>
-                                            @endfor
-                                        </tr>
-                                    @endif
-                                @endforeach
-                            @else
-                                <tr>
-                                    <td colspan="{{ $yearsInThisTable + ($selectedAgency == null ? 2 : 1) }}">No items available for this project</td>
-                                </tr>
                             @endif
-                        </table>
-                    </div>
+                        </tr>
+                        @php
+                            // Group MOOE items by office
+                            $mooeItemsByOffice = [];
+                            foreach ($category['items'] as $item) {
+                                if ($item['aclass'] == 2) {
+                                    // MOOE
+                                    $officeName = $item['ofc_name'];
+                                    if (!isset($mooeItemsByOffice[$officeName])) {
+                                        $mooeItemsByOffice[$officeName] = [];
+                                    }
+                                    $mooeItemsByOffice[$officeName][] = $item;
+                                }
+                            }
+                        @endphp
 
-                    {{-- Add page break if this isn't the last table for this project --}}
-                    @if ($tableIndex < $tableCount - 1)
-                        <div style="page-break-before: always;"></div>
-                        
-                        {{-- Repeat header for new page --}}
-                        <div class="header">
-                            <div class="logo">
-                                @include('pdf.logo')
-                            </div>
-                            <div class="title">
-                                <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
-                                <h3> {{ $header['cy'] }} </h3>
-                            </div>
-                        </div>
-                    @endif
-                @endfor
-
-                @php
-                    $pageCount++;
-                @endphp
+                        @foreach ($mooeItemsByOffice as $officeName => $items)
+                            @foreach ($items as $index => $item)
+                                <tr>
+                                    @if ($index === 0)
+                                        <td style="padding-left: 20px;" rowspan="{{ count($items) + 1 }}">
+                                            {{ $item['itm_name'] }}</td>
+                                    @endif
+                                    @if ($selectedAgency == null)
+                                        @if ($index === 0)
+                                            <td rowspan="{{ count($items) }}">{{ $officeName }}</td>
+                                        @endif
+                                    @endif
+                                    @for ($year = $startYear; $year <= $endYear; $year++)
+                                        <td style="text-align: center;">{{ $item['quantities'][$year] ?? '0' }}</td>
+                                    @endfor
+                                </tr>
+                            @endforeach
+                            <tr style="background-color: #D3D3D3">
+                                @if ($selectedAgency == null)
+                                    <td><strong>SUB TOTAL</strong></td>
+                                @endif
+                                @for ($year = $startYear; $year <= $endYear; $year++)
+                                    <td style="text-align: center;">
+                                        <strong>
+                                            {{ array_sum(
+                                                array_map(function ($item) use ($year) {
+                                                    return $item['quantities'][$year] ?? 0;
+                                                }, $items),
+                                            ) }}
+                                        </strong>
+                                    </td>
+                                @endfor
+                            </tr>
+                        @endforeach
+                    @endforeach
+                </table>
+                <div style="page-break-before: always;"></div>
             @endforeach
-        @endif
+        @endfor
+        {{-- End of Internal ICT Projects --}}
+
+        {{-- GIA Projects --}}
+        @for ($tableIndex = 0; $tableIndex < $tableCount; $tableIndex++)
+            @php
+                $startYear = $header['yearStart'] + $tableIndex * 3;
+                $endYear = min($startYear + 2, $header['yearStart'] + $header['years']);
+                $yearsInThisTable = $endYear - $startYear + 1;
+            @endphp
+
+            <div class="header">
+                <div class="logo">
+                    @include('pdf.logo')
+                </div>
+                <div class="title">
+                    <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
+                    <h3>{{ $header['cy'] }}</h3>
+                </div>
+            </div>
+
+            @if ($tableIndex == 0)
+                <b style="margin: 0 0 15px 50px; display: block; padding-bottom: 5px;">ICT Items chargeable against
+                    GRANTS-IN-AID (GIA) PROJECTS</b>
+            @endif
+
+            @foreach ($part4a['equipmentServices']['giaProjects'] as $project)
+                <table class="table-plain" style="margin-bottom: 10px;">
+                    <tr>
+                        <th rowspan="2">BUDGET ITEM/ACCOUNT</th>
+                        @for ($year = $startYear; $year <= $endYear; $year++)
+                            <th>{{ $year }}</th>
+                        @endfor
+                    </tr>
+                    <tr>
+                        @for ($year = $startYear; $year <= $endYear; $year++)
+                            <th>PHYSICAL TARGETS</th>
+                        @endfor
+                    </tr>
+
+                    <tr>
+                        <th colspan="{{ $yearsInThisTable + 1 }}" style="text-align: left; background-color: yellow">
+                            GIA PROJECT: {{ $project['prj_name'] }}</th>
+                    </tr>
+                    <tr>
+                        <th colspan="{{ $yearsInThisTable + 1 }}" style="text-align: left;">
+                            FUNDING SOURCE: GRANTS-IN-AID (GIA)
+                        </th>
+                    </tr>
+
+                    {{-- Capital Outlay --}}
+                    <tr>
+                        <th  colspan="{{ $yearsInThisTable + 1 }}"
+                            style="text-align: left; background-color: #fce5cc">CAPITAL OUTLAY</th>
+                    </tr>
+
+                    @foreach ($project['categories'] as $category)
+                        @php
+                            // Check if category has any Capital Outlay items
+                            $hasCapitalOutlayItems = false;
+                            $categoryTotals = array_fill($startYear, $yearsInThisTable, 0);
+                            foreach ($category['items'] as $item) {
+                                if ($item['aclass'] == 1) {
+                                    $hasCapitalOutlayItems = true;
+                                    foreach (range($startYear, $endYear) as $year) {
+                                        $categoryTotals[$year] += ($item['quantities'][$year] ?? 0);
+                                    }
+                                }
+                            }
+                        @endphp
+
+                        @if ($hasCapitalOutlayItems)
+                            <tr>
+                                <th style="text-align: left;" colspan="{{ $yearsInThisTable + 1 }}">
+                                    {{ $category['cat_name'] }}
+                                </th>
+                            </tr>
+
+                            @foreach ($category['items'] as $item)
+                                @if($item['aclass'] == 1) {{-- Only show Capital Outlay items --}}
+                                    <tr>
+                                        <td style="padding-left: 20px;">{{ $item['itm_name'] }}</td>
+                                        @for ($year = $startYear; $year <= $endYear; $year++)
+                                            <td style="text-align: center;">{{ $item['quantities'][$year] ?? '0' }}</td>
+                                        @endfor
+                                    </tr>
+                                @endif
+                            @endforeach                         
+                        @endif
+                    @endforeach
+
+                    {{-- MOOE --}}
+                    @php $mooeHeaderShown = false; @endphp
+                    @foreach ($project['categories'] as $category)
+                        @php
+                            // Check if category has any MOOE items
+                            $hasMOOEItems = false;
+                            $categoryTotals = array_fill($startYear, $yearsInThisTable, 0);
+                            foreach ($category['items'] as $item) {
+                                if ($item['aclass'] == 2) {
+                                    $hasMOOEItems = true;
+                                    foreach (range($startYear, $endYear) as $year) {
+                                        $categoryTotals[$year] += ($item['quantities'][$year] ?? 0);
+                                    }
+                                }
+                            }
+                        @endphp
+
+                        @if ($hasMOOEItems)
+                            @if (!$mooeHeaderShown)
+                                <tr>
+                                    <th colspan="{{ $yearsInThisTable + 1 }}"
+                                        style="text-align: left; background-color: #89c0de">MAINTENANCE AND OTHER OPERATING EXPENSES</th>
+                                </tr>
+                                @php $mooeHeaderShown = true; @endphp
+                            @endif
+
+                            <tr>
+                                <th style="text-align: left;" colspan="{{ $yearsInThisTable + 1 }}">
+                                    {{ $category['cat_name'] }}
+                                </th>
+                            </tr>
+
+                            @foreach ($category['items'] as $item)
+                                @if($item['aclass'] == 2) {{-- Only show MOOE items --}}
+                                    <tr>
+                                        <td style="padding-left: 20px;">{{ $item['itm_name'] }}</td>
+                                        @for ($year = $startYear; $year <= $endYear; $year++)
+                                            <td style="text-align: center;">{{ $item['quantities'][$year] ?? '0' }}</td>
+                                        @endfor
+                                    </tr>
+                                @endif
+                            @endforeach
+                        @endif
+                    @endforeach
+                </table>
+                <div style="page-break-before: always;"></div>
+            @endforeach
+        @endfor
+        {{-- End of GIA Projects --}}
+
+        {{-- GAA Projects --}}
+        @for ($tableIndex = 0; $tableIndex < $tableCount; $tableIndex++)
+            @php
+                $startYear = $header['yearStart'] + $tableIndex * 3;
+                $endYear = min($startYear + 2, $header['yearStart'] + $header['years']);
+                $yearsInThisTable = $endYear - $startYear + 1;
+            @endphp
+
+            <div class="header">
+                <div class="logo">
+                    @include('pdf.logo')
+                </div>
+                <div class="title">
+                    <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
+                    <h3>{{ $header['cy'] }}</h3>
+                </div>
+            </div>
+
+            @if ($tableIndex == 0)
+                <b style="margin: 0 0 15px 50px; display: block; padding-bottom: 5px;">ICT Items chargeable against
+                    GENERAL APPROPRIATIONS ACT (GAA) PROJECTS</b>
+            @endif
+
+            @foreach ($part4a['equipmentServices']['gaaProjects'] as $project)
+                <table class="table-plain" style="margin-bottom: 10px;">
+                    <tr>
+                        <th rowspan="2">BUDGET ITEM/ACCOUNT</th>
+                        <th rowspan="2">OFFICE</th>
+                        @for ($year = $startYear; $year <= $endYear; $year++)
+                            <th>{{ $year }}</th>
+                        @endfor
+                    </tr>
+                    <tr>
+                        @for ($year = $startYear; $year <= $endYear; $year++)
+                            <th>PHYSICAL TARGETS</th>
+                        @endfor
+                    </tr>
+
+                    <tr>
+                        <th colspan="{{ $yearsInThisTable + 2 }}" style="text-align: left; background-color: yellow">
+                            GAA PROJECT: {{ $project['prj_name'] }}</th>
+                    </tr>
+
+                    {{-- Capital Outlay --}}
+                    <tr>
+                        <th colspan="{{ $yearsInThisTable + 2 }}"
+                            style="text-align: left; background-color: #fce5cc">CAPITAL OUTLAY</th>
+                    </tr>
+
+                    @foreach ($project['categories'] as $category)
+                        @php
+                            // Check if category has any Capital Outlay items
+                            $hasCapitalOutlayItems = false;
+                            $categoryTotals = array_fill($startYear, $yearsInThisTable, 0);
+                            foreach ($category['items'] as $item) {
+                                if ($item['aclass'] == 1) {
+                                    $hasCapitalOutlayItems = true;
+                                    foreach (range($startYear, $endYear) as $year) {
+                                        $categoryTotals[$year] += ($item['quantities'][$year] ?? 0);
+                                    }
+                                }
+                            }
+                        @endphp
+
+                        @if ($hasCapitalOutlayItems)
+                            <tr>
+                                <th style="text-align: left;" colspan="{{ $yearsInThisTable + 2 }}">
+                                    {{ $category['cat_name'] }}
+                                </th>
+                            </tr>
+
+                            @php
+                                // Group items by item name and office
+                                $groupedItems = [];
+                                foreach ($category['items'] as $item) {
+                                    if ($item['aclass'] == 1) {
+                                        $itemName = $item['itm_name'];
+                                        if (!isset($groupedItems[$itemName])) {
+                                            $groupedItems[$itemName] = [];
+                                        }
+                                        $groupedItems[$itemName][] = $item;
+                                    }
+                                }
+                            @endphp
+
+                            @foreach ($groupedItems as $itemName => $items)
+                                @foreach ($items as $index => $item)
+                                    <tr>
+                                        @if ($index === 0)
+                                            <td style="padding-left: 20px;" rowspan="{{ count($items) }}">{{ $itemName }}</td>
+                                        @endif
+                                        <td>{{ $item['ofc_name'] }}</td>
+                                        @for ($year = $startYear; $year <= $endYear; $year++)
+                                            <td style="text-align: center;">{{ $item['quantities'][$year] ?? '0' }}</td>
+                                        @endfor
+                                    </tr>
+                                @endforeach
+                            @endforeach
+                        @endif
+                    @endforeach
+
+                    {{-- MOOE --}}
+                    @php $mooeHeaderShown = false; @endphp
+                    @foreach ($project['categories'] as $category)
+                        @php
+                            // Check if category has any MOOE items
+                            $hasMOOEItems = false;
+                            $categoryTotals = array_fill($startYear, $yearsInThisTable, 0);
+                            foreach ($category['items'] as $item) {
+                                if ($item['aclass'] == 2) {
+                                    $hasMOOEItems = true;
+                                    foreach (range($startYear, $endYear) as $year) {
+                                        $categoryTotals[$year] += ($item['quantities'][$year] ?? 0);
+                                    }
+                                }
+                            }
+                        @endphp
+
+                        @if ($hasMOOEItems)
+                            @if (!$mooeHeaderShown)
+                                <tr>
+                                    <th colspan="{{ $yearsInThisTable + 2 }}"
+                                        style="text-align: left; background-color: #89c0de">MAINTENANCE AND OTHER OPERATING EXPENSES</th>
+                                </tr>
+                                @php $mooeHeaderShown = true; @endphp
+                            @endif
+
+                            <tr>
+                                <th style="text-align: left;" colspan="{{ $yearsInThisTable + 2 }}">
+                                    {{ $category['cat_name'] }}
+                                </th>
+                            </tr>
+
+                            @php
+                                // Group items by item name and office
+                                $groupedItems = [];
+                                foreach ($category['items'] as $item) {
+                                    if ($item['aclass'] == 2) {
+                                        $itemName = $item['itm_name'];
+                                        if (!isset($groupedItems[$itemName])) {
+                                            $groupedItems[$itemName] = [];
+                                        }
+                                        $groupedItems[$itemName][] = $item;
+                                    }
+                                }
+                            @endphp
+
+                            @foreach ($groupedItems as $itemName => $items)
+                                @foreach ($items as $index => $item)
+                                    <tr>
+                                        @if ($index === 0)
+                                            <td style="padding-left: 20px;" rowspan="{{ count($items) }}">{{ $itemName }}</td>
+                                        @endif
+                                        <td>{{ $item['ofc_name'] }}</td>
+                                        @for ($year = $startYear; $year <= $endYear; $year++)
+                                            <td style="text-align: center;">{{ $item['quantities'][$year] ?? '0' }}</td>
+                                        @endfor
+                                    </tr>
+                                @endforeach
+                            @endforeach
+                        @endif
+                    @endforeach
+                </table>
+                <div style="page-break-before: always;"></div>
+            @endforeach
+        @endfor
+        {{-- End of GAA Projects --}}
+
+
+        @php
+            $pageCount++;
+        @endphp
     </div>
 </div>
