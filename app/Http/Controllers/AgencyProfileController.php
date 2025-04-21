@@ -359,7 +359,7 @@ class AgencyProfileController extends Controller
         //Update the record from the database based on the field given
         if ($module == "agency") {
 
-            $module = 'Agency Profile / Profile';
+            $module = 'Profile';
 
             $fieldMappingsForAudit = [
                 "oc_no_reg_offices" => "No. of Regional/Extension Offices",
@@ -416,7 +416,7 @@ class AgencyProfileController extends Controller
 
         } else {
 
-            $module = 'Agency Profile / Mandate';
+            $module = 'Mandate';
 
             $fieldMappingsForAudit = [
                 'agn_legal_basis' => 'Legal Basis',

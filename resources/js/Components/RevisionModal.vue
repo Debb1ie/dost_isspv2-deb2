@@ -222,7 +222,7 @@
             ...mapState('revision_data', ['isTabClicked', 'isspStatus']),
         },
         methods: {
-            ...mapActions("revision_data", ["fetchRevisionData", "storeLatestRevisionNo"]),
+            ...mapActions("revision_data", ["fetchRevisionData", "fetchAllRevisionData", "storeLatestRevisionNo"]),
             ...mapActions('sel_version', ['updateSelectedVersion']),
 
    
@@ -280,13 +280,14 @@
                 return specialModules.includes(logModule);
             },
             async fetchRevisions(){
-                console.log('section: ',this.section);
+                // console.log('section: ',this.section);
                 this.isLoading = true;
                 this.isspRevisions = [];
                 try{
                     const startYear = (this.startYear > 0) ? this.startYear : (this.startCY > 0) ? this.startCY  : new Date().getFullYear();
                     const endYear = (this.endYear > 0) ? this.endYear : (this.endCY > 0) ? this.endCY  : new Date().getFullYear();
                     const selectedTab = localStorage.getItem("versionNo");
+                    // console.log("🚀 ~ fetchRevisions ~ selectedTab:", selectedTab)
                     const sspID = 0;
                     const agency = ('agencyID', (this.agencyID > 0) ? this.agencyID : this.initialAgencyID);
                     axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
@@ -295,11 +296,20 @@
 
                     if(this.latestRevision == ''){
                         response = await axios.get('/get-revisions/' + this.section + '/' + agency + '/' + startYear + '/' + endYear + '/' + selectedTab + '/' + sspID);
-                         
                     }else{
                         let revisionNo = this.selectedRevision;
-                         response = await axios.get('/get-revisions/' + this.section + '/' + agency + '/' + startYear + '/' + endYear + '/' + selectedTab + '/' + sspID + '/' + revisionNo);
+                        response = await axios.get('/get-revisions/' + this.section + '/' + agency + '/' + startYear + '/' + endYear + '/' + selectedTab + '/' + sspID + '/' + revisionNo);
                     }
+
+                    // store all revisions globally 
+                    await this.fetchAllRevisionData({
+                        section: selectedTab,
+                        agency: agency,
+                        startYear: startYear,
+                        endYear: endYear,
+                        selectedTab: selectedTab,
+                        sspID: sspID,
+                    });
                     
 
                     //check array result
@@ -421,6 +431,7 @@
             isTabClicked(newValue) {
                 // console.log("🚀 ~ isTabClicked ~ newValue:", newValue)
                 this.selectedRevision = this.latestRevision;
+                this.fetchRevisions();
             },
         },
     };

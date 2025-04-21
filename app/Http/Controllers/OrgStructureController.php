@@ -1109,7 +1109,6 @@ public function getFundingSources($agencyID)
                         ]);
                     }
 
-                    //TODO: modify added trail logs in ssp revision
                     $check_status = new AgencyProfileController();
                     $getLastStatus = $check_status->cnt_status($ssp_id);
                     $sts_stat = $getLastStatus;

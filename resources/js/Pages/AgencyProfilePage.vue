@@ -109,9 +109,12 @@ export default {
             ],
             tabPage: 0, // 0 - Vision/Mission Statement / 1 - Agency Profile/ 2 - Agency Environment/ 3 - Present ICT Situation/ 4 - Strategic Concerns
             isLoading: false,
-            currentSection: 'Agency Profile',
+            currentSection: 'Agency',
             statusStage: '',
         };
+    },
+    mounted() {
+        localStorage.setItem("versionNo", 'Profile');
     },
     computed: {
         ...mapState('revision_data', [ 'isspStatus']),
@@ -191,6 +194,14 @@ export default {
             await this.fetchTabData();
             
             this.isLoading = false;
+
+            if(this.tabPage == 0){
+                localStorage.setItem("versionNo", 'Profile');
+            }else{
+                localStorage.setItem("versionNo", 'Mandate');
+            }
+
+
             this.setDefaultRevisionData(true);
             setTimeout(() => {
                 this.setDefaultRevisionData(false);

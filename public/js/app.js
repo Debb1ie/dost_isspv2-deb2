@@ -244316,7 +244316,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     this.fetchRevisions();
   },
   computed: _objectSpread(_objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_2__.mapGetters)('year', ['startYear', 'endYear'])), (0,vuex__WEBPACK_IMPORTED_MODULE_2__.mapGetters)('agency', ['agencyID'])), (0,vuex__WEBPACK_IMPORTED_MODULE_2__.mapState)('revision_data', ['isTabClicked', 'isspStatus'])),
-  methods: _objectSpread(_objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_2__.mapActions)("revision_data", ["fetchRevisionData", "storeLatestRevisionNo"])), (0,vuex__WEBPACK_IMPORTED_MODULE_2__.mapActions)('sel_version', ['updateSelectedVersion'])), {}, {
+  methods: _objectSpread(_objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_2__.mapActions)("revision_data", ["fetchRevisionData", "fetchAllRevisionData", "storeLatestRevisionNo"])), (0,vuex__WEBPACK_IMPORTED_MODULE_2__.mapActions)('sel_version', ['updateSelectedVersion'])), {}, {
     getSelCY: function getSelCY() {
       var globalState = (0,vue__WEBPACK_IMPORTED_MODULE_0__.inject)('globalState');
       this.startCY = globalState.globalStartCY;
@@ -244371,35 +244371,45 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         return _regeneratorRuntime().wrap(function _callee$(_context) {
           while (1) switch (_context.prev = _context.next) {
             case 0:
-              console.log('section: ', _this.section);
+              // console.log('section: ',this.section);
               _this.isLoading = true;
               _this.isspRevisions = [];
-              _context.prev = 3;
+              _context.prev = 2;
               startYear = _this.startYear > 0 ? _this.startYear : _this.startCY > 0 ? _this.startCY : new Date().getFullYear();
               endYear = _this.endYear > 0 ? _this.endYear : _this.endCY > 0 ? _this.endCY : new Date().getFullYear();
-              selectedTab = localStorage.getItem("versionNo");
+              selectedTab = localStorage.getItem("versionNo"); // console.log("🚀 ~ fetchRevisions ~ selectedTab:", selectedTab)
               sspID = 0;
               agency = ('agencyID', _this.agencyID > 0 ? _this.agencyID : _this.initialAgencyID);
               axios.defaults.headers.common['X-CSRF-TOKEN'] = _this.getCSRFToken();
               if (!(_this.latestRevision == '')) {
-                _context.next = 16;
+                _context.next = 15;
                 break;
               }
-              _context.next = 13;
+              _context.next = 12;
               return axios.get('/get-revisions/' + _this.section + '/' + agency + '/' + startYear + '/' + endYear + '/' + selectedTab + '/' + sspID);
-            case 13:
+            case 12:
               response = _context.sent;
-              _context.next = 20;
-              break;
-            case 16:
-              revisionNo = _this.selectedRevision;
               _context.next = 19;
+              break;
+            case 15:
+              revisionNo = _this.selectedRevision;
+              _context.next = 18;
               return axios.get('/get-revisions/' + _this.section + '/' + agency + '/' + startYear + '/' + endYear + '/' + selectedTab + '/' + sspID + '/' + revisionNo);
-            case 19:
+            case 18:
               response = _context.sent;
-            case 20:
+            case 19:
+              _context.next = 21;
+              return _this.fetchAllRevisionData({
+                section: selectedTab,
+                agency: agency,
+                startYear: startYear,
+                endYear: endYear,
+                selectedTab: selectedTab,
+                sspID: sspID
+              });
+            case 21:
               if (!(response.data && _typeof(response.data) === 'object' && Object.keys(response.data).length > 0)) {
-                _context.next = 33;
+                _context.next = 34;
                 break;
               }
               _this.isspRevisions = response.data;
@@ -244407,48 +244417,48 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               key = Object.keys(response.data)[0]; // Get the first key dynamically
               // set value of latest revision number in select element
               if (!(_this.latestRevision == '')) {
-                _context.next = 28;
+                _context.next = 29;
                 break;
               }
               _this.latestRevision = key;
               _this.totalRevisions = key; // store lastest revision number
-              _context.next = 28;
+              _context.next = 29;
               return _this.storeLatestRevisionNo({
                 latRevNo: key
               });
-            case 28:
+            case 29:
               _this.selectedRevision = key;
               _this.updateSelectedVersion(_this.selectedRevision);
               if (key > 0) {
                 _this.hasRevision = true;
               }
-              _context.next = 36;
+              _context.next = 37;
               break;
-            case 33:
+            case 34:
               _this.isspRevisions = [];
               _this.hasRevision = false;
               console.log('Unexpected response format', response.data);
-            case 36:
-              _context.next = 41;
+            case 37:
+              _context.next = 42;
               break;
-            case 38:
-              _context.prev = 38;
-              _context.t0 = _context["catch"](3);
+            case 39:
+              _context.prev = 39;
+              _context.t0 = _context["catch"](2);
               console.error('Error fetching data:', _context.t0);
-            case 41:
-              _context.prev = 41;
-              _context.next = 44;
+            case 42:
+              _context.prev = 42;
+              _context.next = 45;
               return new Promise(function (resolve) {
                 return setTimeout(resolve, 1000);
               });
-            case 44:
+            case 45:
               _this.isLoading = false;
-              return _context.finish(41);
-            case 46:
+              return _context.finish(42);
+            case 47:
             case "end":
               return _context.stop();
           }
-        }, _callee, null, [[3, 38, 41, 46]]);
+        }, _callee, null, [[2, 39, 42, 47]]);
       }))();
     },
     getRevisionHistory: function getRevisionHistory(event) {
@@ -244552,6 +244562,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     isTabClicked: function isTabClicked(newValue) {
       // console.log("🚀 ~ isTabClicked ~ newValue:", newValue)
       this.selectedRevision = this.latestRevision;
+      this.fetchRevisions();
     }
   }
 });
@@ -260191,9 +260202,12 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       tabPage: 0,
       // 0 - Vision/Mission Statement / 1 - Agency Profile/ 2 - Agency Environment/ 3 - Present ICT Situation/ 4 - Strategic Concerns
       isLoading: false,
-      currentSection: 'Agency Profile',
+      currentSection: 'Agency',
       statusStage: ''
     };
+  },
+  mounted: function mounted() {
+    localStorage.setItem("versionNo", 'Profile');
   },
   computed: _objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_15__.mapState)('revision_data', ['isspStatus'])),
   methods: _objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_15__.mapActions)("revision_data", ["setDefaultRevisionData"])), {}, {
@@ -260262,11 +260276,16 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               return _this.fetchTabData();
             case 5:
               _this.isLoading = false;
+              if (_this.tabPage == 0) {
+                localStorage.setItem("versionNo", 'Profile');
+              } else {
+                localStorage.setItem("versionNo", 'Mandate');
+              }
               _this.setDefaultRevisionData(true);
               setTimeout(function () {
                 _this.setDefaultRevisionData(false);
               }, 500);
-            case 8:
+            case 9:
             case "end":
               return _context.stop();
           }
@@ -366807,11 +366826,15 @@ var storeRevisions = {
   namespaced: true,
   state: {
     revisions: {},
+    allRevisions: {},
     latestRevisionNo: '',
     isTabClicked: false,
     isspStatus: ''
   },
   mutations: {
+    setAllRevisions: function setAllRevisions(state, data) {
+      state.allRevisions = data;
+    },
     setRevisions: function setRevisions(state, data) {
       state.revisions = data;
     },
@@ -366826,64 +366849,95 @@ var storeRevisions = {
     }
   },
   actions: {
-    fetchRevisionData: function fetchRevisionData(_ref, _ref2) {
+    fetchAllRevisionData: function fetchAllRevisionData(_ref, _ref2) {
       return _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime().mark(function _callee() {
-        var commit, section, agency, startYear, endYear, selectedTab, sspID, revNo, response;
+        var commit, section, agency, startYear, endYear, selectedTab, sspID, response;
         return _regeneratorRuntime().wrap(function _callee$(_context) {
           while (1) switch (_context.prev = _context.next) {
             case 0:
               commit = _ref.commit;
-              section = _ref2.section, agency = _ref2.agency, startYear = _ref2.startYear, endYear = _ref2.endYear, selectedTab = _ref2.selectedTab, sspID = _ref2.sspID, revNo = _ref2.revNo;
+              section = _ref2.section, agency = _ref2.agency, startYear = _ref2.startYear, endYear = _ref2.endYear, selectedTab = _ref2.selectedTab, sspID = _ref2.sspID;
               _context.prev = 2;
               _context.next = 5;
-              return axios.get("/get-revisions/".concat(section, "/").concat(agency, "/").concat(startYear, "/").concat(endYear, "/").concat(selectedTab, "/").concat(sspID, "/").concat(revNo));
+              return axios.get("/get-revisions/".concat(section, "/").concat(agency, "/").concat(startYear, "/").concat(endYear, "/").concat(selectedTab, "/").concat(sspID));
             case 5:
               response = _context.sent;
-              // console.log("Response data from store:", response.data);
+              console.log("Response all revisions data from store:", response.data);
               commit("setRevisions", response.data);
-              _context.next = 13;
+              _context.next = 14;
               break;
-            case 9:
-              _context.prev = 9;
+            case 10:
+              _context.prev = 10;
               _context.t0 = _context["catch"](2);
               console.error("Error fetching data:", _context.t0);
               commit("setRevisions", {});
-            case 13:
+            case 14:
             case "end":
               return _context.stop();
           }
-        }, _callee, null, [[2, 9]]);
+        }, _callee, null, [[2, 10]]);
       }))();
     },
-    storeLatestRevisionNo: function storeLatestRevisionNo(_ref3, _ref4) {
+    fetchRevisionData: function fetchRevisionData(_ref3, _ref4) {
       return _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime().mark(function _callee2() {
-        var commit, latRevNo;
+        var commit, section, agency, startYear, endYear, selectedTab, sspID, revNo, response;
         return _regeneratorRuntime().wrap(function _callee2$(_context2) {
           while (1) switch (_context2.prev = _context2.next) {
             case 0:
               commit = _ref3.commit;
-              latRevNo = _ref4.latRevNo;
+              section = _ref4.section, agency = _ref4.agency, startYear = _ref4.startYear, endYear = _ref4.endYear, selectedTab = _ref4.selectedTab, sspID = _ref4.sspID, revNo = _ref4.revNo;
+              _context2.prev = 2;
+              _context2.next = 5;
+              return axios.get("/get-revisions/".concat(section, "/").concat(agency, "/").concat(startYear, "/").concat(endYear, "/").concat(selectedTab, "/").concat(sspID, "/").concat(revNo));
+            case 5:
+              response = _context2.sent;
+              commit("setRevisions", response.data);
+              _context2.next = 13;
+              break;
+            case 9:
+              _context2.prev = 9;
+              _context2.t0 = _context2["catch"](2);
+              console.error("Error fetching data:", _context2.t0);
+              commit("setRevisions", {});
+            case 13:
+            case "end":
+              return _context2.stop();
+          }
+        }, _callee2, null, [[2, 9]]);
+      }))();
+    },
+    storeLatestRevisionNo: function storeLatestRevisionNo(_ref5, _ref6) {
+      return _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime().mark(function _callee3() {
+        var commit, latRevNo;
+        return _regeneratorRuntime().wrap(function _callee3$(_context3) {
+          while (1) switch (_context3.prev = _context3.next) {
+            case 0:
+              commit = _ref5.commit;
+              latRevNo = _ref6.latRevNo;
               // console.log("🚀 ~ storeLatestRevisionNo ~ latRevNo:", latRevNo)
               commit('setLatestRevisionNo', latRevNo);
             case 3:
             case "end":
-              return _context2.stop();
+              return _context3.stop();
           }
-        }, _callee2);
+        }, _callee3);
       }))();
     },
-    setDefaultRevisionData: function setDefaultRevisionData(_ref5, data) {
-      var commit = _ref5.commit;
+    setDefaultRevisionData: function setDefaultRevisionData(_ref7, data) {
+      var commit = _ref7.commit;
       // console.log("🚀 ~ setDefaultRevisionData ~ data:", data)
       commit('setTabClicked', data);
     },
-    storeIsspStatus: function storeIsspStatus(_ref6, data) {
-      var commit = _ref6.commit;
+    storeIsspStatus: function storeIsspStatus(_ref8, data) {
+      var commit = _ref8.commit;
       // console.log("🚀 ~ storeIsspStatus ~ data:", data)
       commit('setIsspStatus', data);
     }
   },
   getters: {
+    allRevisions: function allRevisions(state) {
+      return state.allRevisions;
+    },
     revisions: function revisions(state) {
       return state.revisions;
     },
