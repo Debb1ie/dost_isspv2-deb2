@@ -246115,13 +246115,14 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     handleRevisionsUpdate: function handleRevisionsUpdate(newRevisions) {
       var _this = this;
       // Handle the updated revisions data here
-      // console.log("Handling revisions update:", newRevisions);
+      console.log("Handling revisions update:", newRevisions);
       // console.log("Handling revision number:", this.revNo);
 
       if (newRevisions && _typeof(newRevisions) === "object") {
         var firstKey = Object.keys(newRevisions)[0];
         var revisionsArray = newRevisions[firstKey]; // Get the corresponding array
-
+        // const revisionsArray = newRevisions; // Get the corresponding array
+        console.log("🚀 ~ handleRevisionsUpdate ~ revisionsArray:", revisionsArray);
         var fieldMappings = {
           "agn_regional": "oc_no_reg_offices",
           "agn_provincial": "oc_no_prov_offices",
@@ -246521,6 +246522,9 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     revisions: function revisions(newRevisions) {
       this.handleRevisionsUpdate(newRevisions);
     },
+    // allRevisions(allRevisions) {
+    //     this.handleRevisionsUpdate(allRevisions);
+    // },
     // get selected revision number
     // selectedVersion(newValue) {
     //     this.revNo = newValue;
@@ -366859,18 +366863,18 @@ var storeRevisions = {
               section = _ref2.section, agency = _ref2.agency, startYear = _ref2.startYear, endYear = _ref2.endYear, selectedTab = _ref2.selectedTab, sspID = _ref2.sspID;
               _context.prev = 2;
               _context.next = 5;
-              return axios.get("/get-revisions/".concat(section, "/").concat(agency, "/").concat(startYear, "/").concat(endYear, "/").concat(selectedTab, "/").concat(sspID));
+              return axios.get("/get-all-revisions/".concat(section, "/").concat(agency, "/").concat(startYear, "/").concat(endYear, "/").concat(selectedTab, "/").concat(sspID));
             case 5:
               response = _context.sent;
               console.log("Response all revisions data from store:", response.data);
-              commit("setRevisions", response.data);
+              commit("setAllRevisions", response.data);
               _context.next = 14;
               break;
             case 10:
               _context.prev = 10;
               _context.t0 = _context["catch"](2);
               console.error("Error fetching data:", _context.t0);
-              commit("setRevisions", {});
+              commit("setAllRevisions", {});
             case 14:
             case "end":
               return _context.stop();

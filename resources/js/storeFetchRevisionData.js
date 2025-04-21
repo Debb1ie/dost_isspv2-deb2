@@ -31,13 +31,13 @@ const storeRevisions = {
     async fetchAllRevisionData({ commit }, { section, agency, startYear, endYear, selectedTab, sspID }) {
         try {
             const response = await axios.get(
-                `/get-revisions/${section}/${agency}/${startYear}/${endYear}/${selectedTab}/${sspID}`
+                `/get-all-revisions/${section}/${agency}/${startYear}/${endYear}/${selectedTab}/${sspID}`
             );
             console.log("Response all revisions data from store:", response.data);
-            commit("setRevisions", response.data);
+            commit("setAllRevisions", response.data);
         } catch (error) {
             console.error("Error fetching data:", error);
-            commit("setRevisions", {});
+            commit("setAllRevisions", {});
         } 
     },
     async fetchRevisionData({ commit }, { section, agency, startYear, endYear, selectedTab, sspID, revNo }) {

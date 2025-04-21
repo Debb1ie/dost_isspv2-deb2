@@ -216,6 +216,7 @@ Route::middleware([
         Route::get('/get-versions/{id}/{start}/{end}', [StrategicPlanController::class, "getVersions"]);
         // Route::get('/get-version-no', [StrategicPlanController::class, "getVersionNo"]);
         Route::get('/get-revisions/{mainSection}/{agencyID}/{start}/{end}/{tabSection}/{sspID}/{revNo?}', [StrategicPlanController::class, "getRevisions"]);
+        Route::get('/get-all-revisions/{mainSection}/{agencyID}/{start}/{end}/{tabSection}/{sspID}/{revNo?}', [StrategicPlanController::class, "getAllRevisions"]);
     });
     
     Route::get('/first-login', [DashboardController::class, 'firstLoginPage'])->name('first-login');

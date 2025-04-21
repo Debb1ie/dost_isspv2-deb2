@@ -65,6 +65,33 @@ class StrategicPlanController extends Controller
         return response()->json($get_all_versions);
     }
 
+    //Get all revision data
+    public function getAllRevisions($mainSection, $agencyID, $start, $end, $section, $sspID){
+
+        $agencyID = $agencyID > 0 ? $agencyID : auth()->user()->usr_agn_id;
+        if($sspID > 0){
+            $sspID = $sspID;
+        }else{
+            $get_issp = HumanResourceModel::orderBy('ssp_date', 'DESC')->where('ssp_agn_id', $agencyID)->whereBetween('ssp_date', [$start.'-01-01', $end.'-12-31'])->select('ssp_id','ssp_revision')->first();
+            $sspID = $get_issp->ssp_id ?? null;
+        }
+        $check_status = new AgencyProfileController();
+        $getLastStatus = $check_status->cnt_status($sspID);
+        $get_revision_history = RevisionHistoryModel::where('rev_ssp_id', $sspID);
+        
+        if($getLastStatus > 3 || $get_revision_history->get()){
+
+            $getRevisions = AuditTrailLogsModel::where('log_ssp_id', $sspID)
+            ->where('log_module', 'LIKE', '%' . $mainSection . '%')
+            ->select('*')
+            ->get();
+        }else{
+            $getRevisions = [];
+        }
+
+        return response()->json($getRevisions);
+    }
+
     //Get ISSP Revisions based on selected cycle years per tab
     public function getRevisions($mainSection, $agencyID, $start, $end, $section, $sspID, $revNo = null){
         // $sections = [];
@@ -78,6 +105,7 @@ class StrategicPlanController extends Controller
         $check_status = new AgencyProfileController();
         $getLastStatus = $check_status->cnt_status($sspID);
         $get_revision_history = RevisionHistoryModel::where('rev_ssp_id', $sspID);
+
         if($getLastStatus > 3 || $get_revision_history->get()){
             // if($section == 'Organizational Structure'){
             //     $sections = ['Human resources', 'ICT Budget', 'Present ICT Situation', 'Strategic Concerns for ICT Use'];

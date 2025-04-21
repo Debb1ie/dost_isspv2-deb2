@@ -519,12 +519,14 @@ export default {
     methods: {
         handleRevisionsUpdate(newRevisions) {
             // Handle the updated revisions data here
-            // console.log("Handling revisions update:", newRevisions);
+            console.log("Handling revisions update:", newRevisions);
             // console.log("Handling revision number:", this.revNo);
 
             if (newRevisions && typeof newRevisions === "object") {
                 const firstKey = Object.keys(newRevisions)[0];
                 const revisionsArray = newRevisions[firstKey]; // Get the corresponding array
+                // const revisionsArray = newRevisions; // Get the corresponding array
+                console.log("🚀 ~ handleRevisionsUpdate ~ revisionsArray:", revisionsArray)
 
 
                 const fieldMappings = {
@@ -1022,6 +1024,9 @@ export default {
         revisions(newRevisions) {
             this.handleRevisionsUpdate(newRevisions);
         },
+        // allRevisions(allRevisions) {
+        //     this.handleRevisionsUpdate(allRevisions);
+        // },
         // get selected revision number
         // selectedVersion(newValue) {
         //     this.revNo = newValue;
