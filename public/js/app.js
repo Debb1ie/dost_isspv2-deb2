@@ -246107,16 +246107,18 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         file_org_chart: ""
       },
       revNo: '',
-      statusStage: ''
+      statusStage: '',
+      revisionsCopy: []
     };
   },
-  computed: _objectSpread(_objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_11__.mapGetters)("year", ["startYear", "endYear"])), (0,vuex__WEBPACK_IMPORTED_MODULE_11__.mapGetters)("agency", ["agencyID"])), (0,vuex__WEBPACK_IMPORTED_MODULE_11__.mapState)('revision_data', ['revisions', 'isspStatus'])),
+  computed: _objectSpread(_objectSpread(_objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_11__.mapGetters)("year", ["startYear", "endYear"])), (0,vuex__WEBPACK_IMPORTED_MODULE_11__.mapGetters)("agency", ["agencyID"])), (0,vuex__WEBPACK_IMPORTED_MODULE_11__.mapGetters)("revision_data", ["allRevisions"])), (0,vuex__WEBPACK_IMPORTED_MODULE_11__.mapState)('revision_data', ['revisions', 'isspStatus'])),
   methods: {
     handleRevisionsUpdate: function handleRevisionsUpdate(newRevisions) {
       var _this = this;
       // Handle the updated revisions data here
-      console.log("Handling revisions update:", newRevisions);
+      // console.log("Handling revisions update:", newRevisions);
       // console.log("Handling revision number:", this.revNo);
+      // console.log("🚀 ~ mounted ~ revisionsCopy:", this.revisionsCopy)
 
       if (newRevisions && _typeof(newRevisions) === "object") {
         var firstKey = Object.keys(newRevisions)[0];
@@ -246507,30 +246509,21 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     if (this.file_org_chart) {
       this.file_oc = this.file_org_chart;
     }
-    // console.log("Fetched Data in mounted hook:", this.fetchedData);
-    // setTimeout(() => {
-    // if (this.frmAgency.oc_no_reg_offices) {
-    //     this.frmAgency.oc_no_reg_offices = 15;
-    // }
-    // }, 5000); // 2000 milliseconds (2 seconds)
   },
   watch: {
     agencyID: "checkAgency",
     startYear: "checkYears",
     endYear: "checkYears",
     // apply past revisions data
-    revisions: function revisions(newRevisions) {
-      this.handleRevisionsUpdate(newRevisions);
+    revisions: function revisions(data) {
+      this.handleRevisionsUpdate(data);
     },
-    // allRevisions(allRevisions) {
-    //     this.handleRevisionsUpdate(allRevisions);
-    // },
-    // get selected revision number
-    // selectedVersion(newValue) {
-    //     this.revNo = newValue;
-    // },
-    isspStatus: function isspStatus(newValue) {
-      this.statusStage = newValue;
+    allRevisions: function allRevisions(data) {
+      this.revisionsCopy = data;
+      // console.log("🚀 ~ allRevisions ~ this.revisionsCopy:", this.revisionsCopy)
+    },
+    isspStatus: function isspStatus(data) {
+      this.statusStage = data;
     }
   }
 });

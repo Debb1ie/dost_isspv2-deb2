@@ -506,12 +506,14 @@ export default {
             },
             revNo: '',
             statusStage:'',
+            revisionsCopy: []
         };
     },
     computed: {
         //listen to year changes from the side menu
         ...mapGetters("year", ["startYear", "endYear"]),
         ...mapGetters("agency", ["agencyID"]),
+        ...mapGetters("revision_data", ["allRevisions"]),
         // listen to changes in revision data and revision number
         ...mapState('revision_data', ['revisions', 'isspStatus']),
         // ...mapState("sel_version", ["selectedVersion"]),
@@ -519,8 +521,9 @@ export default {
     methods: {
         handleRevisionsUpdate(newRevisions) {
             // Handle the updated revisions data here
-            console.log("Handling revisions update:", newRevisions);
+            // console.log("Handling revisions update:", newRevisions);
             // console.log("Handling revision number:", this.revNo);
+            // console.log("🚀 ~ mounted ~ revisionsCopy:", this.revisionsCopy)
 
             if (newRevisions && typeof newRevisions === "object") {
                 const firstKey = Object.keys(newRevisions)[0];
@@ -1009,30 +1012,21 @@ export default {
         if (this.file_org_chart) {
             this.file_oc = this.file_org_chart;
         }
-        // console.log("Fetched Data in mounted hook:", this.fetchedData);
-        // setTimeout(() => {
-        // if (this.frmAgency.oc_no_reg_offices) {
-        //     this.frmAgency.oc_no_reg_offices = 15;
-        // }
-        // }, 5000); // 2000 milliseconds (2 seconds)
     },
     watch: {
         agencyID: "checkAgency",
         startYear: "checkYears",
         endYear: "checkYears",
         // apply past revisions data
-        revisions(newRevisions) {
-            this.handleRevisionsUpdate(newRevisions);
+        revisions(data) {
+            this.handleRevisionsUpdate(data);
         },
-        // allRevisions(allRevisions) {
-        //     this.handleRevisionsUpdate(allRevisions);
-        // },
-        // get selected revision number
-        // selectedVersion(newValue) {
-        //     this.revNo = newValue;
-        // },
-        isspStatus(newValue) {
-            this.statusStage = newValue;
+        allRevisions(data) {
+            this.revisionsCopy = data;
+            // console.log("🚀 ~ allRevisions ~ this.revisionsCopy:", this.revisionsCopy)
+        },
+        isspStatus(data) {
+            this.statusStage = data;
         },
     },
 };
