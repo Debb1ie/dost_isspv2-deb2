@@ -17,6 +17,9 @@ const storeVersion= {
       commit('setSelectedVersion', value);
     },
   },
+  getters: {
+    selectedVersion: (state) => state.selectedVersion,
+  },
 };
 
 export default storeVersion;

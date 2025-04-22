@@ -310,6 +310,7 @@ export default {
             },
             revNo: 0,
             statusStage: '',
+            revisionsCopy: [],
         };
     },
     computed: {

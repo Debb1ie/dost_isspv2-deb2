@@ -255729,7 +255729,9 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         budget_amount: ""
       }]),
       statusStage: '',
-      mfoTableCombined: []
+      mfoTableCombined: [],
+      revisionsCopy: [],
+      selectedVer: 0
     };
   },
   setup: function setup() {
@@ -255744,7 +255746,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       mfoTable: mfoTable
     };
   },
-  computed: _objectSpread(_objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_14__.mapGetters)('year', ['startYear', 'endYear'])), (0,vuex__WEBPACK_IMPORTED_MODULE_14__.mapGetters)('agency', ['agencyID'])), (0,vuex__WEBPACK_IMPORTED_MODULE_14__.mapState)('revision_data', ['revisions', 'isspStatus'])),
+  computed: _objectSpread(_objectSpread(_objectSpread(_objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_14__.mapGetters)('year', ['startYear', 'endYear'])), (0,vuex__WEBPACK_IMPORTED_MODULE_14__.mapGetters)('agency', ['agencyID'])), (0,vuex__WEBPACK_IMPORTED_MODULE_14__.mapGetters)('revision_data', ['allRevisions'])), (0,vuex__WEBPACK_IMPORTED_MODULE_14__.mapGetters)('sel_version', ['selectedVersion'])), (0,vuex__WEBPACK_IMPORTED_MODULE_14__.mapState)('revision_data', ['revisions', 'isspStatus'])),
   _methods: {
     formatDateTime: function formatDateTime(dateTimeString) {
       var date = new Date(dateTimeString);
@@ -255759,7 +255761,8 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     handleRevisionsUpdate: function handleRevisionsUpdate(newRevisions) {
       var _this = this;
       // Handle the updated revisions data here
-      // console.log("Handling revisions update:", newRevisions);
+      console.log("Handling revisions update:", newRevisions);
+      console.log("this.revisionsCopy:", this.revisionsCopy);
       // console.log("Handling revision number:", this.revNo);
       // console.log('budget: ', this.budget);
 
@@ -255823,12 +255826,12 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
           });
         });
         var filteredData = this.mfoTableInitial.filter(function (item) {
-          return revisionsArray.some(function (revision) {
-            return revision.log_mod_id == item.mfo_id && revision.log_action.includes('Added Strategic Concern');
+          return _this.revisionsCopy.some(function (revision) {
+            return revision.log_mod_id == item.mfo_id && revision.log_action.includes('Added Strategic Concern') && revision.log_ssp_revision <= _this.selectedVer;
           });
         });
         this.mfoTable.data.value = filteredData;
-        console.log("🚀 ~ handleRevisionsUpdate ~ this.mfoTable:", this.mfoTable);
+        // console.log("🚀 ~ handleRevisionsUpdate ~ this.mfoTable:", this.mfoTable)
 
         // Concatenate new values into mfoTableCombined
         this.mfoTableCombined = JSON.parse(JSON.stringify((0,vue__WEBPACK_IMPORTED_MODULE_1__.toRaw)(this.mfoTableCombined))).concat(filteredData);
@@ -256962,6 +256965,13 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     },
     isspStatus: function isspStatus(newValue) {
       this.statusStage = newValue;
+    },
+    allRevisions: function allRevisions(data) {
+      this.revisionsCopy = data;
+      console.log("🚀 ~ allRevisions ~ this.revisionsCopy:", this.revisionsCopy);
+    },
+    selectedVersion: function selectedVersion(data) {
+      this.selectedVer = data;
     }
   }
 });
@@ -259429,7 +259439,8 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         file_func_chart: ""
       },
       revNo: 0,
-      statusStage: ''
+      statusStage: '',
+      revisionsCopy: []
     };
   },
   computed: _objectSpread(_objectSpread(_objectSpread(_objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_8__.mapGetters)("year", ["startYear", "endYear"])), (0,vuex__WEBPACK_IMPORTED_MODULE_8__.mapGetters)("agency", ["agencyID"])), (0,vuex__WEBPACK_IMPORTED_MODULE_8__.mapGetters)("revision_data", ["allRevisions"])), (0,vuex__WEBPACK_IMPORTED_MODULE_8__.mapState)('revision_data', ['revisions', 'latRevNo', 'isspStatus'])), (0,vuex__WEBPACK_IMPORTED_MODULE_8__.mapState)("sel_version", ["selectedVersion"])),
@@ -367024,6 +367035,11 @@ var storeVersion = {
     updateSelectedVersion: function updateSelectedVersion(_ref, value) {
       var commit = _ref.commit;
       commit('setSelectedVersion', value);
+    }
+  },
+  getters: {
+    selectedVersion: function selectedVersion(state) {
+      return state.selectedVersion;
     }
   }
 };

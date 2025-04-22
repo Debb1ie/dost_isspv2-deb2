@@ -587,6 +587,8 @@ export default {
             initialValue_budget: reactive([{ budget_fnd_time: "", budget_src_fund: "", budget_amount: "" }]),
             statusStage:'',
             mfoTableCombined : [],
+            revisionsCopy : [],
+            selectedVer: 0,
         };
     },
 
@@ -607,6 +609,8 @@ export default {
         //listen to year & agency changes from the side menu
         ...mapGetters('year', ['startYear', 'endYear']),
         ...mapGetters('agency', ['agencyID']),
+        ...mapGetters('revision_data', ['allRevisions']),
+        ...mapGetters('sel_version', ['selectedVersion']),
         // listen to changes in revision data and revision number
         ...mapState('revision_data', ['revisions', 'isspStatus']),
     },
@@ -626,7 +630,8 @@ export default {
         },
         handleRevisionsUpdate(newRevisions) {
             // Handle the updated revisions data here
-            // console.log("Handling revisions update:", newRevisions);
+            console.log("Handling revisions update:", newRevisions);
+            console.log("this.revisionsCopy:", this.revisionsCopy);
             // console.log("Handling revision number:", this.revNo);
             // console.log('budget: ', this.budget);
             
@@ -698,11 +703,11 @@ export default {
              
 
                 const filteredData = this.mfoTableInitial.filter(item =>
-                    revisionsArray.some(revision => revision.log_mod_id == item.mfo_id && revision.log_action.includes('Added Strategic Concern'))
+                    this.revisionsCopy.some(revision => revision.log_mod_id == item.mfo_id && revision.log_action.includes('Added Strategic Concern') && revision.log_ssp_revision <= this.selectedVer)
                 );
 
                 this.mfoTable.data.value = filteredData;
-                console.log("🚀 ~ handleRevisionsUpdate ~ this.mfoTable:", this.mfoTable)
+                // console.log("🚀 ~ handleRevisionsUpdate ~ this.mfoTable:", this.mfoTable)
    
                 // Concatenate new values into mfoTableCombined
                 this.mfoTableCombined = JSON.parse(JSON.stringify(toRaw(this.mfoTableCombined))).concat(filteredData);
@@ -1705,6 +1710,13 @@ export default {
         },
         isspStatus(newValue) {
             this.statusStage = newValue;
+        },
+        allRevisions(data) {
+            this.revisionsCopy = data;
+            console.log("🚀 ~ allRevisions ~ this.revisionsCopy:", this.revisionsCopy)
+        },
+        selectedVersion(data) {
+            this.selectedVer = data;
         },
     },
 };
