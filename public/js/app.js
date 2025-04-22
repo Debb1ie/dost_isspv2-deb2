@@ -259432,7 +259432,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       statusStage: ''
     };
   },
-  computed: _objectSpread(_objectSpread(_objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_8__.mapGetters)("year", ["startYear", "endYear"])), (0,vuex__WEBPACK_IMPORTED_MODULE_8__.mapGetters)("agency", ["agencyID"])), (0,vuex__WEBPACK_IMPORTED_MODULE_8__.mapState)('revision_data', ['revisions', 'latRevNo', 'isspStatus'])), (0,vuex__WEBPACK_IMPORTED_MODULE_8__.mapState)("sel_version", ["selectedVersion"])),
+  computed: _objectSpread(_objectSpread(_objectSpread(_objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_8__.mapGetters)("year", ["startYear", "endYear"])), (0,vuex__WEBPACK_IMPORTED_MODULE_8__.mapGetters)("agency", ["agencyID"])), (0,vuex__WEBPACK_IMPORTED_MODULE_8__.mapGetters)("revision_data", ["allRevisions"])), (0,vuex__WEBPACK_IMPORTED_MODULE_8__.mapState)('revision_data', ['revisions', 'latRevNo', 'isspStatus'])), (0,vuex__WEBPACK_IMPORTED_MODULE_8__.mapState)("sel_version", ["selectedVersion"])),
   methods: {
     handleRevisionsUpdate: function handleRevisionsUpdate(newRevisions) {
       var _this = this;
@@ -259782,10 +259782,11 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     // get selected revision number
     selectedVersion: function selectedVersion(newValue) {
       this.revNo = newValue;
-    } // isspStatus(newValue) {
-    //     console.log("🚀 ~ isspStatus ~ newValue:", newValue)
-    //     this.statusStage = newValue;
-    // },
+    },
+    allRevisions: function allRevisions(data) {
+      this.revisionsCopy = data;
+      // console.log("🚀 ~ allRevisions ~ this.revisionsCopy:", this.revisionsCopy)
+    }
   }
 });
 

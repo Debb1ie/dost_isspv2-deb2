@@ -316,6 +316,7 @@ export default {
         //listen to year changes from the side menu
         ...mapGetters("year", ["startYear", "endYear"]),
         ...mapGetters("agency", ["agencyID"]),
+        ...mapGetters("revision_data", ["allRevisions"]),
         ...mapState('revision_data', ['revisions', 'latRevNo','isspStatus']),
         ...mapState("sel_version", ["selectedVersion"]),
     },
@@ -691,10 +692,10 @@ export default {
         selectedVersion(newValue) {
             this.revNo = newValue;
         },
-        // isspStatus(newValue) {
-        //     console.log("🚀 ~ isspStatus ~ newValue:", newValue)
-        //     this.statusStage = newValue;
-        // },
+        allRevisions(data) {
+            this.revisionsCopy = data;
+            // console.log("🚀 ~ allRevisions ~ this.revisionsCopy:", this.revisionsCopy)
+        },
     },
 };
 </script>
