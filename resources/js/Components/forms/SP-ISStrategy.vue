@@ -1578,9 +1578,8 @@ export default {
         ...mapGetters("year", ["startYear", "endYear"]),
         ...mapGetters("agency", ["agencyID"]),
         ...mapState("sel_version", ["selectedVersion"]),
-        ...mapGetters('revision_data', ['allRevisions']),
         // listen to changes in revision data and revision number
-        ...mapState('revision_data', ['revisions', 'isspStatus']),
+        ...mapGetters('revision_data', ['allRevisions','revisions', 'isspStatus']),
     },
     mounted() {
         //Get selected agency / years if has selected value initially
@@ -2280,7 +2279,7 @@ export default {
                 };
 
                 setTimeout(() => {
-                    console.log('timeout: ', this.proposedISTable.data.value);
+                    // console.log('timeout: ', this.proposedISTable.data.value);
                     this.proposedISTableInitial = JSON.parse(JSON.stringify(toRaw(this.proposedISTable.data.value)));
                     this.databaseTableInitial = JSON.parse(JSON.stringify(toRaw(this.databaseTable.data.value)));
                 }, 1000);

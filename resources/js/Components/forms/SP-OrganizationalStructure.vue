@@ -609,10 +609,9 @@ export default {
         //listen to year & agency changes from the side menu
         ...mapGetters('year', ['startYear', 'endYear']),
         ...mapGetters('agency', ['agencyID']),
-        ...mapGetters('revision_data', ['allRevisions']),
         ...mapGetters('sel_version', ['selectedVersion']),
         // listen to changes in revision data and revision number
-        ...mapState('revision_data', ['revisions', 'isspStatus']),
+        ...mapGetters('revision_data', ['allRevisions','revisions', 'isspStatus']),
     },
 
     _methods: {
