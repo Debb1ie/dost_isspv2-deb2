@@ -253954,11 +253954,12 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       endCY: null,
       //selected agency for admin account
       initialAgencyID: 0,
-      statusStage: ''
-      // revisionDataCombined : [],
+      statusStage: '',
+      revisionsCopy: [],
+      selectedVer: 0
     };
   },
-  computed: _objectSpread(_objectSpread(_objectSpread(_objectSpread({
+  computed: _objectSpread(_objectSpread(_objectSpread(_objectSpread(_objectSpread({
     totalPages_prop: function totalPages_prop() {
       return Math.ceil(this.tableData_prop.length / this.pageSize);
     },
@@ -253994,7 +253995,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     filteredAndPaginatedData2: function filteredAndPaginatedData2() {
       return this.filteredData_db();
     }
-  }, (0,vuex__WEBPACK_IMPORTED_MODULE_16__.mapGetters)("year", ["startYear", "endYear"])), (0,vuex__WEBPACK_IMPORTED_MODULE_16__.mapGetters)("agency", ["agencyID"])), (0,vuex__WEBPACK_IMPORTED_MODULE_16__.mapState)("sel_version", ["selectedVersion"])), (0,vuex__WEBPACK_IMPORTED_MODULE_16__.mapState)('revision_data', ['revisions', 'isspStatus'])),
+  }, (0,vuex__WEBPACK_IMPORTED_MODULE_16__.mapGetters)("year", ["startYear", "endYear"])), (0,vuex__WEBPACK_IMPORTED_MODULE_16__.mapGetters)("agency", ["agencyID"])), (0,vuex__WEBPACK_IMPORTED_MODULE_16__.mapState)("sel_version", ["selectedVersion"])), (0,vuex__WEBPACK_IMPORTED_MODULE_16__.mapGetters)('revision_data', ['allRevisions'])), (0,vuex__WEBPACK_IMPORTED_MODULE_16__.mapState)('revision_data', ['revisions', 'isspStatus'])),
   mounted: function mounted() {
     var _this2 = this;
     //Get selected agency / years if has selected value initially
@@ -254054,21 +254055,21 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
 
         // display version of proposed is
         var filteredProposedData = this.proposedISTableInitial.filter(function (item) {
-          return revisionsArray.some(function (revision) {
-            return revision.log_mod_id == item.sys_id && revision.log_action.includes('Added Proposed IS');
+          return _this3.revisionsCopy.some(function (revision) {
+            return revision.log_mod_id == item.sys_id && revision.log_action.includes('Added Proposed IS') && revision.log_ssp_revision <= _this3.selectedVer;
           });
         });
         this.proposedISTable.data.value = filteredProposedData;
-        console.log("🚀 ~ handleRevisionsUpdate ~ this.proposedISTable:", this.proposedISTable.data.value);
+        // console.log("🚀 ~ handleRevisionsUpdate ~ this.proposedISTable:", this.proposedISTable.data.value)
 
         // display versions of databases
         var filteredDatabaseData = this.databaseTableInitial.filter(function (item) {
-          return revisionsArray.some(function (revision) {
-            return revision.log_mod_id == item.db_id && revision.log_action.includes('Added Database');
+          return _this3.revisionsCopy.some(function (revision) {
+            return revision.log_mod_id == item.db_id && revision.log_action.includes('Added Database') && revision.log_ssp_revision <= _this3.selectedVer;
           });
         });
         this.databaseTable.data.value = filteredDatabaseData;
-        console.log("🚀 ~ handleRevisionsUpdate ~ this.databaseTable:", this.databaseTable);
+        // console.log("🚀 ~ handleRevisionsUpdate ~ this.databaseTable:", this.databaseTable)
 
         // Concatenate new values into mfoTableCombined
         // this.mfoTableCombined = JSON.parse(JSON.stringify(toRaw(this.mfoTableCombined))).concat(filteredData);
@@ -255504,6 +255505,12 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     },
     isspStatus: function isspStatus(newValue) {
       this.statusStage = newValue;
+    },
+    allRevisions: function allRevisions(data) {
+      this.revisionsCopy = data;
+    },
+    selectedVersion: function selectedVersion(data) {
+      this.selectedVer = data;
     }
   }
 });
@@ -256968,7 +256975,6 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     },
     allRevisions: function allRevisions(data) {
       this.revisionsCopy = data;
-      console.log("🚀 ~ allRevisions ~ this.revisionsCopy:", this.revisionsCopy);
     },
     selectedVersion: function selectedVersion(data) {
       this.selectedVer = data;

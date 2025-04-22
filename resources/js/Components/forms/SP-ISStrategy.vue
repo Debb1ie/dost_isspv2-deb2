@@ -1526,7 +1526,8 @@ export default {
             initialAgencyID: 0,
             
             statusStage:'',
-            // revisionDataCombined : [],
+            revisionsCopy : [],
+            selectedVer: 0,
         };
     },
 
@@ -1577,6 +1578,7 @@ export default {
         ...mapGetters("year", ["startYear", "endYear"]),
         ...mapGetters("agency", ["agencyID"]),
         ...mapState("sel_version", ["selectedVersion"]),
+        ...mapGetters('revision_data', ['allRevisions']),
         // listen to changes in revision data and revision number
         ...mapState('revision_data', ['revisions', 'isspStatus']),
     },
@@ -1640,20 +1642,20 @@ export default {
 
                 // display version of proposed is
                 const filteredProposedData = this.proposedISTableInitial.filter(item =>
-                    revisionsArray.some(revision => revision.log_mod_id == item.sys_id && revision.log_action.includes('Added Proposed IS'))
+                    this.revisionsCopy.some(revision => revision.log_mod_id == item.sys_id && revision.log_action.includes('Added Proposed IS') && revision.log_ssp_revision <= this.selectedVer)
                 );
 
                 this.proposedISTable.data.value = filteredProposedData;
-                console.log("🚀 ~ handleRevisionsUpdate ~ this.proposedISTable:", this.proposedISTable.data.value)
+                // console.log("🚀 ~ handleRevisionsUpdate ~ this.proposedISTable:", this.proposedISTable.data.value)
    
                 
                 // display versions of databases
                 const filteredDatabaseData = this.databaseTableInitial.filter(item =>
-                    revisionsArray.some(revision => revision.log_mod_id == item.db_id && revision.log_action.includes('Added Database'))
+                this.revisionsCopy.some(revision => revision.log_mod_id == item.db_id && revision.log_action.includes('Added Database') && revision.log_ssp_revision <= this.selectedVer)
                 );
 
                 this.databaseTable.data.value = filteredDatabaseData;
-                console.log("🚀 ~ handleRevisionsUpdate ~ this.databaseTable:", this.databaseTable)
+                // console.log("🚀 ~ handleRevisionsUpdate ~ this.databaseTable:", this.databaseTable)
 
 
                 // Concatenate new values into mfoTableCombined
@@ -3078,6 +3080,12 @@ export default {
         },
         isspStatus(newValue) {
             this.statusStage = newValue;
+        },
+        allRevisions(data) {
+            this.revisionsCopy = data;
+        },
+        selectedVersion(data) {
+            this.selectedVer = data;
         },
     },
 };

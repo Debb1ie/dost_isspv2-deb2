@@ -1713,7 +1713,6 @@ export default {
         },
         allRevisions(data) {
             this.revisionsCopy = data;
-            console.log("🚀 ~ allRevisions ~ this.revisionsCopy:", this.revisionsCopy)
         },
         selectedVersion(data) {
             this.selectedVer = data;
