@@ -706,13 +706,9 @@ export default {
                 );
 
                 this.mfoTable.data.value = filteredData;
-                // console.log("🚀 ~ handleRevisionsUpdate ~ this.mfoTable:", this.mfoTable)
-   
-                // Concatenate new values into mfoTableCombined
-                this.mfoTableCombined = JSON.parse(JSON.stringify(toRaw(this.mfoTableCombined))).concat(filteredData);
-                //TODO: to be continue, get and store all revision history in global variable
-               
 
+                // Concatenate new values into mfoTableCombined
+                // this.mfoTableCombined = JSON.parse(JSON.stringify(toRaw(this.mfoTableCombined))).concat(filteredData);
 
             } else {
                 console.error("newRevisions is null or undefined!", newRevisions);

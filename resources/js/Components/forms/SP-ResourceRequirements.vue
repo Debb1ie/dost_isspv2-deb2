@@ -1296,6 +1296,8 @@ export default {
             filterByItemCategory: 0,
             
             statusStage:'',
+            revisionsCopy : [],
+            selectedVer: 0,
         };
     },
     computed: {
@@ -1303,7 +1305,8 @@ export default {
         ...mapGetters('year', ['startYear', 'endYear']),
         ...mapGetters('agency', ['agencyID']),
         ...mapState('sel_version', ['selectedVersion']),
-        ...mapState('revision_data', ['revisions', 'isspStatus']),
+        // listen to changes in revision data and revision number
+        ...mapGetters('revision_data', ['allRevisions','revisions', 'isspStatus']),
     },
     // created(){
     //     this.selVersion = localStorage.getItem("versionNo");
@@ -1371,9 +1374,43 @@ export default {
                     }
                 });
 
-                // this.budget = this.initialValue_budget; // Reset budget to initial value
-                // // console.log("🚀 ~ handleRevisionsUpdate ~ initialValue_budget:", this.initialValue_budget)
+               
+
+                const filteredData = this.initial_exist_permanent_pos.filter(item =>
+                    this.revisionsCopy.some(revision => revision.log_mod_id == item.prmnt_pos_id && revision.log_action.includes('Added Existing Permanent') && revision.log_ssp_revision <= this.selectedVer)
+                );
                 
+                this.exist_permanent_pos = filteredData;
+                this.totalExistingPermanent = this.calculateTotal(this.exist_permanent_pos, 'prmnt_pos_personnel');
+
+                const filteredData2 = this.initial_exist_contractual_pos.filter(item =>
+                    this.revisionsCopy.some(revision => revision.log_mod_id == item.cos_pos_id && revision.log_action.includes('Added Existing Contractual') && revision.log_ssp_revision <= this.selectedVer)
+                );
+
+                this.exist_contractual_pos = filteredData2;
+                this.totalPropPermanent = this.calculateTotal(this.prop_permanent_pos, 'prmnt_pos_personnel2');
+                
+                const filteredData3 = this.initial_prop_permanent_pos.filter(item =>
+                    this.revisionsCopy.some(revision => revision.log_mod_id == item.prmnt_pos_id2 && revision.log_action.includes('Added Proposed Permanent') && revision.log_ssp_revision <= this.selectedVer)
+                );
+                
+                this.prop_permanent_pos = filteredData3;
+                this.totalExistingContractual = this.calculateTotal(this.exist_contractual_pos, 'cos_pos_personnel');
+
+                const filteredData4 = this.initial_prop_contractual_pos.filter(item =>
+                    this.revisionsCopy.some(revision => revision.log_mod_id == item.cos_pos_id2 && revision.log_action.includes('Added Proposed Contractual') && revision.log_ssp_revision <= this.selectedVer)
+                );
+
+                this.prop_contractual_pos = filteredData4;
+                this.totalPropContractual = this.calculateTotal(this.prop_contractual_pos, 'cos_pos_personnel2');
+
+            
+                    
+              
+                
+                        
+
+   
                 // this.budget.forEach((item) => {
                 //     let revisionArr = revisionsArray.find((revision) => revision.log_mod_id === item.budget_fnd_time && revision.log_action.includes('Updated'));
                     
@@ -1394,24 +1431,12 @@ export default {
                 //     );
 
                 // });
-             
-
-                // const filteredData = this.mfoTableInitial.filter(item =>
-                //     revisionsArray.some(revision => revision.log_mod_id == item.mfo_id && revision.log_action.includes('Added Strategic Concern'))
-                // );
-
-                // this.mfoTable.data.value = filteredData;
-                // console.log("🚀 ~ handleRevisionsUpdate ~ this.mfoTable:", this.mfoTable)
-   
-                // // Concatenate new values into mfoTableCombined
-                // this.mfoTableCombined = JSON.parse(JSON.stringify(toRaw(this.mfoTableCombined))).concat(filteredData);
-                // //TODO: to be continue, get and store all revision history in global variable
-               
 
 
             } else {
                 console.error("newRevisions is null or undefined!", newRevisions);
             }
+                console.log("🚀 ~ handleRevisionsUpdate ~ this.exist_permanent_pos:", this.exist_permanent_pos)
         },
         getCSRFToken(){
             return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
@@ -2947,8 +2972,14 @@ export default {
             this.handleRevisionsUpdate(newRevisions);
         },
         isspStatus(newValue) {
-            console.log("🚀 ~ isspStatus ~ newValue:", newValue)
+            // console.log("🚀 ~ isspStatus ~ newValue:", newValue)
             this.statusStage = newValue;
+        },
+        allRevisions(data) {
+            this.revisionsCopy = data;
+        },
+        selectedVersion(data) {
+            this.selectedVer = data;
         },
     }
 };

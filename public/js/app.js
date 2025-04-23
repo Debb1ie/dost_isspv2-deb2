@@ -251820,6 +251820,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     this.fetchItemCategories();
   },
   methods: {
+    //TODO:: adjust table display based on selected project type
     handleRevisionsUpdate: function handleRevisionsUpdate(newRevisions) {
       var _this3 = this;
       // Handle the updated revisions data here
@@ -254101,7 +254102,6 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
           });
         });
         this.proposedISTable.data.value = filteredProposedData;
-        // console.log("🚀 ~ handleRevisionsUpdate ~ this.proposedISTable:", this.proposedISTable.data.value)
 
         // display versions of databases
         var filteredDatabaseData = this.databaseTableInitial.filter(function (item) {
@@ -254110,11 +254110,6 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
           });
         });
         this.databaseTable.data.value = filteredDatabaseData;
-        // console.log("🚀 ~ handleRevisionsUpdate ~ this.databaseTable:", this.databaseTable)
-
-        // Concatenate new values into mfoTableCombined
-        // this.mfoTableCombined = JSON.parse(JSON.stringify(toRaw(this.mfoTableCombined))).concat(filteredData);
-        // TODO: combine all revision data
       } else {
         console.error("newRevisions is null or undefined!", newRevisions);
       }
@@ -255879,11 +255874,9 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
           });
         });
         this.mfoTable.data.value = filteredData;
-        // console.log("🚀 ~ handleRevisionsUpdate ~ this.mfoTable:", this.mfoTable)
 
         // Concatenate new values into mfoTableCombined
-        this.mfoTableCombined = JSON.parse(JSON.stringify((0,vue__WEBPACK_IMPORTED_MODULE_1__.toRaw)(this.mfoTableCombined))).concat(filteredData);
-        //TODO: to be continue, get and store all revision history in global variable
+        // this.mfoTableCombined = JSON.parse(JSON.stringify(toRaw(this.mfoTableCombined))).concat(filteredData);
       } else {
         console.error("newRevisions is null or undefined!", newRevisions);
       }
@@ -257217,7 +257210,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       cos_pos_desc: "",
       cos_pos_sg: "",
       cos_pos_personnel: ""
-    }])), _defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_ref, "initial_prop_permanent_pos", (0,vue__WEBPACK_IMPORTED_MODULE_1__.reactive)([{
+    }])), _defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_ref, "initial_prop_permanent_pos", (0,vue__WEBPACK_IMPORTED_MODULE_1__.reactive)([{
       prmnt_pos_id2: "",
       prmnt_pos_desc2: "",
       prmnt_pos_sg2: "",
@@ -257227,9 +257220,9 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       cos_pos_desc2: "",
       cos_pos_sg2: "",
       cos_pos_personnel2: ""
-    }])), "totalExistingPermanent", 0), "totalExistingContractual", 0), "totalPropPermanent", 0), "totalPropContractual", 0), "filterByAllotmentClass", 0), "filterByItemCategory", 0), "statusStage", '');
+    }])), "totalExistingPermanent", 0), "totalExistingContractual", 0), "totalPropPermanent", 0), "totalPropContractual", 0), "filterByAllotmentClass", 0), "filterByItemCategory", 0), "statusStage", ''), "revisionsCopy", []), _defineProperty(_ref, "selectedVer", 0);
   },
-  computed: _objectSpread(_objectSpread(_objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_16__.mapGetters)('year', ['startYear', 'endYear'])), (0,vuex__WEBPACK_IMPORTED_MODULE_16__.mapGetters)('agency', ['agencyID'])), (0,vuex__WEBPACK_IMPORTED_MODULE_16__.mapState)('sel_version', ['selectedVersion'])), (0,vuex__WEBPACK_IMPORTED_MODULE_16__.mapState)('revision_data', ['revisions', 'isspStatus'])),
+  computed: _objectSpread(_objectSpread(_objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_16__.mapGetters)('year', ['startYear', 'endYear'])), (0,vuex__WEBPACK_IMPORTED_MODULE_16__.mapGetters)('agency', ['agencyID'])), (0,vuex__WEBPACK_IMPORTED_MODULE_16__.mapState)('sel_version', ['selectedVersion'])), (0,vuex__WEBPACK_IMPORTED_MODULE_16__.mapGetters)('revision_data', ['allRevisions', 'revisions', 'isspStatus'])),
   // created(){
   //     this.selVersion = localStorage.getItem("versionNo");
   // },
@@ -257292,9 +257285,34 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
             }
           }
         });
-
-        // this.budget = this.initialValue_budget; // Reset budget to initial value
-        // // console.log("🚀 ~ handleRevisionsUpdate ~ initialValue_budget:", this.initialValue_budget)
+        var filteredData = this.initial_exist_permanent_pos.filter(function (item) {
+          return _this.revisionsCopy.some(function (revision) {
+            return revision.log_mod_id == item.prmnt_pos_id && revision.log_action.includes('Added Existing Permanent') && revision.log_ssp_revision <= _this.selectedVer;
+          });
+        });
+        this.exist_permanent_pos = filteredData;
+        this.totalExistingPermanent = this.calculateTotal(this.exist_permanent_pos, 'prmnt_pos_personnel');
+        var filteredData2 = this.initial_exist_contractual_pos.filter(function (item) {
+          return _this.revisionsCopy.some(function (revision) {
+            return revision.log_mod_id == item.cos_pos_id && revision.log_action.includes('Added Existing Contractual') && revision.log_ssp_revision <= _this.selectedVer;
+          });
+        });
+        this.exist_contractual_pos = filteredData2;
+        this.totalPropPermanent = this.calculateTotal(this.prop_permanent_pos, 'prmnt_pos_personnel2');
+        var filteredData3 = this.initial_prop_permanent_pos.filter(function (item) {
+          return _this.revisionsCopy.some(function (revision) {
+            return revision.log_mod_id == item.prmnt_pos_id2 && revision.log_action.includes('Added Proposed Permanent') && revision.log_ssp_revision <= _this.selectedVer;
+          });
+        });
+        this.prop_permanent_pos = filteredData3;
+        this.totalExistingContractual = this.calculateTotal(this.exist_contractual_pos, 'cos_pos_personnel');
+        var filteredData4 = this.initial_prop_contractual_pos.filter(function (item) {
+          return _this.revisionsCopy.some(function (revision) {
+            return revision.log_mod_id == item.cos_pos_id2 && revision.log_action.includes('Added Proposed Contractual') && revision.log_ssp_revision <= _this.selectedVer;
+          });
+        });
+        this.prop_contractual_pos = filteredData4;
+        this.totalPropContractual = this.calculateTotal(this.prop_contractual_pos, 'cos_pos_personnel2');
 
         // this.budget.forEach((item) => {
         //     let revisionArr = revisionsArray.find((revision) => revision.log_mod_id === item.budget_fnd_time && revision.log_action.includes('Updated'));
@@ -257315,20 +257333,10 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         //     );
 
         // });
-
-        // const filteredData = this.mfoTableInitial.filter(item =>
-        //     revisionsArray.some(revision => revision.log_mod_id == item.mfo_id && revision.log_action.includes('Added Strategic Concern'))
-        // );
-
-        // this.mfoTable.data.value = filteredData;
-        // console.log("🚀 ~ handleRevisionsUpdate ~ this.mfoTable:", this.mfoTable)
-
-        // // Concatenate new values into mfoTableCombined
-        // this.mfoTableCombined = JSON.parse(JSON.stringify(toRaw(this.mfoTableCombined))).concat(filteredData);
-        // //TODO: to be continue, get and store all revision history in global variable
       } else {
         console.error("newRevisions is null or undefined!", newRevisions);
       }
+      console.log("🚀 ~ handleRevisionsUpdate ~ this.exist_permanent_pos:", this.exist_permanent_pos);
     },
     getCSRFToken: function getCSRFToken() {
       return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
@@ -259054,8 +259062,14 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       this.handleRevisionsUpdate(newRevisions);
     },
     isspStatus: function isspStatus(newValue) {
-      console.log("🚀 ~ isspStatus ~ newValue:", newValue);
+      // console.log("🚀 ~ isspStatus ~ newValue:", newValue)
       this.statusStage = newValue;
+    },
+    allRevisions: function allRevisions(data) {
+      this.revisionsCopy = data;
+    },
+    selectedVersion: function selectedVersion(data) {
+      this.selectedVer = data;
     }
   }
 });

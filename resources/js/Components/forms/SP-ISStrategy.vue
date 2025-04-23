@@ -1645,8 +1645,6 @@ export default {
                 );
 
                 this.proposedISTable.data.value = filteredProposedData;
-                // console.log("🚀 ~ handleRevisionsUpdate ~ this.proposedISTable:", this.proposedISTable.data.value)
-   
                 
                 // display versions of databases
                 const filteredDatabaseData = this.databaseTableInitial.filter(item =>
@@ -1654,14 +1652,7 @@ export default {
                 );
 
                 this.databaseTable.data.value = filteredDatabaseData;
-                // console.log("🚀 ~ handleRevisionsUpdate ~ this.databaseTable:", this.databaseTable)
-
-
-                // Concatenate new values into mfoTableCombined
-                // this.mfoTableCombined = JSON.parse(JSON.stringify(toRaw(this.mfoTableCombined))).concat(filteredData);
-                // TODO: combine all revision data
-               
-
+           
 
             } else {
                 console.error("newRevisions is null or undefined!", newRevisions);

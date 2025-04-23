@@ -1380,6 +1380,7 @@ export default {
         this.fetchItemCategories();
     },
     methods: {
+        //TODO:: adjust table display based on selected project type
         handleRevisionsUpdate(newRevisions) {
             // Handle the updated revisions data here
             // console.log("Handling revisions update:", newRevisions);
