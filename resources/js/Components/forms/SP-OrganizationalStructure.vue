@@ -692,14 +692,13 @@ export default {
                         }
 
                     }
-                    
-
-                    this.budget =  this.budget.filter(item =>
-                        revisionsArray.some(revision => revision.log_mod_id === item.budget_fnd_time)
-                    );
-
+           
                 });
-             
+                
+                this.budget =  this.budget.filter(item =>
+                    revisionsArray.some(revision => revision.log_mod_id === item.budget_fnd_time)
+                );
+
 
                 const filteredData = this.mfoTableInitial.filter(item =>
                     this.revisionsCopy.some(revision => revision.log_mod_id == item.mfo_id && revision.log_action.includes('Added Strategic Concern') && revision.log_ssp_revision <= this.selectedVer)

@@ -255862,10 +255862,10 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               item.src_fund = revisionArr.log_new_value; // Update fund source
             }
           }
-          _this.budget = _this.budget.filter(function (item) {
-            return revisionsArray.some(function (revision) {
-              return revision.log_mod_id === item.budget_fnd_time;
-            });
+        });
+        this.budget = this.budget.filter(function (item) {
+          return revisionsArray.some(function (revision) {
+            return revision.log_mod_id === item.budget_fnd_time;
           });
         });
         var filteredData = this.mfoTableInitial.filter(function (item) {
@@ -257246,7 +257246,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
   methods: {
     handleRevisionsUpdate: function handleRevisionsUpdate(newRevisions) {
       var _this = this;
-      console.log("🚀 ~ handleRevisionsUpdate ~ newRevisions:", newRevisions);
+      // console.log("🚀 ~ handleRevisionsUpdate ~ newRevisions:", newRevisions)
       // Handle the updated revisions data here
 
       // console.log("Handling revision number:", this.revNo);
@@ -257262,81 +257262,144 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
           "ssp_ict_orgplcmnt": "placement_ict_org_struct_upload"
         };
         revisionsArray.forEach(function (revision) {
-          // Directly get the corresponding field
+          // Directly get the corresponding field 
           var targetField = fieldMappings[revision.log_mod_field];
           if (targetField) {
             // Ensure mapping exists
 
             // display human resources data
             if (targetField == 'existing_ict_org_struct_upload') {
-              console.log("🚀 ~ handleRevisionsUpdate ~ targetField:", targetField, revision.log_new_value);
-              // this.file_existing_ictos = revision.log_new_value;
               _this.$refs.img_file1.displayImage(revision.log_new_value);
             }
             if (targetField == 'proposed_ict_org_struct_upload') {
-              console.log("🚀 ~ handleRevisionsUpdate ~ targetField:", targetField, revision.log_new_value);
-              // this.file_proposed_ictos = revision.log_new_value;
               _this.$refs.img_file2.displayImage(revision.log_new_value);
             }
             if (targetField == 'placement_ict_org_struct_upload') {
-              console.log("🚀 ~ handleRevisionsUpdate ~ targetField:", targetField, revision.log_new_value);
-              // this.file_placement_ictos = revision.log_new_value;
               _this.$refs.img_file3.displayImage(revision.log_new_value);
             }
           }
         });
+
+        // display existing permanent
         var filteredData = this.initial_exist_permanent_pos.filter(function (item) {
           return _this.revisionsCopy.some(function (revision) {
             return revision.log_mod_id == item.prmnt_pos_id && revision.log_action.includes('Added Existing Permanent') && revision.log_ssp_revision <= _this.selectedVer;
           });
         });
-        this.exist_permanent_pos = filteredData;
+        var rawData = JSON.parse(JSON.stringify((0,vue__WEBPACK_IMPORTED_MODULE_1__.toRaw)(filteredData)));
+        rawData.forEach(function (item) {
+          var revisionArrPos = _this.revisionsCopy.find(function (revision) {
+            return revision.log_mod_id == item.prmnt_pos_id && revision.log_ssp_revision == _this.selectedVer && revision.log_mod_field == 'org_position';
+          });
+          var revisionArrSal = _this.revisionsCopy.find(function (revision) {
+            return revision.log_mod_id == item.prmnt_pos_id && revision.log_ssp_revision == _this.selectedVer && revision.log_mod_field == 'org_sg';
+          });
+          var revisionArrPer = _this.revisionsCopy.find(function (revision) {
+            return revision.log_mod_id == item.prmnt_pos_id && revision.log_ssp_revision == _this.selectedVer && revision.log_mod_field == 'org_no_personnel';
+          });
+          if (revisionArrPos) {
+            item.prmnt_pos_desc = revisionArrPos.log_new_value; // Update amount
+          }
+          if (revisionArrSal) {
+            item.prmnt_pos_sg = revisionArrSal.log_new_value; // Update amount
+          }
+          if (revisionArrPer) {
+            item.prmnt_pos_personnel = revisionArrPer.log_new_value; // Update amount
+          }
+        });
+        this.exist_permanent_pos = rawData;
         this.totalExistingPermanent = this.calculateTotal(this.exist_permanent_pos, 'prmnt_pos_personnel');
+
+        // display existing contractual
         var filteredData2 = this.initial_exist_contractual_pos.filter(function (item) {
           return _this.revisionsCopy.some(function (revision) {
             return revision.log_mod_id == item.cos_pos_id && revision.log_action.includes('Added Existing Contractual') && revision.log_ssp_revision <= _this.selectedVer;
           });
         });
-        this.exist_contractual_pos = filteredData2;
-        this.totalPropPermanent = this.calculateTotal(this.prop_permanent_pos, 'prmnt_pos_personnel2');
+        var rawData2 = JSON.parse(JSON.stringify((0,vue__WEBPACK_IMPORTED_MODULE_1__.toRaw)(filteredData2)));
+        rawData2.forEach(function (item) {
+          var revisionArrPos = _this.revisionsCopy.find(function (revision) {
+            return revision.log_mod_id == item.cos_pos_id && revision.log_ssp_revision == _this.selectedVer && revision.log_mod_field == 'org_position';
+          });
+          var revisionArrSal = _this.revisionsCopy.find(function (revision) {
+            return revision.log_mod_id == item.cos_pos_id && revision.log_ssp_revision == _this.selectedVer && revision.log_mod_field == 'org_sg';
+          });
+          var revisionArrPer = _this.revisionsCopy.find(function (revision) {
+            return revision.log_mod_id == item.cos_pos_id && revision.log_ssp_revision == _this.selectedVer && revision.log_mod_field == 'org_no_personnel';
+          });
+          if (revisionArrPos) {
+            item.cos_pos_desc = revisionArrPos.log_new_value; // Update amount
+          }
+          if (revisionArrSal) {
+            item.cos_pos_sg = revisionArrSal.log_new_value; // Update amount
+          }
+          if (revisionArrPer) {
+            item.cos_pos_personnel = revisionArrPer.log_new_value; // Update amount
+          }
+        });
+        this.exist_contractual_pos = rawData2;
+        this.totalExistingContractual = this.calculateTotal(this.exist_contractual_pos, 'cos_pos_personnel');
+
+        // display proposed permnanet
         var filteredData3 = this.initial_prop_permanent_pos.filter(function (item) {
           return _this.revisionsCopy.some(function (revision) {
             return revision.log_mod_id == item.prmnt_pos_id2 && revision.log_action.includes('Added Proposed Permanent') && revision.log_ssp_revision <= _this.selectedVer;
           });
         });
-        this.prop_permanent_pos = filteredData3;
-        this.totalExistingContractual = this.calculateTotal(this.exist_contractual_pos, 'cos_pos_personnel');
+        var rawData3 = JSON.parse(JSON.stringify((0,vue__WEBPACK_IMPORTED_MODULE_1__.toRaw)(filteredData3)));
+        rawData3.forEach(function (item) {
+          var revisionArrPos = _this.revisionsCopy.find(function (revision) {
+            return revision.log_mod_id == item.prmnt_pos_id2 && revision.log_ssp_revision == _this.selectedVer && revision.log_mod_field == 'org_position';
+          });
+          var revisionArrSal = _this.revisionsCopy.find(function (revision) {
+            return revision.log_mod_id == item.prmnt_pos_id2 && revision.log_ssp_revision == _this.selectedVer && revision.log_mod_field == 'org_sg';
+          });
+          var revisionArrPer = _this.revisionsCopy.find(function (revision) {
+            return revision.log_mod_id == item.prmnt_pos_id2 && revision.log_ssp_revision == _this.selectedVer && revision.log_mod_field == 'org_no_personnel';
+          });
+          if (revisionArrPos) {
+            item.prmnt_pos_desc2 = revisionArrPos.log_new_value; // Update amount
+          }
+          if (revisionArrSal) {
+            item.prmnt_pos_sg2 = revisionArrSal.log_new_value; // Update amount
+          }
+          if (revisionArrPer) {
+            item.prmnt_pos_personnel2 = revisionArrPer.log_new_value; // Update amount
+          }
+        });
+        this.prop_permanent_pos = rawData3;
+        this.totalPropPermanent = this.calculateTotal(this.prop_permanent_pos, 'prmnt_pos_personnel2');
         var filteredData4 = this.initial_prop_contractual_pos.filter(function (item) {
           return _this.revisionsCopy.some(function (revision) {
             return revision.log_mod_id == item.cos_pos_id2 && revision.log_action.includes('Added Proposed Contractual') && revision.log_ssp_revision <= _this.selectedVer;
           });
         });
+        var rawData4 = JSON.parse(JSON.stringify((0,vue__WEBPACK_IMPORTED_MODULE_1__.toRaw)(filteredData4)));
+        rawData4.forEach(function (item) {
+          var revisionArrPos = _this.revisionsCopy.find(function (revision) {
+            return revision.log_mod_id == item.cos_pos_id2 && revision.log_ssp_revision == _this.selectedVer && revision.log_mod_field == 'org_position';
+          });
+          var revisionArrSal = _this.revisionsCopy.find(function (revision) {
+            return revision.log_mod_id == item.cos_pos_id2 && revision.log_ssp_revision == _this.selectedVer && revision.log_mod_field == 'org_sg';
+          });
+          var revisionArrPer = _this.revisionsCopy.find(function (revision) {
+            return revision.log_mod_id == item.cos_pos_id2 && revision.log_ssp_revision == _this.selectedVer && revision.log_mod_field == 'org_no_personnel';
+          });
+          if (revisionArrPos) {
+            item.cos_pos_desc2 = revisionArrPos.log_new_value; // Update amount
+          }
+          if (revisionArrSal) {
+            item.cos_pos_sg2 = revisionArrSal.log_new_value; // Update amount
+          }
+          if (revisionArrPer) {
+            item.cos_pos_personnel2 = revisionArrPer.log_new_value; // Update amount
+          }
+        });
         this.prop_contractual_pos = filteredData4;
         this.totalPropContractual = this.calculateTotal(this.prop_contractual_pos, 'cos_pos_personnel2');
-
-        // this.budget.forEach((item) => {
-        //     let revisionArr = revisionsArray.find((revision) => revision.log_mod_id === item.budget_fnd_time && revision.log_action.includes('Updated'));
-
-        //     if (revisionArr) {
-        //         if(revisionArr.log_mod_field == 'fnd_amount'){
-        //             item.budget_amount = revisionArr.log_new_value; // Update amount
-        //         }
-
-        //         if(revisionArr.log_mod_field == 'fnd_source'){
-        //             item.src_fund = revisionArr.log_new_value; // Update fund source
-        //         }
-
-        //     }
-
-        //     this.budget =  this.budget.filter(item =>
-        //         revisionsArray.some(revision => revision.log_mod_id === item.budget_fnd_time)
-        //     );
-
-        // });
       } else {
         console.error("newRevisions is null or undefined!", newRevisions);
       }
-      console.log("🚀 ~ handleRevisionsUpdate ~ this.exist_permanent_pos:", this.exist_permanent_pos);
     },
     getCSRFToken: function getCSRFToken() {
       return document.querySelector('meta[name="csrf-token"]').getAttribute("content");

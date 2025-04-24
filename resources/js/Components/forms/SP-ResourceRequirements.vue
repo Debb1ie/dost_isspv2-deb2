@@ -1330,7 +1330,7 @@ export default {
     },
     methods: {
         handleRevisionsUpdate(newRevisions) {
-            console.log("🚀 ~ handleRevisionsUpdate ~ newRevisions:", newRevisions)
+            // console.log("🚀 ~ handleRevisionsUpdate ~ newRevisions:", newRevisions)
             // Handle the updated revisions data here
 
             // console.log("Handling revision number:", this.revNo);
@@ -1347,96 +1347,140 @@ export default {
                 };
 
                 revisionsArray.forEach(revision => {
-                    // Directly get the corresponding field
+                    // Directly get the corresponding field 
                     const targetField = fieldMappings[revision.log_mod_field];
 
                     if (targetField) { // Ensure mapping exists
 
                         // display human resources data
                         if(targetField == 'existing_ict_org_struct_upload'){
-                            console.log("🚀 ~ handleRevisionsUpdate ~ targetField:", targetField, revision.log_new_value)
-                            // this.file_existing_ictos = revision.log_new_value;
                             this.$refs.img_file1.displayImage(revision.log_new_value);
                         }
                         
                         if(targetField == 'proposed_ict_org_struct_upload'){
-                            console.log("🚀 ~ handleRevisionsUpdate ~ targetField:", targetField, revision.log_new_value)
-                            // this.file_proposed_ictos = revision.log_new_value;
                             this.$refs.img_file2.displayImage(revision.log_new_value);
                         }
                         
                         if(targetField == 'placement_ict_org_struct_upload'){  
-                            console.log("🚀 ~ handleRevisionsUpdate ~ targetField:", targetField, revision.log_new_value)
-                            // this.file_placement_ictos = revision.log_new_value;
                             this.$refs.img_file3.displayImage(revision.log_new_value);
                         }
 
                     }
                 });
 
-               
-
+                // display existing permanent
                 const filteredData = this.initial_exist_permanent_pos.filter(item =>
                     this.revisionsCopy.some(revision => revision.log_mod_id == item.prmnt_pos_id && revision.log_action.includes('Added Existing Permanent') && revision.log_ssp_revision <= this.selectedVer)
                 );
+
+                const rawData =  JSON.parse(JSON.stringify(toRaw(filteredData)));
+
+                rawData.forEach((item) => {
+                    let revisionArrPos = this.revisionsCopy.find((revision) => revision.log_mod_id == item.prmnt_pos_id && revision.log_ssp_revision == this.selectedVer && revision.log_mod_field == 'org_position');
+                    let revisionArrSal = this.revisionsCopy.find((revision) => revision.log_mod_id == item.prmnt_pos_id && revision.log_ssp_revision == this.selectedVer && revision.log_mod_field == 'org_sg');
+                    let revisionArrPer = this.revisionsCopy.find((revision) => revision.log_mod_id == item.prmnt_pos_id && revision.log_ssp_revision == this.selectedVer && revision.log_mod_field == 'org_no_personnel');
+           
+                    if (revisionArrPos) {  
+                        item.prmnt_pos_desc = revisionArrPos.log_new_value; // Update amount
+                    }  
+
+                    if (revisionArrSal) {  
+                        item.prmnt_pos_sg = revisionArrSal.log_new_value; // Update amount
+                    }  
+
+                    if (revisionArrPer) {  
+                        item.prmnt_pos_personnel = revisionArrPer.log_new_value; // Update amount
+                    }  
+                });
                 
-                this.exist_permanent_pos = filteredData;
+                this.exist_permanent_pos = rawData;
                 this.totalExistingPermanent = this.calculateTotal(this.exist_permanent_pos, 'prmnt_pos_personnel');
 
+                // display existing contractual
                 const filteredData2 = this.initial_exist_contractual_pos.filter(item =>
                     this.revisionsCopy.some(revision => revision.log_mod_id == item.cos_pos_id && revision.log_action.includes('Added Existing Contractual') && revision.log_ssp_revision <= this.selectedVer)
                 );
 
-                this.exist_contractual_pos = filteredData2;
-                this.totalPropPermanent = this.calculateTotal(this.prop_permanent_pos, 'prmnt_pos_personnel2');
+                const rawData2 =  JSON.parse(JSON.stringify(toRaw(filteredData2)));
+
+                rawData2.forEach((item) => {
+                    let revisionArrPos = this.revisionsCopy.find((revision) => revision.log_mod_id == item.cos_pos_id && revision.log_ssp_revision == this.selectedVer && revision.log_mod_field == 'org_position');
+                    let revisionArrSal = this.revisionsCopy.find((revision) => revision.log_mod_id == item.cos_pos_id && revision.log_ssp_revision == this.selectedVer && revision.log_mod_field == 'org_sg');
+                    let revisionArrPer = this.revisionsCopy.find((revision) => revision.log_mod_id == item.cos_pos_id && revision.log_ssp_revision == this.selectedVer && revision.log_mod_field == 'org_no_personnel');
+           
+                    if (revisionArrPos) {  
+                        item.cos_pos_desc = revisionArrPos.log_new_value; // Update amount
+                    }  
+
+                    if (revisionArrSal) {  
+                        item.cos_pos_sg = revisionArrSal.log_new_value; // Update amount
+                    }  
+
+                    if (revisionArrPer) {  
+                        item.cos_pos_personnel = revisionArrPer.log_new_value; // Update amount
+                    }  
+                });
+
+                this.exist_contractual_pos = rawData2;
+                this.totalExistingContractual = this.calculateTotal(this.exist_contractual_pos, 'cos_pos_personnel');
                 
+                // display proposed permnanet
                 const filteredData3 = this.initial_prop_permanent_pos.filter(item =>
                     this.revisionsCopy.some(revision => revision.log_mod_id == item.prmnt_pos_id2 && revision.log_action.includes('Added Proposed Permanent') && revision.log_ssp_revision <= this.selectedVer)
                 );
+
+                const rawData3 =  JSON.parse(JSON.stringify(toRaw(filteredData3)));
+
+                rawData3.forEach((item) => {
+                    let revisionArrPos = this.revisionsCopy.find((revision) => revision.log_mod_id == item.prmnt_pos_id2 && revision.log_ssp_revision == this.selectedVer && revision.log_mod_field == 'org_position');
+                    let revisionArrSal = this.revisionsCopy.find((revision) => revision.log_mod_id == item.prmnt_pos_id2 && revision.log_ssp_revision == this.selectedVer && revision.log_mod_field == 'org_sg');
+                    let revisionArrPer = this.revisionsCopy.find((revision) => revision.log_mod_id == item.prmnt_pos_id2 && revision.log_ssp_revision == this.selectedVer && revision.log_mod_field == 'org_no_personnel');
+
+                    if (revisionArrPos) {  
+                        item.prmnt_pos_desc2 = revisionArrPos.log_new_value; // Update amount
+                    }  
+
+                    if (revisionArrSal) {  
+                        item.prmnt_pos_sg2 = revisionArrSal.log_new_value; // Update amount
+                    }  
+
+                    if (revisionArrPer) {  
+                        item.prmnt_pos_personnel2 = revisionArrPer.log_new_value; // Update amount
+                    }  
+                });
                 
-                this.prop_permanent_pos = filteredData3;
-                this.totalExistingContractual = this.calculateTotal(this.exist_contractual_pos, 'cos_pos_personnel');
+                this.prop_permanent_pos = rawData3;
+                this.totalPropPermanent = this.calculateTotal(this.prop_permanent_pos, 'prmnt_pos_personnel2');
 
                 const filteredData4 = this.initial_prop_contractual_pos.filter(item =>
                     this.revisionsCopy.some(revision => revision.log_mod_id == item.cos_pos_id2 && revision.log_action.includes('Added Proposed Contractual') && revision.log_ssp_revision <= this.selectedVer)
                 );
 
+                const rawData4 =  JSON.parse(JSON.stringify(toRaw(filteredData4)));
+
+                rawData4.forEach((item) => {
+                    let revisionArrPos = this.revisionsCopy.find((revision) => revision.log_mod_id == item.cos_pos_id2 && revision.log_ssp_revision == this.selectedVer && revision.log_mod_field == 'org_position');
+                    let revisionArrSal = this.revisionsCopy.find((revision) => revision.log_mod_id == item.cos_pos_id2 && revision.log_ssp_revision == this.selectedVer && revision.log_mod_field == 'org_sg');
+                    let revisionArrPer = this.revisionsCopy.find((revision) => revision.log_mod_id == item.cos_pos_id2 && revision.log_ssp_revision == this.selectedVer && revision.log_mod_field == 'org_no_personnel');
+
+                    if (revisionArrPos) {  
+                        item.cos_pos_desc2 = revisionArrPos.log_new_value; // Update amount
+                    }  
+
+                    if (revisionArrSal) {  
+                        item.cos_pos_sg2 = revisionArrSal.log_new_value; // Update amount
+                    }  
+
+                    if (revisionArrPer) {  
+                        item.cos_pos_personnel2 = revisionArrPer.log_new_value; // Update amount
+                    }  
+                });
+
                 this.prop_contractual_pos = filteredData4;
                 this.totalPropContractual = this.calculateTotal(this.prop_contractual_pos, 'cos_pos_personnel2');
-
-            
-                    
-              
-                
-                        
-
-   
-                // this.budget.forEach((item) => {
-                //     let revisionArr = revisionsArray.find((revision) => revision.log_mod_id === item.budget_fnd_time && revision.log_action.includes('Updated'));
-                    
-                //     if (revisionArr) {
-                //         if(revisionArr.log_mod_field == 'fnd_amount'){
-                //             item.budget_amount = revisionArr.log_new_value; // Update amount
-                //         }
-                        
-                //         if(revisionArr.log_mod_field == 'fnd_source'){
-                //             item.src_fund = revisionArr.log_new_value; // Update fund source
-                //         }
-
-                //     }
-                    
-
-                //     this.budget =  this.budget.filter(item =>
-                //         revisionsArray.some(revision => revision.log_mod_id === item.budget_fnd_time)
-                //     );
-
-                // });
-
-
             } else {
                 console.error("newRevisions is null or undefined!", newRevisions);
             }
-                console.log("🚀 ~ handleRevisionsUpdate ~ this.exist_permanent_pos:", this.exist_permanent_pos)
         },
         getCSRFToken(){
             return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
