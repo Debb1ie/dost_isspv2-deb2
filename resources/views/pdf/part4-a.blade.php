@@ -495,6 +495,12 @@
                             style="text-align: left; background-color: yellow">ICT
                             PROJECT {{ $loop->iteration }}: {{ $project['prj_name'] }}</th>
                     </tr>
+                    <tr>
+                        <th colspan="2"></th>
+                        @for ($year = $startYear; $year <= $endYear; $year++)
+                            <th style="width: 10%">{{ $year }}</th>
+                        @endfor
+                    </tr>
 
 
                     {{-- Capital Outlay --}}
@@ -711,8 +717,8 @@
 
                     {{-- Capital Outlay --}}
                     <tr>
-                        <th  colspan="{{ $yearsInThisTable + 1 }}"
-                            style="text-align: left; background-color: #fce5cc">CAPITAL OUTLAY</th>
+                        <th colspan="{{ $yearsInThisTable + 1 }}" style="text-align: left; background-color: #fce5cc">
+                            CAPITAL OUTLAY</th>
                     </tr>
 
                     @foreach ($project['categories'] as $category)
@@ -724,7 +730,7 @@
                                 if ($item['aclass'] == 1) {
                                     $hasCapitalOutlayItems = true;
                                     foreach (range($startYear, $endYear) as $year) {
-                                        $categoryTotals[$year] += ($item['quantities'][$year] ?? 0);
+                                        $categoryTotals[$year] += $item['quantities'][$year] ?? 0;
                                     }
                                 }
                             }
@@ -738,15 +744,17 @@
                             </tr>
 
                             @foreach ($category['items'] as $item)
-                                @if($item['aclass'] == 1) {{-- Only show Capital Outlay items --}}
+                                @if ($item['aclass'] == 1)
+                                    {{-- Only show Capital Outlay items --}}
                                     <tr>
                                         <td style="padding-left: 20px;">{{ $item['itm_name'] }}</td>
                                         @for ($year = $startYear; $year <= $endYear; $year++)
-                                            <td style="text-align: center;">{{ $item['quantities'][$year] ?? '0' }}</td>
+                                            <td style="text-align: center;">{{ $item['quantities'][$year] ?? '0' }}
+                                            </td>
                                         @endfor
                                     </tr>
                                 @endif
-                            @endforeach                         
+                            @endforeach
                         @endif
                     @endforeach
 
@@ -761,7 +769,7 @@
                                 if ($item['aclass'] == 2) {
                                     $hasMOOEItems = true;
                                     foreach (range($startYear, $endYear) as $year) {
-                                        $categoryTotals[$year] += ($item['quantities'][$year] ?? 0);
+                                        $categoryTotals[$year] += $item['quantities'][$year] ?? 0;
                                     }
                                 }
                             }
@@ -771,7 +779,8 @@
                             @if (!$mooeHeaderShown)
                                 <tr>
                                     <th colspan="{{ $yearsInThisTable + 1 }}"
-                                        style="text-align: left; background-color: #89c0de">MAINTENANCE AND OTHER OPERATING EXPENSES</th>
+                                        style="text-align: left; background-color: #89c0de">MAINTENANCE AND OTHER
+                                        OPERATING EXPENSES</th>
                                 </tr>
                                 @php $mooeHeaderShown = true; @endphp
                             @endif
@@ -783,11 +792,13 @@
                             </tr>
 
                             @foreach ($category['items'] as $item)
-                                @if($item['aclass'] == 2) {{-- Only show MOOE items --}}
+                                @if ($item['aclass'] == 2)
+                                    {{-- Only show MOOE items --}}
                                     <tr>
                                         <td style="padding-left: 20px;">{{ $item['itm_name'] }}</td>
                                         @for ($year = $startYear; $year <= $endYear; $year++)
-                                            <td style="text-align: center;">{{ $item['quantities'][$year] ?? '0' }}</td>
+                                            <td style="text-align: center;">{{ $item['quantities'][$year] ?? '0' }}
+                                            </td>
                                         @endfor
                                     </tr>
                                 @endif
@@ -799,6 +810,147 @@
             @endforeach
         @endfor
         {{-- End of GIA Projects --}}
+
+
+        {{-- Cross-Agency Projects --}}
+        @for ($tableIndex = 0; $tableIndex < $tableCount; $tableIndex++)
+            @php
+                $startYear = $header['yearStart'] + $tableIndex * 3;
+                $endYear = min($startYear + 2, $header['yearStart'] + $header['years']);
+                $yearsInThisTable = $endYear - $startYear + 1;
+            @endphp
+
+            <div class="header">
+                <div class="logo">
+                    @include('pdf.logo')
+                </div>
+                <div class="title">
+                    <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
+                    <h3>{{ $header['cy'] }}</h3>
+                </div>
+            </div>
+
+            @if ($tableIndex == 0)
+                <b style="margin: 0 0 15px 50px; display: block; padding-bottom: 5px;">ICT Items chargeable against
+                    CROSS-AGENCY PROJECTS</b>
+            @endif
+
+            @foreach ($part4a['equipmentServices']['crossAgencyProjects'] as $project)
+                <table class="table-plain" style="margin-bottom: 10px;">
+                    <tr>
+                        <th rowspan="2">BUDGET ITEM/ACCOUNT</th>
+                        @for ($year = $startYear; $year <= $endYear; $year++)
+                            <th>Year {{ $year - $header['yearStart'] + 1 }}</th>
+                        @endfor
+                    </tr>
+                    <tr>
+                        @for ($year = $startYear; $year <= $endYear; $year++)
+                            <th>PHYSICAL TARGETS</th>
+                        @endfor
+                    </tr>
+
+                    <tr>
+                        <th colspan="{{ $yearsInThisTable + 1 }}" style="text-align: left; background-color: yellow">
+                            CROSS-AGENCY PROJECT: {{ $project['prj_name'] }}</th>
+                    </tr>
+                    <tr>
+                        <th colspan="{{ $yearsInThisTable + 1 }}" style="text-align: left;">
+                            FUNDING SOURCE: CROSS-AGENCY
+                        </th>
+                    </tr>
+
+                    {{-- Capital Outlay --}}
+                    <tr>
+                        <th colspan="{{ $yearsInThisTable + 1 }}"
+                            style="text-align: left; background-color: #fce5cc">
+                            CAPITAL OUTLAY</th>
+                    </tr>
+
+                    @foreach ($project['categories'] as $category)
+                        @php
+                            $hasCapitalOutlayItems = false;
+                            $categoryTotals = array_fill($startYear, $yearsInThisTable, 0);
+                            foreach ($category['items'] as $item) {
+                                if ($item['aclass'] == 1) {
+                                    $hasCapitalOutlayItems = true;
+                                    foreach (range($startYear, $endYear) as $year) {
+                                        $categoryTotals[$year] += $item['quantities'][$year] ?? 0;
+                                    }
+                                }
+                            }
+                        @endphp
+
+                        @if ($hasCapitalOutlayItems)
+                            <tr>
+                                <th style="text-align: left;" colspan="{{ $yearsInThisTable + 1 }}">
+                                    {{ $category['cat_name'] }}
+                                </th>
+                            </tr>
+
+                            @foreach ($category['items'] as $item)
+                                @if ($item['aclass'] == 1)
+                                    <tr>
+                                        <td style="padding-left: 20px;">{{ $item['itm_name'] }}</td>
+                                        @for ($year = $startYear; $year <= $endYear; $year++)
+                                            <td style="text-align: center;">{{ $item['quantities'][$year] ?? '0' }}
+                                            </td>
+                                        @endfor
+                                    </tr>
+                                @endif
+                            @endforeach
+                        @endif
+                    @endforeach
+
+                    {{-- MOOE --}}
+                    @php $mooeHeaderShown = false; @endphp
+                    @foreach ($project['categories'] as $category)
+                        @php
+                            $hasMOOEItems = false;
+                            $categoryTotals = array_fill($startYear, $yearsInThisTable, 0);
+                            foreach ($category['items'] as $item) {
+                                if ($item['aclass'] == 2) {
+                                    $hasMOOEItems = true;
+                                    foreach (range($startYear, $endYear) as $year) {
+                                        $categoryTotals[$year] += $item['quantities'][$year] ?? 0;
+                                    }
+                                }
+                            }
+                        @endphp
+
+                        @if ($hasMOOEItems)
+                            @if (!$mooeHeaderShown)
+                                <tr>
+                                    <th colspan="{{ $yearsInThisTable + 1 }}"
+                                        style="text-align: left; background-color: #89c0de">MAINTENANCE AND OTHER
+                                        OPERATING EXPENSES</th>
+                                </tr>
+                                @php $mooeHeaderShown = true; @endphp
+                            @endif
+
+                            <tr>
+                                <th style="text-align: left;" colspan="{{ $yearsInThisTable + 1 }}">
+                                    {{ $category['cat_name'] }}
+                                </th>
+                            </tr>
+
+                            @foreach ($category['items'] as $item)
+                                @if ($item['aclass'] == 2)
+                                    <tr>
+                                        <td style="padding-left: 20px;">{{ $item['itm_name'] }}</td>
+                                        @for ($year = $startYear; $year <= $endYear; $year++)
+                                            <td style="text-align: center;">{{ $item['quantities'][$year] ?? '0' }}
+                                            </td>
+                                        @endfor
+                                    </tr>
+                                @endif
+                            @endforeach
+                        @endif
+                    @endforeach
+                </table>
+                <div style="page-break-before: always;"></div>
+            @endforeach
+        @endfor
+        {{-- End of Cross-Agency Projects --}}
 
         {{-- GAA Projects --}}
         @for ($tableIndex = 0; $tableIndex < $tableCount; $tableIndex++)
@@ -858,7 +1010,7 @@
                                 if ($item['aclass'] == 1) {
                                     $hasCapitalOutlayItems = true;
                                     foreach (range($startYear, $endYear) as $year) {
-                                        $categoryTotals[$year] += ($item['quantities'][$year] ?? 0);
+                                        $categoryTotals[$year] += $item['quantities'][$year] ?? 0;
                                     }
                                 }
                             }
@@ -889,11 +1041,13 @@
                                 @foreach ($items as $index => $item)
                                     <tr>
                                         @if ($index === 0)
-                                            <td style="padding-left: 20px;" rowspan="{{ count($items) }}">{{ $itemName }}</td>
+                                            <td style="padding-left: 20px;" rowspan="{{ count($items) }}">
+                                                {{ $itemName }}</td>
                                         @endif
                                         <td>{{ $item['ofc_name'] }}</td>
                                         @for ($year = $startYear; $year <= $endYear; $year++)
-                                            <td style="text-align: center;">{{ $item['quantities'][$year] ?? '0' }}</td>
+                                            <td style="text-align: center;">{{ $item['quantities'][$year] ?? '0' }}
+                                            </td>
                                         @endfor
                                     </tr>
                                 @endforeach
@@ -912,7 +1066,7 @@
                                 if ($item['aclass'] == 2) {
                                     $hasMOOEItems = true;
                                     foreach (range($startYear, $endYear) as $year) {
-                                        $categoryTotals[$year] += ($item['quantities'][$year] ?? 0);
+                                        $categoryTotals[$year] += $item['quantities'][$year] ?? 0;
                                     }
                                 }
                             }
@@ -922,7 +1076,8 @@
                             @if (!$mooeHeaderShown)
                                 <tr>
                                     <th colspan="{{ $yearsInThisTable + 2 }}"
-                                        style="text-align: left; background-color: #89c0de">MAINTENANCE AND OTHER OPERATING EXPENSES</th>
+                                        style="text-align: left; background-color: #89c0de">MAINTENANCE AND OTHER
+                                        OPERATING EXPENSES</th>
                                 </tr>
                                 @php $mooeHeaderShown = true; @endphp
                             @endif
@@ -951,11 +1106,13 @@
                                 @foreach ($items as $index => $item)
                                     <tr>
                                         @if ($index === 0)
-                                            <td style="padding-left: 20px;" rowspan="{{ count($items) }}">{{ $itemName }}</td>
+                                            <td style="padding-left: 20px;" rowspan="{{ count($items) }}">
+                                                {{ $itemName }}</td>
                                         @endif
                                         <td>{{ $item['ofc_name'] }}</td>
                                         @for ($year = $startYear; $year <= $endYear; $year++)
-                                            <td style="text-align: center;">{{ $item['quantities'][$year] ?? '0' }}</td>
+                                            <td style="text-align: center;">{{ $item['quantities'][$year] ?? '0' }}
+                                            </td>
                                         @endfor
                                     </tr>
                                 @endforeach

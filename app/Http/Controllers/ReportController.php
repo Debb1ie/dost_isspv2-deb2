@@ -1741,6 +1741,7 @@ class ReportController extends Controller
             ];
         })->values()->toArray();
 
+        // Cross Agency Projects controller
         $crossAgencyICTProjectsQuery = DB::table('tblict_equipment_distributions as e')
             ->join('tblict_equipment_services as es', 'e.dst_ict_id', '=', 'es.ict_id')
             ->join('tblict_projects as p', 'es.ict_prj_id', '=', 'p.prj_id')
@@ -1792,8 +1793,7 @@ class ReportController extends Controller
                 'c.cat_name',
                 'c.cat_datetime',
             )
-            // ->where('es.ict_category', 3) 
-            ->where('p.prj_category', 3)
+            ->where('p.prj_category', 3) // Cross-Agency Projects
             ->whereBetween('e.dst_year', [$cyStart, $cyEnd])
             ->orderBy('p.prj_rank')
             ->groupBy(
@@ -1840,6 +1840,61 @@ class ReportController extends Controller
                 'c.cat_name',
                 'c.cat_datetime',
             );
+
+        if ($user_level == 1) {
+            if ($selectedAgency != null) {
+                $crossAgencyProjects = $crossAgencyICTProjectsQuery->where('es.ict_agn_id', $selectedAgency)->get();
+            } else {
+                $crossAgencyProjects = $crossAgencyICTProjectsQuery->get();
+
+            }
+        } else {
+            $crossAgencyProjects = $crossAgencyICTProjectsQuery->where('es.ict_agn_id', $agency_id)->get();
+        }
+
+        // Group Cross agency Projects by project ID
+        $crossAgencyProjects = $crossAgencyProjects->groupBy('prj_id')->map(function ($group) use ($agency_id, $user_level, $selectedAgency) {
+            $project = $user_level == 1
+                ? ($selectedAgency
+                    ? $group->where('ict_agn_id', $selectedAgency)->first()
+                    : $group->first())
+                : $group->where('ict_agn_id', $agency_id)->first();
+
+            $categories = [];
+            foreach ($group as $item) {
+                $categoryId = $item->cat_id;
+                $categoryName = $item->cat_name;
+
+                if (!isset($categories[$categoryId])) {
+                    $categories[$categoryId] = [
+                        'cat_name' => $categoryName,
+                        'items' => []
+                    ];
+                }
+
+                $categories[$categoryId]['items'][] = [
+                    'itm_name' => $item->itm_name,
+                    'ofc_name' => $item->ofc_name,
+                    'quantities' => [
+                        $item->dst_year => $item->total_qty,
+                    ],
+                    'aclass' => $item->ict_aclass,
+                ];
+            }
+
+            return [
+                'prj_id' => $project->prj_id,
+                'prj_name' => $project->prj_name,
+                'prj_rank' => $project->prj_rank,
+                'prj_objectives' => $project->prj_objectives,
+                'prj_yr_start' => $project->prj_yr_start,
+                'prj_yr_end' => $project->prj_yr_end,
+                'prj_deliverables' => $project->prj_deliverables,
+                'categories' => $categories,
+            ];
+        })->values()->toArray();
+
+        
 
         $continuingCostsQuery = DB::table('tblict_equipment_distributions as e')
             ->join('tblresource_requirements as r', 'e.dst_res_id', '=', 'r.res_id')
@@ -1925,11 +1980,11 @@ class ReportController extends Controller
         if ($user_level == 1) {
             if ($selectedAgency != null) {
                 $officeProductivity = $officeProductivityQuery->where('r.res_agn_id', $selectedAgency)->get();
-                $crossAgencyICTProjects = $crossAgencyICTProjectsQuery->where('es.ict_agn_id', $selectedAgency)->get();
+                $crossAgencyProjects = $crossAgencyICTProjectsQuery->where('es.ict_agn_id', $selectedAgency)->get();
                 $continuingCosts = $continuingCostsQuery->where('r.res_agn_id', $selectedAgency)->get();
             } else {
                 $officeProductivity = $officeProductivityQuery->get();
-                $crossAgencyICTProjects = $crossAgencyICTProjectsQuery->get();
+                $crossAgencyProjects = $crossAgencyICTProjectsQuery->get();
                 $continuingCosts = $continuingCostsQuery->get();
             }
         } else {
@@ -1945,7 +2000,7 @@ class ReportController extends Controller
             ],
             'equipmentServices' => [
                 'internalICTProjects' => $internalICTProjects,
-                'crossAgencyICTProjects' => $crossAgencyICTProjects,
+                'crossAgencyProjects' => $crossAgencyProjects,
                 'giaProjects' => $giaProjects,
                 'gaaProjects' => $gaaProjects,
             ],
