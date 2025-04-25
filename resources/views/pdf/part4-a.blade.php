@@ -66,7 +66,7 @@
                 $yearsInThisTable = $endYear - $startYear + 1;
             @endphp
 
-            <table class="table-plain" style="margin-bottom: 10px;">
+            <table class="table-plain">
                 {{-- First Row --}}
                 <tr>
                     <th style="width: 40%">ITEM</th>
@@ -491,7 +491,7 @@
             @endphp
 
             @foreach ($part4a['equipmentServices']['internalICTProjects'] as $project)
-                <table class="table-plain" style="margin-bottom: 10px;">
+                <table class="table-plain">
                     <tr>
                         <th colspan="{{ $selectedAgency == null ? $yearsInThisTable + 2 : $yearsInThisTable + 1 }}"
                             style="text-align: left; background-color: yellow">ICT
@@ -684,7 +684,7 @@
             @endif
 
             @foreach ($part4a['equipmentServices']['giaProjects'] as $project)
-                <table class="table-plain" style="margin-bottom: 10px;">
+                <table class="table-plain">
                     <tr>
                         <th rowspan="2">BUDGET ITEM/ACCOUNT</th>
                         @for ($year = $startYear; $year <= $endYear; $year++)
@@ -818,7 +818,7 @@
             @endif
 
             @foreach ($part4a['equipmentServices']['crossAgencyProjects'] as $project)
-                <table class="table-plain" style="margin-bottom: 10px;">
+                <table class="table-plain">
                     <tr>
                         <th rowspan="2">BUDGET ITEM/ACCOUNT</th>
                         @for ($year = $startYear; $year <= $endYear; $year++)
@@ -948,7 +948,7 @@
             @endif
 
             @foreach ($part4a['equipmentServices']['gaaProjects'] as $project)
-                <table class="table-plain" style="margin-bottom: 10px;">
+                <table class="table-plain">
                     <tr>
                         <th rowspan="2">BUDGET ITEM/ACCOUNT</th>
                         <th rowspan="2">OFFICE</th>

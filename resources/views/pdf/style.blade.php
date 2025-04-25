@@ -377,6 +377,7 @@
         left: 0;
         right: 0;
         height: 100px; /* Adjust height as needed */
+        padding-bottom: 20px;
     }
 
     .header-hr {
@@ -580,6 +581,7 @@
         border-collapse: collapse;
         margin-left: 35px;
         width: 95%;
+        margin-top: 20px;
     }
 
     .table-plain th,
