@@ -574,6 +574,25 @@
     .part1b-table td {
         font-size: 8;
     }
+    
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    tr {
+        page-break-inside: avoid; /* Prevent rows from breaking across pages */
+    }
+
+    th, td {
+        padding: 5px;
+        text-align: left;
+        border: 1px solid #ddd; /* Optional: Add borders for better readability */
+    }
+
+    .table-plain {
+        margin-top: 20px; /* Add spacing between tables */
+    }
 
     .table-plain {
         /* font-family: 'Palatino Linotype', serif; */
@@ -581,7 +600,6 @@
         border-collapse: collapse;
         margin-left: 35px;
         width: 95%;
-        margin-top: 20px;
     }
 
     .table-plain th,

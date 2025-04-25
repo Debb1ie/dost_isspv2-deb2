@@ -69,11 +69,11 @@
             <table class="table-plain">
                 {{-- First Row --}}
                 <tr>
-                    <th style="width: 40%">ITEM</th>
+                    <th style="width: 40%; text-align: center;">ITEM</th>
                     @if ($selectedAgency == null)
-                        <th style="width: 25%">NAME OF OFFICE<br>ORGANIZATIONAL UNIT</th>
+                        <th style="width: 25%; text-align: center;">NAME OF OFFICE<br>ORGANIZATIONAL UNIT</th>
                     @endif
-                    <th colspan="{{ $yearsInThisTable }}">PROPOSED NUMBER OF UNITS
+                    <th colspan="{{ $yearsInThisTable }}" style="text-align: center;">PROPOSED NUMBER OF UNITS
                         ({{ $startYear }}-{{ $endYear }})</th>
                 </tr>
 
@@ -84,7 +84,7 @@
                         <th></th>
                     @endif
                     @for ($year = $startYear; $year <= $endYear; $year++)
-                        <th style="width: 10%">{{ $year }}</th>
+                        <th style="width: 10%; text-align: center;">{{ $year }}</th>
                     @endfor
                 </tr>
 
@@ -500,7 +500,7 @@
                     <tr>
                         <th colspan="2"></th>
                         @for ($year = $startYear; $year <= $endYear; $year++)
-                            <th style="width: 10%">{{ $year }}</th>
+                            <th style="width: 10%; text-align: center;">{{ $year }}</th>
                         @endfor
                     </tr>
 
@@ -686,14 +686,14 @@
             @foreach ($part4a['equipmentServices']['giaProjects'] as $project)
                 <table class="table-plain">
                     <tr>
-                        <th rowspan="2">BUDGET ITEM/ACCOUNT</th>
+                        <th rowspan="2" style="text-align: center;">BUDGET ITEM/ACCOUNT</th>
                         @for ($year = $startYear; $year <= $endYear; $year++)
-                            <th>{{ $year }}</th>
+                            <th style="text-align: center;">{{ $year }}</th>
                         @endfor
                     </tr>
                     <tr>
                         @for ($year = $startYear; $year <= $endYear; $year++)
-                            <th>PHYSICAL TARGETS</th>
+                            <th style="text-align: center;">PHYSICAL TARGETS</th>
                         @endfor
                     </tr>
 
@@ -820,14 +820,14 @@
             @foreach ($part4a['equipmentServices']['crossAgencyProjects'] as $project)
                 <table class="table-plain">
                     <tr>
-                        <th rowspan="2">BUDGET ITEM/ACCOUNT</th>
+                        <th rowspan="2" style="text-align: center;">BUDGET ITEM/ACCOUNT</th>
                         @for ($year = $startYear; $year <= $endYear; $year++)
-                            <th>Year {{ $year - $header['yearStart'] + 1 }}</th>
+                            <th style="text-align: center;">Year {{ $year - $header['yearStart'] + 1 }}</th>
                         @endfor
                     </tr>
                     <tr>
                         @for ($year = $startYear; $year <= $endYear; $year++)
-                            <th>PHYSICAL TARGETS</th>
+                            <th style="text-align: center;">PHYSICAL TARGETS</th>
                         @endfor
                     </tr>
 
@@ -950,15 +950,15 @@
             @foreach ($part4a['equipmentServices']['gaaProjects'] as $project)
                 <table class="table-plain">
                     <tr>
-                        <th rowspan="2">BUDGET ITEM/ACCOUNT</th>
-                        <th rowspan="2">OFFICE</th>
+                        <th rowspan="2" style="text-align: center;">BUDGET ITEM/ACCOUNT</th>
+                        <th rowspan="2" style="text-align: center;">OFFICE</th>
                         @for ($year = $startYear; $year <= $endYear; $year++)
-                            <th>{{ $year }}</th>
+                            <th style="text-align: center;">{{ $year }}</th>
                         @endfor
                     </tr>
                     <tr>
                         @for ($year = $startYear; $year <= $endYear; $year++)
-                            <th>PHYSICAL TARGETS</th>
+                            <th style="text-align: center;">PHYSICAL TARGETS</th>
                         @endfor
                     </tr>
 
