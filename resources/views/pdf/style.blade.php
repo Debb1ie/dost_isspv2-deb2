@@ -2,6 +2,8 @@
     @page {
         size: A4 landscape;
         margin: 0;
+        margin-top: 50px; /* Adjust as needed */
+        header: html_pdfHeader;
     }
 
     @font-face {
@@ -370,6 +372,11 @@
         position: relative;
         /* height: 80px;  */
         /* border: 1px solid red; */
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 100px; /* Adjust height as needed */
     }
 
     .header-hr {

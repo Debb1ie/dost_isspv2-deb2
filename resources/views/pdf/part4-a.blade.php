@@ -32,6 +32,18 @@
     </div>
 @endif
 
+<htmlpageheader name="pdfHeader">
+    <div class="header">
+        <div class="logo">
+            @include('pdf.logo')
+        </div>
+        <div class="title">
+            <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
+            <h3>{{ $header['cy'] }}</h3>
+        </div>
+    </div>
+</htmlpageheader>
+
 {{-- Body --}}
 <div class="container">
     {{-- Subtitle --}}
@@ -478,16 +490,6 @@
                 $yearsInThisTable = $endYear - $startYear + 1;
             @endphp
 
-            <div class="header">
-                <div class="logo">
-                    @include('pdf.logo')
-                </div>
-                <div class="title">
-                    <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
-                    <h3> {{ $header['cy'] }} </h3>
-                </div>
-            </div>
-
             @foreach ($part4a['equipmentServices']['internalICTProjects'] as $project)
                 <table class="table-plain" style="margin-bottom: 10px;">
                     <tr>
@@ -676,16 +678,6 @@
                 $yearsInThisTable = $endYear - $startYear + 1;
             @endphp
 
-            <div class="header">
-                <div class="logo">
-                    @include('pdf.logo')
-                </div>
-                <div class="title">
-                    <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
-                    <h3>{{ $header['cy'] }}</h3>
-                </div>
-            </div>
-
             @if ($tableIndex == 0)
                 <b style="margin: 0 0 15px 50px; display: block; padding-bottom: 5px;">ICT Items chargeable against
                     GRANTS-IN-AID (GIA) PROJECTS</b>
@@ -820,16 +812,6 @@
                 $yearsInThisTable = $endYear - $startYear + 1;
             @endphp
 
-            <div class="header">
-                <div class="logo">
-                    @include('pdf.logo')
-                </div>
-                <div class="title">
-                    <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
-                    <h3>{{ $header['cy'] }}</h3>
-                </div>
-            </div>
-
             @if ($tableIndex == 0)
                 <b style="margin: 0 0 15px 50px; display: block; padding-bottom: 5px;">ICT Items chargeable against
                     CROSS-AGENCY PROJECTS</b>
@@ -959,16 +941,6 @@
                 $endYear = min($startYear + 2, $header['yearStart'] + $header['years']);
                 $yearsInThisTable = $endYear - $startYear + 1;
             @endphp
-
-            <div class="header">
-                <div class="logo">
-                    @include('pdf.logo')
-                </div>
-                <div class="title">
-                    <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
-                    <h3>{{ $header['cy'] }}</h3>
-                </div>
-            </div>
 
             @if ($tableIndex == 0)
                 <b style="margin: 0 0 15px 50px; display: block; padding-bottom: 5px;">ICT Items chargeable against
@@ -1120,11 +1092,12 @@
                         @endif
                     @endforeach
                 </table>
-                <div style="page-break-before: always;"></div>
+                @if (!$loop->last || $tableIndex < $tableCount - 1)
+                    <div style="page-break-before: always;"></div>
+                @endif
             @endforeach
         @endfor
         {{-- End of GAA Projects --}}
-
 
         @php
             $pageCount++;
