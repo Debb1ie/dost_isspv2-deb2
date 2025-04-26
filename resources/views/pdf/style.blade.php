@@ -369,12 +369,12 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        position: relative;
+
         /* height: 80px;  */
         /* border: 1px solid red; */
         position: fixed;
         top: 0;
-        left: 0;
+        left: 50;
         right: 0;
         height: 100px; /* Adjust height as needed */
         padding-bottom: 20px;
