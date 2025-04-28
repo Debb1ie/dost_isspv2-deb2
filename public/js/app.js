@@ -255847,36 +255847,66 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
             };
           }
         });
-        this.budget = this.initialValue_budget; // Reset budget to initial value
-        // console.log("🚀 ~ handleRevisionsUpdate ~ initialValue_budget:", this.initialValue_budget)
 
-        this.budget.forEach(function (item) {
-          var revisionArr = revisionsArray.find(function (revision) {
-            return revision.log_mod_id === item.budget_fnd_time && revision.log_action.includes('Updated');
+        // this.budget = this.initialValue_budget; // Reset budget to initial value
+        // // console.log("🚀 ~ handleRevisionsUpdate ~ initialValue_budget:", this.initialValue_budget)
+
+        // this.budget.forEach((item) => {
+        //     let revisionArr = revisionsArray.find((revision) => revision.log_mod_id === item.budget_fnd_time && revision.log_action.includes('Updated'));
+
+        //     if (revisionArr) {
+        //         if(revisionArr.log_mod_field == 'fnd_amount'){
+        //             item.budget_amount = revisionArr.log_new_value; // Update amount
+        //         }
+
+        //         if(revisionArr.log_mod_field == 'fnd_source'){
+        //             item.src_fund = revisionArr.log_new_value; // Update fund source
+        //         }
+
+        //     }
+
+        // });
+
+        // this.budget =  this.budget.filter(item =>
+        //     revisionsArray.some(revision => revision.log_mod_id === item.budget_fnd_time)
+        // );
+
+        // display existing permanent
+        var filteredData = this.initialValue_budget.filter(function (item) {
+          return (
+            // this.revisionsCopy.some(revision => revision.log_mod_id == item.budget_fnd_time && revision.log_action.includes('Added Fund Source') && revision.log_ssp_revision <= this.selectedVer)
+            _this.revisionsCopy.some(function (revision) {
+              return revision.log_mod_id == item.budget_fnd_time && revision.log_ssp_revision <= _this.selectedVer;
+            })
+          );
+        });
+        // console.log("🚀 ~ handleRevisionsUpdate ~ filteredData:", filteredData)
+
+        var rawData = JSON.parse(JSON.stringify((0,vue__WEBPACK_IMPORTED_MODULE_1__.toRaw)(filteredData)));
+        console.log("🚀 ~ handleRevisionsUpdate ~ rawData:", rawData);
+        rawData.forEach(function (item) {
+          var revisionArrSource = _this.revisionsCopy.find(function (revision) {
+            return revision.log_mod_id == item.budget_fnd_time && revision.log_action.includes('Updated') && revision.log_ssp_revision == _this.selectedVer && revision.log_mod_field == 'fnd_source';
           });
-          if (revisionArr) {
-            if (revisionArr.log_mod_field == 'fnd_amount') {
-              item.budget_amount = revisionArr.log_new_value; // Update amount
-            }
-            if (revisionArr.log_mod_field == 'fnd_source') {
-              item.src_fund = revisionArr.log_new_value; // Update fund source
-            }
+          var revisionArrAmount = _this.revisionsCopy.find(function (revision) {
+            return revision.log_mod_id == item.budget_fnd_time && revision.log_action.includes('Updated') && revision.log_ssp_revision == _this.selectedVer && revision.log_mod_field == 'fnd_amount';
+          });
+          if (revisionArrSource) {
+            item.budget_src_fund = revisionArrSource.log_new_value; // Update amount
+          }
+          if (revisionArrAmount) {
+            item.src_fund = revisionArrAmount.log_new_value; // Update source fund
           }
         });
-        this.budget = this.budget.filter(function (item) {
-          return revisionsArray.some(function (revision) {
-            return revision.log_mod_id === item.budget_fnd_time;
-          });
-        });
-        var filteredData = this.mfoTableInitial.filter(function (item) {
+        this.budget = rawData;
+
+        // display table data in strategic concerns for ict use
+        var filteredMfo = this.mfoTableInitial.filter(function (item) {
           return _this.revisionsCopy.some(function (revision) {
             return revision.log_mod_id == item.mfo_id && revision.log_action.includes('Added Strategic Concern') && revision.log_ssp_revision <= _this.selectedVer;
           });
         });
-        this.mfoTable.data.value = filteredData;
-
-        // Concatenate new values into mfoTableCombined
-        // this.mfoTableCombined = JSON.parse(JSON.stringify(toRaw(this.mfoTableCombined))).concat(filteredData);
+        this.mfoTable.data.value = filteredMfo;
       } else {
         console.error("newRevisions is null or undefined!", newRevisions);
       }
@@ -257298,13 +257328,13 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
             return revision.log_mod_id == item.prmnt_pos_id && revision.log_ssp_revision == _this.selectedVer && revision.log_mod_field == 'org_no_personnel';
           });
           if (revisionArrPos) {
-            item.prmnt_pos_desc = revisionArrPos.log_new_value; // Update amount
+            item.prmnt_pos_desc = revisionArrPos.log_new_value; // Update org position
           }
           if (revisionArrSal) {
-            item.prmnt_pos_sg = revisionArrSal.log_new_value; // Update amount
+            item.prmnt_pos_sg = revisionArrSal.log_new_value; // Update org sg
           }
           if (revisionArrPer) {
-            item.prmnt_pos_personnel = revisionArrPer.log_new_value; // Update amount
+            item.prmnt_pos_personnel = revisionArrPer.log_new_value; // Update no. of personnel
           }
         });
         this.exist_permanent_pos = rawData;
@@ -258532,6 +258562,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               return axios__WEBPACK_IMPORTED_MODULE_17__["default"].get("/get-resource-req/" + cat_id + "/" + start + "/" + end + "/" + _this18.searchQuery + "/" + agency + "/" + _this18.filterByAllotmentClass + "/" + _this18.filterByItemCategory).then(function (res) {
                 // console.log(res);
                 _this18.resources = res.data['resources'];
+                console.log("🚀 ~ .then ~ this.resources:", _this18.resources);
                 _this18.res_years_val = [];
                 _this18.res_years = 1;
                 _this18.res_co_total = {};

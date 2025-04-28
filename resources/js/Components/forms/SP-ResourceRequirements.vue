@@ -1381,15 +1381,15 @@ export default {
                     let revisionArrPer = this.revisionsCopy.find((revision) => revision.log_mod_id == item.prmnt_pos_id && revision.log_ssp_revision == this.selectedVer && revision.log_mod_field == 'org_no_personnel');
            
                     if (revisionArrPos) {  
-                        item.prmnt_pos_desc = revisionArrPos.log_new_value; // Update amount
+                        item.prmnt_pos_desc = revisionArrPos.log_new_value; // Update org position
                     }  
 
                     if (revisionArrSal) {  
-                        item.prmnt_pos_sg = revisionArrSal.log_new_value; // Update amount
+                        item.prmnt_pos_sg = revisionArrSal.log_new_value; // Update org sg
                     }  
 
                     if (revisionArrPer) {  
-                        item.prmnt_pos_personnel = revisionArrPer.log_new_value; // Update amount
+                        item.prmnt_pos_personnel = revisionArrPer.log_new_value; // Update no. of personnel
                     }  
                 });
                 
@@ -2460,6 +2460,7 @@ export default {
                     .then((res) => {
                         // console.log(res);
                         this.resources = res.data['resources'];
+                        console.log("🚀 ~ .then ~ this.resources:", this.resources)
                         this.res_years_val = [];
                         this.res_years = 1;
                         this.res_co_total = {};

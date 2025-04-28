@@ -676,38 +676,61 @@ export default {
                     }
                 });
 
-                this.budget = this.initialValue_budget; // Reset budget to initial value
-                // console.log("🚀 ~ handleRevisionsUpdate ~ initialValue_budget:", this.initialValue_budget)
+                // this.budget = this.initialValue_budget; // Reset budget to initial value
+                // // console.log("🚀 ~ handleRevisionsUpdate ~ initialValue_budget:", this.initialValue_budget)
                 
-                this.budget.forEach((item) => {
-                    let revisionArr = revisionsArray.find((revision) => revision.log_mod_id === item.budget_fnd_time && revision.log_action.includes('Updated'));
+                // this.budget.forEach((item) => {
+                //     let revisionArr = revisionsArray.find((revision) => revision.log_mod_id === item.budget_fnd_time && revision.log_action.includes('Updated'));
                     
-                    if (revisionArr) {
-                        if(revisionArr.log_mod_field == 'fnd_amount'){
-                            item.budget_amount = revisionArr.log_new_value; // Update amount
-                        }
+                //     if (revisionArr) {
+                //         if(revisionArr.log_mod_field == 'fnd_amount'){
+                //             item.budget_amount = revisionArr.log_new_value; // Update amount
+                //         }
                         
-                        if(revisionArr.log_mod_field == 'fnd_source'){
-                            item.src_fund = revisionArr.log_new_value; // Update fund source
-                        }
+                //         if(revisionArr.log_mod_field == 'fnd_source'){
+                //             item.src_fund = revisionArr.log_new_value; // Update fund source
+                //         }
 
-                    }
+                //     }
            
+                // });
+                
+                // this.budget =  this.budget.filter(item =>
+                //     revisionsArray.some(revision => revision.log_mod_id === item.budget_fnd_time)
+                // );
+
+                // display existing permanent
+                const filteredData = this.initialValue_budget.filter(item =>
+                    // this.revisionsCopy.some(revision => revision.log_mod_id == item.budget_fnd_time && revision.log_action.includes('Added Fund Source') && revision.log_ssp_revision <= this.selectedVer)
+                    this.revisionsCopy.some(revision => revision.log_mod_id == item.budget_fnd_time && revision.log_ssp_revision <= this.selectedVer)
+                );
+                // console.log("🚀 ~ handleRevisionsUpdate ~ filteredData:", filteredData)
+
+                const rawData =  JSON.parse(JSON.stringify(toRaw(filteredData)));
+                console.log("🚀 ~ handleRevisionsUpdate ~ rawData:", rawData)
+
+                rawData.forEach((item) => {
+                    let revisionArrSource = this.revisionsCopy.find((revision) => revision.log_mod_id == item.budget_fnd_time && revision.log_action.includes('Updated') && revision.log_ssp_revision == this.selectedVer && revision.log_mod_field == 'fnd_source');
+                    let revisionArrAmount = this.revisionsCopy.find((revision) => revision.log_mod_id == item.budget_fnd_time && revision.log_action.includes('Updated') && revision.log_ssp_revision == this.selectedVer && revision.log_mod_field == 'fnd_amount');
+              
+                    if (revisionArrSource) {  
+                        item.budget_src_fund = revisionArrSource.log_new_value; // Update amount
+                    }  
+
+                    if (revisionArrAmount) {  
+                        item.src_fund = revisionArrAmount.log_new_value; // Update source fund
+                    }  
+
                 });
                 
-                this.budget =  this.budget.filter(item =>
-                    revisionsArray.some(revision => revision.log_mod_id === item.budget_fnd_time)
-                );
+                this.budget = rawData;
 
-
-                const filteredData = this.mfoTableInitial.filter(item =>
+                // display table data in strategic concerns for ict use
+                const filteredMfo = this.mfoTableInitial.filter(item =>
                     this.revisionsCopy.some(revision => revision.log_mod_id == item.mfo_id && revision.log_action.includes('Added Strategic Concern') && revision.log_ssp_revision <= this.selectedVer)
                 );
 
-                this.mfoTable.data.value = filteredData;
-
-                // Concatenate new values into mfoTableCombined
-                // this.mfoTableCombined = JSON.parse(JSON.stringify(toRaw(this.mfoTableCombined))).concat(filteredData);
+                this.mfoTable.data.value = filteredMfo;
 
             } else {
                 console.error("newRevisions is null or undefined!", newRevisions);
