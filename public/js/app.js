@@ -255804,8 +255804,8 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     handleRevisionsUpdate: function handleRevisionsUpdate(newRevisions) {
       var _this = this;
       // Handle the updated revisions data here
-      console.log("Handling revisions update:", newRevisions);
-      console.log("this.revisionsCopy:", this.revisionsCopy);
+      // console.log("Handling revisions update:", newRevisions);
+      // console.log("this.revisionsCopy:", this.revisionsCopy);
       // console.log("Handling revision number:", this.revNo);
       // console.log('budget: ', this.budget);
 
@@ -255848,29 +255848,6 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
           }
         });
 
-        // this.budget = this.initialValue_budget; // Reset budget to initial value
-        // // console.log("🚀 ~ handleRevisionsUpdate ~ initialValue_budget:", this.initialValue_budget)
-
-        // this.budget.forEach((item) => {
-        //     let revisionArr = revisionsArray.find((revision) => revision.log_mod_id === item.budget_fnd_time && revision.log_action.includes('Updated'));
-
-        //     if (revisionArr) {
-        //         if(revisionArr.log_mod_field == 'fnd_amount'){
-        //             item.budget_amount = revisionArr.log_new_value; // Update amount
-        //         }
-
-        //         if(revisionArr.log_mod_field == 'fnd_source'){
-        //             item.src_fund = revisionArr.log_new_value; // Update fund source
-        //         }
-
-        //     }
-
-        // });
-
-        // this.budget =  this.budget.filter(item =>
-        //     revisionsArray.some(revision => revision.log_mod_id === item.budget_fnd_time)
-        // );
-
         // display existing permanent
         var filteredData = this.initialValue_budget.filter(function (item) {
           return (
@@ -255880,10 +255857,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
             })
           );
         });
-        // console.log("🚀 ~ handleRevisionsUpdate ~ filteredData:", filteredData)
-
         var rawData = JSON.parse(JSON.stringify((0,vue__WEBPACK_IMPORTED_MODULE_1__.toRaw)(filteredData)));
-        console.log("🚀 ~ handleRevisionsUpdate ~ rawData:", rawData);
         rawData.forEach(function (item) {
           var revisionArrSource = _this.revisionsCopy.find(function (revision) {
             return revision.log_mod_id == item.budget_fnd_time && revision.log_action.includes('Updated') && revision.log_ssp_revision == _this.selectedVer && revision.log_mod_field == 'fnd_source';
@@ -255891,14 +255865,22 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
           var revisionArrAmount = _this.revisionsCopy.find(function (revision) {
             return revision.log_mod_id == item.budget_fnd_time && revision.log_action.includes('Updated') && revision.log_ssp_revision == _this.selectedVer && revision.log_mod_field == 'fnd_amount';
           });
-          if (revisionArrSource) {
-            item.budget_src_fund = revisionArrSource.log_new_value; // Update amount
-          }
           if (revisionArrAmount) {
-            item.src_fund = revisionArrAmount.log_new_value; // Update source fund
+            item.budget_amount = revisionArrAmount.log_new_value; // Update amount
+          }
+          if (revisionArrSource) {
+            item.src_fund = revisionArrSource.log_new_value; // Update source fund
           }
         });
         this.budget = rawData;
+        this.budget.forEach(function (item) {
+          var value = parseFloat(item.budget_amount.toString().replace(/,/g, '')) || 0; // Remove commas first, make sure it's a number
+          value = value.toFixed(2); // Round to 2 decimal places
+          item.budget_amount = parseFloat(value).toLocaleString(undefined, {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+          });
+        });
 
         // display table data in strategic concerns for ict use
         var filteredMfo = this.mfoTableInitial.filter(function (item) {

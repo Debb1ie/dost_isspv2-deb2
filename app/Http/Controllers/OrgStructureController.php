@@ -1691,8 +1691,10 @@ public function getFundingSources($agencyID)
                                     // 'mod_field' => 'Funding Amount',
                                     'mod_field' => 'fnd_amount',
                                     'mod_id' => $oldTime,
-                                    'old_value' => "₱" . number_format($oldAmount, 2, '.', ','),
-                                    'new_value' => "₱" . number_format($new_fnd_amount, 2, '.', ','),
+                                    'old_value' => number_format($oldAmount, 2, '.', ','),
+                                    'new_value' => number_format($new_fnd_amount, 2, '.', ','),
+                                    // 'old_value' => "₱" . number_format($oldAmount, 2, '.', ','),
+                                    // 'new_value' => "₱" . number_format($new_fnd_amount, 2, '.', ','),
                                 ];
 
                                 

@@ -629,8 +629,8 @@ export default {
         },
         handleRevisionsUpdate(newRevisions) {
             // Handle the updated revisions data here
-            console.log("Handling revisions update:", newRevisions);
-            console.log("this.revisionsCopy:", this.revisionsCopy);
+            // console.log("Handling revisions update:", newRevisions);
+            // console.log("this.revisionsCopy:", this.revisionsCopy);
             // console.log("Handling revision number:", this.revNo);
             // console.log('budget: ', this.budget);
             
@@ -676,54 +676,35 @@ export default {
                     }
                 });
 
-                // this.budget = this.initialValue_budget; // Reset budget to initial value
-                // // console.log("🚀 ~ handleRevisionsUpdate ~ initialValue_budget:", this.initialValue_budget)
-                
-                // this.budget.forEach((item) => {
-                //     let revisionArr = revisionsArray.find((revision) => revision.log_mod_id === item.budget_fnd_time && revision.log_action.includes('Updated'));
-                    
-                //     if (revisionArr) {
-                //         if(revisionArr.log_mod_field == 'fnd_amount'){
-                //             item.budget_amount = revisionArr.log_new_value; // Update amount
-                //         }
-                        
-                //         if(revisionArr.log_mod_field == 'fnd_source'){
-                //             item.src_fund = revisionArr.log_new_value; // Update fund source
-                //         }
-
-                //     }
-           
-                // });
-                
-                // this.budget =  this.budget.filter(item =>
-                //     revisionsArray.some(revision => revision.log_mod_id === item.budget_fnd_time)
-                // );
-
                 // display existing permanent
                 const filteredData = this.initialValue_budget.filter(item =>
                     // this.revisionsCopy.some(revision => revision.log_mod_id == item.budget_fnd_time && revision.log_action.includes('Added Fund Source') && revision.log_ssp_revision <= this.selectedVer)
                     this.revisionsCopy.some(revision => revision.log_mod_id == item.budget_fnd_time && revision.log_ssp_revision <= this.selectedVer)
                 );
-                // console.log("🚀 ~ handleRevisionsUpdate ~ filteredData:", filteredData)
 
                 const rawData =  JSON.parse(JSON.stringify(toRaw(filteredData)));
-                console.log("🚀 ~ handleRevisionsUpdate ~ rawData:", rawData)
 
                 rawData.forEach((item) => {
                     let revisionArrSource = this.revisionsCopy.find((revision) => revision.log_mod_id == item.budget_fnd_time && revision.log_action.includes('Updated') && revision.log_ssp_revision == this.selectedVer && revision.log_mod_field == 'fnd_source');
-                    let revisionArrAmount = this.revisionsCopy.find((revision) => revision.log_mod_id == item.budget_fnd_time && revision.log_action.includes('Updated') && revision.log_ssp_revision == this.selectedVer && revision.log_mod_field == 'fnd_amount');
+                    let revisionArrAmount = this.revisionsCopy.find((revision) => revision.log_mod_id == item.budget_fnd_time && revision.log_action.includes('Updated') && revision.log_ssp_revision == this.selectedVer && revision.log_mod_field == 'fnd_amount'); 
               
-                    if (revisionArrSource) {  
-                        item.budget_src_fund = revisionArrSource.log_new_value; // Update amount
+                    if (revisionArrAmount) { item.budget_amount = revisionArrAmount.log_new_value; // Update amount
                     }  
 
-                    if (revisionArrAmount) {  
-                        item.src_fund = revisionArrAmount.log_new_value; // Update source fund
+                    if (revisionArrSource) {  
+                        item.src_fund = revisionArrSource.log_new_value; // Update source fund
                     }  
 
                 });
-                
+            
                 this.budget = rawData;
+
+                this.budget.forEach(item => {
+                    let value = parseFloat(item.budget_amount.toString().replace(/,/g, '')) || 0; // Remove commas first, make sure it's a number
+                    value = value.toFixed(2); // Round to 2 decimal places
+                    item.budget_amount = parseFloat(value).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                });
+
 
                 // display table data in strategic concerns for ict use
                 const filteredMfo = this.mfoTableInitial.filter(item =>
