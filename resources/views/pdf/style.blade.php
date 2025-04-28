@@ -2,6 +2,8 @@
     @page {
         size: A4 landscape;
         margin: 0;
+        margin-top: 50px; /* Adjust as needed */
+        header: html_pdfHeader;
     }
 
     @font-face {
@@ -369,9 +371,15 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        position: relative;
+
         /* height: 80px;  */
         /* border: 1px solid red; */
+        position: fixed;
+        top: 0;
+        left: 50;
+        right: 0;
+        height: 100px; /* Adjust height as needed */
+        padding-bottom: 20px;
     }
 
     .header-hr {
@@ -627,6 +635,25 @@
 
     .part1b-table td {
         font-size: 8;
+    }
+    
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    tr {
+        page-break-inside: avoid; /* Prevent rows from breaking across pages */
+    }
+
+    th, td {
+        padding: 5px;
+        text-align: left;
+        border: 1px solid #ddd; /* Optional: Add borders for better readability */
+    }
+
+    .table-plain {
+        margin-top: 20px; /* Add spacing between tables */
     }
 
     .table-plain {
