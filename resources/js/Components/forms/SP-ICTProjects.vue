@@ -1147,6 +1147,8 @@ export default {
         const startCY = globalState.globalStartCY;
         const endCY = globalState.globalEndCY;
 
+        console.log("🚀 ~ setup ~ startCY:", startCY)
+        console.log("🚀 ~ setup ~ ${endCY}:", endCY)
         if(startYear > 0 && endYear > 0){ //dynamic year value
             start.value = startYear;
             end.value = endYear;
@@ -1396,6 +1398,7 @@ export default {
                 );
 
                 this.ictTable.data.value = filteredDatabaseData;
+                console.log("🚀 ~ handleRevisionsUpdate ~ this.ictTable:", this.ictTable)
 
             } else {
                 console.error("newRevisions is null or undefined!", newRevisions);
@@ -1527,16 +1530,21 @@ export default {
              // Show loading indicator
              this.isLoading = true;
             try {
-                // Extract the selected option
-                var selectedOption = e.target.options[e.target.options.selectedIndex];
                 var name = selectedOption.text;
                 var value = selectedOption.value;
 
-                // Set parameters for the asynchronous operation
-                await this.ictTable.customParameters({
-                    category: value
-                });
+                // if(this.statusStage == 2 || this.statusStage == 5){
+                //     //TODO: get ict by select project type base on revision number
+                //     this.handleRevisionsUpdate();
+                // }else{
+                //     // Set parameters for the asynchronous operation
+                   
+                // }
 
+                await this.ictTable.customParameters({
+                        category: value
+                });
+                
                 // Update data and state after successful operation
                 this.ict_project_name = name;
                 this.filteredDataProj = this.filterbyType;

@@ -251585,6 +251585,8 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     var globalState = (0,vue__WEBPACK_IMPORTED_MODULE_1__.inject)('globalState');
     var startCY = globalState.globalStartCY;
     var endCY = globalState.globalEndCY;
+    console.log("🚀 ~ setup ~ startCY:", startCY);
+    console.log("🚀 ~ setup ~ ${endCY}:", endCY);
     if (startYear > 0 && endYear > 0) {
       //dynamic year value
       start.value = startYear;
@@ -251837,6 +251839,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
           });
         });
         this.ictTable.data.value = filteredDatabaseData;
+        console.log("🚀 ~ handleRevisionsUpdate ~ this.ictTable:", this.ictTable);
       } else {
         console.error("newRevisions is null or undefined!", newRevisions);
       }
@@ -252010,48 +252013,51 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     changeICTProject: function changeICTProject(e) {
       var _this6 = this;
       return _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime().mark(function _callee3() {
-        var selectedOption, name, value;
+        var name, value;
         return _regeneratorRuntime().wrap(function _callee3$(_context3) {
           while (1) switch (_context3.prev = _context3.next) {
             case 0:
               // Show loading indicator
               _this6.isLoading = true;
               _context3.prev = 1;
-              // Extract the selected option
-              selectedOption = e.target.options[e.target.options.selectedIndex];
               name = selectedOption.text;
-              value = selectedOption.value; // Set parameters for the asynchronous operation
-              _context3.next = 7;
+              value = selectedOption.value; // if(this.statusStage == 2 || this.statusStage == 5){
+              //     //TODO: get ict by select project type base on revision number
+              //     this.handleRevisionsUpdate();
+              // }else{
+              //     // Set parameters for the asynchronous operation
+              // }
+              _context3.next = 6;
               return _this6.ictTable.customParameters({
                 category: value
               });
-            case 7:
+            case 6:
               // Update data and state after successful operation
               _this6.ict_project_name = name;
               _this6.filteredDataProj = _this6.filterbyType;
               _this6.showNoRecord = false;
-              _context3.next = 15;
+              _context3.next = 14;
               break;
-            case 12:
-              _context3.prev = 12;
+            case 11:
+              _context3.prev = 11;
               _context3.t0 = _context3["catch"](1);
               // Handle any errors that occur during the asynchronous operation
               console.error('Error fetching data:', _context3.t0);
-            case 15:
-              _context3.prev = 15;
-              _context3.next = 18;
+            case 14:
+              _context3.prev = 14;
+              _context3.next = 17;
               return new Promise(function (resolve) {
                 return setTimeout(resolve, 1000);
               });
-            case 18:
+            case 17:
               //console.log('Loading finished.');
               _this6.isLoading = false;
-              return _context3.finish(15);
-            case 20:
+              return _context3.finish(14);
+            case 19:
             case "end":
               return _context3.stop();
           }
-        }, _callee3, null, [[1, 12, 15, 20]]);
+        }, _callee3, null, [[1, 11, 14, 19]]);
       }))();
     },
     // on change event of filter by ICT Project type
