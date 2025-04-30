@@ -1530,6 +1530,8 @@ export default {
              // Show loading indicator
              this.isLoading = true;
             try {
+                
+                var selectedOption = e.target.options[e.target.options.selectedIndex];
                 var name = selectedOption.text;
                 var value = selectedOption.value;
 
