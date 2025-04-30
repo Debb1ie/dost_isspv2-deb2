@@ -44,7 +44,7 @@ use Inertia\Inertia;
 // });
 
 Route::get('/', function () {
-    return redirect('/login');
+    return Inertia::render('Auth/Login');
 });
 
 Route::middleware([
@@ -65,7 +65,7 @@ Route::middleware([
         Route::get('/api/agency-profiles/{start}/{end}/{agencyID}', [DashboardController::class, 'getAgencyProfiles']);
         Route::post('/update-status/{status}/{yrStart}/{yrEnd}', [DashboardController::class, 'updateStatus']);
         Route::post('/update-status-admin/{status}/{agencyID}/{sspID}/{remarks}', [DashboardController::class, 'updateStatusFromAdmin']);
-        Route::get('/get-status/{start}/{end}/{agencyID}', [DashboardController::class, 'getStatus']);
+        Route::get('/get-status/{start}/{end}/{agencyID?}', [DashboardController::class, 'getStatus']);
         Route::get('/get-admin/{usr_lvl}', [DashboardController::class, 'getAdmin']);
         Route::get('/api/hr-drilldown/{category}/{start}/{end}/{agency}', [DashboardController::class, 'fetchDrilldownData']);
         Route::get('/api/budget-drilldown/{category}/{start}/{end}/{agency}', [DashboardController::class, 'getDrilldownArrayBudget']);
@@ -211,10 +211,12 @@ Route::middleware([
         Route::get('/auto-suggest-user/{query}', [UserAccountController::class, "getSuggestedNames"]);
         Route::post('/send-invite-confirmation', [UserAccountController::class, 'sendInviteConfirmation']);
 
+
         //Get ISSP versions if any
         Route::get('/get-versions/{id}/{start}/{end}', [StrategicPlanController::class, "getVersions"]);
         // Route::get('/get-version-no', [StrategicPlanController::class, "getVersionNo"]);
-        Route::get('/get-revisions/{agencyID}/{start}/{end}/{section}/{sspID}', [StrategicPlanController::class, "getRevisions"]);
+        Route::get('/get-revisions/{mainSection}/{agencyID}/{start}/{end}/{tabSection}/{sspID}/{revNo?}', [StrategicPlanController::class, "getRevisions"]);
+        Route::get('/get-all-revisions/{mainSection}/{agencyID}/{start}/{end}/{tabSection}/{sspID}/{revNo?}', [StrategicPlanController::class, "getAllRevisions"]);
     });
     
     Route::get('/first-login', [DashboardController::class, 'firstLoginPage'])->name('first-login');

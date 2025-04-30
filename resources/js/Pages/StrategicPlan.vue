@@ -39,7 +39,7 @@
                             </p>
                         </li> -->
                     </ul>
-                    <RevisionModal></RevisionModal>
+                    <RevisionModal :section="currentSection"></RevisionModal>
                 </div>
             </div>
             <!-- loading screen -->
@@ -84,6 +84,8 @@ import ResourceRequirementsForm from "../Components/forms/SP-ResourceRequirement
 import InfrastructureInventoryForm from "../Components/forms/SP-InfrastructureInventory.vue";
 import RevisionModal from "../Components/RevisionModal.vue";
 
+import { mapGetters, mapState, mapActions } from "vuex";
+
 export default {
     components: {
         SystemLayout,
@@ -117,13 +119,15 @@ export default {
             ],
             tabPage: 0,
             showStepper: false,
-            isLoading: false
+            isLoading: false,
+            currentSection: 'Strategic Plan'
         };
     },
     created(){
         localStorage.setItem("versionNo", 'Organizational Structure');
     },
     methods: {
+        ...mapActions("revision_data", ["setDefaultRevisionData"]),
         toggleDropdown() {
             this.isDropdownOpen = !this.isDropdownOpen;
         },
@@ -158,6 +162,13 @@ export default {
             }else{
                 localStorage.setItem("versionNo", 'Resource Requirements');
             }
+
+            
+            this.setDefaultRevisionData(true);
+            setTimeout(() => {
+                this.setDefaultRevisionData(false);
+            }, 500);
+ 
         },
         async fetchTabData() {
             return new Promise(resolve => {

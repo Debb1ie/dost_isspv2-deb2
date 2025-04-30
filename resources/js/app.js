@@ -98,7 +98,11 @@ import {
     faClockRotateLeft,
     faFilter,
     faBell,
-    faFilePen
+    faFilePen,
+    faInbox,
+    faArrowsRotate,
+    faFloppyDisk
+    
 } from "@fortawesome/free-solid-svg-icons";
     
 library.add(
@@ -179,7 +183,10 @@ library.add(
     faClockRotateLeft,
     faFilter,
     faBell,
-    faFilePen
+    faFilePen,
+    faInbox,
+    faArrowsRotate,
+    faFloppyDisk
 );
 
 const appName =
@@ -243,5 +250,3 @@ createInertiaApp({
         color: "#4B5563",
     },
 });
-
-

@@ -1,7 +1,7 @@
 <template>
   <div class="relative px-8">
     <div ref="focusableDiv">
-      <button @click="toggleDropdown"  class="block w-full mx-auto p-2 z-50 relative border-gray-300 shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] mt-3 strong rounded-full bg-gray-300 font-extrabold text-cyan-700">
+      <button @click="toggleDropdown"  class="block w-full mx-auto p-2 z-50 relative border-gray-300 shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] mt-3 strong rounded-full bg-gray-300 font-bold text-cyan-700">
         <div class="flex justify-between items-center px-3">
             <div class="text-start">{{ buttonText }}</div>
               <div class="text-end">
@@ -30,7 +30,7 @@
                 'bg-blue-300': isSelected(year),
                 'bg-gray-300': isBetween(year, selectedRange)
               }"
-              class="p-2 cursor-pointer text-cyan-800 font-extrabold">
+              class="p-2 cursor-pointer text-cyan-800 font-bold">
               <input
               class="hidden"
               type="checkbox"

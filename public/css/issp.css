@@ -418,6 +418,7 @@
   }
   
   .no-stepper {
+    appearance: textfield;
     -moz-appearance: textfield; /* Firefox */
   }
   
@@ -837,8 +838,8 @@
   .notif-drp-dwn {
     margin: auto; 
     z-index: 1; 
-    top: 80%; 
-    right: 10%; 
+    top: 70%; 
+    right: 18%; 
   }
 
   .highcharts-figure,

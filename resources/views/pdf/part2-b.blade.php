@@ -1,21 +1,27 @@
 @php
-    if(!isset($pages)){
+    if (!isset($pages)) {
         $pages = 1;
     }
     $agencyName = '';
 @endphp
 @if (empty($part2b))
-    {{-- Header --}}
-    <div class="header">
-        <div class="logo">
-            @include('pdf.logo')
+    @if ($is_generate_all == false)
+        {{-- Header --}}
+        <div class="header">
+            <div class="logo">
+                @include('pdf.logo')
+            </div>
+            <div class="title">
+                <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
+                <h3> {{ $header['cy'] }} </h3>
+            </div>
+            <!-- <hr> -->
         </div>
-        <div class="title">
-            <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
-            <h3> {{ $header['cy'] }} </h3>
+    @else
+        <div class="header-container-cover t-c">
+            @include('pdf.cover-logo')
         </div>
-        <hr>
-    </div>
+    @endif
     {{-- Body --}}
     <div class="container">
         {{-- Subtitle --}}
@@ -24,7 +30,7 @@
         </div>
         {{-- Content --}}
         <div class="message-body">
-            <ol class="B">
+            <ol class="B" style="margin-left: 50px">
                 <li>
                     <b>DETAILED DESCRIPTION OF PROPOSED INFORMATION SYSTEMS</b>
                 </li>
@@ -38,17 +44,23 @@
     @if (count($part2b) == 0 && auth()->user()->usr_level > 1)
         {{-- Page Number --}}
         <!-- <div class="pagenum">Page {{ $pageCount++ }} of {{ $pages }}</div> -->
-        {{-- Header --}}
-        <div class="header">
-            <div class="logo">
-                @include('pdf.logo')
+        @if ($is_generate_all == false)
+            {{-- Header --}}
+            <div class="header">
+                <div class="logo">
+                    @include('pdf.logo')
+                </div>
+                <div class="title">
+                    <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
+                    <h3> {{ $header['cy'] }} </h3>
+                </div>
+                <!-- <hr> -->
             </div>
-            <div class="title">
-                <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
-                <h3> {{ $header['cy'] }} </h3>
+        @else
+            <div class="header-container-cover t-c">
+                @include('pdf.cover-logo')
             </div>
-            <hr>
-        </div>
+        @endif
 
         {{-- Body --}}
         <div class="container">
@@ -58,7 +70,7 @@
             </div>
             {{-- Content --}}
             <div class="message-body">
-                <ol class="B">
+                <ol class="B" style="margin-left: 50px">
                     <li>
                         <b>DETAILED DESCRIPTION OF PROPOSED INFORMATION SYSTEMS</b>
                     </li>
@@ -77,11 +89,11 @@
                         <td></td>
                     </tr>
                     <tr>
-                        <th colspan="2" >DEVELOPMENT STRATEGY</th>
+                        <th colspan="2">DEVELOPMENT STRATEGY</th>
                         <td></td>
                     </tr>
                     <tr>
-                        <th colspan="2" >COMPUTING SCHEME</th>
+                        <th colspan="2">COMPUTING SCHEME</th>
                         <td></td>
                     </tr>
                     <tr>
@@ -100,25 +112,31 @@
                 </table>
                 <div style="margin-bottom: 50px"></div>
             </div>
-        </div>        
+        </div>
     @else
         @foreach ($part2b as $item)
-            @if (!($loop->first))
+            @if (!$loop->first)
                 <div class="page-break"></div>
             @endif
             {{-- Page Number --}}
             <!-- <div class="pagenum">Page {{ $pageCount++ }} of {{ $pages }}</div> -->
-            {{-- Header --}}
-            <div class="header">
-                <div class="logo">
-                    @include('pdf.logo')
+            @if ($is_generate_all == false)
+                {{-- Header --}}
+                <div class="header">
+                    <div class="logo">
+                        @include('pdf.logo')
+                    </div>
+                    <div class="title">
+                        <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
+                        <h3> {{ $header['cy'] }} </h3>
+                    </div>
+                    <!-- <hr> -->
                 </div>
-                <div class="title">
-                    <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
-                    <h3> {{ $header['cy'] }} </h3>
+            @else
+                <div class="header-container-cover t-c">
+                    @include('pdf.cover-logo')
                 </div>
-                <hr>
-            </div>
+            @endif
 
             {{-- Body --}}
             <div class="container">
@@ -142,11 +160,13 @@
                     <table class="table-plain part2">
                         <tr>
                             <th colspan="2" style="height: 40px">NAME OF INFORMATION SYSTEM/ SUB-SYSTEM</th>
-                            <td> {{ $item->sys_name }} </td>
+                            <td><b>RANK: {{ $loop->iteration }}. {{ $item->sys_name }}</b></td>
                         </tr>
                         <tr>
                             <th colspan="2" style="height: 95px">DESCRIPTION</th>
-                            <td> {{ $item->sys_desc }} </td>
+
+                            {{-- add 'nl2br' function to display the data in exact format --}}
+                            <td> {!! nl2br(e($item->sys_desc)) !!} </td>
                         </tr>
                         <tr>
                             <th colspan="2">STATUS</th>
@@ -155,29 +175,29 @@
                                     $STATUS = [
                                         0 => '',
                                         1 => 'For Development',
-                                        2 => 'For Enhancement'
-                                    ]
+                                        2 => 'For Enhancement',
+                                    ];
                                 @endphp
                                 {{ $STATUS[$item->sys_status] }}
                             </td>
                         </tr>
                         <tr>
-                            <th colspan="2" >DEVELOPMENT STRATEGY</th>
+                            <th colspan="2">DEVELOPMENT STRATEGY</th>
                             <td>
                                 @php
-                                $STRATEGY = [
-                                    0 => '',
-                                    1 => 'Adopt',
-                                    2 => 'In-House',
-                                    3 => 'Outsource',
-                                    4 => 'In-House and Outsource'
-                                ]
+                                    $STRATEGY = [
+                                        0 => '',
+                                        1 => 'Adopt',
+                                        2 => 'In-House',
+                                        3 => 'Outsource',
+                                        4 => 'In-House and Outsource',
+                                    ];
                                 @endphp
                                 {{ $STRATEGY[$item->sys_strategy] }}
                             </td>
                         </tr>
                         <tr>
-                            <th colspan="2" >COMPUTING SCHEME</th>
+                            <th colspan="2">COMPUTING SCHEME</th>
                             <td> {{ $item->sys_scheme }} </td>
                         </tr>
                         <tr>

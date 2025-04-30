@@ -271,8 +271,8 @@
                 <div class="border-gray-300 border-2 border-x-2 mb-6 rounded-2xl pb-3 overflow-hidden">
                     <p class="font-bold text-black card-title mt-5 ml-5">
                         ICT ORGANIZATIONAL STRUCTURE
-                        <hr class="title-hr" />
                     </p>
+                    <hr class="title-hr ml-5" />
                     <!-- existing ict organizational structure -->
                     <div class="bg-white text-sm px-5 py-5 pb-0">
 
@@ -305,7 +305,9 @@
                                     <td class="col-5"></td>
                                 </tr>
                                 <tr v-for="(item, index) in exist_permanent_pos" :key="index" class="mx-5 p-3">
-                                    <input type="hidden" v-model="item.prmnt_pos_id"/>
+                                    <td class="hidden">
+                                        <input type="hidden" v-model="item.prmnt_pos_id"/>
+                                    </td>
                                     <td class="text-center w-1/8 border-gray-300 border-2 p-0">
                                         <!-- v-select dropdown -->
                                         <v-select 
@@ -317,7 +319,7 @@
                                             id="prmnt_pos_desc" 
                                             label="label"
                                             :reduce="label => label.value"
-                                            @update:modelValue="(value) => handleSelectChangePosDesc(value, 'exist_prmnt', 'prmnt_pos_desc', `exist_permanent_pos.${index}.prmnt_pos_desc`)"
+                                            @update:modelValue="(value) => handleSelectChangePosDesc(value, 'exist_prmnt', 'prmnt_pos_desc', `exist_permanent_pos.${index}.prmnt_pos_desc`, item.prmnt_pos_id, index)"
                                         /> 
                                             <p v-if="errors_pos[`exist_permanent_pos.${index}.prmnt_pos_desc`]" class="text-left text-red-500 text-sm mt-1 text-error ml-2">{{ errors_pos[`exist_permanent_pos.${index}.prmnt_pos_desc`][0] }} </p>
                                     </td>
@@ -325,7 +327,7 @@
                                         <input 
                                             v-model="item.prmnt_pos_sg" :class="{'cursor-not-allowed': isDisabled}" :readonly="isDisabled"
                                             class="border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm"
-                                            @blur="checkAndSaveDraft('exist_prmnt', 'prmnt_pos_sg',`exist_permanent_pos.${index}.prmnt_pos_sg`)" placeholder="Salary Grade" @input="handleInput($event, item, `exist_permanent_pos.${index}.prmnt_pos_sg`, 'prmnt_pos_sg','pos', index)"/>
+                                            @blur="checkAndSaveDraft('exist_prmnt', 'prmnt_pos_sg',`exist_permanent_pos.${index}.prmnt_pos_sg`, item.prmnt_pos_id, index)" placeholder="Salary Grade" @input="handleInput($event, item, `exist_permanent_pos.${index}.prmnt_pos_sg`, 'prmnt_pos_sg','pos', index)"/>
                                             <p v-if="errors_pos[`exist_permanent_pos.${index}.prmnt_pos_sg`]" class="text-red-500 text-sm mt-1 text-error">
                                                 {{ errors_pos[`exist_permanent_pos.${index}.prmnt_pos_sg`][0] }} </p>
                                     </td>
@@ -333,7 +335,7 @@
                                         <input 
                                             v-model="item.prmnt_pos_personnel" :class="{'cursor-not-allowed': isDisabled}" :readonly="isDisabled"
                                             class="border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm"
-                                            @blur="checkAndSaveDraft('exist_prmnt', 'prmnt_pos_personnel', `exist_permanent_pos.${index}.prmnt_pos_personnel`)" placeholder="No. of Personnel" @input="handleInput($event, item, `exist_permanent_pos.${index}.prmnt_pos_personnel`, 'prmnt_pos_personnel','pos', index)"/>
+                                            @blur="checkAndSaveDraft('exist_prmnt', 'prmnt_pos_personnel', `exist_permanent_pos.${index}.prmnt_pos_personnel`, item.prmnt_pos_id, index)" placeholder="No. of Personnel" @input="handleInput($event, item, `exist_permanent_pos.${index}.prmnt_pos_personnel`, 'prmnt_pos_personnel','pos', index)"/>
                                             <p v-if="errors_pos[`exist_permanent_pos.${index}.prmnt_pos_personnel`]" class="text-red-500 text-sm mt-1 text-error">
                                                 {{ errors_pos[`exist_permanent_pos.${index}.prmnt_pos_personnel`][0] }} </p>
                                     </td>
@@ -378,7 +380,9 @@
                                     <td></td>
                                 </tr>
                                 <tr v-for="(item, index) in exist_contractual_pos" :key="index" class="mx-5 p-3">
-                                    <input type="hidden" v-model="item.cos_pos_id"/>
+                                    <td class="hidden">
+                                        <input type="hidden" v-model="item.cos_pos_id"/>
+                                    </td>
                                     <td class="text-center w-1/8 border-gray-300 border-2 p-0">
                                         <!-- v-select dropdown -->
                                             <v-select 
@@ -390,7 +394,7 @@
                                             id="cos_pos_desc" 
                                             label="label"
                                             :reduce="label => label.value"
-                                            @update:modelValue="(value) => handleSelectChangePosDesc(value, 'exist_cos', 'cos_pos_desc', `exist_contractual_pos.${index}.cos_pos_desc`)"
+                                            @update:modelValue="(value) => handleSelectChangePosDesc(value, 'exist_cos', 'cos_pos_desc', `exist_contractual_pos.${index}.cos_pos_desc`, item.cos_pos_id, index)"
                                         /> 
                                             <p v-if="errors_pos[`exist_contractual_pos.${index}.cos_pos_desc`]" class="text-left text-red-500 text-sm mt-1 text-error ml-2">{{ errors_pos[`exist_contractual_pos.${index}.cos_pos_desc`][0] }} </p>
                                     </td>
@@ -398,7 +402,7 @@
                                         <input 
                                             v-model="item.cos_pos_sg" :class="{'cursor-not-allowed': isDisabled}" :readonly="isDisabled"
                                             class="border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm"
-                                            @blur="checkAndSaveDraft('exist_cos', 'cos_pos_sg', `exist_contractual_pos.${index}.cos_pos_sg`)" placeholder="Salary Grade" @input="handleInput($event, item, `exist_contractual_pos.${index}.cos_pos_sg`, 'cos_pos_sg','pos', index)"/>
+                                            @blur="checkAndSaveDraft('exist_cos', 'cos_pos_sg', `exist_contractual_pos.${index}.cos_pos_sg`, item.cos_pos_id, index)" placeholder="Salary Grade" @input="handleInput($event, item, `exist_contractual_pos.${index}.cos_pos_sg`, 'cos_pos_sg','pos', index)"/>
                                             <p v-if="errors_pos[`exist_contractual_pos.${index}.cos_pos_sg`]" class="text-red-500 text-sm mt-1 text-error">
                                                 {{ errors_pos[`exist_contractual_pos.${index}.cos_pos_sg`][0] }} </p>
                                     </td>
@@ -406,7 +410,7 @@
                                         <input 
                                             v-model="item.cos_pos_personnel" :class="{'cursor-not-allowed': isDisabled}" :readonly="isDisabled"
                                             class="border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm"
-                                            @blur="checkAndSaveDraft('exist_cos', 'cos_pos_personnel', `exist_contractual_pos.${index}.cos_pos_personnel`)" placeholder="No. of Personnel" @input="handleInput($event, item, `exist_contractual_pos.${index}.cos_pos_personnel`, 'cos_pos_personnel','pos', index)"/>
+                                            @blur="checkAndSaveDraft('exist_cos', 'cos_pos_personnel', `exist_contractual_pos.${index}.cos_pos_personnel`, item.cos_pos_id, index)" placeholder="No. of Personnel" @input="handleInput($event, item, `exist_contractual_pos.${index}.cos_pos_personnel`, 'cos_pos_personnel','pos', index)"/>
                                             <p v-if="errors_pos[`exist_contractual_pos.${index}.cos_pos_personnel`]" class="text-red-500 text-sm mt-1 text-error">
                                                 {{ errors_pos[`exist_contractual_pos.${index}.cos_pos_personnel`][0] }} </p>
                                     </td>
@@ -436,7 +440,19 @@
                                     </td>
                                     <td></td>
                                 </tr>
-                                <p v-if="autosave.autosave_msg_exist_cos" class="text-gray-500 text-sm italic ml-2 mt-1"><font-awesome-icon color="blue" icon="fa-solid fa-circle-info"/>{{ autosave.autosave_msg_exist_cos }}</p>
+                                
+                                <p class="text-gray-500 font-semibold text-sm mt-1">
+                                    <font-awesome-icon v-if="autosave_loading.existing"
+                                        color="blue"
+                                        icon="fa-solid fa-arrows-rotate"
+                                    /> {{ autosave_loading.existing }}
+
+                                    <font-awesome-icon v-if="autosave.existing"
+                                        color="blue"
+                                        icon="fa-solid fa-floppy-disk"
+                                    /> {{ autosave.existing }}
+                                </p>
+                                <!-- <p v-if="autosave.autosave_msg_exist_cos" class="text-gray-500 text-sm italic ml-2 mt-1"><font-awesome-icon color="blue" icon="fa-solid fa-circle-info"/>{{ autosave.autosave_msg_exist_cos }}</p> -->
                             </tbody>
                         </table> 
                     </div>
@@ -471,8 +487,7 @@
                                     </td>
                                     <td class="col-5"></td>
                                 </tr>
-                                <tr v-for="(item, index) in prop_permanent_pos" :key="index" class="mx-5 p-3">
-                                    <input type="hidden" v-model="item.prmnt_pos_id2"/>
+                                <tr v-for="(item, index) in prop_permanent_pos" :key="'prop-perm-' + index" class="mx-5 p-3">
                                     <td class="text-center w-1/8 border-gray-300 border-2 p-0">
                                         <!-- v-select dropdown -->
                                         <v-select 
@@ -484,7 +499,7 @@
                                             id="prmnt_pos_desc2" 
                                             label="label"
                                             :reduce="label => label.value"
-                                            @update:modelValue="(value) => handleSelectChangePosDesc(value, 'prop_prmnt', 'prmnt_pos_desc2', `prop_permanent_pos.${index}.prmnt_pos_desc2`)"
+                                            @update:modelValue="(value) => handleSelectChangePosDesc(value, 'prop_prmnt', 'prmnt_pos_desc2', `prop_permanent_pos.${index}.prmnt_pos_desc2`, item.prmnt_pos_id2, index)"
                                         /> 
                                             <p v-if="errors_pos[`prop_permanent_pos.${index}.prmnt_pos_desc2`]" class="text-left text-red-500 text-sm mt-1 text-error ml-2">{{ errors_pos[`prop_permanent_pos.${index}.prmnt_pos_desc2`][0] }} </p>
                                     </td>
@@ -492,7 +507,7 @@
                                         <input 
                                             v-model="item.prmnt_pos_sg2" :class="{'cursor-not-allowed': isDisabled}" :readonly="isDisabled"
                                             class="border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm"
-                                            @blur="checkAndSaveDraft('prop_prmnt', 'prmnt_pos_sg2', `prop_permanent_pos.${index}.prmnt_pos_sg2`)" placeholder="Salary Grade" @input="handleInput($event, item, `prop_permanent_pos.${index}.prmnt_pos_sg2`, 'prmnt_pos_sg2','pos', index)"/>
+                                            @blur="checkAndSaveDraft('prop_prmnt', 'prmnt_pos_sg2', `prop_permanent_pos.${index}.prmnt_pos_sg2`, item.prmnt_pos_id2, index)" placeholder="Salary Grade" @input="handleInput($event, item, `prop_permanent_pos.${index}.prmnt_pos_sg2`, 'prmnt_pos_sg2','pos', index)"/>
                                             <p v-if="errors_pos[`prop_permanent_pos.${index}.prmnt_pos_sg2`]" class="text-red-500 text-sm mt-1 text-error">
                                                 {{ errors_pos[`prop_permanent_pos.${index}.prmnt_pos_sg2`][0] }} </p>
                                     </td>
@@ -500,7 +515,7 @@
                                         <input 
                                             v-model="item.prmnt_pos_personnel2" :class="{'cursor-not-allowed': isDisabled}" :readonly="isDisabled"
                                             class="border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm"
-                                            @blur="checkAndSaveDraft('prop_prmnt', 'prmnt_pos_personnel2', `prop_permanent_pos.${index}.prmnt_pos_personnel2`)" placeholder="No. of Personnel" @input="handleInput($event, item, `prop_permanent_pos.${index}.prmnt_pos_personnel2`, 'prmnt_pos_personnel2','pos', index)"/>
+                                            @blur="checkAndSaveDraft('prop_prmnt', 'prmnt_pos_personnel2', `prop_permanent_pos.${index}.prmnt_pos_personnel2`, item.prmnt_pos_id2, index)" placeholder="No. of Personnel" @input="handleInput($event, item, `prop_permanent_pos.${index}.prmnt_pos_personnel2`, 'prmnt_pos_personnel2','pos', index)"/>
                                             <p v-if="errors_pos[`prop_permanent_pos.${index}.prmnt_pos_personnel2`]" class="text-red-500 text-sm mt-1 text-error">
                                                 {{ errors_pos[`prop_permanent_pos.${index}.prmnt_pos_personnel2`][0] }} </p>
                                     </td>
@@ -542,10 +557,11 @@
                                     <td class="bg-sidebar border-2 py-3 px-5 text-center text-white font-bold">
                                         <b class="uppercase">No. of Personnel</b>
                                     </td>
-                                    <td></td>
                                 </tr>
                                 <tr v-for="(item, index) in prop_contractual_pos" :key="index" class="mx-5 p-3">
-                                    <input type="hidden" v-model="item.cos_pos_id2"/>
+                                    <td class="hidden">
+                                        <input type="hidden" v-model="item.cos_pos_id2"/>
+                                    </td>
                                     <td class="text-center w-1/8 border-gray-300 border-2 p-0">
                                         <!-- v-select dropdown -->
                                         <v-select 
@@ -557,7 +573,7 @@
                                             id="cos_pos_desc2" 
                                             label="label"
                                             :reduce="label => label.value"
-                                            @update:modelValue="(value) => handleSelectChangePosDesc(value, 'prop_cos', 'cos_pos_desc2', `prop_contractual_pos.${index}.cos_pos_desc2`)"
+                                            @update:modelValue="(value) => handleSelectChangePosDesc(value, 'prop_cos', 'cos_pos_desc2', `prop_contractual_pos.${index}.cos_pos_desc2`, item.cos_pos_id2, index)"
                                         /> 
                                             <p v-if="errors_pos[`prop_contractual_pos.${index}.cos_pos_desc2`]" class="text-left text-red-500 text-sm mt-1 text-error ml-2">{{ errors_pos[`prop_contractual_pos.${index}.cos_pos_desc2`][0] }} </p>
                                     </td>
@@ -565,7 +581,7 @@
                                         <input 
                                             v-model="item.cos_pos_sg2" :class="{'cursor-not-allowed': isDisabled}" :readonly="isDisabled"
                                             class="border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm"
-                                            @blur="checkAndSaveDraft('prop_cos', 'cos_pos_sg2', `prop_contractual_pos.${index}.cos_pos_sg2`)" placeholder="Salary Grade" @input="handleInput($event, item, `prop_contractual_pos.${index}.cos_pos_sg2`, 'cos_pos_sg2','pos', index)"/>
+                                            @blur="checkAndSaveDraft('prop_cos', 'cos_pos_sg2', `prop_contractual_pos.${index}.cos_pos_sg2`, item.cos_pos_id2, index)" placeholder="Salary Grade" @input="handleInput($event, item, `prop_contractual_pos.${index}.cos_pos_sg2`, 'cos_pos_sg2','pos', index)"/>
                                             <p v-if="errors_pos[`prop_contractual_pos.${index}.cos_pos_sg2`]" class="text-red-500 text-sm mt-1 text-error">
                                                 {{ errors_pos[`prop_contractual_pos.${index}.cos_pos_sg2`][0] }} </p>
                                     </td>
@@ -573,7 +589,7 @@
                                         <input 
                                             v-model="item.cos_pos_personnel2" :class="{'cursor-not-allowed': isDisabled}" :readonly="isDisabled"
                                             class="border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm"
-                                            @blur="checkAndSaveDraft('prop_cos', 'cos_pos_personnel2', `prop_contractual_pos.${index}.cos_pos_personnel2`)" placeholder="No. of Personnel" @input="handleInput($event, item, `prop_contractual_pos.${index}.cos_pos_personnel2`, 'cos_pos_personnel2','pos', index)"/>
+                                            @blur="checkAndSaveDraft('prop_cos', 'cos_pos_personnel2', `prop_contractual_pos.${index}.cos_pos_personnel2`, item.cos_pos_id2, index)" placeholder="No. of Personnel" @input="handleInput($event, item, `prop_contractual_pos.${index}.cos_pos_personnel2`, 'cos_pos_personnel2','pos', index)"/>
                                             <p v-if="errors_pos[`prop_contractual_pos.${index}.cos_pos_personnel2`]" class="text-red-500 text-sm mt-1 text-error">
                                                 {{ errors_pos[`prop_contractual_pos.${index}.cos_pos_personnel2`][0] }} </p>
                                     </td>
@@ -603,7 +619,19 @@
                                     </td>
                                     <td></td>
                                 </tr>
-                                <p v-if="autosave.autosave_msg_prop_cos" class="text-gray-500 text-sm italic ml-2 mt-1"><font-awesome-icon color="blue" icon="fa-solid fa-circle-info"/>{{ autosave.autosave_msg_prop_cos }}</p>
+                                
+                                <p class="text-gray-500 font-semibold text-sm mt-1">
+                                    <font-awesome-icon v-if="autosave_loading.proposed"
+                                        color="blue"
+                                        icon="fa-solid fa-arrows-rotate"
+                                    /> {{ autosave_loading.proposed }}
+
+                                    <font-awesome-icon v-if="autosave.proposed"
+                                        color="blue"
+                                        icon="fa-solid fa-floppy-disk"
+                                    /> {{ autosave.proposed }}
+                                </p>
+                                <!-- <p v-if="autosave.autosave_msg_prop_cos" class="text-gray-500 text-sm italic ml-2 mt-1"><font-awesome-icon color="blue" icon="fa-solid fa-circle-info"/>{{ autosave.autosave_msg_prop_cos }}</p> -->
                             </tbody>
                         </table>    
                     </div>
@@ -623,7 +651,19 @@
 
                         <FileUpload :disabled="isDisabled" ref="img_file3" class="bg-transparent overflow-hidden"  :initial-value="placement_ict_org_struct_upload" @file-selected="handleFileSelected_placement"  @error-message="error_msg_plmnt" @clear-error="clearError('placement_ictos')" @mouseleave="checkAndSaveDraft3('placement_ict_org_struct_upload')"/>
                         <p v-if="errors.placement_ict_org_struct_upload" class="text-red-500 text-sm mt-1 text-error">{{ errors.placement_ict_org_struct_upload[0] }}</p>
-                        <p v-if="autosave.placement_ict_org_struct_upload" class="text-gray-500 text-sm italic mt-1"><font-awesome-icon color="blue" icon="fa-solid fa-circle-info"/>{{ autosave.placement_ict_org_struct_upload }}</p>
+                        
+                        <p class="text-gray-500 font-semibold text-sm mt-1">
+                            <font-awesome-icon v-if="autosave_loading.placement"
+                                color="blue"
+                                icon="fa-solid fa-arrows-rotate"
+                            /> {{ autosave_loading.placement }}
+
+                            <font-awesome-icon v-if="autosave.placement"
+                                color="blue"
+                                icon="fa-solid fa-floppy-disk"
+                            /> {{ autosave.placement }}
+                        </p>                        
+                        <!-- <p v-if="autosave.placement_ict_org_struct_upload" class="text-gray-500 text-sm italic mt-1"><font-awesome-icon color="blue" icon="fa-solid fa-circle-info"/>{{ autosave.placement_ict_org_struct_upload }}</p> -->
                     </div>
                 </div>
             </div>
@@ -934,8 +974,7 @@
                             </p>
                             <v-select v-model="frmResReq.rr_office" :options="officeOptions" :disabled="isDisabled"
                                 class="my-1 block border-gray-400 w-full rounded-md" id="rr_office" label="label"
-                                @update:modelValue="(value) => handleSelectChange(value, 'rr_office')" 
-                                ></v-select>
+                                @update:modelValue="(value) => handleSelectChange(value, 'rr_office')"></v-select>
                             <p v-if="errors.rr_office" class="text-red-500 text-sm text-error">{{ errors.rr_office[0] }}
                             </p>
                         </div>
@@ -1121,6 +1160,8 @@ import '@vuepic/vue-datepicker/dist/main.css'
 import { mapGetters, mapState } from 'vuex';
 import { EditingController, FileLoader } from "ckeditor5";
 
+import { toRaw } from 'vue';
+
 export default {
     components: {
         InputLabel,
@@ -1227,7 +1268,9 @@ export default {
             initialAgencyID: 0,
             isLoading: false,
             checker: true,
-            autosave: {},
+            enable_autosave: true,
+            autosave: {}, //Successfully saved draft as of current date & time
+            autosave_loading: {}, //Saving label
             //Initial Values for auto save comparison later on
             initialField: {
                 existing_ict_org_struct_upload: "",
@@ -1250,7 +1293,11 @@ export default {
             totalPropPermanent: 0,
             totalPropContractual: 0,
             filterByAllotmentClass: 0, 
-            filterByItemCategory: 0
+            filterByItemCategory: 0,
+            
+            statusStage:'',
+            revisionsCopy : [],
+            selectedVer: 0,
         };
     },
     computed: {
@@ -1258,6 +1305,8 @@ export default {
         ...mapGetters('year', ['startYear', 'endYear']),
         ...mapGetters('agency', ['agencyID']),
         ...mapState('sel_version', ['selectedVersion']),
+        // listen to changes in revision data and revision number
+        ...mapGetters('revision_data', ['allRevisions','revisions', 'isspStatus']),
     },
     // created(){
     //     this.selVersion = localStorage.getItem("versionNo");
@@ -1277,8 +1326,162 @@ export default {
         this.fetchInfoSysOptions();
         this.fetchDatabaseOptions();
         this.getPositions();
+        this.statusStage = this.isspStatus;
     },
     methods: {
+        handleRevisionsUpdate(newRevisions) {
+            // console.log("🚀 ~ handleRevisionsUpdate ~ newRevisions:", newRevisions)
+            // Handle the updated revisions data here
+
+            // console.log("Handling revision number:", this.revNo);
+            // console.log('budget: ', this.budget);
+            
+            if (newRevisions && typeof newRevisions === "object") {
+                const firstKey = Object.keys(newRevisions)[0];
+                const revisionsArray = newRevisions[firstKey]; // Get the corresponding array
+
+                const fieldMappings = {
+                    "agn_ict_orgchart": "existing_ict_org_struct_upload",
+                    "ssp_ict_orgchart": "proposed_ict_org_struct_upload",
+                    "ssp_ict_orgplcmnt": "placement_ict_org_struct_upload",
+                };
+
+                revisionsArray.forEach(revision => {
+                    // Directly get the corresponding field 
+                    const targetField = fieldMappings[revision.log_mod_field];
+
+                    if (targetField) { // Ensure mapping exists
+
+                        // display human resources data
+                        if(targetField == 'existing_ict_org_struct_upload'){
+                            this.$refs.img_file1.displayImage(revision.log_new_value);
+                        }
+                        
+                        if(targetField == 'proposed_ict_org_struct_upload'){
+                            this.$refs.img_file2.displayImage(revision.log_new_value);
+                        }
+                        
+                        if(targetField == 'placement_ict_org_struct_upload'){  
+                            this.$refs.img_file3.displayImage(revision.log_new_value);
+                        }
+
+                    }
+                });
+
+                // display existing permanent
+                const filteredData = this.initial_exist_permanent_pos.filter(item =>
+                    this.revisionsCopy.some(revision => revision.log_mod_id == item.prmnt_pos_id && revision.log_action.includes('Added Existing Permanent') && revision.log_ssp_revision <= this.selectedVer)
+                );
+
+                const rawData =  JSON.parse(JSON.stringify(toRaw(filteredData)));
+
+                rawData.forEach((item) => {
+                    let revisionArrPos = this.revisionsCopy.find((revision) => revision.log_mod_id == item.prmnt_pos_id && revision.log_ssp_revision == this.selectedVer && revision.log_mod_field == 'org_position');
+                    let revisionArrSal = this.revisionsCopy.find((revision) => revision.log_mod_id == item.prmnt_pos_id && revision.log_ssp_revision == this.selectedVer && revision.log_mod_field == 'org_sg');
+                    let revisionArrPer = this.revisionsCopy.find((revision) => revision.log_mod_id == item.prmnt_pos_id && revision.log_ssp_revision == this.selectedVer && revision.log_mod_field == 'org_no_personnel');
+           
+                    if (revisionArrPos) {  
+                        item.prmnt_pos_desc = revisionArrPos.log_new_value; // Update org position
+                    }  
+
+                    if (revisionArrSal) {  
+                        item.prmnt_pos_sg = revisionArrSal.log_new_value; // Update org sg
+                    }  
+
+                    if (revisionArrPer) {  
+                        item.prmnt_pos_personnel = revisionArrPer.log_new_value; // Update no. of personnel
+                    }  
+                });
+                
+                this.exist_permanent_pos = rawData;
+                this.totalExistingPermanent = this.calculateTotal(this.exist_permanent_pos, 'prmnt_pos_personnel');
+
+                // display existing contractual
+                const filteredData2 = this.initial_exist_contractual_pos.filter(item =>
+                    this.revisionsCopy.some(revision => revision.log_mod_id == item.cos_pos_id && revision.log_action.includes('Added Existing Contractual') && revision.log_ssp_revision <= this.selectedVer)
+                );
+
+                const rawData2 =  JSON.parse(JSON.stringify(toRaw(filteredData2)));
+
+                rawData2.forEach((item) => {
+                    let revisionArrPos = this.revisionsCopy.find((revision) => revision.log_mod_id == item.cos_pos_id && revision.log_ssp_revision == this.selectedVer && revision.log_mod_field == 'org_position');
+                    let revisionArrSal = this.revisionsCopy.find((revision) => revision.log_mod_id == item.cos_pos_id && revision.log_ssp_revision == this.selectedVer && revision.log_mod_field == 'org_sg');
+                    let revisionArrPer = this.revisionsCopy.find((revision) => revision.log_mod_id == item.cos_pos_id && revision.log_ssp_revision == this.selectedVer && revision.log_mod_field == 'org_no_personnel');
+           
+                    if (revisionArrPos) {  
+                        item.cos_pos_desc = revisionArrPos.log_new_value; // Update amount
+                    }  
+
+                    if (revisionArrSal) {  
+                        item.cos_pos_sg = revisionArrSal.log_new_value; // Update amount
+                    }  
+
+                    if (revisionArrPer) {  
+                        item.cos_pos_personnel = revisionArrPer.log_new_value; // Update amount
+                    }  
+                });
+
+                this.exist_contractual_pos = rawData2;
+                this.totalExistingContractual = this.calculateTotal(this.exist_contractual_pos, 'cos_pos_personnel');
+                
+                // display proposed permnanet
+                const filteredData3 = this.initial_prop_permanent_pos.filter(item =>
+                    this.revisionsCopy.some(revision => revision.log_mod_id == item.prmnt_pos_id2 && revision.log_action.includes('Added Proposed Permanent') && revision.log_ssp_revision <= this.selectedVer)
+                );
+
+                const rawData3 =  JSON.parse(JSON.stringify(toRaw(filteredData3)));
+
+                rawData3.forEach((item) => {
+                    let revisionArrPos = this.revisionsCopy.find((revision) => revision.log_mod_id == item.prmnt_pos_id2 && revision.log_ssp_revision == this.selectedVer && revision.log_mod_field == 'org_position');
+                    let revisionArrSal = this.revisionsCopy.find((revision) => revision.log_mod_id == item.prmnt_pos_id2 && revision.log_ssp_revision == this.selectedVer && revision.log_mod_field == 'org_sg');
+                    let revisionArrPer = this.revisionsCopy.find((revision) => revision.log_mod_id == item.prmnt_pos_id2 && revision.log_ssp_revision == this.selectedVer && revision.log_mod_field == 'org_no_personnel');
+
+                    if (revisionArrPos) {  
+                        item.prmnt_pos_desc2 = revisionArrPos.log_new_value; // Update amount
+                    }  
+
+                    if (revisionArrSal) {  
+                        item.prmnt_pos_sg2 = revisionArrSal.log_new_value; // Update amount
+                    }  
+
+                    if (revisionArrPer) {  
+                        item.prmnt_pos_personnel2 = revisionArrPer.log_new_value; // Update amount
+                    }  
+                });
+                
+                this.prop_permanent_pos = rawData3;
+                this.totalPropPermanent = this.calculateTotal(this.prop_permanent_pos, 'prmnt_pos_personnel2');
+
+                const filteredData4 = this.initial_prop_contractual_pos.filter(item =>
+                    this.revisionsCopy.some(revision => revision.log_mod_id == item.cos_pos_id2 && revision.log_action.includes('Added Proposed Contractual') && revision.log_ssp_revision <= this.selectedVer)
+                );
+
+                const rawData4 =  JSON.parse(JSON.stringify(toRaw(filteredData4)));
+
+                rawData4.forEach((item) => {
+                    let revisionArrPos = this.revisionsCopy.find((revision) => revision.log_mod_id == item.cos_pos_id2 && revision.log_ssp_revision == this.selectedVer && revision.log_mod_field == 'org_position');
+                    let revisionArrSal = this.revisionsCopy.find((revision) => revision.log_mod_id == item.cos_pos_id2 && revision.log_ssp_revision == this.selectedVer && revision.log_mod_field == 'org_sg');
+                    let revisionArrPer = this.revisionsCopy.find((revision) => revision.log_mod_id == item.cos_pos_id2 && revision.log_ssp_revision == this.selectedVer && revision.log_mod_field == 'org_no_personnel');
+
+                    if (revisionArrPos) {  
+                        item.cos_pos_desc2 = revisionArrPos.log_new_value; // Update amount
+                    }  
+
+                    if (revisionArrSal) {  
+                        item.cos_pos_sg2 = revisionArrSal.log_new_value; // Update amount
+                    }  
+
+                    if (revisionArrPer) {  
+                        item.cos_pos_personnel2 = revisionArrPer.log_new_value; // Update amount
+                    }  
+                });
+
+                this.prop_contractual_pos = filteredData4;
+                this.totalPropContractual = this.calculateTotal(this.prop_contractual_pos, 'cos_pos_personnel2');
+            } else {
+                console.error("newRevisions is null or undefined!", newRevisions);
+            }
+        },
         getCSRFToken(){
             return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
         },
@@ -1368,11 +1571,11 @@ export default {
                 this.errors[id] = ['This field is required.'];
             }
         },
-        handleSelectChangePosDesc: function (value, module, field, err) {
+        handleSelectChangePosDesc: function (value, module, field, err, id, index) {
             if (value !== null && value !== 'null' && value !== '') {
                 this.errors_pos[err] = [''];
                 this[err] = value;
-                this.checkAndSaveDraft(module, field, err);
+                this.checkAndSaveDraft(module, field, err, id, index);
                 //console.log(this[err]);
             }else{
                 this.errors_pos[err] = ['This field is required.'];
@@ -1467,40 +1670,106 @@ export default {
         },
         //call autosave data per field
         checkAndSaveDraft1(field) {
+
+            
+            if(this.statusStage == 2 || this.statusStage == 5){
+                return;
+            }
+
             // Check if the value has changed
             let newValue;
             newValue = this.file_existing_ictos; 
+
+            this.enable_autosave = !!this.file_existing_ictos;
+            this.errors.file_existing_ictos = [""];
+
             if (newValue !== this.initialField[field]) {
                 // If the value has changed, save the draft
                 this.saveAsDraft('ict_chart', field, newValue);
             }else{
-                this.autosave = false;
+                this.enable_autosave = false;
+                // this.autosave_loading = { ...this.autosave_loading, [field] : ''};
+                // this.autosave = { ...this.autosave, [field] : ''};
             }
         },
         checkAndSaveDraft2(field) {
+
+            
+            if(this.statusStage == 2 || this.statusStage == 5){
+                return;
+            }
+
             // Check if the value has changed
             let newValue;
             newValue = this.file_proposed_ictos;
+            
+            this.enable_autosave = !!this.file_proposed_ictos;
+            this.errors.file_proposed_ictos = [""];
+
             if (newValue !== this.initialField[field]) {
                 // If the value has changed, save the draft
                 this.saveAsDraft('ict_chart', field, newValue);
             }else{
-                this.autosave = false;
+                this.enable_autosave = false;
+                // this.autosave_loading = { ...this.autosave_loading, [field] : ''};
+                // this.autosave = { ...this.autosave, [field] : ''};
             }
         },
         checkAndSaveDraft3(field) {
+
+            
+            if(this.statusStage == 2 || this.statusStage == 5){
+                return;
+            }
+            
             // Check if the value has changed
             let newValue;
             newValue = this.file_placement_ictos; 
+            
+            this.enable_autosave = !!this.file_placement_ictos;
+            this.errors.file_placement_ictos = [""];
+            
             if (newValue !== this.initialField[field]) {
                 // If the value has changed, save the draft
                 this.saveAsDraft('ict_chart', field, newValue);
             }else{
-                this.autosave = false;
+                this.enable_autosave = false;
+                // this.autosave_loading = { ...this.autosave_loading, [field] : ''};
+                // this.autosave = { ...this.autosave, [field] : ''};
             }
         },
-        async saveAsDraft(module, field, updatedValue) {
+        async saveAsDraft(module, field, updatedValue, id, fieldIndex) {
+        // console.log("🚀 ~ saveAsDraft ~ module, field, updatedValue, id, fieldIndex:", module, field, updatedValue, id, fieldIndex)
+
+
+            let autosave_field = field;
+
+            if(module == 'ict_chart'){
+                if(autosave_field == 'existing_ict_org_struct_upload'){
+                autosave_field = 'existing';
+                }else if(autosave_field == 'proposed_ict_org_struct_upload'){
+                    autosave_field = 'proposed';
+                }else{
+                    autosave_field = 'placement';
+                }
+            }else{
+                if(module == 'exist_prmnt' || module == 'exist_cos'){
+                    autosave_field = 'existing';
+                }else if(module == 'prop_prmnt' || module == 'prop_cos'){
+                    autosave_field = 'proposed';
+                }else{
+                    autosave_field = 'placement';
+                }
+            }
+
+            // display saving label
+            if(this.enable_autosave){
+                this.autosave_loading = { ...this.autosave_loading, [autosave_field] : 'Saving...'};
+                this.autosave = { ...this.autosave, [autosave_field] : ''};
+            }
+
             let agencyID = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
+            let rowID = (id > 0) ? id : 0; // for updating permanent/contractual salary grade and no of personnel
             const startYear = (this.startYear > 0) ? this.startYear : (this.startCY > 0) ? this.startCY  : new Date().getFullYear();
             const endYear = (this.endYear > 0) ? this.endYear : (this.endCY > 0) ? this.endCY  : new Date().getFullYear();
             const formData = new FormData();
@@ -1511,8 +1780,12 @@ export default {
             formData.append('module', module);
             formData.append('startYear', startYear);
             formData.append('endYear', endYear);
+            formData.append('rowID', rowID);
+
+
             // Append the correct field data based on the field being saved
             function appendFormDataForModule(formData, moduleName, dataArray, checkVal) {
+
                 dataArray.forEach((positionItem, index) => {
                     // Check for duplicates: Ensure prmnt_pos_desc is unique
                 const duplicatePosition = dataArray.some((item, idx) => {
@@ -1533,17 +1806,27 @@ export default {
             }
 
             if (module === 'exist_prmnt') {
-                appendFormDataForModule(formData, 'exist_permanent_pos', this.exist_permanent_pos, 'prmnt_pos_desc');
+                rowID == 0 
+                    ?  appendFormDataForModule(formData, 'exist_permanent_pos', this.exist_permanent_pos, 'prmnt_pos_desc')
+                    : formData.append('updatedValue', this.exist_permanent_pos[fieldIndex][field]);
+                
             } else if (module === 'exist_cos') {
-                appendFormDataForModule(formData, 'exist_contractual_pos', this.exist_contractual_pos, 'cos_pos_desc');
+                rowID == 0 
+                    ?  appendFormDataForModule(formData, 'exist_contractual_pos', this.exist_contractual_pos, 'cos_pos_desc')
+                    : formData.append('updatedValue', this.exist_contractual_pos[fieldIndex][field]);
             } else if (module === 'prop_prmnt') {
-                appendFormDataForModule(formData, 'prop_permanent_pos', this.prop_permanent_pos, 'prmnt_pos_desc2');
+                rowID == 0 
+                    ?  appendFormDataForModule(formData, 'prop_permanent_pos', this.prop_permanent_pos, 'prmnt_pos_desc2')
+                    : formData.append('updatedValue', this.prop_permanent_pos[fieldIndex][field]);
             } else if (module === 'prop_cos') {
-                appendFormDataForModule(formData, 'prop_contractual_pos', this.prop_contractual_pos, 'cos_pos_desc2');
+                rowID == 0 
+                    ?  appendFormDataForModule(formData, 'prop_contractual_pos', this.prop_contractual_pos, 'cos_pos_desc2')
+                    : formData.append('updatedValue', this.prop_contractual_pos[fieldIndex][field]);
             } else {
                 updatedValue = updatedValue === undefined || updatedValue === null || updatedValue === '' ? '' : updatedValue;
                 formData.append(field, updatedValue);       
             }
+
             try {
                 // Make the API request to save the draft
                 const response = await axios.post('/save-as-draft-res-req', formData, {
@@ -1552,33 +1835,61 @@ export default {
                     }
                 });
 
+                console.log(response);
+
                 // Handle autosave success
-                this.autosave = response.data['updatedField']; // Assuming `response.data.success` indicates success
+                let output = response.data['updatedField']; // Assuming `response.data.success` indicates success
                 this.ssp_id = response.data['sspID'];
 
                 // Update the initialField with the new value only after saving
-                if (this.autosave) {
+                if (output) {
+                    this.enable_autosave = true;
                     if(module === 'exist_prmnt') {
-                        this.initial_exist_permanent_post = this.exist_permanent_pos;
+                        this.initial_exist_permanent_pos = JSON.parse(JSON.stringify(this.exist_permanent_pos));
+                        if(response.data['addedRowID']){
+                            this.exist_permanent_pos[fieldIndex].prmnt_pos_id = response.data['addedRowID'];
+                        }
                     }else if(module === 'exist_cos'){
-                        this.initial_exist_contractual_post = this.exist_contractual_pos;
+                        this.initial_exist_contractual_pos = JSON.parse(JSON.stringify(this.exist_contractual_pos));
+                        if(response.data['addedRowID']){
+                            this.exist_contractual_pos[fieldIndex].cos_pos_id = response.data['addedRowID'];
+                        }
                     }else if(module === 'prop_prmnt'){
-                        this.initial_prop_permanent_post = this.prop_permanent_pos;
+                        this.initial_prop_permanent_pos = JSON.parse(JSON.stringify(this.prop_permanent_pos));
+                        if(response.data['addedRowID']){
+                            this.prop_permanent_pos[fieldIndex].prmnt_pos_id2 = response.data['addedRowID'];
+                        }
                     }else if(module === 'prop_cos'){
-                        this.initial_prop_contractual_post = this.prop_contractual_pos;
+                        this.initial_prop_contractual_pos = JSON.parse(JSON.stringify(this.prop_contractual_pos));
+                        if(response.data['addedRowID']){
+                            this.prop_contractual_pos[fieldIndex].cos_pos_id2 = response.data['addedRowID'];
+                        }
                     }else{
                         this.initialField[field] = updatedValue; // Update the initial value after save
                     }
                 }
-                console.log(this.initial_exist_permanent_post);
-                // Reset autosave after a delay (3 seconds)
-                setTimeout(() => {
-                    this.autosave = false;
-                }, 8000);
 
+                if(this.enable_autosave){
+                    this.handleAutoSave(autosave_field);
+                }
+                
             } catch (error) {
                 console.error('Error saving draft:', error);
             }
+        },
+        handleAutoSave(autosave_field) {
+              // display saved label and hide loading label
+              setTimeout(() => {
+                    // this.autosave_message = response.data;
+                    this.autosave_loading = { ...this.autosave_loading, [autosave_field] : ''};
+                    this.autosave = { ...this.autosave, [autosave_field] : 'Saved.'};
+                }, 3000);
+
+                // hide saved label
+                setTimeout(() => {
+                    // this.autosave = false;
+                    this.autosave = { ...this.autosave, [autosave_field] : ''};
+                }, 7000);
         },
         addRowPermanent:function (index, type) {
             if(type == 'existing_permanent'){
@@ -2149,6 +2460,7 @@ export default {
                     .then((res) => {
                         // console.log(res);
                         this.resources = res.data['resources'];
+                        console.log("🚀 ~ .then ~ this.resources:", this.resources)
                         this.res_years_val = [];
                         this.res_years = 1;
                         this.res_co_total = {};
@@ -2334,19 +2646,25 @@ export default {
             }
         },
         // Now, this function can be used in both 'exist_prmnt' and 'exist_cos' cases:
-        checkAndSaveDraft(module, field, err) {
-            const isChanged = this.checkAndSaveChanges(module, field, err);
-            if(isChanged) {
-                this.saveAsDraft(module, field, ''); // Save the changes if there's any change
+        checkAndSaveDraft(module, field, err, id, index) {
+
+            
+            if(this.statusStage == 2 || this.statusStage == 5){
+                return;
             }
+           
+        const isChanged = this.checkAndSaveChanges(module, field, err, id);
+            if(isChanged) {
+                this.saveAsDraft(module, field, '', id, index); // Save the changes if there's any change
+            }
+        
         },
         // Refactor the logic into a reusable function
-        checkAndSaveChanges(module, field, err) {
+        checkAndSaveChanges(module, field, err, id) {
             let arrayPosition = [];
             let initialArray = [];
             let positionPrefix = '';
             let positionSuffix = '';
-
             // Define module specific data and prefixes
             if (module === 'exist_prmnt') {
                 arrayPosition = this.exist_permanent_pos;
@@ -2370,6 +2688,9 @@ export default {
                 positionSuffix = '2';
             }
 
+            // console.log("Initial Array:", JSON.stringify(initialArray));
+
+
             const isChanged = arrayPosition.some((newItem, index) => {
                 // If newItem is undefined, assume there's a change and proceed with saving
                 if (!newItem) {
@@ -2379,6 +2700,7 @@ export default {
 
                 // If initialItem is undefined, proceed as if there’s a change
                 const initialItem = initialArray[index] || {}; // Default to empty object if undefined
+                
                 // Check if any field is empty or undefined
                 if (
                     !newItem[`${positionPrefix}_desc${positionSuffix}`] || 
@@ -2416,11 +2738,15 @@ export default {
                 if (isUpdated) {
                     console.log('Field has been updated.');
                     this.errors_pos[err] = [''];
+                    
+                    this.enable_autosave = true;
                     return true; // Proceed with saving the draft since there are updates
                 }
 
                 return false; // No changes detected
             });
+            
+            // console.log("Current Array:", JSON.stringify(arrayPosition));
 
             return isChanged; // If any item was updated, return true (indicating changes)
         },
@@ -2685,9 +3011,21 @@ export default {
         startYear: 'checkYears',
         endYear: 'checkYears',
         agencyID: 'checkAgency',
-        // selectedVersion(newValue) {
-        //     this.getSelVersion(newValue);
-        // },
+        // apply past revisions data
+        revisions(newRevisions) {
+            // console.log("🚀 ~ revisions ~ newRevisions:", newRevisions)
+            this.handleRevisionsUpdate(newRevisions);
+        },
+        isspStatus(newValue) {
+            // console.log("🚀 ~ isspStatus ~ newValue:", newValue)
+            this.statusStage = newValue;
+        },
+        allRevisions(data) {
+            this.revisionsCopy = data;
+        },
+        selectedVersion(data) {
+            this.selectedVer = data;
+        },
     }
 };
 

@@ -6,9 +6,7 @@
                 <!-- <SystemBreadCrumbs :navitem="navList" /> -->
             </div>
             <div class="mx-10 mt-3">
-                <div
-                    class="text-sm font-medium text-center text-black-500 flex justify-between"
-                >
+                <div class="flex justify-between items-center text-sm font-medium text-black-500">
                     <ul class="flex flex-wrap -mb-px">
                         <li class="mr-0.5 rounded-t-lg tab-border">
                             <p
@@ -35,6 +33,9 @@
                             </a>
                         </li>
                     </ul>
+                    <div v-if="statusStage != 3 && statusStage != 1">
+                        <RevisionModal :section="currentSection"></RevisionModal>
+                    </div>
                 </div>
             </div>
 
@@ -69,6 +70,8 @@ import StrategicConcerns from "../Components/forms/StrategicConcerns.vue";
 import PresentICTSituationForm from "../Components/forms/PresentICTSituationForm.vue";
 import AgencyProfileForm from "../Components/forms/AgencyProfileForm.vue";
 import AgencyEnvironment from "../Components/forms/AgencyEnvironment.vue";
+import RevisionModal from "../Components/RevisionModal.vue";
+import { mapGetters, mapState, mapActions } from "vuex";
 
 import jsPDF from "jspdf";
 
@@ -89,6 +92,7 @@ export default {
         StrategicConcerns,
         AgencyEnvironment,
         name: "pdf",
+        RevisionModal
     },
     props: ["data", "errors"],
     data() {
@@ -104,11 +108,20 @@ export default {
                 },
             ],
             tabPage: 0, // 0 - Vision/Mission Statement / 1 - Agency Profile/ 2 - Agency Environment/ 3 - Present ICT Situation/ 4 - Strategic Concerns
-            isLoading: false
+            isLoading: false,
+            currentSection: 'Agency',
+            statusStage: '',
         };
     },
-
+    mounted() {
+        localStorage.setItem("versionNo", 'Profile');
+    },
+    computed: {
+        ...mapState('revision_data', [ 'isspStatus']),
+    },
     methods: {
+        ...mapActions("revision_data", ["setDefaultRevisionData"]),
+        
         // downloadPDF() {
         //     var pdf = new jsPDF();
 
@@ -181,6 +194,18 @@ export default {
             await this.fetchTabData();
             
             this.isLoading = false;
+
+            if(this.tabPage == 0){
+                localStorage.setItem("versionNo", 'Profile');
+            }else{
+                localStorage.setItem("versionNo", 'Mandate');
+            }
+
+
+            this.setDefaultRevisionData(true);
+            setTimeout(() => {
+                this.setDefaultRevisionData(false);
+            }, 500);
         },
         async fetchTabData() {
             return new Promise(resolve => {
@@ -190,5 +215,10 @@ export default {
             });
         }
     },
+    watch: { 
+        isspStatus(newValue) {
+            this.statusStage = newValue;
+        },
+    }
 };
 </script>

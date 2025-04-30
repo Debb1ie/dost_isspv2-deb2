@@ -18,18 +18,23 @@
         $buffer = 391;
     @endphp
     <!-- <div class="pagenum">Page {{ $pageCount++ }} of {{ $pages }}</div> -->
+    @if($is_generate_all == false)
     {{-- Header --}}
-    <div class="header">
-        <div class="logo">
-            @include('pdf.logo')
+        <div class="header">
+            <div class="logo">
+                @include('pdf.logo')
+            </div>
+            <div class="title">
+                <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
+                <h3> {{ $header['cy'] }} </h3>
+            </div>
+            <!-- <hr> -->
         </div>
-        <div class="title">
-            <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
-            <h3> {{ $header['cy'] }} </h3>
+    @else
+        <div class="header-container-cover t-c">
+            @include('pdf.cover-logo')
         </div>
-        <hr>
-    </div>
-
+    @endif
     {{-- Body --}}
     <div class="container">
         {{-- Subtitle --}}
@@ -45,12 +50,12 @@
             </ol>
             <table class="table-plain part1e">
                 <tr>
-                    <th style="width: 150px;">MAJOR FINAL OUTPUT/ ORGANIZATIONAL OUTCOME</th>
-                    <th style="width: 170px;">CRITICAL MANAGEMENT/OPERATING/ BUSINESS SYSTEMS</th>
-                    <th style="width: 170px;">PROBLEMS</th>
-                    <th style="width: 170px;">INTENDED USE OF ICT</th>
+                    <th width="25%">MAJOR FINAL OUTPUT/ ORGANIZATIONAL OUTCOME</th>
+                    <th width="25%">CRITICAL MANAGEMENT/OPERATING/ BUSINESS SYSTEMS</th>
+                    <th width="25%">PROBLEMS</th>
+                    <th width="25%">INTENDED USE OF ICT</th>
                 </tr>
-                {{-- @foreach ($part1e as $item)
+                @foreach ($part1e as $item)
                     <tr>
                         <td>{{ $item['mfo'] }}</td>
                         <td>{{ $item['operation'] }}</td>
@@ -69,7 +74,7 @@
                             </ul>
                         </td>
                     </tr>
-                @endforeach --}}
+                @endforeach
                 @while ($buffer > 0 && $counter < $mfoCount )
                     <tr>
                         @php
@@ -130,7 +135,6 @@
                     @endphp
                 @endwhile
             </table>
-            <div style="margin-bottom: 30px"></div>
         </div>
     </div>
 @endwhile

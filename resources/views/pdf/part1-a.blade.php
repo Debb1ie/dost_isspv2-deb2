@@ -10,6 +10,17 @@
     $counter = 0; // Tracks MFO processing
     $mfoCount = count($part1a['mfo']);
 @endphp
+
+
+@php
+use Illuminate\Support\Str;
+
+function formatTextWithNewLineBeforeNumbers($text) {
+    return preg_replace('/(\d+\.)/', '<br>&nbsp;&nbsp;&nbsp;&nbsp;$1', e($text));
+}
+@endphp
+
+
 <!-- <div class="pagenum">Page {{ $pageCount++ }} of {{ $pages }}</div> -->
 {{-- Header --}}
 <div class="header">
@@ -34,38 +45,40 @@
         <ol class="A">
             <li><b>DEPARTMENT / AGENCY VISION / MISSION STATEMENT</b>
                 <ol>
-                    <li>Mandate
+                    <li><b>Mandate</b>
                         <ul style="margin-left: 20px;">
                             <li>
                                 <div>
-                                    Legal Basis
+                                    <b>Legal Basis</b>
                                     <p class="with-margin">
                                         @php
-                                            $charCount = Str::length($part1a['agency_profile']->legal);
+                                            $formattedLegal = formatTextWithNewLineBeforeNumbers($part1a['agency_profile']->legal);
+                                            $charCount = Str::length(strip_tags($formattedLegal));
                                             $lineCount = $charCount == 0 ? 1 : ceil($charCount / 100);
                                             $buffer -= $lineCount;
                                         @endphp
-                                        {{ (Str::length($part1a['agency_profile']->legal) > 0) ? $part1a['agency_profile']->legal : 'No entry found on the database' }}
+                                        {!! nl2br($formattedLegal) !!}
                                     </p>
                                 </div>
                             </li>
                             <li>
                                 <div>
-                                    Functions
+                                    <b>Functions</b>
                                     <p class="with-margin">
                                         @php
-                                            $charCount = Str::length($part1a['agency_profile']->function);
+                                            $formattedFunction = formatTextWithNewLineBeforeNumbers($part1a['agency_profile']->function);
+                                            $charCount = Str::length(strip_tags($formattedFunction));
                                             $lineCount = $charCount == 0 ? 1 : ceil($charCount / 100);
                                             $buffer -= $lineCount;
                                         @endphp
-                                        {{ (Str::length($part1a['agency_profile']->function) > 0) ? $part1a['agency_profile']->function : 'No entry found on the database' }}
+                                        {!! nl2br($formattedFunction) !!}
                                     </p>
                                 </div>
                             </li>
                         </ul>
                     </li>
                     <li>
-                        Vision Statement
+                        <b>Vision Statement
                         <div class="indent-75">
                             <p class="with-margin">
                                 @php
@@ -76,10 +89,10 @@
                                 {{ (Str::length($part1a['agency_profile']->vision) > 0) ? $part1a['agency_profile']->vision : 'No entry found on the database' }}
                             </p>
                         </div>
-                    </li>
+                    </b></li>
                     <li>
-                        Mission Statement
-                        <div class="indent-75">
+                        <b>Mission Statement
+                        <div class="indent-75"><b>
                             <p class="with-margin">
                                 @php
                                     $charCount = Str::length($part1a['agency_profile']->mission);
@@ -89,8 +102,8 @@
                                 {{(Str::length($part1a['agency_profile']->mission) > 0) ? $part1a['agency_profile']->mission : 'No entry found on the database' }}
                             </p>
                         </div>
-                    </li>
-                    <li>Major Final Outputs</li>
+                    </b></li>
+                    <li><b>Organizational Outcome</b></li>
                     <div>
                         <table class="table-3c indent-50">
                         @while ($buffer > 0 && $counter < $mfoCount)

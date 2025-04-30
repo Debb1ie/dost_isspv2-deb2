@@ -30,7 +30,7 @@ class DashboardController extends Controller
         $user = Auth::user();
         // dd($user->usr_firstLogin);
         if ($user->usr_firstLogin === 0 && $user->usr_level != 1){
-            return Inertia::render('Auth/UpdatePassword'); 
+            return Inertia::render('Auth/UpdatePassword');
         }
         //$cnt_status = ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_agn_id', auth()->user()->usr_agn_id)->first();
         return Inertia::render('Dashboard');
@@ -38,7 +38,7 @@ class DashboardController extends Controller
 
     public function getSPAPConditions($agencyID, $start, $end){
         $user = Auth::user();
-        
+
         $agencyID =  $agencyID > 0 ? $agencyID : auth()->user()->usr_agn_id;
         $ssp_rec = DB::table('tblissps')->select('ssp_id')->where('ssp_agn_id', $agencyID)->whereBetween('ssp_date', [$start . '-01-01', $end . '-12-31'])->orderBy('ssp_date', 'DESC')->first();
         $usr_level = $user->usr_level;
@@ -57,68 +57,71 @@ class DashboardController extends Controller
         //Define tables and required fields
         $get_issp = HumanResourceModel::where('ssp_agn_id', $user_agn_id)->whereBetween('ssp_date', [$start.'-01-01', $end.'-12-31'])->orderBy('ssp_date', 'DESC')->first();
         $year = $get_issp->ssp_date;
-        $cnt_status = $get_issp ? ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_ssp_id', $get_issp->ssp_id)->first() : null;
+
+        // $cnt_status = $get_issp ? ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_ssp_id', $get_issp->ssp_id)->first() : null;
+
         $tables = [
             'tbldost_agencies' => [
-                'table_name' => 'Agency Profile', 
+                'table_name' => 'Agency Profile',
                 'id_field' => 'agn_id', // Dynamic ID field for this table
                 'fields' => ['agn_plantilla' => 'No. of Actual Plantilla Positions']
             ],
             'tbldost_agency_profiles' => [
-                'table_name' => 'Agency Mandate', 
+                'table_name' => 'Agency Mandate',
                 'id_field' => 'agn_id', // Dynamic ID field for this table
-                'fields' => ['agn_mndt_legal' => 'Legal Basis', 'agn_mndt_func' => 'Functions', 'agn_vision' => 'Vision Statement', 
-                            'agn_mission' => 'Mission Statement', 'agn_func_chart' => 'Functional Interface Chart', 
-                            'agn_org_chart' => 'Organizational Chart', 'agn_ict_orgchart' => 'Existing ICT Organizational Structure']
+                'fields' => ['agn_mndt_legal' => 'Legal Basis', 'agn_mndt_func' => 'Functions', 'agn_vision' => 'Vision Statement',
+                            'agn_mission' => 'Mission Statement', 'agn_func_chart' => 'Functional Interface Chart',
+                            'agn_org_chart' => 'Organizational Chart', 'agn_ict_orgchart' => 'Existing ICT Organizational Structure',]
             ],
             //With ssp_id and year
             'tblissps' => [
-                'table_name' => 'Human Resources', 
+                'table_name' => 'Human Resources',
                 'id_field' => 'ssp_agn_id', // Dynamic ID field for this table
-                'fields' => ['ssp_prmnt_male' => 'Permanent Male Employees', 'ssp_prmnt_female' => 'Permanent Female Employees', 
-                            'ssp_cos_male' => 'COS Male Employees', 'ssp_cos_female' => 'COS Female Employees', 
+                'fields' => ['ssp_prmnt_male' => 'Permanent Male Employees', 'ssp_prmnt_female' => 'Permanent Female Employees',
+                            'ssp_cos_male' => 'COS Male Employees', 'ssp_cos_female' => 'COS Female Employees',
                             'ssp_nprmnt_male' => 'Non-Permanent Male Employees', 'ssp_nprmnt_female' => 'Non-Permanent Female Employees']
             ],
             'tblagency_mfos' => [
-                'table_name' => 'MFOs', 
+                'table_name' => 'MFOs',
                 'id_field' => 'mfo_ssp_id', // Dynamic ID field for this table
                 'fields' => ['mfo_desc' => 'MFO Description']
             ],
             'tblissp_diagrams' => [
-                'table_name' => 'ISSP Diagrams', 
+                'table_name' => 'ISSP Diagrams',
                 'id_field' => 'ssp_id', // Dynamic ID field for this table
-                'fields' => ['ssp_ict_situation' => 'Present ICT Situation', 'ssp_isdiagram' => 'IS Interface Chart', 'ssp_ntwrklayout' => 'Netrwork Layout', 
-                            'ssp_ict_orgchart' => 'Proposed ICT Organizational Structure', 'ssp_ict_orgplcmnt' => 'Proposed ICT Organizational Structure Replacement']
+                'fields' => ['ssp_ict_situation' => 'Present ICT Situation', 'ssp_isdiagram' => 'IS Interface Chart', 'ssp_ntwrklayout' => 'Proposed Network Layout',
+                            'ssp_ict_orgchart' => 'Proposed ICT Organizational Structure', 'ssp_ict_orgplcmnt' => 'Proposed ICT Organizational Structure Replacement',
+                            'ssp_existing_ntwrklayout' => 'Existing Network Layout']
             ],
             'tblinfo_systems' => [
-                'table_name' => 'Proposed IS', 
+                'table_name' => 'Proposed IS',
                 'id_field' => 'sys_agn_id', // Dynamic ID field for this table
-                'fields' => ['sys_name' => 'System name', 'sys_desc' => 'System description', 'sys_yr_start' => 'Start Year', 'sys_yr_end' => 'End Year', 
+                'fields' => ['sys_name' => 'System name', 'sys_desc' => 'System description', 'sys_yr_start' => 'Start Year', 'sys_yr_end' => 'End Year',
                             'sys_status' => 'System status', 'sys_strategy' => 'System strategy', 'sys_scheme' => 'System computings scheme', 'sys_owner' => 'System Owner']
             ],
             'tblinfo_system_databases' => [
-                'table_name' => 'Database Required', 
+                'table_name' => 'Database Required',
                 'id_field' => 'db_agn_id', // Dynamic ID field for this table
-                'fields' => ['db_name' => 'Database name', 'db_desc' => 'Database description', 'db_status' => 'Database status', 
+                'fields' => ['db_name' => 'Database name', 'db_desc' => 'Database description', 'db_status' => 'Database status',
                             'db_storage' => 'Database storage', 'db_owner' => 'Database Owner', 'db_yr_start' => 'Start Year', 'db_yr_end' => 'End Year']
             ],
             'tblict_projects' => [
-                'table_name' => 'ICT Projects', 
+                'table_name' => 'ICT Projects',
                 'id_field' => 'prj_agn_id', // Dynamic ID field for this table
                 'fields' => ['prj_name' => 'Project name', 'prj_objectives' => 'Project Objectives', 'prj_yr_start' => 'Start Year', 'prj_yr_end' => 'End Year', 'prj_deliverables' => 'Project Deliverables']
             ],
             'tblict_equipment_services' => [
-                'table_name' => 'ICT Resource Requirements', 
+                'table_name' => 'ICT Resource Requirements',
                 'id_field' => 'ict_agn_id', // Dynamic ID field for this table
                 'fields' => ['ict_ofc_id' => 'ICT Item Office', 'ict_category' => 'ICT Item category', 'ict_aclass' => 'ICT Item class', 'ict_itm_id' => 'ICT Item']
             ],
             'tblresource_requirements' => [
-                'table_name' => 'Resource Requirements', 
+                'table_name' => 'Resource Requirements',
                 'id_field' => 'res_agn_id', // Dynamic ID field for this table
                 'fields' => ['res_ofc_id' => 'Resource requirement office', 'res_category' => 'Resource requirement category', 'res_aclass' => 'Resource requirement class', 'res_itm_id' => 'Resource requirement item']
             ],
             'tblict_project_measurements' => [
-                'table_name' => 'Performance Measurement Framework', 
+                'table_name' => 'Performance Measurement Framework',
                 'id_field' => 'msm_prj_id', // Dynamic ID field for this table
                 'fields' => ['msm_hierarchy' => 'Hierarchy type', 'msm_outcome' => 'Hierarchy of Targeted Results', 'msm_method' => 'Data Collection Methods', 'msm_rspnsble' => 'Responsible to Collect Data']
             ],
@@ -207,7 +210,7 @@ class DashboardController extends Controller
             // Check if required fields are not empty
             foreach ($fields as $field => $label) {
                 if (empty($entry->$field)) {
-                    $unfilledErrors[] = " $num. <b>'$label'</b> in <b>$tbl_name</b>,";   
+                    $unfilledErrors[] = " $num. <b>'$label'</b> in <b>$tbl_name</b>,";
                     $num++;
                 }
             }
@@ -222,25 +225,32 @@ class DashboardController extends Controller
                     'sts_time' => date('Y-m-d H:i:s'),
                     'sts_stage' =>  $status,
                     'sts_remarks' => '',
-                    'sts_usr_id' => auth()->user()->usr_id,
+                    'sts_usr_id' => auth()->user()->usr_id
                 ]
             );
+
             //Update revision no of ISSP to done or submitted for approval
-            $revision_no =  $get_issp->ssp_revision ? substr($get_issp->ssp_revision, 0, -5) : null;
-            $get_issp->ssp_revision = $revision_no > 0 ? $revision_no . '-done' : null;
+            // $revision_no =  $get_issp->ssp_revision ? substr($get_issp->ssp_revision, 0, -5) : null;
+
+            $revision_no =  ($get_issp->ssp_revision && $get_issp->ssp_revision > 0) ? substr($get_issp->ssp_revision, 0, -5) : 0;
+            $get_issp->ssp_revision = ($revision_no !== null && $revision_no > 0) ? $revision_no . '-done' : null;
             $get_issp->save();
-            //Save revision history
+
+
+            // Save revision history
             RevisionHistoryModel::updateOrCreate(
                 ['rev_ssp_id' => $get_issp->ssp_id, 'rev_no' => $revision_no],
                 [
                     'rev_ssp_id' => $get_issp->ssp_id,
                     'rev_no' => $revision_no,
-                    'rev_date' => date('Y-m-d'),
+                    'rev_date' => date('Y-m-d')
                 ]
             );
+
             //Save Logs
             $log->save_logs('Updated ISSP record Status to: ' . $status);
-    
+
+
             return response()->json(['status' => 'success', 'data' => null]);
         }else{
             //dd($errors);
@@ -256,8 +266,8 @@ class DashboardController extends Controller
         if ($status == 3) {
             $getISSPData = HumanResourceModel::find($sspID);
                 // Determine the new revision number
-                $revision_no = $getISSPData->ssp_revision 
-                ? (int) substr($getISSPData->ssp_revision, 0, strrpos($getISSPData->ssp_revision, '-')) + 1 
+                $revision_no = $getISSPData->ssp_revision
+                ? (int) substr($getISSPData->ssp_revision, 0, strrpos($getISSPData->ssp_revision, '-')) + 1
                 : 1;
 
             // Set the new revision value
@@ -278,7 +288,7 @@ class DashboardController extends Controller
                 'sts_usr_id' => auth()->user()->usr_id,
             ]
         );
-        
+
         //Save Logs
         $log->save_logs('Updated ISSP record Status to: ' . $status);
 
@@ -290,7 +300,7 @@ class DashboardController extends Controller
         //Display HR Data for System Secretariat / Agency Focal Person and others
         $agencyID = $agn > 0 ? $agn : auth()->user()->usr_agn_id;
         if(auth()->user()->usr_level == 0 || auth()->user()->usr_level == 1){
-            //ICT Equipment Resources - SP302 
+            //ICT Equipment Resources - SP302
             $resultsICT = ICTEquipmentServices::join('tblict_equipment_distributions', 'ict_id', '=', 'dst_ict_id')
                 ->selectRaw('SUM(CASE WHEN ict_aclass = 1 THEN dst_cost ELSE 0 END) AS coAmount1')
                 ->selectRaw('SUM(CASE WHEN ict_aclass = 2 THEN dst_cost ELSE 0 END) AS mooeAmount1')
@@ -401,11 +411,11 @@ class DashboardController extends Controller
                 foreach ($coData as $item) {
                     $catName = $item->cat_name;
                     $totalCost = (float)$item->TotalCost; // Convert to float for accurate summation
-                    
+
                     if (!isset($aggregatedData[$catName])) {
                         $aggregatedData[$catName] = 0;
                     }
-                    
+
                     $aggregatedData[$catName] += $totalCost;
                 }
                 foreach ($aggregatedData as $catName => $totalCost) {
@@ -431,11 +441,11 @@ class DashboardController extends Controller
                 foreach ($mooeData as $item) {
                     $catName = $item->cat_name;
                     $totalCost = (float)$item->TotalCost; // Convert to float for accurate summation
-                    
+
                     if (!isset($aggregatedData[$catName])) {
                         $aggregatedData[$catName] = 0;
                     }
-                    
+
                     $aggregatedData[$catName] += $totalCost;
                 }
                 foreach ($aggregatedData as $catName => $totalCost) {
@@ -479,9 +489,9 @@ class DashboardController extends Controller
                 $plantilla = $getHRData->ssp_prmnt_male + $getHRData->ssp_prmnt_female;
                 $contractOfService = $getHRData->ssp_cos_male + $getHRData->ssp_cos_female;
                 $nonPermanent = $getHRData->ssp_nprmnt_male + $getHRData->ssp_nprmnt_female;
-            } 
+            }
         }
-        
+
         //Get total employees
         $totalHR = $plantilla + $contractOfService + $nonPermanent;
         $check_status = new AgencyProfileController();
@@ -492,7 +502,7 @@ class DashboardController extends Controller
             $nonPermanent = 0;
             $totalHR = 0;
         }
-    
+
         $hrData = [
             'plantilla' => $plantilla,
             'contractOfService' => $contractOfService,
@@ -519,9 +529,9 @@ class DashboardController extends Controller
                 ->where('sys_yr_start', '<=', $end)
                 ->where('sys_yr_end', '>=', $start)
                 ->where('sys_agn_id', $agencyID)
-                ->first(); 
+                ->first();
         }
-        
+
         $forDevelopment = $resultsIS->forDevelopment;
         $forEnhancement = $resultsIS->forEnhancement;
         $totalIS = $forDevelopment + $forEnhancement;
@@ -560,7 +570,7 @@ class DashboardController extends Controller
                 ->where('prj_yr_end', '>=', $start)
                 ->where('prj_agn_id', $agencyID)
                 ->first();
-        } 
+        }
         //Internal Projects = GAA, GIA, Cross Agency / CA
         $gaa = $resultsFunding->gaa;
         $gia = $resultsFunding->gia;
@@ -619,6 +629,7 @@ class DashboardController extends Controller
                     'status.sts_agn_id',
                     'status.sts_ssp_id',
                     'status.sts_remarks',
+                    'isp.ssp_revision',
                     DB::raw("DATE_FORMAT(latest_status.latest_sts_time, '%M %d, %Y') AS formatted_date"),
                     DB::raw("CASE
                         WHEN status.sts_stage = 1 THEN 'In Preparation'
@@ -659,7 +670,8 @@ class DashboardController extends Controller
                     'status.sts_stage',
                     'status.sts_agn_id',
                     'status.sts_ssp_id',
-                    'status.sts_remarks'
+                    'status.sts_remarks',
+                    'isp.ssp_revision'
                 )
                 ->whereBetween('isp.ssp_date', [$start . '-01-01', $end . '-12-31'])
                 ->get();
@@ -670,7 +682,7 @@ class DashboardController extends Controller
             return response()->json($offices);
         }
     }
-    
+
     public function getAdmin($usr_lvl) {
         $result = DB::table('tblusers')
                      ->select('usr_fname', 'usr_mname', 'usr_lname')
@@ -679,27 +691,33 @@ class DashboardController extends Controller
         return response()->json($result);
     }
 
-    public function getStatus($start, $end, $agnId) 
+    public function getStatus($start, $end, $agnId = null)
     {
-        //Get status details and notifications
-        $get_rec = HumanResourceModel::where('ssp_agn_id', $agnId)->whereBetween('ssp_date', [$start . '-01-01', $end . '-12-31'])
-                    ->orderBy('ssp_date', 'DESC')->first();
-        if($get_rec){
-            $get_status = ISPStatusModel::where('sts_agn_id', $agnId)->where('sts_ssp_id', $get_rec->ssp_id)->orderBy('sts_time', 'DESC')->first();
-            $result = DB::table('tblissp_status')
-                ->select('sts_agn_id', DB::raw("CONCAT(DATE_FORMAT(DATE(sts_time), '%M %d, %Y'), ' | ', TIME_FORMAT(sts_time, '%I:%i %p')) AS formatted_date"), 'sts_stage', 'sts_remarks')
-                ->where('sts_agn_id', $agnId)
-                ->where('sts_ssp_id', $get_rec->ssp_id)
-                ->whereNotNull('sts_remarks')
-                ->where('sts_remarks', '!=', '')
-                ->orderBy('sts_time', 'desc')
-                ->get();
-        }else{
-            $get_status = [];
-            $result = [];
+        try{
+            //Get status details and notifications
+            $get_rec = HumanResourceModel::where('ssp_agn_id', $agnId)->whereBetween('ssp_date', [$start . '-01-01', $end . '-12-31'])
+                        ->orderBy('ssp_date', 'DESC')->first();
+            if($get_rec){
+                $get_status = ISPStatusModel::where('sts_agn_id', $agnId)->where('sts_ssp_id', $get_rec->ssp_id)->orderBy('sts_time', 'DESC')->first();
+                $result = DB::table('tblissp_status')
+                    ->select('sts_agn_id', DB::raw("CONCAT(DATE_FORMAT(DATE(sts_time), '%M %d, %Y'), ' | ', TIME_FORMAT(sts_time, '%I:%i %p')) AS formatted_date"), 'sts_stage', 'sts_remarks')
+                    ->where('sts_agn_id', $agnId)
+                    ->where('sts_ssp_id', $get_rec->ssp_id)
+                    ->whereNotNull('sts_remarks')
+                    ->where('sts_remarks', '!=', '')
+                    ->orderBy('sts_time', 'desc')
+                    ->limit(1)
+                    ->get();
+            }else{
+                $get_status = [];
+                $result = [];
+            }
+
+            return response()->json(['get_status' => $get_status, 'result' => $result]);
+        }catch(Exception $e){
+            return response()->json(['error' => $e->getMessage()], 500);
         }
 
-        return response()->json(['get_status' => $get_status, 'result' => $result]);
     }
 
     public function fetchDrilldownData($category, $start, $end, $agencyID)
@@ -777,7 +795,7 @@ class DashboardController extends Controller
             $mainUserTable->save();
 
              return redirect()->route('dashboard')->with("message", "Welcome " . $user->usr_nm_last);
-            
+
         }
 
         return redirect()->route('logout');

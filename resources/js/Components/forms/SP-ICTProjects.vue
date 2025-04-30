@@ -1108,11 +1108,13 @@ import '@vuepic/vue-datepicker/dist/main.css'
 import draggable from "vuedraggable";
 // import { extractIdentifiers } from "vue/compiler-sfc";
 
-import { mapGetters, useStore } from 'vuex';
+import { mapGetters, useStore, mapState } from 'vuex';
 
 import { vInfiniteScroll } from '@vueuse/components';
 import { useTableData } from "../composables/tables.js";
 
+
+import { toRaw } from 'vue';
 
 export default {
     setup(){
@@ -1145,6 +1147,8 @@ export default {
         const startCY = globalState.globalStartCY;
         const endCY = globalState.globalEndCY;
 
+        console.log("🚀 ~ setup ~ startCY:", startCY)
+        console.log("🚀 ~ setup ~ ${endCY}:", endCY)
         if(startYear > 0 && endYear > 0){ //dynamic year value
             start.value = startYear;
             end.value = endYear;
@@ -1167,6 +1171,10 @@ export default {
         ictTable.customParameters({
             category: defaultICTCateg
         });
+
+        
+        const ictTableInitial = null;
+
         return {ictTable};
     },
     directives: {
@@ -1324,7 +1332,10 @@ export default {
             initialAgencyID: 0,
             startDate: new Date().getFullYear().toString(),
             filterByAllotmentClass: 0, 
-            filterByItemCategory: 0
+            filterByItemCategory: 0,
+            
+            revisionsCopy : [],
+            selectedVer: 0,
         };
     },
     computed: {
@@ -1348,7 +1359,10 @@ export default {
         },
         //listen to year changes from the side menu
         ...mapGetters('year', ['startYear', 'endYear']),
-        ...mapGetters('agency', ['agencyID'])
+        ...mapGetters('agency', ['agencyID']),
+        ...mapState("sel_version", ["selectedVersion"]),
+        // listen to changes in revision data and revision number
+        ...mapGetters('revision_data', ['allRevisions','revisions', 'isspStatus']),
     },
     mounted() {
         //Get selected calendar year if has selected value initially
@@ -1368,6 +1382,28 @@ export default {
         this.fetchItemCategories();
     },
     methods: {
+        //TODO:: adjust table display based on selected project type
+        handleRevisionsUpdate(newRevisions) {
+            // Handle the updated revisions data here
+            // console.log("Handling revisions update:", newRevisions);
+            // return false;
+            // console.log("Handling revision number:", this.revNo);
+            // console.log('budget: ', this.budget);
+            
+            if (newRevisions && typeof newRevisions === "object") {
+
+                // display versions of databases
+                const filteredDatabaseData = this.ictTableInitial.filter(item =>
+                    this.revisionsCopy.some(revision => revision.log_mod_id == item.prj_id && revision.log_action.includes('Added <b>Internal ICT') && revision.log_ssp_revision <= this.selectedVer)
+                );
+
+                this.ictTable.data.value = filteredDatabaseData;
+                console.log("🚀 ~ handleRevisionsUpdate ~ this.ictTable:", this.ictTable)
+
+            } else {
+                console.error("newRevisions is null or undefined!", newRevisions);
+            }
+        },
         getCSRFToken() {
             return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
         },
@@ -1494,16 +1530,23 @@ export default {
              // Show loading indicator
              this.isLoading = true;
             try {
-                // Extract the selected option
+                
                 var selectedOption = e.target.options[e.target.options.selectedIndex];
                 var name = selectedOption.text;
                 var value = selectedOption.value;
 
-                // Set parameters for the asynchronous operation
-                await this.ictTable.customParameters({
-                    category: value
-                });
+                // if(this.statusStage == 2 || this.statusStage == 5){
+                //     //TODO: get ict by select project type base on revision number
+                //     this.handleRevisionsUpdate();
+                // }else{
+                //     // Set parameters for the asynchronous operation
+                   
+                // }
 
+                await this.ictTable.customParameters({
+                        category: value
+                });
+                
                 // Update data and state after successful operation
                 this.ict_project_name = name;
                 this.filteredDataProj = this.filterbyType;
@@ -1736,6 +1779,11 @@ export default {
                     this.tableData = res.data;
                 })
                 .catch();
+
+                setTimeout(() => {
+                    this.ictTableInitial = JSON.parse(JSON.stringify(toRaw(this.ictTable.data.value)));
+                    console.log("🚀 ~ setTimeout ~ ictTableInitial:", this.ictTableInitial)
+                }, 1000);
             } catch (error) {
                 console.error('Error fetching data:', error);
             } finally {
@@ -2892,6 +2940,19 @@ export default {
         startYear: 'checkYears',
         endYear: 'checkYears',
         agencyID: 'checkAgency',
+        // apply past revisions data
+        revisions(newRevisions) {
+            this.handleRevisionsUpdate(newRevisions);
+        },
+        isspStatus(newValue) {
+            this.statusStage = newValue;
+        },
+        allRevisions(data) {
+            this.revisionsCopy = data;
+        },
+        selectedVersion(data) {
+            this.selectedVer = data;
+        },
     },
 };
 
