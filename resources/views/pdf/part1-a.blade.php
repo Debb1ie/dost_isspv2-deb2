@@ -130,21 +130,27 @@ function formatTextWithNewLineBeforeNumbers($text) {
 
                     <p style="margin-left: 40px;"><b>A.4 Organizational Outcome</b></p>
                     <div>
-                        <table class="table-3c indent-50">
-                        @while ($buffer > 0 && $counter < $mfoCount)
-                                @php
-                                    $mfo = $part1a['mfo'][$counter]->mfo;
-                                    $lineCount = ceil(Str::length($mfo) / 75);
-                                    $buffer -= $lineCount;
-                                @endphp
-                                <tr>
-                                    <td>MFO {{ $counter + 1 }}</td>
-                                    <td>:</td>
-                                    <td>{{ $mfo }}</td>
-                                </tr>
-                                @php $counter++; @endphp
-                            @endwhile
-                        </table>
+
+                    <p style="margin-left: 80px;"><b>Increase benefits to Filipinos from scientific knowledge and cutting-edge technological innovations.</b></p>
+
+                    <p style="margin-left: 80px;"><b>Program Expense Classification (PREXC)</b></p>
+
+                    <!-- <p>Office Name: {{ $officeName }}</p> -->
+
+                    @if(!empty($agencyOutcomeData))
+                    @foreach($agencyOutcomeData as $outcome)
+                        <div style="margin-bottom: 15px;">
+                            <div style="font-weight: bold; margin-left: 120px;">{{ $outcome['outcome_title'] }}</div>
+                            <div style="margin-left: 160px;">{{ $outcome['outcome_body'] }}</div>
+                        </div>
+                    @endforeach
+                    @else
+                        <p>No outcomes found for this agency.</p>
+                    @endif
+
+
+
+                        
                     </div>
                 
             

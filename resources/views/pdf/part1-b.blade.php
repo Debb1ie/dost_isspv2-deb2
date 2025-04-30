@@ -205,34 +205,36 @@
                         
                         
                         @else
-                            <p style="margin-left: 40px;">No human resource data available.</p>
-                        @endif
-                    </div>
-                    
-                    <div style="margin-left: 40px;">
-                        No. of Regional/Extension Offices: 
-                        @if ($part1b['agencies'] != '')
-                            {{ $part1b['org_structure']['regional'] }}
-                        @else
-                            {{ $part1b['own_agency']->regional ?? 0 }}
-                        @endif
-                    </div>
-                    <div style="margin-left: 40px;">
-                        No. of Provincial Offices: 
-                        @if ($part1b['agencies'] != '')
-                            {{ $part1b['org_structure']['provincial'] }}
-                        @else
-                            {{ $part1b['own_agency']->provincial ?? 0 }}
-                        @endif
-                    </div>
-                    <div style="margin-left: 40px;">
-                        No. of Other Offices: 
-                        @if ($part1b['agencies'] != '')
-                            {{ $part1b['org_structure']['other_offices'] }}
-                        @else
-                            {{ $part1b['own_agency']->other_offices ?? 0 }}
-                        @endif
-                    </div>
+    <p style="margin-left: 40px;">No human resource data available.</p>
+@endif
+
+<div style="margin-left: 40px;">
+    No. of Regional/Extension Offices: 
+    @if (isset($agencyOfficesData) && !empty($agencyOfficesData['regional']))
+        {{ $agencyOfficesData['regional'] }}
+    @else
+        {{ $part1b['own_agency']->regional ?? 0 }}
+    @endif
+</div>
+
+<div style="margin-left: 40px;">
+    No. of Provincial Offices: 
+    @if (isset($agencyOfficesData) && !empty($agencyOfficesData['provincial']))
+        {{ $agencyOfficesData['provincial'] }}
+    @else
+        {{ $part1b['own_agency']->provincial ?? 0 }}
+    @endif
+</div>
+
+<div style="margin-left: 40px;">
+    No. of Other Offices: 
+    @if (isset($agencyOfficesData) && !empty($agencyOfficesData['other_offices']))
+        {{ $agencyOfficesData['other_offices'] }}
+    @else
+        {{ $part1b['own_agency']->other_offices ?? 0 }}
+    @endif
+</div>
+
                     
                     <div style="margin-bottom: 40px;"></div>
                     

@@ -8,6 +8,8 @@ use Illuminate\Support\Facades\DB;
 use App\Models\User;
 use App\Models\AgencyProfileModel;
 use App\Models\VisionMissionStatement;
+use App\Models\LibraryOffices;
+use App\Models\AgencyOutcomeModel;
 use App\Models\ISPStatusModel;
 use App\Models\AuditTrailLogsModel;
 use App\Http\Controllers\AgencyProfileController;
@@ -106,8 +108,6 @@ class AgencyProfileController extends Controller
                             'agn_vision' => '',
                             'agn_mission' => '',
                             'agn_func_chart' => '',
-                            'agn_org_outcome' => '',
-                            'agn_outcome' => '',
                             'agn_org_chart' => $data['file_org_chart'],
                             'agn_ict_orgchart' => '',
                         ]);
@@ -137,8 +137,6 @@ class AgencyProfileController extends Controller
                 'agn_vision' => 'required',
                 'agn_mission' => 'required',
                 'file_func_chart' => 'required',
-                'agn_org_outcome' => 'required',
-                'agn_outcome' => 'required',
             ], $messages);
     
     
@@ -175,8 +173,6 @@ class AgencyProfileController extends Controller
                             'agn_vision' => $data['agn_vision'],
                             'agn_mission' => $data['agn_mission'],
                             'agn_func_chart' => $data['file_func_chart'],
-                            'agn_org_outcome' => $data['agn_org_outcome'],
-                            'agn_outcome' => $data['agn_outcome'],
                         ]);
                     }else{
                         $visMis = VisionMissionStatement::create([
@@ -186,8 +182,6 @@ class AgencyProfileController extends Controller
                             'agn_vision' => $data['agn_vision'],
                             'agn_mission' => $data['agn_mission'],
                             'agn_func_chart' => $data['file_func_chart'],
-                            'agn_org_outcome' => $data['agn_org_outcome'],
-                            'agn_outcome' => $data['agn_outcome'],
                             'agn_org_chart' => '',
                             'agn_ict_orgchart' => '',
                         ]);
@@ -205,6 +199,37 @@ class AgencyProfileController extends Controller
             return response()->json(['status' => 'failed', 'error' =>  "An error occured. ".$e->getMessage()]);
         }
     }
+
+    // Save org Outcome
+    public function saveOrgOutcome(Request $request)
+{
+    try {
+        $validator = Validator::make($request->all(), [
+            'outcome_title' => 'required',
+            'outcome_body' => 'required',
+        ], [
+            'required' => 'This field is required.',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['status' => 'validation', 'errors' => $validator->errors()]);
+        }
+
+        $agencyID = $request->agencyID > 0 ? $request->agencyID : auth()->user()->usr_agn_id;
+
+        $outcome = AgencyOutcomeModel::create([
+            'agn_id' => $agencyID,
+            'outcome_title' => $request->outcome_title,
+            'outcome_body' => $request->outcome_body,
+        ]);
+
+        return response()->json(['status' => 'success', 'data' => $outcome]);
+    
+    } catch (\Exception $e) {
+        return response()->json(['status' => 'failed', 'error' => 'An error occurred. ' . $e->getMessage()]);
+    }
+}
+
 
     public function getAgencyProfile($start, $end, $agencyID){
         $agencyID = $agencyID > 0 ? $agencyID : auth()->user()->usr_agn_id;
@@ -227,6 +252,91 @@ class AgencyProfileController extends Controller
         $get_focals = User::orderBy('usr_id', 'ASC')->where('usr_agn_id', $agencyID)->where('usr_level', 3)->get();
         return response()->json(['agency_data' => $get_data, 'agency_focal_persons' => $get_focals]);
     }
+
+    public function getOrgOutcomes(Request $request)
+{
+    try {
+        $agencyID = $request->agencyID > 0 ? $request->agencyID : auth()->user()->usr_agn_id;
+
+        $outcomes = AgencyOutcomeModel::where('agn_id', $agencyID)
+            ->select('outcome_title', 'outcome_body') // assuming you have office_id
+            ->get();
+
+        // Fetching office names
+        $offices = LibraryOffices::where('ofc_agn_id', $agencyID)
+            ->select('ofc_id', 'ofc_name')
+            ->get()
+            ->keyBy('ofc_id'); // key the offices by their id for easier merging
+
+        // Merging office names with outcomes
+        $outcomesWithOffice = $outcomes->map(function ($outcome) use ($offices) {
+            $office = $offices->get($outcome->ofc_id); // get office by its id
+            $outcome->ofc_name = $office ? $office->ofc_name : '—'; // Add office name to outcome
+            return $outcome;
+        });
+
+        return response()->json(['status' => 'success', 'data' => $outcomesWithOffice]);
+
+    } catch (\Exception $e) {
+        return response()->json(['status' => 'failed', 'error' => 'An error occurred. ' . $e->getMessage()]);
+    }
+}
+
+
+public function updateAgencyOutcome(Request $request, $outcome_id)
+{
+    try {
+        $validator = Validator::make($request->all(), [
+            'outcome_title' => 'required|string',
+            'outcome_body' => 'required|string',
+        ], [
+            'required' => 'This field is required.',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['status' => 'validation', 'errors' => $validator->errors()]);
+        }
+
+        $outcome = AgencyOutcomeModel::find($outcome_id);
+
+        if (!$outcome) {
+            return response()->json(['status' => 'not_found', 'error' => 'Outcome not found.']);
+        }
+
+        $outcome->update([
+            'outcome_title' => $request->outcome_title,
+            'outcome_body' => $request->outcome_body,
+        ]);
+
+        return response()->json(['status' => 'success', 'data' => $outcome]);
+
+    } catch (\Exception $e) {
+        return response()->json(['status' => 'failed', 'error' => 'An error occurred. ' . $e->getMessage()]);
+    }
+}
+
+public function fetchOfficeName(Request $request)
+{
+    try {
+        $agencyID = $request->agencyID > 0 ? $request->agencyID : auth()->user()->usr_agn_id;
+
+        $offices = LibraryOffices::where('ofc_agn_id', $agencyID)
+            ->select('ofc_id', 'ofc_name')
+            ->get();
+
+        return response()->json([
+            'status' => 'success',
+            'data' => $offices
+        ]);
+
+    } catch (\Exception $e) {
+        return response()->json([
+            'status' => 'failed',
+            'error' => 'An error occurred. ' . $e->getMessage()
+        ]);
+    }
+}
+
 
     public function getVisionMission($start, $end, $agencyID){
         $agencyID = $agencyID > 0 ? $agencyID : auth()->user()->usr_agn_id;

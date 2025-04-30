@@ -86,49 +86,159 @@
             </div>
 
             <!-- E. Organizational Outcome -->
-            <div class="mt-12 bg-white rounded-pnl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]">
-                <p class="font-bold text-black card-title mt-5 ml-5">
-                    Organizational Outcome
-                    <hr class="title-hr" />
+<div class="mt-12 bg-white rounded-pnl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]">
+    <div class="flex items-center justify-between">
+        <!-- Title -->
+        <p class="font-bold text-black card-title mt-5 ml-5">
+            Organizational Outcome
+        </p>
+
+        <!-- Add New Button -->
+        <div class="flex items-center">
+            <button type="button" @click="openOrgOutcomeModal(true)" :disabled="isDisabled"
+                :class="{'cursor-not-allowed': isDisabled}"  
+                class="flex-shrink-0 mx-5 px-6 py-2 bg-sidebar text-white rounded-2xl mt-4 ml-auto">
+                <font-awesome-icon icon="fa-solid fa-plus pr" color="#ffffff" /> Add New
+            </button>
+        </div>
+    </div>
+
+    <hr class="title-hr ml-5" style="margin-top:-6px" />
+
+    <p class="note-lbl mt-5 ml-5">
+        State the organization’s scope and operations that assert its basic purpose, specify its principal products/services that set it apart/distinguish it from others.
+    </p>
+
+    <!-- Table -->
+    <div class="m-4 max-h-[500px] overflow-y-auto" v-infinite-scroll="orgOutcomeTable.loadMore">
+        <table class="w-full border-2 border-collapse border-gray-300 mt-6">
+            <thead class="border bg-container">
+                <tr class="border mx-5 p-3 text-white">
+                    <td class="mx-5 py-2 pl-5 border-r-2 border-white thead-title text-left">
+                        <div class="flex items-center justify-left">
+                            <div class="flex flex-col gap-0 mr-1" style="cursor:default" @click="orgOutcomeTable.sortColumn('org_scope')">
+                                <span style="margin-bottom: -8px;" class="hover:text-gray-500">▲</span>
+                                <span class="hover:text-gray-500">▼</span>
+                            </div>
+                            <div class="text-left">Office</div>
+                        </div>
+                    </td>
+                    <td class="mx-5 py-2 border-r-2 border-white thead-title text-center">
+                        Outcome
+                    </td>
+                    <td class="mx-5 py-2 border-r-2 border-white thead-title text-center">
+                        Information
+                    </td>
+                </tr>
+            </thead>
+
+            <!-- Table Body -->
+            <template v-if="orgOutcomeTable.data.value.length > 0">
+                <tbody class="text-sm">
+    <tr v-for="row in orgOutcomeTable.data.value" :key="row.org_outcome_id"
+        @click="editOrgOutcome(row.org_outcome_id, row.outcome_title, row.outcome_body)"
+        class="border mx-5 text-left odd:white even:bg-gray-100 hover:bg-gray-200 italic">
+
+        <td class="border px-4 py-2 align-text-top">
+            {{ row.ofc_name ?? '—' }}
+        </td>
+        <td class="border px-4 py-2 align-text-top">
+            {{ row.outcome_title || '[No Title]'}}
+        </td>
+        <td class="border px-4 py-2 align-text-top">
+            {{ row.outcome_body || '[No Body]'}}
+        </td>
+    </tr>
+</tbody>
+
+            </template>
+
+            <!-- Loading -->
+            <template v-else-if="orgOutcomeTable.checker.value == true && orgOutcomeTable.loading_stat.value != ''">
+                <tr>
+                    <td colspan="2"
+                        class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
+                        Loading data...
+                    </td>
+                </tr>
+            </template>
+
+            <!-- No Data -->
+            <template v-else-if="orgOutcomeTable.checker.value == false">
+                <tr>
+                    <td colspan="3"
+    class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
+    No data to display.
+</td>
+
+                </tr>
+            </template>
+        </table>
+    </div>
+    <div class="mb-6"></div>
+</div>
+
+<!-- Modal -->
+<div v-if="isOrgOutcomeModalOpen" class="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50">
+    <div class="bg-white p-8 rounded shadow-md w-1/2">
+        <h2 class="text-xl font-bold mb-4">Add New Organizational Outcome</h2>
+        <!-- Form fields go here -->
+        <form>
+        <!-- Organizational Outcome Dropdown -->
+            <div class="mt-6 mx-5">
+                <span class="flex flex-row label-text">Organizational Outcome</span>
+                <p class="note-lbl mt-2">
+                    Select the organizational outcome that you wish to add.
                 </p>
-                <p class="note-lbl mt-5 ml-5">
-                    State the organization’s scope and operations that assert its basic purpose, specify its principal products/services that set it apart/distinguish it from others.
-                </p>
-                <div class="mt-8 mx-5">
-                    
-                    <select id="agn_outcome" 
-                        class="mt-1 block w-full border-1 border-gray-400 bg-white shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] rounded-md"
-                            required 
-                                v-model="form.agn_outcome" 
-                            :disabled="isDisabled" 
-                        @change="checkAndSaveDraft('mandate', 'agn_outcome')">
-                        <option value="" disabled>Select Organizational Outcome</option>
-                    <option value="Strategic Science and Technology (S&T) Program">
-                        Strategic Science and Technology (S&T) Program
-                    </option>
-                    <option value="S&T Program for Regional and Countryside Development">
-                        S&T Program for Regional and Countryside Development
-                    </option>
-                    </select>
+        <select 
+            v-model="orgOutcome" 
+            id="orgOutcome" 
+            class="mt-1 block w-full border-1 border-gray-400 rounded-md"
+        >
+        <option v-for="option in orgOutcomeOptions" :key="option.value" :value="option.value">
+            {{ option.label }}
+        </option>
+    </select>
+    <p v-if="errors.orgOutcome" class="text-red-500 text-sm text-error">{{ errors.orgOutcome[0] }}</p>
+</div>
 
-                    <p v-if="errors.agn_outcome" class="text-red-500 text-sm text-error">
-                        {{ errors.agn_outcome[0] }}
-                    </p>
-                    <p v-if="autosave.agn_outcome" class="text-gray-500 text-sm italic">
-                        <font-awesome-icon color="blue" icon="fa-solid fa-circle-info"/>
-                        {{ autosave.agn_outcome }}
-                    </p>
+<div class="mt-6 mx-5">
+    <span class="flex flex-row label-text">Informations</span>
+    <p class="note-lbl mt-2">
+        Describe your outcome.
+    </p>
+    <TextEditor
+        v-model="orgOutcomeInfo"
+        @update:modelValue="getValue"
+        class="w-full"
+        :readonly="isDisabled"
+        id="textEditororgOutcomeInfo"
+        :key="isOrgOutcomeModalOpen ? 'open' : 'closed'"
+        @mouseleave="checkAndSaveDraft('orgOutcome', 'orgOutcomeInfo', '')"
+    />
+    <p v-if="errors.orgOutcomeInfo" class="text-red-500 text-sm mt-1 text-error">{{ errors.orgOutcomeInfo[0] }}</p>
+</div>
 
-                    <span class="flex flex-row label-text mt-6 mb-6"> Org Outcome
-                        &nbsp;</span>
 
-                    <TextAreaInput id="agn_org_outcome" rows="4" type="text" class="mt-2 mb-4 block w-full border-1 border-gray-400 bg-white shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] rounded-md"
-                        required v-model="form.agn_org_outcome" @input="clearError('agn_org_outcome')" :readonly="isDisabled" @blur="checkAndSaveDraft('mandate', 'agn_org_outcome')"/>
-                        <p v-if="errors.agn_org_outcome" class="text-red-500 text-sm text-error">{{ errors.agn_org_outcome[0] }}</p>
-                        <p v-if="autosave.agn_org_outcome" class="text-gray-500 text-sm italic"><font-awesome-icon color="blue" icon="fa-solid fa-circle-info"/>{{ autosave.agn_org_outcome }}</p>
-                </div>
-                <div class="mb-8"></div>
+            <div class="mt-8 flex justify-end">
+                <button 
+                    type="button" 
+                    class="px-4 py-2 bg-blue-500 text-white rounded"
+                    @click="saveOrgOutcome"
+                >
+                    Save
+                </button>
+                <button 
+                    type="button" 
+                    class="ml-4 px-4 py-2 bg-red-500 text-white rounded"
+                    @click="openOrgOutcomeModal(false)"
+                >
+                    Close
+                </button>
             </div>
+        </form>
+    </div>
+</div>
 
             <div class="flex flex-row justify-end mt-12">
                 <div class="flex flex-row gap-3">
@@ -155,9 +265,12 @@ import InputLabel from "../InputLabel.vue";
 import PrimaryButton from "../PrimaryButton.vue";
 import SecondaryButton from "../SecondaryButton.vue";
 import TextAreaInput from "../TextAreaInput.vue";
+import TextInput from "../TextInput.vue";
+import TextEditor from "../TextEditor.vue";
 import FileUpload from "../FileUpload.vue";
 import axios from "axios";
 import Swal from "sweetalert2";
+import VueSelect from "vue-select";
 import { mapGetters } from 'vuex';
 export default {
     components: {
@@ -166,12 +279,20 @@ export default {
         SecondaryButton,
         TextAreaInput,
         FileUpload,
+        TextEditor,
     },
     mixins: [disableMixin],
     props: ["data", "errors", "title"],
 
     data() {
         return {
+            orgOutcomeOptions: [
+                { value: '', label: 'Select Outcome' },
+                { value: 'Strategic Science and Technology (S&T) Program', label: 'Strategic Science and Technology (S&T) Program' },
+                { value: 'S&T Program for Regional and Countryside Development', label: 'S&T Program for Regional and Countryside Development' },
+            ],
+            orgOutcome: '',
+
             form: this.initializeForm(),
             file_fic: null,
             file_func_chart: '',
@@ -182,6 +303,34 @@ export default {
             isLoading: true,
             start: 0,
             end:0,
+            isOrgOutcomeModalOpen: false,
+
+        // Define the new fields for organizational outcome modal
+        orgOutcome: '', // Text field for organizational outcome
+        orgOutcomeInfo: '', // Text area for critical management/operating systems
+        ictUse: [{ problem: '', intended: '' }], // Array for multiple ICT use cases, each having problem and intended ICT solution
+
+
+    orgOutcomeTable: {
+    data: {
+        value: []  // Array of organizational outcomes
+    },
+    checker: {
+        value: false  // Flag to show "No record found"
+    },
+    loading_stat: {
+        value: false  // Flag for loading state
+    },
+    sortColumn(column) {
+        // Optional: sort logic
+        console.log("Sorting by:", column);
+    },
+    loadMore() {
+        // Optional: pagination logic
+        console.log("Loading more...");
+    }
+},
+
 
             //Initial Values for auto save comparison later on
             initialField: {
@@ -190,9 +339,7 @@ export default {
                 agn_vision: "",
                 agn_mission: "",
                 file_func_chart: "",
-                agn_org_outcome: "",
-                agn_outcome: ""
-            } 
+            },
         };
     },
     computed: {
@@ -309,29 +456,138 @@ export default {
                 this.autosave = {};
             }
         },
-        async saveAsDraft(module, field, updatedValue) {
-            let agencyID = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
-            const formData = new FormData();
-            formData.append('agencyID', agencyID);
-            formData.append('module', module);
-            formData.append('field', field);
-            if(field == 'file_func_chart'){
-                formData.append('file_func_chart', updatedValue === undefined || updatedValue === null || updatedValue === '' ? '' : updatedValue);
-            }else{
-                formData.append('updatedValue', updatedValue);
-            }
-            const response = await axios.post('/save-as-draft-agency', formData, {
-                headers: {
-                    "X-CSRF-TOKEN": this.getCSRFToken(),
-                }
-            });
-            this.autosave = response.data;
-            setTimeout(() => {
-                this.autosave = "";
-            }, 5000);
-            //Set the initial value to the latest one
-            this.initialField[field] = field == 'file_func_chart' ? updatedValue : this.form[field];
+
+getValue(newValue) {
+            console.log('Editor value updated:', newValue);
         },
+
+checkAndSaveDraft(module, field, value) {
+            // Logic for auto-saving the draft, or perform actions when the user leaves the editor
+            console.log('Checking and saving draft:', module, field, value);
+        },
+
+openOrgOutcomeModal(isOpen) {
+    console.log("Modal opened:", isOpen);
+    this.isOrgOutcomeModalOpen = isOpen;
+
+    // If closing the modal, reset the form fields
+        if (!isOpen) {
+            this.resetForm();
+        }
+},
+
+// Add a new method to reset form fields
+    resetForm() {
+        this.orgOutcome = ''; // Reset the organizational outcome text field
+        this.orgOutcomeInfo = ''; // Reset the outcome body
+        this.ictUse = [{ problem: '', intended: '' }]; // Reset the ICT use array with one empty item
+    },
+
+editOrgOutcome(id, scope, services) {
+    console.log("Editing row", id, scope, services);
+},
+
+fetchData() {
+    this.orgOutcomeTable.loading_stat.value = true;
+    
+    // Use Promise.all to wait for both requests
+    Promise.all([
+        axios.get('/org-outcome'),
+        axios.get('/office-name')
+    ])
+    .then(([orgOutcomeResponse, officeNameResponse]) => {
+        // Log the fetched data to verify it
+        console.log('Fetched Org Outcome Data:', orgOutcomeResponse.data);
+        console.log('Fetched Office Names:', officeNameResponse.data);
+        
+        // Assign the fetched data to the component state
+        this.orgOutcomeTable.data.value = orgOutcomeResponse.data.data; // Org Outcome Data
+        this.officeNames = officeNameResponse.data.data; // Office Names
+
+        // You can now merge or manipulate the data if necessary
+        // Example: You can match `ofc_name` with the `orgOutcomeTable` data
+        this.mergeOfficeNamesWithOutcomes();
+        
+        // Set the checker to true once both requests are complete
+        this.orgOutcomeTable.checker.value = true;
+    })
+    .catch((error) => {
+        console.error('Error fetching data:', error);
+    })
+    .finally(() => {
+        this.orgOutcomeTable.loading_stat.value = false;
+    });
+},
+
+// Optional: Method to merge or manipulate data if needed
+mergeOfficeNamesWithOutcomes() {
+    if (this.officeNames.length > 0) {
+        // Get the first office name (assuming there's only one)
+        const officeName = this.officeNames[0].ofc_name;
+
+        // Directly assign the office name to every row in the outcome data
+        this.orgOutcomeTable.data.value.forEach(row => {
+            row.ofc_name = officeName;  // Assign the office name directly to each row
+        });
+    }
+
+    console.log('Merged Org Outcomes with Office Names:', this.orgOutcomeTable.data.value);
+},
+
+
+
+
+
+async saveOrgOutcome() {
+    try {
+        const formData = new FormData();
+        
+        formData.append('outcome_title', this.orgOutcome); // Map to outcome_title
+        formData.append('outcome_body', this.stripPTags(this.orgOutcomeInfo)); // Map to outcome_body
+
+        // Send the data to the Laravel backend
+        const response = await axios.post('/store-org-outcome', formData, {
+            headers: {
+                "X-CSRF-TOKEN": this.getCSRFToken(), // CSRF token for security
+            }
+        });
+
+        // Handle the response from the backend
+        if (response.data.status === 'success') {
+            Swal.fire({
+                icon: 'success',
+                title: 'Organizational Outcome saved successfully!',
+                confirmButtonColor: '#0c6bcb',
+            }).then(() => {
+                this.fetchOrgOutcomes(); // Reload the table data if necessary
+                this.openOrgOutcomeModal(false); // Close the modal
+            });
+        } else {
+            // Handle failure, possibly validation errors
+            this.errors = response.data.errors || {};
+            Swal.fire({
+                icon: 'error',
+                title: 'Oops...',
+                text: 'There was an issue saving the outcome.',
+            });
+        }
+    } catch (error) {
+        console.error('Error saving outcome:', error);
+        Swal.fire({
+            icon: 'error',
+            title: 'Oops...',
+            text: 'There was an error while saving.',
+        });
+    } finally {
+        this.isLoading = false;
+    }
+},
+
+stripPTags(html) {
+    // Remove wrapping <p> tags
+    return html.replace(/^<p[^>]*>/i, '').replace(/<\/p>$/i, '');
+},
+
         async getVisionMission() {
             try {
                 this.isLoading = true;
@@ -363,8 +619,6 @@ export default {
                 agn_functions: this.$page.props.agency_profile2 && this.$page.props.agency_profile2.agn_mndt_func ? this.$page.props.agency_profile2.agn_mndt_func : '',
                 agn_vision: this.$page.props.agency_profile2 && this.$page.props.agency_profile2.agn_vision ? this.$page.props.agency_profile2.agn_vision : '',
                 agn_mission: this.$page.props.agency_profile2 && this.$page.props.agency_profile2.agn_mission ? this.$page.props.agency_profile2.agn_mission : '',
-                agn_org_outcome: this.$page.props.agency_profile2 && this.$page.props.agency_profile2.agn_org_outcome ? this.$page.props.agency_profile2.agn_org_outcome : '',
-                agn_outcome: this.$page.props.agency_profile2 && this.$page.props.agency_profile2.agn_outcome ? this.$page.props.agency_profile2.agn_outcome : '',
             };
         },
         updateForm() {
@@ -380,8 +634,6 @@ export default {
                 agn_vision: this.form.agn_vision,
                 agn_mission: this.form.agn_mission,
                 file_func_chart: this.file_func_chart,
-                agn_org_outcome: this.form.agn_org_outcome,
-                agn_outcome: this.form.agn_outcome,
             }
         },
         getSelAgency() {
@@ -413,6 +665,7 @@ export default {
         this.getSelCY();
         this.getSelAgency();
         this.getVisionMission();
+        this.fetchData();
         // If there's an initial value, set it to the file property
         if (this.file_func_chart) {
             this.file_fic = this.file_func_chart;
