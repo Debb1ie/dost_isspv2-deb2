@@ -1521,9 +1521,12 @@ select {
 .contents {
   display: contents;
 }
+<<<<<<< HEAD
 .list-item {
   display: list-item;
 }
+=======
+>>>>>>> origin/yrcalo
 .hidden {
   display: none;
 }
@@ -1860,11 +1863,14 @@ select {
   margin-right: calc(0.25rem * var(--tw-space-x-reverse));
   margin-left: calc(0.25rem * calc(1 - var(--tw-space-x-reverse)));
 }
+<<<<<<< HEAD
 .space-x-2 > :not([hidden]) ~ :not([hidden]) {
   --tw-space-x-reverse: 0;
   margin-right: calc(0.5rem * var(--tw-space-x-reverse));
   margin-left: calc(0.5rem * calc(1 - var(--tw-space-x-reverse)));
 }
+=======
+>>>>>>> origin/yrcalo
 .space-x-4 > :not([hidden]) ~ :not([hidden]) {
   --tw-space-x-reverse: 0;
   margin-right: calc(1rem * var(--tw-space-x-reverse));
@@ -2232,6 +2238,12 @@ select {
 .p-7 {
   padding: 1.75rem;
 }
+<<<<<<< HEAD
+=======
+.p-8 {
+  padding: 2rem;
+}
+>>>>>>> origin/yrcalo
 .px-1 {
   padding-left: 0.25rem;
   padding-right: 0.25rem;

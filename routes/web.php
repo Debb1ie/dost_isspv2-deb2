@@ -139,6 +139,10 @@ Route::middleware([
         Route::middleware(['validateEditableSPAP'])->group(function () {
             Route::post('/store-agency-profile', [AgencyProfileController::class, 'saveAgencyProfile']);
             Route::post('/store-vision-mission', [AgencyProfileController::class, 'saveVisionMission']);
+            Route::post('/store-org-outcome', [AgencyProfileController::class, 'saveOrgOutcome']);
+            Route::get('/org-outcome', [AgencyProfileController::class, 'getOrgOutcomes']);
+            Route::get('/office-name', [AgencyProfileController::class, 'fetchOfficeName']);
+            Route::put('/{outcome_id}', [AgencyProfileController::class, 'updateAgencyOutcome']);
             Route::post('/store-org-struct', [OrgStructureController::class, 'saveOrgStructure']);
             Route::post('/store-stratConcern', [OrgStructureController::class, 'saveStratConcern']);
             Route::post('/store-proposed-is', [IsStrategyController::class, 'saveProposedIS']);
@@ -154,6 +158,7 @@ Route::middleware([
             Route::post('/save-as-draft-is-strat', [IsStrategyController::class, "saveAsDraftISStrategy"]);
             Route::post('/save-as-draft-res-req', [ResourceRequirementsController::class, "saveAsDraftResReqs"]);
         });
+
 
         //Report
         Route::get('/report', [ReportController::class, "reportPage"]);

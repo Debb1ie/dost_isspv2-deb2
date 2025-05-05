@@ -1,9 +1,14 @@
 <template>
     <div class="mx-5 pt-5 text-gray-700 bg-white">
         <!-- flash message -->
-        <div class="bg-teal-100 border-t-4 border-teal-500 rounded-b text-teal-900 px-4 py-3 shadow-md my-3 mx-8"
-            role="alert" id="successMessage" v-if="$page.props.flash.message && show" x-data="{shown: false, timeout: null}"
-            x-init="clearTimeout(timeout); shown = true; timeout = setTimeout(() => { shown = false }, 2000);">
+        <div
+            class="bg-teal-100 border-t-4 border-teal-500 rounded-b text-teal-900 px-4 py-3 shadow-md my-3 mx-8"
+            role="alert"
+            id="successMessage"
+            v-if="$page.props.flash.message && show"
+            x-data="{shown: false, timeout: null}"
+            x-init="clearTimeout(timeout); shown = true; timeout = setTimeout(() => { shown = false }, 2000);"
+        >
             <div class="flex">
                 <div>
                     <p class="text-sm">
@@ -12,9 +17,14 @@
                 </div>
             </div>
         </div>
-        <div class="bg-red-100 border-t-4 border-red-500 rounded-b text-red-900 px-4 py-3 shadow-md my-3 mx-8" role="alert"
-            id="deleteMessage" v-if="$page.props.flash.delete && show" x-data="{shown: false, timeout: null}"
-            x-init="clearTimeout(timeout); shown = true; timeout = setTimeout(() => { shown = false }, 2000);">
+        <div
+            class="bg-red-100 border-t-4 border-red-500 rounded-b text-red-900 px-4 py-3 shadow-md my-3 mx-8"
+            role="alert"
+            id="deleteMessage"
+            v-if="$page.props.flash.delete && show"
+            x-data="{shown: false, timeout: null}"
+            x-init="clearTimeout(timeout); shown = true; timeout = setTimeout(() => { shown = false }, 2000);"
+        >
             <div class="flex">
                 <div>
                     <p class="text-sm">
@@ -29,17 +39,23 @@
                 <div>
                     <div class="mb-5">
                         <p
-                            class="font-bold bg-white border-2 rounded-t-md text-blue-700 px-5 pt-5 pb-3 flex justify-between">
+                            class="font-bold bg-white border-2 rounded-t-md text-blue-700 px-5 pt-5 pb-3 flex justify-between"
+                        >
                             Strategic Concerns for ICT Use
                             <button @click="closeModal()">
                                 <div>
-                                    <font-awesome-icon icon="fa-solid fa-circle-xmark" class="text-xl rounded-full" />
+                                    <font-awesome-icon
+                                        icon="fa-solid fa-circle-xmark"
+                                        class="text-xl rounded-full"
+                                    />
                                 </div>
                             </button>
                         </p>
                     </div>
                     <i>
-                        <p class="bg-gray-300 border-2 border-gray-400 border-dotted text-sm py-5 px-5 flex justify-evenly">
+                        <p
+                            class="bg-gray-300 border-2 border-gray-400 border-dotted text-sm py-5 px-5 flex justify-evenly"
+                        >
                             Fill-in Instructions:<br />
                             - List each MFO which can be enhanced or facilitated
                             by the adoption of ICT in case the MFO approved by
@@ -66,9 +82,16 @@
                                     <span class="text-red-700">*</span>
                                 </p>
                                 <div class="mt-2">
-                                    <select class="w-full bg-gray-200" id="other_source_fund" v-model="major">
-                                        <option v-for="row in major_final_input" :key="row.id"
-                                            :value="row.majorDescription">
+                                    <select
+                                        class="w-full bg-gray-200"
+                                        id="other_source_fund"
+                                        v-model="major"
+                                    >
+                                        <option
+                                            v-for="row in major_final_input"
+                                            :key="row.id"
+                                            :value="row.majorDescription"
+                                        >
                                             {{ row.majorDescription }}
                                         </option>
                                     </select>
@@ -82,20 +105,39 @@
                                     Systems
                                     <span class="text-red-700">*</span>
                                 </p>
-                                <div v-for="(item, index) in critical" :key="item" id="critical"
-                                    class="mt-2 flex justify-between">
-                                    <input type="hidden" id="stratType" class="form-control" :value="critical" />
-                                    <TextAreaInput type="text" class="critical my-1 block w-full pr-5 bg-gray-100" required
-                                        v-model="item.critical" />
+                                <div
+                                    v-for="(item, index) in critical"
+                                    :key="item"
+                                    id="critical"
+                                    class="mt-2 flex justify-between"
+                                >
+                                    <input
+                                        type="hidden"
+                                        id="stratType"
+                                        class="form-control"
+                                        :value="critical"
+                                    />
+                                    <TextAreaInput
+                                        type="text"
+                                        class="critical my-1 block w-full pr-5 bg-gray-100"
+                                        required
+                                        v-model="item.critical"
+                                    />
                                     <button>
-                                        <font-awesome-icon icon="fa-solid fa-circle-plus"
-                                            class="bg-green-500 p-1 ml-5 rounded-full" style="color: #ffffff"
-                                            @click="addRow" />
+                                        <font-awesome-icon
+                                            icon="fa-solid fa-circle-plus"
+                                            class="bg-green-500 p-1 ml-5 rounded-full"
+                                            style="color: #ffffff"
+                                            @click="addRow"
+                                        />
                                     </button>
                                     <button>
-                                        <font-awesome-icon icon="fa-solid fa-circle-minus"
-                                            class="bg-red-500 p-1 ml-1 rounded-full" style="color: #ffffff"
-                                            @click="removeRow1(index)" />
+                                        <font-awesome-icon
+                                            icon="fa-solid fa-circle-minus"
+                                            class="bg-red-500 p-1 ml-1 rounded-full"
+                                            style="color: #ffffff"
+                                            @click="removeRow1(index)"
+                                        />
                                     </button>
                                 </div>
                             </div>
@@ -105,19 +147,38 @@
                                 <p class="font-bold">
                                     Problems <span class="text-red-700">*</span>
                                 </p>
-                                <div v-for="(item, index) in problem" :key="item" class="mt-2 flex justify-between">
-                                    <input type="hidden" id="stratType" class="form-control" :value="problem" />
-                                    <TextAreaInput type="text" class="problem my-1 block w-full bg-gray-100" required
-                                        v-model="item.problem" />
+                                <div
+                                    v-for="(item, index) in problem"
+                                    :key="item"
+                                    class="mt-2 flex justify-between"
+                                >
+                                    <input
+                                        type="hidden"
+                                        id="stratType"
+                                        class="form-control"
+                                        :value="problem"
+                                    />
+                                    <TextAreaInput
+                                        type="text"
+                                        class="problem my-1 block w-full bg-gray-100"
+                                        required
+                                        v-model="item.problem"
+                                    />
                                     <button>
-                                        <font-awesome-icon icon="fa-solid fa-circle-plus"
-                                            class="bg-green-500 p-1 ml-5 rounded-full" style="color: #ffffff"
-                                            @click="addRow2" />
+                                        <font-awesome-icon
+                                            icon="fa-solid fa-circle-plus"
+                                            class="bg-green-500 p-1 ml-5 rounded-full"
+                                            style="color: #ffffff"
+                                            @click="addRow2"
+                                        />
                                     </button>
                                     <button>
-                                        <font-awesome-icon icon="fa-solid fa-circle-minus"
-                                            class="bg-red-500 p-1 ml-1 rounded-full" style="color: #ffffff"
-                                            @click="removeRow2(index)" />
+                                        <font-awesome-icon
+                                            icon="fa-solid fa-circle-minus"
+                                            class="bg-red-500 p-1 ml-1 rounded-full"
+                                            style="color: #ffffff"
+                                            @click="removeRow2(index)"
+                                        />
                                     </button>
                                 </div>
                             </div>
@@ -128,19 +189,38 @@
                                     Intended Use of ICT
                                     <span class="text-red-700">*</span>
                                 </p>
-                                <div v-for="(item, index) in intended" :key="item" class="mt-2 flex justify-between">
-                                    <input type="hidden" id="stratType" class="form-control" :value="intended" />
-                                    <TextAreaInput type="text" class="intended my-1 block w-full bg-gray-100" required
-                                        v-model="item.intended" />
+                                <div
+                                    v-for="(item, index) in intended"
+                                    :key="item"
+                                    class="mt-2 flex justify-between"
+                                >
+                                    <input
+                                        type="hidden"
+                                        id="stratType"
+                                        class="form-control"
+                                        :value="intended"
+                                    />
+                                    <TextAreaInput
+                                        type="text"
+                                        class="intended my-1 block w-full bg-gray-100"
+                                        required
+                                        v-model="item.intended"
+                                    />
                                     <button>
-                                        <font-awesome-icon icon="fa-solid fa-circle-plus"
-                                            class="bg-green-500 p-1 ml-5 rounded-full" style="color: #ffffff"
-                                            @click="addRow3" />
+                                        <font-awesome-icon
+                                            icon="fa-solid fa-circle-plus"
+                                            class="bg-green-500 p-1 ml-5 rounded-full"
+                                            style="color: #ffffff"
+                                            @click="addRow3"
+                                        />
                                     </button>
                                     <button>
-                                        <font-awesome-icon icon="fa-solid fa-circle-minus"
-                                            class="bg-red-500 p-1 ml-1 rounded-full" style="color: #ffffff"
-                                            @click="removeRow3(index)" />
+                                        <font-awesome-icon
+                                            icon="fa-solid fa-circle-minus"
+                                            class="bg-red-500 p-1 ml-1 rounded-full"
+                                            style="color: #ffffff"
+                                            @click="removeRow3(index)"
+                                        />
                                     </button>
                                 </div>
                             </div>
@@ -148,22 +228,38 @@
                         <!-- modal save and update buttons -->
                         <div class="mt-5 flex flex-row justify-end">
                             <div class="flex flex-row gap-3" v-show="!editMode">
-                                <SecondaryButton @click="closeModal()">Cancel</SecondaryButton>
-                                <PrimaryButton type="submit" class="bg-blue-600"
+                                <SecondaryButton @click="closeModal()"
+                                    >Cancel</SecondaryButton
+                                >
+                                <PrimaryButton
+                                    type="submit"
+                                    class="bg-blue-600"
                                     wire:click.prevent="storeMajorInput(); storeCriticalManagement(); storeProblem();storeIntended()"
                                     @click="
                                         save(major, critical, problem, intended)
-                                        ">
+                                    "
+                                >
                                     Save
                                 </PrimaryButton>
                             </div>
                             <div class="flex flex-row gap-3" v-show="editMode">
-                                <SecondaryButton @click="closeModal()">Cancel</SecondaryButton>
-                                <PrimaryButton type="submit" class="bg-blue-600"
+                                <SecondaryButton @click="closeModal()"
+                                    >Cancel</SecondaryButton
+                                >
+                                <PrimaryButton
+                                    type="submit"
+                                    class="bg-blue-600"
                                     wire:click.prevent="storeMajorInput(); storeCriticalManagement(); storeProblem();storeIntended()"
                                     @click="
-                                        update(major, critical, problem, intended, updates)
-                                        ">
+                                        update(
+                                            major,
+                                            critical,
+                                            problem,
+                                            intended,
+                                            updates
+                                        )
+                                    "
+                                >
                                     Update
                                 </PrimaryButton>
                             </div>
@@ -175,7 +271,11 @@
 
         <!-- add new button -->
         <div class="flex flex-row justify-between p-5">
-            <PrimaryButton type="submit" style="color: none" @click="openModal(true)">
+            <PrimaryButton
+                type="submit"
+                style="color: none"
+                @click="openModal(true)"
+            >
                 <div class="flex flex-row justify-center items-center gap-2">
                     <font-awesome-icon icon="fa-solid fa-square-plus" />
                     <span>Add New</span>
@@ -184,15 +284,30 @@
 
             <!-- search bar -->
             <div class="relative text-gray-600">
-                <input type="search" name="search" placeholder="Search"
-                    class="bg-white h-10 px-5 pr-10 rounded-full text-sm focus:outline-none" />
+                <input
+                    type="search"
+                    name="search"
+                    placeholder="Search"
+                    class="bg-white h-10 px-5 pr-10 rounded-full text-sm focus:outline-none"
+                />
                 <button type="submit" class="absolute right-0 top-0 mt-3 mr-4">
-                    <svg class="h-4 w-4 fill-current" xmlns="http://www.w3.org/2000/svg"
-                        xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" id="Capa_1" x="0px" y="0px"
-                        viewBox="0 0 56.966 56.966" style="enable-background: new 0 0 56.966 56.966" xml:space="preserve"
-                        width="512px" height="512px">
+                    <svg
+                        class="h-4 w-4 fill-current"
+                        xmlns="http://www.w3.org/2000/svg"
+                        xmlns:xlink="http://www.w3.org/1999/xlink"
+                        version="1.1"
+                        id="Capa_1"
+                        x="0px"
+                        y="0px"
+                        viewBox="0 0 56.966 56.966"
+                        style="enable-background: new 0 0 56.966 56.966"
+                        xml:space="preserve"
+                        width="512px"
+                        height="512px"
+                    >
                         <path
-                            d="M55.146,51.887L41.588,37.786c3.486-4.144,5.396-9.358,5.396-14.786c0-12.682-10.318-23-23-23s-23,10.318-23,23  s10.318,23,23,23c4.761,0,9.298-1.436,13.177-4.162l13.661,14.208c0.571,0.593,1.339,0.92,2.162,0.92  c0.779,0,1.518-0.297,2.079-0.837C56.255,54.982,56.293,53.08,55.146,51.887z M23.984,6c9.374,0,17,7.626,17,17s-7.626,17-17,17  s-17-7.626-17-17S14.61,6,23.984,6z" />
+                            d="M55.146,51.887L41.588,37.786c3.486-4.144,5.396-9.358,5.396-14.786c0-12.682-10.318-23-23-23s-23,10.318-23,23  s10.318,23,23,23c4.761,0,9.298-1.436,13.177-4.162l13.661,14.208c0.571,0.593,1.339,0.92,2.162,0.92  c0.779,0,1.518-0.297,2.079-0.837C56.255,54.982,56.293,53.08,55.146,51.887z M23.984,6c9.374,0,17,7.626,17,17s-7.626,17-17,17  s-17-7.626-17-17S14.61,6,23.984,6z"
+                        />
                     </svg>
                 </button>
             </div>
@@ -215,17 +330,25 @@
                         :key="row.id" -->
             <tbody>
                 <template v-for="(rows, input) in groupedRows" :key="input">
-                    <tr class="border mx-5 py-5 text-left odd:white even:bg-gray-100 hover:bg-gray-200"
-                        @click="displayId(rows)">
+                    <tr
+                        class="border mx-5 py-5 text-left odd:white even:bg-gray-100 hover:bg-gray-200"
+                        @click="displayId(rows)"
+                    >
                         <td class="px-4 border-gray-300 border-r-2">
                             {{ input }}
                         </td>
-                        <td class="px-4 border-gray-300 border-r-2" v-if="hasStratConcernType(rows, 'critical')">
+                        <td
+                            class="px-4 border-gray-300 border-r-2"
+                            v-if="hasStratConcernType(rows, 'critical')"
+                        >
                             <ul>
-                                <li v-for="row in getRowsByStratConcernType(
-                                    rows,
-                                    'critical'
-                                )" :key="row.id">
+                                <li
+                                    v-for="row in getRowsByStratConcernType(
+                                        rows,
+                                        'critical'
+                                    )"
+                                    :key="row.id"
+                                >
                                     <p>{{ row.description }}</p>
                                 </li>
                             </ul>
@@ -233,12 +356,18 @@
                         <td class="px-4 border-gray-300 border-r-2" v-else>
                             -
                         </td>
-                        <td class="px-4 border-gray-300 border-r-2" v-if="hasStratConcernType(rows, 'problem')">
+                        <td
+                            class="px-4 border-gray-300 border-r-2"
+                            v-if="hasStratConcernType(rows, 'problem')"
+                        >
                             <ul>
-                                <li v-for="row in getRowsByStratConcernType(
-                                    rows,
-                                    'problem'
-                                )" :key="row.id">
+                                <li
+                                    v-for="row in getRowsByStratConcernType(
+                                        rows,
+                                        'problem'
+                                    )"
+                                    :key="row.id"
+                                >
                                     <p>&bull;{{ row.description }}</p>
                                 </li>
                             </ul>
@@ -246,29 +375,47 @@
                         <td class="px-4 border-gray-300 border-r-2" v-else>
                             -
                         </td>
-                        <td class="px-4 border-gray-300 border-r-2" v-if="hasStratConcernType(rows, 'intended')">
+                        <td
+                            class="px-4 border-gray-300 border-r-2"
+                            v-if="hasStratConcernType(rows, 'intended')"
+                        >
                             <ul>
-                                <li v-for="row in getRowsByStratConcernType(
-                                    rows,
-                                    'intended'
-                                )" :key="row.id">
+                                <li
+                                    v-for="row in getRowsByStratConcernType(
+                                        rows,
+                                        'intended'
+                                    )"
+                                    :key="row.id"
+                                >
                                     <p>&bull;{{ row.description }}</p>
                                 </li>
                             </ul>
                         </td>
                         <td class="px-4" v-else>-</td>
                         <td class="mx-5 px-5 text-left align-text-top">
-                            <div class="flex flex-row justify-between p-5 align-text-top">
+                            <div
+                                class="flex flex-row justify-between p-5 align-text-top"
+                            >
                                 <button type="button" @click="edit(rows)">
-                                    <div class="flex flex-row items-center gap-2">
-                                        <font-awesome-icon icon="fa-solid fa-pen" class="bg-blue-500 p-1 m-2 rounded-full"
-                                            style="color: #ffffff" />
+                                    <div
+                                        class="flex flex-row items-center gap-2"
+                                    >
+                                        <font-awesome-icon
+                                            icon="fa-solid fa-pen"
+                                            class="bg-blue-500 p-1 m-2 rounded-full"
+                                            style="color: #ffffff"
+                                        />
                                     </div>
                                 </button>
                                 <button type="button" @click="deleteRow(input)">
-                                    <div class="flex flex-row items-center gap-2">
-                                        <font-awesome-icon icon="fa-solid fa-trash-can"
-                                            class="bg-red-500 p-1 m-2 rounded-full" style="color: #ffffff" />
+                                    <div
+                                        class="flex flex-row items-center gap-2"
+                                    >
+                                        <font-awesome-icon
+                                            icon="fa-solid fa-trash-can"
+                                            class="bg-red-500 p-1 m-2 rounded-full"
+                                            style="color: #ffffff"
+                                        />
                                     </div>
                                 </button>
                             </div>
@@ -294,28 +441,56 @@
             <nav>
                 <ul class="pagination">
                     <div class="flex justify-end px-6">
-                        <li class="page-item" :class="{ disabled: currentPage === 1 }">
-                            <a class="page-link border border-black p-2 cursor-pointer hover:bg-gray-300"
-                                @click="prevPage">Previous</a>
+                        <li
+                            class="page-item"
+                            :class="{ disabled: currentPage === 1 }"
+                        >
+                            <a
+                                class="page-link border border-black p-2 cursor-pointer hover:bg-gray-300"
+                                @click="prevPage"
+                                >Previous</a
+                            >
                         </li>
-                        <li class="page-item" v-for="pageNumber in totalPages" :key="pageNumber"
-                            :class="{ active: pageNumber === currentPage }">
-                            <a class="page-link bg-blue-600 text-white p-2 border-black border cursor-pointer"
-                                @click="changePage(pageNumber)">{{ pageNumber }}</a>
+                        <li
+                            class="page-item"
+                            v-for="pageNumber in totalPages"
+                            :key="pageNumber"
+                            :class="{ active: pageNumber === currentPage }"
+                        >
+                            <a
+                                class="page-link bg-blue-600 text-white p-2 border-black border cursor-pointer"
+                                @click="changePage(pageNumber)"
+                                >{{ pageNumber }}</a
+                            >
                         </li>
-                        <li class="page-item" :class="{ disabled: currentPage === totalPages }">
-                            <a class="page-link border border-black p-2 cursor-pointer hover:bg-gray-300"
-                                @click="nextPage">Next</a>
+                        <li
+                            class="page-item"
+                            :class="{ disabled: currentPage === totalPages }"
+                        >
+                            <a
+                                class="page-link border border-black p-2 cursor-pointer hover:bg-gray-300"
+                                @click="nextPage"
+                                >Next</a
+                            >
                         </li>
                     </div>
                 </ul>
             </nav>
         </div>
         <!-- loading screen -->
-        <div v-if="isLoading == true || isLoading == true" class = "loading-screen">
-            <div class="loadingio-spinner-ellipsis-2by998twmg8"><div class="ldio-yzaezf3dcmj">
-                <div></div><div></div><div></div><div></div><div></div>
-            </div></div>
+        <div
+            v-if="isLoading == true || isLoading == true"
+            class="loading-screen"
+        >
+            <div class="loadingio-spinner-ellipsis-2by998twmg8">
+                <div class="ldio-yzaezf3dcmj">
+                    <div></div>
+                    <div></div>
+                    <div></div>
+                    <div></div>
+                    <div></div>
+                </div>
+            </div>
         </div>
     </div>
 </template>
@@ -388,17 +563,17 @@ export default {
     },
     // For Show Message
     watch: {
-        '$page.props.flash': {
+        "$page.props.flash": {
             handler() {
-                this.show = true
+                this.show = true;
                 // this.success = this.$page.props.flash.success
                 // this.error = this.$page.props.flash.error
                 if (this.timeOut) {
-                    clearTimeout(this.timeOut)
+                    clearTimeout(this.timeOut);
                 }
-                this.hide()
+                this.hide();
             },
-            deep: true
+            deep: true,
         },
     },
 
@@ -425,7 +600,7 @@ export default {
         },
         // For Show Message
         showMessage() {
-            return this.$page.props.flash
+            return this.$page.props.flash;
         },
         // === END === For Show Message
     },
@@ -437,8 +612,8 @@ export default {
         },
         hide() {
             this.timeOut = setTimeout(() => {
-                this.show = false
-            }, 3000)
+                this.show = false;
+            }, 3000);
         },
         // === END === For Show Message
         getMajorInput: function () {
@@ -470,16 +645,16 @@ export default {
             this.major = {
                 major: "",
             };
-            this.critical = reactive([{ critical: '' }]);
-            this.problem = reactive([{ problem: '' }]);
-            this.intended = reactive([{ intended: '' }]);
+            this.critical = reactive([{ critical: "" }]);
+            this.problem = reactive([{ problem: "" }]);
+            this.intended = reactive([{ intended: "" }]);
         },
         openModal: function () {
             this.isOpen = true;
             if (this.editMode == false) {
-                this.critical = reactive([{ critical: '' }]);
-                this.problem = reactive([{ problem: '' }]);
-                this.intended = reactive([{ intended: '' }]);
+                this.critical = reactive([{ critical: "" }]);
+                this.problem = reactive([{ problem: "" }]);
+                this.intended = reactive([{ intended: "" }]);
             }
         },
         editModal: function () {
@@ -498,7 +673,7 @@ export default {
                 critical,
                 problem,
                 intended,
-            }
+            };
             this.$inertia.post("store-stratConcern", data, {
                 onSuccess: () => {
                     this.reset();
@@ -509,7 +684,7 @@ export default {
                 },
                 onError: (err) => {
                     console.log(err);
-                }
+                },
             });
             //console.log(data);
             /*axios
@@ -533,9 +708,15 @@ export default {
 
         edit: function (rows) {
             this.major = rows[0].major_final_input;
-            this.critical = rows.filter(item => item.strat_concern_type === 'critical').map(item => ({ critical: item.description }));
-            this.problem = rows.filter(item => item.strat_concern_type === 'problem').map(item => ({ problem: item.description }));
-            this.intended = rows.filter(item => item.strat_concern_type === 'intended').map(item => ({ intended: item.description }));
+            this.critical = rows
+                .filter((item) => item.strat_concern_type === "critical")
+                .map((item) => ({ critical: item.description }));
+            this.problem = rows
+                .filter((item) => item.strat_concern_type === "problem")
+                .map((item) => ({ problem: item.description }));
+            this.intended = rows
+                .filter((item) => item.strat_concern_type === "intended")
+                .map((item) => ({ intended: item.description }));
             this.editMode = true;
             this.openModal(true);
         },
@@ -547,7 +728,7 @@ export default {
                 problem: problem,
                 intended: intended,
                 updates: true,
-            }
+            };
             this.$inertia.post("store-stratConcern", data, {
                 onSuccess: () => {
                     this.reset();
@@ -557,7 +738,7 @@ export default {
                 },
                 onError: (err) => {
                     console.log(err);
-                }
+                },
             });
             console.log(data);
             /*axios
@@ -583,8 +764,8 @@ export default {
             var majors = data;
             data = {
                 major: majors,
-                delete: true
-            }
+                delete: true,
+            };
             this.$inertia.post("store-stratConcern", data, {
                 onSuccess: () => {
                     this.reset();
@@ -594,13 +775,13 @@ export default {
                 },
                 onError: (err) => {
                     console.log(err);
-                }
+                },
             });
         },
 
         displayId: function (data) {
             console.log(data[0].major_final_input);
-        }
+        },
     },
 };
 </script>

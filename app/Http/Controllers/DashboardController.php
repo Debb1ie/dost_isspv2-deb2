@@ -71,7 +71,7 @@ class DashboardController extends Controller
                 'id_field' => 'agn_id', // Dynamic ID field for this table
                 'fields' => ['agn_mndt_legal' => 'Legal Basis', 'agn_mndt_func' => 'Functions', 'agn_vision' => 'Vision Statement', 
                             'agn_mission' => 'Mission Statement', 'agn_func_chart' => 'Functional Interface Chart', 
-                            'agn_org_chart' => 'Organizational Chart', 'agn_ict_orgchart' => 'Existing ICT Organizational Structure',]
+                            'agn_org_chart' => 'Organizational Chart', 'agn_ict_orgchart' => 'Existing ICT Organizational Structure']
             ],
             //With ssp_id and year
             'tblissps' => [

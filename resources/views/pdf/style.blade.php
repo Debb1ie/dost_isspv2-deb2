@@ -71,7 +71,7 @@
     .cover-logo .logo-title {
         display: table-cell;
         width: 300px;
-        padding-left: 50px;
+        padding-left: 5px;
         vertical-align: middle;
         /* text-align: center; */
     }
@@ -122,7 +122,8 @@
     .report-logo .logo-title {
         display: table-cell;
         width: 150px;
-        padding-right: 45px;
+        padding-right: 30px;
+        padding-top: 10px;
         vertical-align: middle;
         text-align: center;
     }

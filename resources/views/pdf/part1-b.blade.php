@@ -73,23 +73,25 @@
                 </div>
             </div>
         @endif
-        @if ($part1b['own_agency']->isp_office != null)
-            <div style="margin-left: 60px;">
-                <div style="display: flex; align-items: flex-start;">
-                    <span style="display: inline-block; width: 150px;">Organizational Unit</span>
-                    <span style="display: inline-block; width: 30px;">:</span>
-                    <span style="display: inline-block; padding-left: 10px;">{{ $part1b['own_agency']->isp_office }}</span>
-                </div>
-            </div>
-        @else
-            <div style="margin-left: 60px;">
-                <div style="display: flex; align-items: flex-start;">
-                    <span style="display: inline-block; width: 150px;">Organizational Unit</span>
-                    <span style="display: inline-block; width: 30px;">:</span>
-                    <span style="display: inline-block; padding-left: 10px;">No Office</span>
-                </div>
-            </div>
-        @endif
+        {{-- Office --}}
+@if (!empty($officeName) && $officeName != 'No Office')
+<div style="margin-left: 60px;">
+    <div style="display: flex; align-items: flex-start;">
+        <span style="display: inline-block; width: 150px;">Organizational Unit</span>
+        <span style="display: inline-block; width: 30px;">:</span>
+        <span style="display: inline-block; padding-left: 10px;">{{ $officeName }}</span>
+    </div>
+</div>
+@else
+<div style="margin-left: 60px;">
+    <div style="display: flex; align-items: flex-start;">
+        <span style="display: inline-block; width: 150px;">Organizational Unit</span>
+        <span style="display: inline-block; width: 30px;">:</span>
+        <span style="display: inline-block; padding-left: 10px;">No Office</span>
+    </div>
+</div>
+@endif
+
         @if ($part1b['own_agency']->isp_email != null)
             <div style="margin-left: 60px;">
                 <div style="display: flex; align-items: flex-start;">
@@ -148,49 +150,49 @@
                             B.3 Organizational Structure
                         </p>
                         @if(!empty($human_resources) && isset($human_resources['success']) && $human_resources['success'] && count($human_resources['data']) > 0)
-                        <div style="text-align: center; padding: 10px;">
-                            <table style="width: 100%; border-collapse: collapse; border: 2px solid black;">
+                        <div style="margin-left: 150px; padding: 5px;">
+                            <table style="width: 80%; border-collapse: collapse; border: 1px solid black; font-size: 12px;">
                                 <thead style="background-color: #333; color: white;">
                                     <tr>
-                                        <td style="border: 2px solid black; padding: 5px; text-align: center;">
+                                        <td style="border: 1px solid black; padding: 3px; text-align: center;">
                                             <b class="uppercase">{{ $currentAgency['agn_name'] ?? 'N/A' }}</b>
                                         </td>
-                                        <td style="border: 2px solid black; padding: 5px; text-align: center;"><b>MALE</b></td>
-                                        <td style="border: 2px solid black; padding: 5px; text-align: center;"><b>FEMALE</b></td>
-                                        <td style="border: 2px solid black; padding: 5px; text-align: center;"><b>TOTAL</b></td>
+                                        <td style="border: 1px solid black; padding: 3px; text-align: center;"><b>MALE</b></td>
+                                        <td style="border: 1px solid black; padding: 3px; text-align: center;"><b>FEMALE</b></td>
+                                        <td style="border: 1px solid black; padding: 3px; text-align: center;"><b>TOTAL</b></td>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     @foreach($human_resources['data'] as $hr)
                                         <tr>
-                                            <td style="border: 2px solid black; padding: 5px; font-weight: bold; background-color: #ccc;">NO. OF ACTUAL PLANTILLA POSITIONS</td>
-                                            <td style="border: 2px solid black; text-align: center;"></td>
-                                            <td style="border: 2px solid black; text-align: center;"></td>
-                                            <td style="border: 2px solid black; font-weight: bold; text-align: center;">{{$agencyPlantilla}}</td>
+                                            <td style="border: 1px solid black; padding: 3px; font-weight: bold; background-color: #ddd;">NO. OF ACTUAL PLANTILLA POSITIONS</td>
+                                            <td style="border: 1px solid black; text-align: center;"></td>
+                                            <td style="border: 1px solid black; text-align: center;"></td>
+                                            <td style="border: 1px solid black; font-weight: bold; text-align: center;">{{$agencyPlantilla}}</td>
                                         </tr>
                                         <tr>
-                                            <td style="border: 2px solid black; padding: 5px; font-weight: bold; background-color: #ccc;">FILLED-UP PLANTILLA POSITIONS</td>
-                                            <td style="border: 2px solid black; text-align: center;">{{ $hr['ssp_prmnt_male'] ?? 0 }}</td>
-                                            <td style="border: 2px solid black; text-align: center;">{{ $hr['ssp_prmnt_female'] ?? 0 }}</td>
-                                            <td style="border: 2px solid black; font-weight: bold; text-align: center;">{{ ($hr['ssp_prmnt_male'] ?? 0) + ($hr['ssp_prmnt_female'] ?? 0) }}</td>
+                                            <td style="border: 1px solid black; padding: 3px; font-weight: bold; background-color: #ddd;">FILLED-UP PLANTILLA POSITIONS</td>
+                                            <td style="border: 1px solid black; text-align: center;">{{ $hr['ssp_prmnt_male'] ?? 0 }}</td>
+                                            <td style="border: 1px solid black; text-align: center;">{{ $hr['ssp_prmnt_female'] ?? 0 }}</td>
+                                            <td style="border: 1px solid black; font-weight: bold; text-align: center;">{{ ($hr['ssp_prmnt_male'] ?? 0) + ($hr['ssp_prmnt_female'] ?? 0) }}</td>
                                         </tr>
                                         <tr>
-                                            <td style="border: 2px solid black; padding: 5px; font-weight: bold; background-color: #ccc;">CONTRACTUAL</td>
-                                            <td style="border: 2px solid black; text-align: center;">{{ $hr['ssp_cos_male'] ?? 0 }}</td>
-                                            <td style="border: 2px solid black; text-align: center;">{{ $hr['ssp_cos_female'] ?? 0 }}</td>
-                                            <td style="border: 2px solid black; font-weight: bold; text-align: center;">{{ ($hr['ssp_cos_male'] ?? 0) + ($hr['ssp_cos_female'] ?? 0) }}</td>
+                                            <td style="border: 1px solid black; padding: 3px; font-weight: bold; background-color: #ddd;">CONTRACTUAL</td>
+                                            <td style="border: 1px solid black; text-align: center;">{{ $hr['ssp_cos_male'] ?? 0 }}</td>
+                                            <td style="border: 1px solid black; text-align: center;">{{ $hr['ssp_cos_female'] ?? 0 }}</td>
+                                            <td style="border: 1px solid black; font-weight: bold; text-align: center;">{{ ($hr['ssp_cos_male'] ?? 0) + ($hr['ssp_cos_female'] ?? 0) }}</td>
                                         </tr>
                                         <tr>
-                                            <td style="border: 2px solid black; padding: 5px; font-weight: bold; background-color: #ccc;">NON-PERMANENT</td>
-                                            <td style="border: 2px solid black; text-align: center;">{{ $hr['ssp_nprmnt_male'] ?? 0 }}</td>
-                                            <td style="border: 2px solid black; text-align: center;">{{ $hr['ssp_nprmnt_female'] ?? 0 }}</td>
-                                            <td style="border: 2px solid black; font-weight: bold; text-align: center;">{{ ($hr['ssp_nprmnt_male'] ?? 0) + ($hr['ssp_nprmnt_female'] ?? 0) }}</td>
+                                            <td style="border: 1px solid black; padding: 3px; font-weight: bold; background-color: #ddd;">NON-PERMANENT</td>
+                                            <td style="border: 1px solid black; text-align: center;">{{ $hr['ssp_nprmnt_male'] ?? 0 }}</td>
+                                            <td style="border: 1px solid black; text-align: center;">{{ $hr['ssp_nprmnt_female'] ?? 0 }}</td>
+                                            <td style="border: 1px solid black; font-weight: bold; text-align: center;">{{ ($hr['ssp_nprmnt_male'] ?? 0) + ($hr['ssp_nprmnt_female'] ?? 0) }}</td>
                                         </tr>
                                         <tr>
-                                            <td style="border: 2px solid black; padding: 5px; font-weight: bold; background-color: #ccc;">TOTAL NUMBER OF EMPLOYEES</td>
-                                            <td style="border: 2px solid black; text-align: center; font-weight: bold;">{{ ($hr['ssp_prmnt_male'] ?? 0) + ($hr['ssp_cos_male'] ?? 0) + ($hr['ssp_nprmnt_male'] ?? 0) }}</td>
-                                            <td style="border: 2px solid black; text-align: center; font-weight: bold;">{{ ($hr['ssp_prmnt_female'] ?? 0) + ($hr['ssp_cos_female'] ?? 0) + ($hr['ssp_nprmnt_female'] ?? 0) }}</td>
-                                            <td style="border: 2px solid black; text-align: center; font-weight: bold;">
+                                            <td style="border: 1px solid black; padding: 3px; font-weight: bold; background-color: #ddd;">TOTAL NUMBER OF EMPLOYEES</td>
+                                            <td style="border: 1px solid black; text-align: center; font-weight: bold;">{{ ($hr['ssp_prmnt_male'] ?? 0) + ($hr['ssp_cos_male'] ?? 0) + ($hr['ssp_nprmnt_male'] ?? 0) }}</td>
+                                            <td style="border: 1px solid black; text-align: center; font-weight: bold;">{{ ($hr['ssp_prmnt_female'] ?? 0) + ($hr['ssp_cos_female'] ?? 0) + ($hr['ssp_nprmnt_female'] ?? 0) }}</td>
+                                            <td style="border: 1px solid black; text-align: center; font-weight: bold;">
                                                 {{ ($hr['ssp_prmnt_male'] ?? 0) + ($hr['ssp_prmnt_female'] ?? 0) + 
                                                    ($hr['ssp_cos_male'] ?? 0) + ($hr['ssp_cos_female'] ?? 0) + 
                                                    ($hr['ssp_nprmnt_male'] ?? 0) + ($hr['ssp_nprmnt_female'] ?? 0) }}
@@ -201,40 +203,42 @@
                             </table>
                         </div>
                         
+                        
                         @else
-                            <p style="margin-left: 40px;">No human resource data available.</p>
-                        @endif
-                    </div>
-                    
-                    <div style="margin-left: 40px;">
-                        Regional/Extension Offices: 
-                        @if ($part1b['agencies'] != '')
-                            {{ $part1b['org_structure']['regional'] }}
-                        @else
-                            {{ $part1b['own_agency']->regional ?? 0 }}
-                        @endif
-                    </div>
-                    <div style="margin-left: 40px;">
-                        Provincial Offices: 
-                        @if ($part1b['agencies'] != '')
-                            {{ $part1b['org_structure']['provincial'] }}
-                        @else
-                            {{ $part1b['own_agency']->provincial ?? 0 }}
-                        @endif
-                    </div>
-                    <div style="margin-left: 40px;">
-                        Other Offices: 
-                        @if ($part1b['agencies'] != '')
-                            {{ $part1b['org_structure']['other_offices'] }}
-                        @else
-                            {{ $part1b['own_agency']->other_offices ?? 0 }}
-                        @endif
-                    </div>
+    <p style="margin-left: 40px;">No human resource data available.</p>
+@endif
+
+<div style="margin-left: 40px;">
+    No. of Regional/Extension Offices: 
+    @if (isset($agencyOfficesData) && !empty($agencyOfficesData['regional']))
+        {{ $agencyOfficesData['regional'] }}
+    @else
+        {{ $part1b['own_agency']->regional ?? 0 }}
+    @endif
+</div>
+
+<div style="margin-left: 40px;">
+    No. of Provincial Offices: 
+    @if (isset($agencyOfficesData) && !empty($agencyOfficesData['provincial']))
+        {{ $agencyOfficesData['provincial'] }}
+    @else
+        {{ $part1b['own_agency']->provincial ?? 0 }}
+    @endif
+</div>
+
+<div style="margin-left: 40px;">
+    No. of Other Offices: 
+    @if (isset($agencyOfficesData) && !empty($agencyOfficesData['other_offices']))
+        {{ $agencyOfficesData['other_offices'] }}
+    @else
+        {{ $part1b['own_agency']->other_offices ?? 0 }}
+    @endif
+</div>
+
                     
                     <div style="margin-bottom: 40px;"></div>
                     
                     <div>
-
                         <p style="margin-left: 40px;">
                             B.4 Organizational Chart
                         </p>
@@ -246,35 +250,36 @@
                             @endphp
                     
                             @if (file_exists($imagePath))
-                            <div style="text-align: center;">
-                                <img src="data:image/png;base64,{{ base64_encode(file_get_contents($imagePath)) }}" alt="Org Chart">
-                            </div>
+                                <div style="text-align: center;">
+                                    <img src="data:image/png;base64,{{ base64_encode(file_get_contents($imagePath)) }}" 
+                                         alt="Org Chart"
+                                         style="width: 600px; height: 400px; object-fit: contain; border: 1px solid #ccc; display: block; margin: 0 auto; background-color: white;">
+                                </div>
                             @else
-                                <p>No organizational chart available (File Not Found).</p>
+                                <p style="text-align: center;">No organizational chart available (File Not Found).</p>
                             @endif
                         @else
-                            <p>No organizational chart available.</p>
+                            <p style="text-align: center;">No organizational chart available.</p>
                         @endif
                     </div>
-
+                    
                     <div style="margin-bottom: 40px;"></div>
                     
                     <div style="margin-left: 40px;">
-
                         @if (!empty($agencyOffices))
                             <div class="mt-5">
-                        @foreach ($agencyOffices as $office)
-                            <div class="mt-4">
-                                <p class="font-bold">{{ $office['ofc_name'] }}</p>
-                                <p style="text-indent: 40px;">{{ $office['ofc_function'] }}</p> <!-- Indents first line -->
-                                <br><br> <!-- Space between different offices -->
-                            </div>
-                        @endforeach
+                                @foreach ($agencyOffices as $office)
+                                    <div class="mt-4">
+                                        <p class="font-bold">{{ $office['ofc_name'] }}</p>
+                                        <p style="text-indent: 40px;">{{ $office['ofc_function'] }}</p> <!-- Indents first line -->
+                                        <br><br> <!-- Space between different offices -->
+                                    </div>
+                                @endforeach
                             </div>
                         @else
                             <p style="margin-left: 40px;">No offices found.</p>
                         @endif
-                    </div>
+                    </div>                    
     </b>
     </div>
 </div>

@@ -47,26 +47,25 @@ class ReportController extends Controller
         Session::put('pdfData', $pdfData);
     }
 
-    public function generatePDF($id)
-    {
-        if (!Session::has('pdfData')) {
-            return redirect('report');
-        }
-        $rptType = Session::get('pdfData')['rptType'];
-        $cyStart = Session::get('pdfData')['cyStart'];
-        $cyEnd = Session::get('pdfData')['cyEnd'];
-        $agency_id = Auth::user()->usr_agn_id;
-        $selectedAgency = Session::get('pdfData')['selectedAgency'];
-        $user_level = Auth::user()->usr_level;
-        if ($user_level <= 1) {
-            $agencyID = $selectedAgency;
-        } else {
-            $agencyID = $agency_id;
-        }
-        $logo = AgencyProfileModel::select('agn_logo')->where('agn_id', $agencyID)->first();
-
-        $is_generate_all = false;
-        switch ($id) {
+    public function generatePDF($id) {
+            if(!Session::has('pdfData')) {
+                return redirect('report');
+            }
+            $rptType = Session::get('pdfData')['rptType'];
+            $cyStart = Session::get('pdfData')['cyStart'];
+            $cyEnd = Session::get('pdfData')['cyEnd'];
+            $agency_id = Auth::user()->usr_agn_id;
+            $selectedAgency = Session::get('pdfData')['selectedAgency'];
+            $user_level = Auth::user()->usr_level;
+            if($user_level <= 1){
+                $agencyID = $selectedAgency;
+            }else{
+                $agencyID = $agency_id;
+            }
+            $logo = AgencyProfileModel::select('agn_logo')->where('agn_id', $agencyID)->first();
+            
+            $is_generate_all = false;
+        switch($id) {
             // Part 1-A
             case 1:
                 $header = [
@@ -94,7 +93,33 @@ class ReportController extends Controller
                         $buffer -= 26;
                     }
                 }
-                $pdf = Pdf::loadView('pdf.layout', compact('header', 'part1a', 'is_generate_all'))->setPaper('a4', 'landscape');
+
+                // Call getCurrentAgency() to fetch agency details
+                $orgStructureController = new OrgStructureController();
+                $currentAgencyResponse = json_decode($orgStructureController->getCurrentAgency($agencyID)->getContent(), true);
+                $currentAgency = $currentAgencyResponse['success'] ? $currentAgencyResponse['data'] : null;
+
+                // Get the office name based on $agencyID (whether admin or not)
+                if ($agencyID) {
+                $officeNameResponse = $orgStructureController->getOfficeName($selectedAgency);
+                $officeNameData = json_decode($officeNameResponse->getContent(), true);
+                $officeName = $officeNameData['success'] ? $officeNameData['data'] : 'No Office';
+                } else {
+                // Non-admin logic: get office name based on user's associated agency
+                $officeName = !empty($agencyOffices) ? $agencyOffices[0]['ofc_name'] : 'No Office';
+                }
+
+                // Call getAgencyOutcomes() and decode JSON response
+                $agencyOutcomeResponse = json_decode($orgStructureController->getAgencyOutcomes($agencyID)->getContent(), true);
+                $agencyOutcomeData = $agencyOutcomeResponse['success'] ? $agencyOutcomeResponse['data'] : null;
+                
+                $pdf = Pdf::loadView('pdf.layout', compact(
+                'header',
+                'part1a',
+                'is_generate_all',
+                'officeName',
+                'agencyOutcomeData'
+                ))->setPaper('a4', 'landscape');
                 $filename = str_replace(' ', '_', $header['title']) . '.pdf';
                 return $pdf->stream($filename, array('Attachment' => false));
                 break;
@@ -162,49 +187,77 @@ class ReportController extends Controller
                 }
 
                 // Retrieve the logged-in user's agency ID
-                $userAgencyID = auth()->user()->usr_agn_id ?? null;
+$userAgencyID = auth()->user()->usr_agn_id ?? null;
 
-                // Call getCurrentAgency() to fetch agency details
-                $orgStructureController = new OrgStructureController();
-                $currentAgencyResponse = json_decode($orgStructureController->getCurrentAgency($userAgencyID)->getContent(), true);
-                $currentAgency = $currentAgencyResponse['success'] ? $currentAgencyResponse['data'] : null;
+// Determine the agency ID based on user level (using $agencyID)
+if ($agencyID) {
+    // If $agencyID is set (i.e., the user is an admin)
+    $selectedAgency = $agencyID;  // Admin can have a different selected agency logic
+} else {
+    // For non-admin users, use their associated agency
+    $agencyID = $userAgencyID;  // This would typically be set based on the user's info
+}
 
-                // Retrieve the agency plantilla data
-                 $agencyPlantillaResponse = json_decode($orgStructureController->getAgencyPlantilla($userAgencyID)->getContent(), true);
-                $agencyPlantilla = $agencyPlantillaResponse['success'] ? $agencyPlantillaResponse['data'] : null;
+// Call getCurrentAgency() to fetch agency details
+$orgStructureController = new OrgStructureController();
+$currentAgencyResponse = json_decode($orgStructureController->getCurrentAgency($agencyID)->getContent(), true);
+$currentAgency = $currentAgencyResponse['success'] ? $currentAgencyResponse['data'] : null;
 
-                // Retrieve Org Structure Data
-                $org_structure = json_decode($orgStructureController->getOrgStructure($cyStart, $cyEnd, $agencyID)->getContent(), true);
-                $human_resources = json_decode($orgStructureController->getHumanResources($cyStart, $cyEnd, $agencyID)->getContent(), true);
+// Retrieve the agency plantilla data
+$agencyPlantillaResponse = json_decode($orgStructureController->getAgencyPlantilla($agencyID)->getContent(), true);
+$agencyPlantilla = $agencyPlantillaResponse['success'] ? $agencyPlantillaResponse['data'] : null;
 
-                // Retrieve the agency's org chart
-                $agencyOrgChartResponse = json_decode($orgStructureController->getAgencyOrgChart($userAgencyID)->getContent(), true);
-                $agencyOrgChart = $agencyOrgChartResponse['success'] ? $agencyOrgChartResponse['data'] : null;
+// Retrieve Org Structure Data
+$org_structure = json_decode($orgStructureController->getOrgStructure($cyStart, $cyEnd, $agencyID)->getContent(), true);
+$human_resources = json_decode($orgStructureController->getHumanResources($cyStart, $cyEnd, $agencyID)->getContent(), true);
 
-                // Call getAgencyOffices() to fetch offices
-                $agencyOfficesResponse = json_decode($orgStructureController->getAgencyOffices($userAgencyID)->getContent(), true);
-                $agencyOffices = $agencyOfficesResponse['success'] ? $agencyOfficesResponse['data'] : null;
+// Retrieve the agency's org chart
+$agencyOrgChartResponse = json_decode($orgStructureController->getAgencyOrgChart($agencyID)->getContent(), true);
+$agencyOrgChart = $agencyOrgChartResponse['success'] ? $agencyOrgChartResponse['data'] : null;
 
-                // Retrieve agency funding sources
-                $agencyFundingResponse = json_decode($orgStructureController->getFundingSources($userAgencyID)->getContent(), true);
-                $agencyFunding = $agencyFundingResponse['success'] ? $agencyFundingResponse['data'] : null;
+// Call getAgencyOffices() to fetch offices
+$agencyOfficesResponse = json_decode($orgStructureController->getAgencyOffices($agencyID)->getContent(), true);
+$agencyOffices = $agencyOfficesResponse['success'] ? $agencyOfficesResponse['data'] : null;
 
-                
-                $pdf = Pdf::loadView('pdf.layout', compact(
-                    'header',
-                    'part1b',
-                    'pages',
-                    'is_generate_all',
-                    'org_structure',
-                    'human_resources',
-                    'currentAgency',
-                    'agencyPlantilla',
-                    'agencyOrgChart',
-                    'agencyOffices',
-                    'agencyFunding'
-                ))->setPaper('a4', 'landscape');
-                $filename = str_replace(' ', '_', $header['title']) . '.pdf';
-                return $pdf->stream($filename, array('Attachment' => false));
+// Get the office name based on $agencyID (whether admin or not)
+if ($agencyID) {
+    // Admin logic: use the selected agency to fetch office details
+    $officeNameResponse = $orgStructureController->getOfficeName($selectedAgency);
+    $officeNameData = json_decode($officeNameResponse->getContent(), true);
+    $officeName = $officeNameData['success'] ? $officeNameData['data'] : 'No Office';
+} else {
+    // Non-admin logic: get office name based on user's associated agency
+    $officeName = !empty($agencyOffices) ? $agencyOffices[0]['ofc_name'] : 'No Office';
+}
+
+// Retrieve agency funding sources
+$agencyFundingResponse = json_decode($orgStructureController->getFundingSources($agencyID)->getContent(), true);
+$agencyFunding = $agencyFundingResponse['success'] ? $agencyFundingResponse['data'] : null;
+
+$agencyOfficesDataResponse = json_decode($orgStructureController->getAgencyOfficeCounts($agencyID)->getContent(), true);
+$agencyOfficesData = $agencyOfficesDataResponse['success'] ? $agencyOfficesDataResponse['data'] : null;
+
+// Generate the PDF with the required data
+$pdf = Pdf::loadView('pdf.layout', compact(
+    'header',
+    'part1b',
+    'pages',
+    'is_generate_all',
+    'org_structure',
+    'human_resources',
+    'agencyOfficesData',
+    'currentAgency',
+    'agencyPlantilla',
+    'agencyOrgChart',
+    'agencyOffices',
+    'agencyFunding',
+    'officeName'  // This will pass the office name into the PDF view
+))->setPaper('a4', 'landscape');
+
+// Prepare the filename and return the PDF as stream
+$filename = str_replace(' ', '_', $header['title']) . '.pdf';
+return $pdf->stream($filename, array('Attachment' => false));
+
                 break;
 
             // Part 1-C
@@ -858,7 +911,7 @@ class ReportController extends Controller
                 'agn_prf.agn_mndt_legal AS legal',
                 'agn_prf.agn_mndt_func AS function',
                 'agn_prf.agn_vision AS vision',
-                'agn_prf.agn_mission AS mission'
+                'agn_prf.agn_mission AS mission',
             )
             ->where('agn_prf.agn_id', '=', $agency_id)
             ->first();
