@@ -240,39 +240,6 @@ class AgencyProfileController extends Controller
         return response()->json(['status' => 'failed', 'error' => 'An error occurred. ' . $e->getMessage()]);
     }
 }
-
-
-    // Save org Outcome
-    public function saveOrgOutcome(Request $request)
-{
-    try {
-        $validator = Validator::make($request->all(), [
-            'outcome_title' => 'required',
-            'outcome_body' => 'required',
-        ], [
-            'required' => 'This field is required.',
-        ]);
-
-        if ($validator->fails()) {
-            return response()->json(['status' => 'validation', 'errors' => $validator->errors()]);
-        }
-
-        $agencyID = $request->agencyID > 0 ? $request->agencyID : auth()->user()->usr_agn_id;
-
-        $outcome = AgencyOutcomeModel::create([
-            'agn_id' => $agencyID,
-            'outcome_title' => $request->outcome_title,
-            'outcome_body' => $request->outcome_body,
-        ]);
-
-        return response()->json(['status' => 'success', 'data' => $outcome]);
-    
-    } catch (\Exception $e) {
-        return response()->json(['status' => 'failed', 'error' => 'An error occurred. ' . $e->getMessage()]);
-    }
-}
-
-
     public function getAgencyProfile($start, $end, $agencyID)
     {
         $agencyID = $agencyID > 0 ? $agencyID : auth()->user()->usr_agn_id;
