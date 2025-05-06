@@ -34,11 +34,11 @@
         <div>
             <div>
                 <h4>B. ICT ORGANIZATIONAL STRUCTURE</h4>
-                <h4>B.1 EXISTING ICT ORGANIZATIONAL STRUCTURE</h4>
 
                 {{-- Existing ICT Organizational Structure --}}
                 @if ($part4b['agency_profile'] && $part4b['agency_profile']->agn_ict_orgchart)
-                    <div style="text-align: center;margin-top:15px">
+                    <h4>B.1 EXISTING ICT ORGANIZATIONAL STRUCTURE</h4>
+                    <div style="text-align: center;margin-top:15px; page-break-inside:avoid;">
                         <img style="max-width:720px;height:420px"
                             src="{{ public_path('storage/file_uploads/' . $part4b['agency_profile']->agn_ict_orgchart) }}"
                             alt="">

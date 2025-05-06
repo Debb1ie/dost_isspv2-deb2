@@ -2,7 +2,8 @@
     @page {
         size: A4 landscape;
         margin: 0;
-        margin-top: 50px; /* Adjust as needed */
+        margin-top: 50px;
+        /* Adjust as needed */
         header: html_pdfHeader;
     }
 
@@ -376,7 +377,8 @@
         top: 0;
         left: 50;
         right: 0;
-        height: 100px; /* Adjust height as needed */
+        height: 100px;
+        /* Adjust height as needed */
         padding-bottom: 20px;
     }
 
@@ -574,30 +576,30 @@
     .part1b-table td {
         font-size: 8;
     }
-    
+
     table {
         width: 100%;
-        border-collapse: collapse;
+        border-collapse: collapse !important;
     }
 
     tr {
-        page-break-inside: avoid; /* Prevent rows from breaking across pages */
+        page-break-inside: avoid !important;
+        /* Prevent rows from breaking across pages */
     }
 
-    th, td {
+    th,
+    td {
         padding: 5px;
         text-align: left;
-        border: 1px solid #ddd; /* Optional: Add borders for better readability */
-    }
-
-    .table-plain {
-        margin-top: 20px; /* Add spacing between tables */
+        border: 1px solid #ddd;
+        /* Optional: Add borders for better readability */
     }
 
     .table-plain {
         /* font-family: 'Palatino Linotype', serif; */
         /* font-size: 8.5; */
         border-collapse: collapse;
+        margin-top: 20px;
         margin-left: 35px;
         width: 95%;
     }
