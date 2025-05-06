@@ -1211,6 +1211,7 @@ export default {
 
             currentYear: new Date().getFullYear(),
             resources: [],
+            initial_resources: [],
             res_years: 1,
             res_years_val: [],
             resources_units: [],
@@ -1339,6 +1340,126 @@ export default {
             if (newRevisions && typeof newRevisions === "object") {
                 const firstKey = Object.keys(newRevisions)[0];
                 const revisionsArray = newRevisions[firstKey]; // Get the corresponding array
+
+                // Filter resources based on res_id
+                if (this.resources) {
+                    // Create a deep copy of initial_resources
+                    this.resources = JSON.parse(JSON.stringify(this.initial_resources));
+                    
+                    this.res_years_val = [];
+                    this.res_years = 1;
+                    this.res_co_total = {};
+                    this.res_mooe_total = {};
+                    this.res_grand_total = {};
+
+                    if (this.rr_category == 1) {
+                        
+                        // Loop through each category (e.g., "A. CO", "B. MOOE")
+                        Object.entries(this.resources).forEach(([category, subCategories]) => {
+                            // Initialize the category if not already initialized
+                            let categoryTotalsByYear = {};
+                            // Iterate over each subcategory
+                            Object.entries(subCategories).forEach(([subCategory, items]) => {
+                                // Iterate over each item in the subcategory
+                                Object.entries(items).forEach(([item, office]) => {
+                                    // Filter items based on res_id and revision number
+                                    items[item] = office.filter(row => {
+                                        // Check if item exists in revisions with correct revision number
+                                        return this.revisionsCopy.some(revision => 
+                                            revision.log_mod_id == row.res_id && 
+                                            revision.log_action.includes('Added Resource') && 
+                                            revision.log_ssp_revision <= this.selectedVer
+                                        );
+                                    });
+
+                                    // Process the filtered items
+                                    items[item].forEach((row, index) => {
+                                        this.res_years = (parseInt(row.end) - parseInt(row.start)) + 1;
+                                        const years1 = row.years.map(yearObj => yearObj.year);
+                                        this.res_years_val = [...new Set([...this.res_years_val, ...years1])];
+                                        // Sum up the costs for this row (item per year)
+                                        row.years.forEach((yearData) => {
+                                            const year = yearData.year;
+                                            const cost = parseFloat(yearData.cost);
+
+                                            // Always ensure the year exists in category and grand total
+                                            if (!categoryTotalsByYear[year]) {
+                                                categoryTotalsByYear[year] = 0;
+                                            }
+                                            if (!this.res_grand_total[year]) {
+                                                this.res_grand_total[year] = 0;
+                                            }
+
+                                            // If the cost is a valid number, accumulate it, otherwise, leave as 0
+                                            if (!isNaN(cost)) {
+                                                categoryTotalsByYear[year] += cost;
+                                                this.res_grand_total[year] += cost;
+                                            }
+                                        });
+                                    });
+                                });
+                            });
+                            // Based on the category, store the totals in the appropriate arrays
+                            if(category === "A. Capital Outlay") {
+                                this.res_co_total = categoryTotalsByYear;
+                            } else if (category === "B. Maintenance and Other Operating Expenses") {
+                                this.res_mooe_total = categoryTotalsByYear;
+                            }
+                        });
+                    } else {
+                        Object.entries(this.resources).forEach(([main, categories]) => {
+                            Object.entries(categories).forEach(([category, subCategories]) => {
+                                // Initialize the category if not already initialized
+                                let categoryTotalsByYear = {};
+                                Object.entries(subCategories).forEach(([subCategory, items]) => {
+                                    Object.entries(items).forEach(([item, office]) => {
+                                        // Filter items based on res_id and revision number
+                                        items[item] = office.filter(row => {
+                                        return this.revisionsCopy.some(revision => 
+                                            revision.log_mod_id == row.res_id && 
+                                            revision.log_action.includes('Added Resource') && 
+                                            revision.log_ssp_revision <= this.selectedVer
+                                        );
+                                        });
+
+                                        // Process the filtered items
+                                        items[item].forEach((row, index) => {
+                                            this.res_years = (parseInt(row.end) - parseInt(row.start)) + 1;
+                                            const years2 = row.years.map(yearObj => yearObj.year);
+                                            this.res_years_val = [...new Set([...this.res_years_val, ...years2])];
+
+                                            // Sum up the costs for this row (item per year)
+                                            row.years.forEach((yearData) => {
+                                                const year = yearData.year;
+                                                const cost = parseFloat(yearData.cost);
+
+                                                // Always ensure the year exists in category and grand total
+                                                if (!categoryTotalsByYear[year]) {
+                                                    categoryTotalsByYear[year] = 0;
+                                                }
+                                                if (!this.res_grand_total[year]) {
+                                                    this.res_grand_total[year] = 0;
+                                                }
+
+                                                // If the cost is a valid number, accumulate it, otherwise, leave as 0
+                                                if (!isNaN(cost)) {
+                                                    categoryTotalsByYear[year] += cost;
+                                                    this.res_grand_total[year] += cost;
+                                                }
+                                            });
+                                        });
+                                    });
+                                });
+                                // Based on the category, store the totals in the appropriate arrays
+                                if(category === "A. Capital Outlay") {
+                                    this.res_co_total = categoryTotalsByYear;
+                                } else if (category === "B. Maintenance and Other Operating Expenses") {
+                                    this.res_mooe_total = categoryTotalsByYear;
+                                }
+                            });
+                        });
+                    }
+                }
 
                 const fieldMappings = {
                     "agn_ict_orgchart": "existing_ict_org_struct_upload",
@@ -2459,8 +2580,9 @@ export default {
                     .get("/get-resource-req/" + cat_id + "/" + start + "/" + end + "/" + this.searchQuery + "/" + agency + "/" + this.filterByAllotmentClass + "/" + this.filterByItemCategory)
                     .then((res) => {
                         // console.log(res);
-                        this.resources = res.data['resources'];
-                        console.log("🚀 ~ .then ~ this.resources:", this.resources)
+                        this.initial_resources = res.data['resources'];
+                        // Create a deep copy when assigning to resources
+                        this.resources = JSON.parse(JSON.stringify(this.initial_resources));
                         this.res_years_val = [];
                         this.res_years = 1;
                         this.res_co_total = {};
@@ -2698,7 +2820,7 @@ export default {
                     return true; // Proceed with saving the draft
                 }
 
-                // If initialItem is undefined, proceed as if there’s a change
+                // If initialItem is undefined, proceed as if there's a change
                 const initialItem = initialArray[index] || {}; // Default to empty object if undefined
                 
                 // Check if any field is empty or undefined
