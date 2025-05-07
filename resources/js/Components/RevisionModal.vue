@@ -43,9 +43,9 @@
             <div class="m-3 text-gray-700">
                 <div class="border-b border-gray-400"></div>
                 <p class="note-lbl mt-3 mb-3">
-                    The revision history is listed as individual items, starting with the most recent. 
+                    The revision history is listed as individual items, starting with the most recent.
                 </p>
-                            
+
                 <div class="flex items-center gap-2">
                     <label for="options" class="block text-base font-medium text-gray-700">Revision:</label>
                     <select @change="getRevisionHistory" id="options" v-model="selectedRevision" name="options" class="mt-1 block w-16 px-3 py-2 text-sm border border-gray-300 bg-white rounded-lg shadow-sm focus:outline-none">
@@ -82,10 +82,10 @@
                                 <div class="flex items-center justify-center mt-2 mb-2">
                                     <!-- Left Line -->
                                     <!-- <div class="flex-grow border-t border-gray-300 mr-2"></div> -->
-                                    
+
                                     <!-- Date -->
                                     <!-- <h5 class="font-semibold text-sm">{{ formatDate(date) }}</h5> -->
-                                    
+
                                     <!-- Right Line -->
                                     <!-- <div class="flex-grow border-t border-gray-300 ml-2"></div> -->
                                 </div>
@@ -113,7 +113,7 @@
                                         <!-- <div v-for="(dateGroup, logModule) in logModules" :key="logModule" class="mb-2 mt-1 mx-4 overflow-auto scrlbr-size rounded-lg"> -->
                                             <!-- Module Name -->
                                             <!-- <h3 class="revision-lbl text-md mt-2">{{ logModule }}</h3> -->
-                                            
+
                                             <!-- Iterate through users under each module -->
                                             <!-- <div v-for="(userGroup, userId) in dateGroup" :key="userId" class="flex ml-2 mb-2 mt-2"> -->
                                                 <!-- User Profile -->
@@ -180,12 +180,12 @@
         </div></div>
     </div>
 </template>
-  
+
   <script>
     import { inject } from 'vue';
     import { mapGetters, mapActions, mapState } from 'vuex';
     import Modal from "./Modal.vue";
-    
+
     export default {
         components: {
             Modal,
@@ -201,6 +201,10 @@
                 selectedRevision: 0,
                 latestRevision: '',
                 isspStatus: '',
+
+                //ict categories
+                ict_proj_cat: 1,
+                res_req_cat: 1,
 
                 //selected agency for admin account
                 initialAgencyID: 0,
@@ -219,13 +223,14 @@
             //listen to year changes from the side menu (agency and cycle years)
             ...mapGetters('year', ['startYear', 'endYear']),
             ...mapGetters('agency', ['agencyID']),
-            ...mapState('revision_data', ['isTabClicked', 'isspStatus']),
+            ...mapGetters('category_data', ['latICTCategory', 'latResReqCategory']),
+            ...mapGetters('revision_data', ['isTabClicked', 'isspStatus', 'latRevNo']),
         },
         methods: {
             ...mapActions("revision_data", ["fetchRevisionData", "fetchAllRevisionData", "storeLatestRevisionNo"]),
             ...mapActions('sel_version', ['updateSelectedVersion']),
 
-   
+
             getSelCY() {
                 const globalState = inject('globalState');
                 this.startCY = globalState.globalStartCY;
@@ -301,7 +306,7 @@
                         response = await axios.get('/get-revisions/' + this.section + '/' + agency + '/' + startYear + '/' + endYear + '/' + selectedTab + '/' + sspID + '/' + revisionNo);
                     }
 
-                    // store all revisions globally 
+                    // store all revisions globally
                     await this.fetchAllRevisionData({
                         section: selectedTab,
                         agency: agency,
@@ -310,7 +315,7 @@
                         selectedTab: selectedTab,
                         sspID: sspID,
                     });
-                    
+
 
                     //check array result
                     if (response.data && typeof response.data === 'object' && Object.keys(response.data).length > 0) {
@@ -320,32 +325,38 @@
 
                         // set value of latest revision number in select element
                         if(this.latestRevision == ''){
-                            this.latestRevision = key; 
+                            this.latestRevision = key;
                             this.totalRevisions  = key; // store lastest revision number
-                            
-                            await this.storeLatestRevisionNo({
-                                latRevNo : key
-                            });
                         }
 
                         this.selectedRevision = key;
-
                         this.updateSelectedVersion(this.selectedRevision);
 
                         if(key > 0){
-                            this.hasRevision = true;                                                                                                          
+                            this.hasRevision = true;
+                            this.storeLatestRevisionNo({
+                                latRevNo : this.selectedRevision
+                            });
+                        }else{
+                            this.storeLatestRevisionNo({
+                                latRevNo : ''
+                            });
                         }
 
                     } else {
                         this.isspRevisions = [];
                         this.hasRevision = false;
+                        this.selectedRevision = '';
+
+                        this.storeLatestRevisionNo({
+                            latRevNo : ''
+                        });
+
+                        this.updateSelectedVersion(this.selectedRevision);
                         console.log('Unexpected response format', response.data);
                     }
 
-                   
-
-                    //console.log(this.isspRevisions);
-                    //this.hasRevision = this.isspRevisions.length > 0 ? true : false;
+                    console.log('Revision No:' + this.latRevNo + ' | Category: ' + this.latICTCategory);
                 }catch (error) {
                     console.error('Error fetching data:', error);
                 }finally {
@@ -357,6 +368,9 @@
             async getRevisionHistory(event){
                 let revisionNo = event.target.value;
                 this.updateSelectedVersion(revisionNo);
+                this.storeLatestRevisionNo({
+                    latRevNo : revisionNo
+                });
                 this.isLoading = true;
                 this.isspRevisions = [];
                 try{
@@ -366,10 +380,15 @@
                     const selectedTab = localStorage.getItem("versionNo");
                     const sspID = 0;
                     axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
+
+                    //Check for ICT Project / Resource requirements category
+                    var ict_category = (selectedTab == 'ICT Projects') ? this.latICTCategory : (selectedTab == 'Resource Requirements') ? this.latResReqCategory  : 0;
+
                     // const response = await axios.get('/get-revisions/' + this.section + '/' + agency + '/' + startYear + '/' + endYear + '/' + selectedTab + '/' + sspID + '/' + revisionNo);
                     const response = await axios.get('/get-revisions/' + selectedTab + '/' + agency + '/' + startYear + '/' + endYear + '/' + selectedTab + '/' + sspID + '/' + revisionNo);
                     // console.log("🚀 ~ getRevisionHistory ~ response:", response)
-                    
+
+                    console.log('Revision No:' + this.latRevNo + ' | Category: ' + this.latICTCategory);
 
                     await this.fetchRevisionData({
                         section: selectedTab,
@@ -378,10 +397,10 @@
                         endYear: endYear,
                         selectedTab: selectedTab,
                         sspID: sspID,
-                        revNo : revisionNo
+                        revNo : revisionNo,
+                        sel_ict_category : ict_category
                     });
 
-                    
                     //check array result
                     if (response.data && typeof response.data === 'object' && Object.keys(response.data).length > 0) {
                         // this.isspRevisions = this.selectedRevision > 0 ? response.data : [];
@@ -406,17 +425,17 @@
                 const optionsDate = { year: 'numeric', month: 'short', day: 'numeric' };
 
                 const formattedDate = new Date(date).toLocaleDateString('en-US', optionsDate);
-                
+
                 return `${formattedDate}`;
             },
             formatTime(date) {
                 const optionsTime = { hour: 'numeric', minute: 'numeric', hour12: true };
 
                 const formattedTime = new Date(date).toLocaleTimeString('en-US', optionsTime);
-                
+
                 return `${formattedTime}`;
             },
-            checkYears() { 
+            checkYears() {
                 this.fetchRevisions();
             },
             //function to be call if agency changes

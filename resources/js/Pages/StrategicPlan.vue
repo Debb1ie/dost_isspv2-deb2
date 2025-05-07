@@ -84,7 +84,7 @@ import ResourceRequirementsForm from "../Components/forms/SP-ResourceRequirement
 import InfrastructureInventoryForm from "../Components/forms/SP-InfrastructureInventory.vue";
 import RevisionModal from "../Components/RevisionModal.vue";
 
-import { mapGetters, mapState, mapActions } from "vuex";
+import { mapActions } from "vuex";
 
 export default {
     components: {
@@ -111,10 +111,10 @@ export default {
             isDropdownOpen: false,
             navList: [
                 {
-                    
+
                 },
                 {
-                    
+
                 },
             ],
             tabPage: 0,
@@ -133,12 +133,11 @@ export default {
         },
         optionSelected(option) {
             // Handle the selected option
-            console.log('Selected:', option);
             this.isDropdownOpen = false; // Close the dropdown after selection
         },
         activeClassTab(page) {
             if (page === this.tabPage) {
-                return "inline-block py-5 px-6 bg-sidebar rounded-t-lg text-white active cursor-pointer border-t border-transparent  shadow-inner"; 
+                return "inline-block py-5 px-6 bg-sidebar rounded-t-lg text-white active cursor-pointer border-t border-transparent  shadow-inner";
             }
             return "inline-block py-5 px-6 rounded-t-lg hover:text-blue-800 hover:border-gray-500 cursor-pointer border-t border-x border-gray-400  shadow-inner";
         },
@@ -146,7 +145,7 @@ export default {
             this.tabPage = page;
             this.isLoading = true;
             await this.fetchTabData();
-            
+
             this.isLoading = false;
             if (page === 1 || page === 2 || page === 3) {
                 this.showStepper = true;
@@ -163,12 +162,12 @@ export default {
                 localStorage.setItem("versionNo", 'Resource Requirements');
             }
 
-            
+
             this.setDefaultRevisionData(true);
             setTimeout(() => {
                 this.setDefaultRevisionData(false);
             }, 500);
- 
+
         },
         async fetchTabData() {
             return new Promise(resolve => {

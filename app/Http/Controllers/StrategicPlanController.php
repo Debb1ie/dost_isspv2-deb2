@@ -78,7 +78,7 @@ class StrategicPlanController extends Controller
         $check_status = new AgencyProfileController();
         $getLastStatus = $check_status->cnt_status($sspID);
         $get_revision_history = RevisionHistoryModel::where('rev_ssp_id', $sspID);
-        
+
         if($getLastStatus > 3 || $get_revision_history->get()){
 
             $getRevisions = AuditTrailLogsModel::where('log_ssp_id', $sspID)
@@ -107,22 +107,6 @@ class StrategicPlanController extends Controller
         $get_revision_history = RevisionHistoryModel::where('rev_ssp_id', $sspID);
 
         if($getLastStatus > 3 || $get_revision_history->get()){
-            // if($section == 'Organizational Structure'){
-            //     $sections = ['Human resources', 'ICT Budget', 'Present ICT Situation', 'Strategic Concerns for ICT Use'];
-            // }else if($section == 'IS Strategy'){
-            //     $sections = ['IS Interface', 'Proposed IS', 'Database Required', 'Network Layout'];
-            // }else if($section == 'ICT Projects'){
-            //     $sections = ['Internal ICT Project', 'GIA ICT Project', 'Cross-Agency ICT Project', 'Internal Resources', 'GIA Resources', 'Cross-Agency Resources', 'Internal PMF', 'GIA PMF', 'Cross-Agency PMF'];
-            // }else if($section == 'Resource Requirements'){
-            //     $sections = ['Office Productivity Resource Requirements', 'Continuing Costs Resource Requirements', 'ICT Organizational Structure', 'Proposed ICT Org. Structure', 'Replacement ICT Org. Structure',
-            //         'Existing Permanent Position', 'Existing Contractual Position', 'Proposed Permanent Position', 'Proposed Contractual Position'];
-            // }else{
-            //     $sections = ['Human resources', 'ICT Budget', 'Present ICT Situation', 'Strategic Concerns for ICT Use', 'IS Interface', 'Proposed IS', 'Database Required', 'Network Layout',
-            //     'Internal ICT Project', 'GIA ICT Project', 'Cross-Agency ICT Project', 'Internal Resources', 'GIA Resources', 'Cross-Agency Resources', 'Internal PMF', 'GIA PMF', 'Cross-Agency PMF',
-            //     'Office Productivity Resource Requirements', 'Continuing Costs Resource Requirements', 'ICT Organizational Structure', 'Proposed ICT Org. Structure', 'Replacement ICT Org. Structure',
-            //         'Existing Permanent Position', 'Existing Contractual Position', 'Proposed Permanent Position', 'Proposed Contractual Position'];
-            // }
-
             // if($revNo >= 0 & $revNo != null){
             //     $revNo = $revNo <= 1 ? 1: $revNo;
             if($revNo >= 0 & $revNo != null){
@@ -145,15 +129,15 @@ class StrategicPlanController extends Controller
                 ->orderBy('rev_no', 'DESC') // Ensure the latest revision comes first
                 ->orderByRaw('DATE_FORMAT(log_date, "%Y-%m-%d") DESC') // Ensure the latest log date within the revision
                 ->first(); // Get only the latest entry
-    
-    
+
+
                 $getRevisions = AuditTrailLogsModel::orderByRaw('DATE_FORMAT(log_date, "%Y-%m-%d") DESC')->orderBy('log_module', "ASC")->join('tblusers', 'tblusers.usr_id', '=', 'tblaudit_trail_logs.log_usr_id')
                     ->join('tblrevision_history', 'log_ssp_revision', '=', 'rev_no');
 
                     if($latestRevision){
                         $getRevisions = $getRevisions->where('rev_no', $latestRevision->rev_no);
                     }
-                 
+
                     $getRevisions = $getRevisions->where('log_ssp_id', $sspID)
                     ->where('rev_ssp_id', $sspID)
                     ->where('log_module', 'LIKE', '%' . $mainSection . '%')
@@ -190,10 +174,6 @@ class StrategicPlanController extends Controller
         //     }) : []
         // );
     }
-    //Get version number
-    public function getVersionNo(){
-
-    }
 
     //Update Ranking from table data
     public function updateRanking(Request $request){
@@ -204,40 +184,40 @@ class StrategicPlanController extends Controller
 
                 // Decode the JSON string to an array
                 $tableDataProj = json_decode($tableDataProjJSON, true);
-            
+
                 // Loop through the array and process each item
                 foreach ($tableDataProj as $item) {
                     // Access each item's properties
                     $ranking = $item['ranking'];
                     $prj_id = $item['prj_id'];
-                    
+
                     //update each item according to rank
                     ICTProjectsModel::where('prj_id', $prj_id)
                     ->update([
                         'prj_rank' => $ranking,
                     ]);
-                }   
+                }
             }else{
                 //Update Proposed IS Ranking
                 $tableDataISJSON = $request->input('tableDataIS');
 
                 // Decode the JSON string to an array
                 $tableDataIS = json_decode($tableDataISJSON, true);
-            
+
                 // Loop through the array and process each item
                 foreach ($tableDataIS as $item) {
                     // Access each item's properties
                     $ranking = $item['ranking'];
                     $sys_id = $item['sys_id'];
-                    
+
                     //update each item according to rank
                     ProposedISModel::where('sys_id', $sys_id)
                     ->update([
                         'sys_rank' => $ranking,
                     ]);
-                } 
+                }
             }
-            
+
             return response()->json(['status' => 'success']);
         } catch (Throwable $th) {
             throw $th;

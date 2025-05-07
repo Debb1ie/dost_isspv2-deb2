@@ -25,7 +25,7 @@ use App\Models\ISPStatusModel;
 use Illuminate\Support\Facades\DB;
 
 class IctProjectController extends Controller
-{ 
+{
     # Save ICT Project Entries
     public function saveICTProject(Request $request, UserLogsController $log)
     {
@@ -78,8 +78,8 @@ class IctProjectController extends Controller
             //Check if affiliated agency of the user is existing or not
             if(AgencyProfileModel::where('agn_id',  $agencyID)->count() > 0){
                 //Check previous version/s
-                $proj_category = $data['ict_project'] == 1 ? 'Internal' : 
-                    ($data['ict_project'] == 2 ? 'GIA' : 
+                $proj_category = $data['ict_project'] == 1 ? 'Internal' :
+                    ($data['ict_project'] == 2 ? 'GIA' :
                     ($data['ict_project'] == 3 ? 'Cross-Agency' : 'GAA'));
                 $checkIfExist = HumanResourceModel::where('ssp_agn_id',  $agencyID)->whereBetween('ssp_date', [$data['ict_yr_from'].'-01-01', $data['ict_yr_to'].'-12-31'])->orderBy('ssp_date', 'DESC')->first();
                 if($checkIfExist){
@@ -89,7 +89,7 @@ class IctProjectController extends Controller
                     $getAlteredData = AuditTrailLogsModel::where('log_ssp_id', $checkIfExist->ssp_id)->orderBy('log_ssp_revision', 'DESC')->first();
                     $old_ssp_revision = $getAlteredData->log_ssp_revision;
                     // if(strpos($checkIfExist->ssp_revision, '-curr')){
-                    //     $old_ssp_revision = substr($checkIfExist->ssp_revision, 0, -5); 
+                    //     $old_ssp_revision = substr($checkIfExist->ssp_revision, 0, -5);
                     // }else{
                     //     $old_ssp_revision =  $getAlteredData && $getAlteredData->log_ssp_revision > 0 ? $getAlteredData->log_ssp_revision + 1 : 1;
                     // }
@@ -132,7 +132,7 @@ class IctProjectController extends Controller
                                         'old_value' => $oldValue,
                                         'new_value' => $newValueInt,
                                         'log_ssp_revision' => $old_ssp_revision
-                                    ];  
+                                    ];
                                 }
                             }
                         }
@@ -183,9 +183,9 @@ class IctProjectController extends Controller
                             'log_usr_id' => auth()->user()->usr_id,
                             'log_ssp_id' => $checkIfExist ? $checkIfExist->ssp_id : 0,
                             'log_action' => 'Added <b>' . $proj_category . ' ICT Project</b> with Project name: <b>'. $ict_project->prj_name . '</b>, for Cycle Year: <b>' . $ict_project->prj_yr_start . '-'. $ict_project->prj_yr_end.'</b>' ,
-                            // 'log_module' => $proj_category . ' ICT Project', 
-                            'log_module' => 'Strategic Plan / ICT Projects', 
-                            'log_mod_id' => $ict_project->prj_id, 
+                            // 'log_module' => $proj_category . ' ICT Project',
+                            'log_module' => 'Strategic Plan / ICT Projects',
+                            'log_mod_id' => $ict_project->prj_id,
                             'log_ssp_revision' => $old_ssp_revision ?? 0
                         ]
                     );
@@ -226,9 +226,9 @@ class IctProjectController extends Controller
             $agencyID = $agencyID > 0 ? $agencyID : auth()->user()->usr_agn_id;
             //$query = ICTProjectsModel::orderBy('prj_category', 'ASC')->orderBy('prj_rank', 'ASC');
             $query = ICTProjectsModel::orderByRaw(
-                'CASE 
-                    WHEN prj_rank IS NOT NULL THEN 0 
-                    ELSE 1 
+                'CASE
+                    WHEN prj_rank IS NOT NULL THEN 0
+                    ELSE 1
                 END'
             )
             ->orderBy('prj_rank', 'ASC')
@@ -281,12 +281,12 @@ class IctProjectController extends Controller
             }else{
                 // DatabaseRequiredModel::where('db_id', $id)->delete();
             }
-    
+
             return response()->json(['success' => true]);
         }catch (Exception $e) {
             // Rollback database changes
             DB::rollBack();
-            
+
             return response()->json(['status' => 'failed', 'error' =>  "An error occured. ".$e->getMessage()]);
         }
     }
@@ -299,7 +299,7 @@ class IctProjectController extends Controller
             'units.*.rr_prop_unit.gt' => 'Number of units must be greater than 0.',
             // 'units.*.rr_prop_cost.gt' => 'Cost must be greater than 0.',
         ];
-        
+
         $validator = Validator::make($request->all(), [
             'rr_ict_item' => 'required',
             'rr_allot_class' => 'required',
@@ -327,14 +327,14 @@ class IctProjectController extends Controller
             ->where('ict_category',$request->rr_proj_cat)
             ->where('ict_ofc_id',$request->rr_office)
             ->where('ict_agn_id',$agencyID);
-        
+
         if($request->rr_id > 0){
             $check_if_existing =  $check_if_existing->where('ict_id', '!=', $request->rr_id);
         }
-        
+
         $check_if_existing =  $check_if_existing->exists();
-        
-        if($check_if_existing){    
+
+        if($check_if_existing){
             $validator->errors()->add("ict_exist", "ICT Item already exists in the office allotment class.");
             return response()->json(['status' => 'validation', 'errors' => $validator->errors()]);
         }
@@ -343,8 +343,8 @@ class IctProjectController extends Controller
             return response()->json(['status' => 'validation', 'errors' => $validator->errors()]);
         }
         $units = $request->units;
-        $proj_category = $request->rr_proj_cat == 1 ? 'Internal' : 
-                    ($request->rr_proj_cat == 2 ? 'GIA' : 
+        $proj_category = $request->rr_proj_cat == 1 ? 'Internal' :
+                    ($request->rr_proj_cat == 2 ? 'GIA' :
                     ($request->rr_proj_cat == 3 ? 'Cross-Agency' : 'GAA'));
         //Check if the record is existing
         if($request->rr_proj_id > 0){
@@ -356,11 +356,11 @@ class IctProjectController extends Controller
                 $getLastStatus = $check_status->cnt_status($checkIfExist->ssp_id);
                 $sts_stat = $getLastStatus;
                 $getAlteredData = AuditTrailLogsModel::where('log_ssp_id', $checkIfExist->ssp_id)->orderBy('log_ssp_revision', 'DESC')->first();
-   
+
                 $old_ssp_revision = $getAlteredData->log_ssp_revision;
 
                 // if(strpos($checkIfExist->ssp_revision, '-curr')){
-                //     $old_ssp_revision = substr($checkIfExist->ssp_revision, 0, -5); 
+                //     $old_ssp_revision = substr($checkIfExist->ssp_revision, 0, -5);
                 // }else{
                 //     $old_ssp_revision =  $getAlteredData && $getAlteredData->log_ssp_revision > 0 ? $getAlteredData->log_ssp_revision + 1 : 1;
                 // }
@@ -396,7 +396,7 @@ class IctProjectController extends Controller
                                     'old_value' => $oldValue,
                                     'new_value' => $newValueInt,
                                     'ssp_revision' => $old_ssp_revision
-                                ]; 
+                                ];
                             }
                         }
                     }
@@ -407,27 +407,27 @@ class IctProjectController extends Controller
                             $year = $newDst['rr_prop_year'];
                             $newQty = $newDst['rr_prop_unit'];
                             $cost = $newDst['rr_prop_cost'];
-                    
+
                             // Find the corresponding record in the existing data based on dst_year and dst_ict_id
                             $matchingOldDst = null;
                             $existingDistributions = EquipmentDistributionModel::where('dst_ict_id', $request->rr_id)->get();
                             foreach ($existingDistributions as $oldDst) {
-                                if (isset($oldDst['dst_year']) && isset($oldDst['dst_ict_id']) 
-                                    && $oldDst['dst_year'] == $year 
+                                if (isset($oldDst['dst_year']) && isset($oldDst['dst_ict_id'])
+                                    && $oldDst['dst_year'] == $year
                                     && $oldDst['dst_ict_id'] == $request->rr_id) {
                                     $matchingOldDst = $oldDst;
                                     break;
                                 }
                             }
-                    
+
                             // If a matching old distribution exists, compare the qty
                             if ($matchingOldDst) {
                                 $oldQty = $matchingOldDst['dst_qty']; // oldQty from existing distribution
-                    
+
                                 // If quantities are different, log the change
                                 if ($oldQty != $newQty) {
                                     $alteredData[] = [
-                                        'ssp_id' => $checkIfExist->ssp_id,  
+                                        'ssp_id' => $checkIfExist->ssp_id,
                                         'action' => 'Updated ' . $proj_category . ' Resources',
                                         // 'module' => $proj_category . ' Resources',
                                         'module' => 'Strategic Plan / ICT Projects',
@@ -441,7 +441,7 @@ class IctProjectController extends Controller
                             } else {
                                 // If no matching old record for this year and res_id, it's a new entry
                                 $alteredData[] = [
-                                    'ssp_id' => $checkIfExist->ssp_id, 
+                                    'ssp_id' => $checkIfExist->ssp_id,
                                     // 'action' => 'Added New ICT item under Project:<b>' . $proj_name . '</b> for year: <b>'. $year . '</b> with quantity: <b>'. $newQty .'</b> and cost: <b>₱'. number_format($cost, 2, '.', ',').'</b>',
                                     'action' => 'Added New ICT item under Project:<b>' . $proj_name . '</b> for year: <b>'. $year . '</b> with quantity: <b>'. $newQty .'</b> and cost: <b>₱'. $cost.'</b>',
                                     'module' => $proj_category . ' Resources',
@@ -457,12 +457,12 @@ class IctProjectController extends Controller
                     }
                     // If there are changes, save them to the audit trail log
                     if (!empty($alteredData)) {
-                        foreach ($alteredData as $change) {  
+                        foreach ($alteredData as $change) {
                             AuditTrailLogsModel::create(
                                 [
                                     'log_usr_id' => auth()->user()->usr_id,
                                     'log_ssp_id' => $change['ssp_id'],
-                                    'log_action' => $change['action'], 
+                                    'log_action' => $change['action'],
                                     'log_module' => $change['module'],
                                     'log_mod_field' => $change['mod_field'],
                                     'log_mod_id' => $change['mod_id'],
@@ -504,7 +504,7 @@ class IctProjectController extends Controller
                     'log_action' => 'Added ICT equipment service under Item class:<b>' . $itm_class . '</b> for ' .$proj_category.' ICT Project: <b>' . $proj_name . '</b> with ICT Name: <b>' . $post->ict_name . '</b',
                     // 'log_module' => $proj_category . ' Resources',
                     'log_module' => 'Strategic Plan / ICT Projects / ' . $proj_category . ' Resources',
-                    'log_mod_id' => $lastInsertedId, 
+                    'log_mod_id' => $lastInsertedId,
                     'log_ssp_revision' => $old_ssp_revision ?? 0
                 ]
             );
@@ -575,18 +575,18 @@ class IctProjectController extends Controller
         //search resource requirements
         $search = ($search === 'null' || $search === null || $search === '') ? null : $search;
         if(!is_null($search)){
-    
+
             $index = false;
             $allotClassArray = ['A. Capital Outlay', 'B. Maintenance and Other Operating Expenses'];
             $allot = 0;
-    
+
             foreach ($allotClassArray as $key => $value) {
                 if (stripos($value, $search) !== false) {
                     $index = $key;
                     break;
                 }
             }
-            
+
             if ($index !== false) {
                 $allot = $index + 1;
             } else {
@@ -624,35 +624,35 @@ class IctProjectController extends Controller
             $subCategory = $row['ict_group'];
             $item = $row['ict_item'];
             $office = [
-                'item' => $row['ict_item'], 
-                'office' => $row['office'], 
+                'item' => $row['ict_item'],
+                'office' => $row['office'],
                 'res_id' => $row['res_id'],
                 'start' => $row['start'],
                 'end' => $row['end'],
                 'units' => EquipmentDistributionModel::where('dst_ict_id', $row['res_id'])->orderBy('dst_year', 'asc')->get(),
                 'years' => $this->getYears($id, $row['res_id']),
             ];
-    
+
             // Ensure the main category exists
             if (!isset($nestedArray[$category])) {
                 $nestedArray[$category] = [];
             }
-    
+
             // Ensure the sub-category exists
             if (!isset($nestedArray[$category][$subCategory])) {
                 // $nestedArray[$category][$subCategory] = $item;
                 $nestedArray[$category][$subCategory] = [];
             }
-    
+
             // Ensure the item exists and initialize as array if not exists
             if (!isset($nestedArray[$category][$subCategory][$item])) {
                 $nestedArray[$category][$subCategory][$item] = [];
             }
-    
+
             // // Add the department to the item
             $nestedArray[$category][$subCategory][$item][] = $office;
         }
-        
+
         return response()->json($nestedArray);
     }
 
@@ -711,7 +711,7 @@ class IctProjectController extends Controller
         $endYear = $data->prj_yr_end;
 
         $years = range($startYear, $endYear);
-  
+
         $coTotal = EquipmentDistributionModel::selectRaw('dst_year, SUM(dst_cost) as total')
         ->join('tblict_equipment_services', 'dst_ict_id','=','ict_id')
         ->join('tblobject_items', 'ict_itm_id', '=', 'itm_id')
@@ -742,7 +742,7 @@ class IctProjectController extends Controller
                 'total' => $coTotal->has($year) ? $coTotal->get($year)->total : 0
             ];
         });
-        
+
         $mooeTotal = EquipmentDistributionModel::selectRaw('dst_year, SUM(dst_cost) as total')
         ->join('tblict_equipment_services', 'dst_ict_id','=','ict_id')
         ->join('tblobject_items', 'ict_itm_id', '=', 'itm_id')
@@ -761,7 +761,7 @@ class IctProjectController extends Controller
                      ->orWhere('cat_name', 'LIKE', '%' . $search . '%');
              });
          }
- 
+
          $mooeTotal = $mooeTotal->groupBy('dst_year')
          ->orderBy('dst_year', 'asc')
          ->get()
@@ -784,18 +784,18 @@ class IctProjectController extends Controller
         //search resource requirements
         $search = ($search === 'null' || $search === null || $search === '') ? null : $search;
         if(!is_null($search)){
-    
+
             $index = false;
             $allotClassArray = ['A. Capital Outlay', 'B. Maintenance and Other Operating Expenses'];
             $allot = 0;
-    
+
             foreach ($allotClassArray as $key => $value) {
                 if (stripos($value, $search) !== false) {
                     $index = $key;
                     break;
                 }
             }
-            
+
             if ($index !== false) {
                 $allot = $index + 1;
             } else {
@@ -821,7 +821,7 @@ class IctProjectController extends Controller
             ];
         });
 
-      
+
         return response()->json(["co"=>$coTotal, "mooe"=>$mooeTotal, "gtotal"=>$grandTotal]);
 
     }
@@ -864,7 +864,7 @@ class IctProjectController extends Controller
 
             $units = EquipmentDistributionModel::where('dst_ict_id', $id);
             $units->delete();
-            
+
             $log->save_logs('Deleted an ICT Project Resource Requirements entry');
 
             return response()->json(['success' => true, 'message' => 'Item deleted successfully.']);
@@ -881,7 +881,7 @@ class IctProjectController extends Controller
         $messages = [
             'required' => 'This field is required.',
         ];
-        
+
         $validator = Validator::make($request->all(), [
             'pmf_type' => 'required',
             'pmf_target' => 'required',
@@ -900,8 +900,8 @@ class IctProjectController extends Controller
         $getProjectRec = ICTProjectsModel::find($request->pmf_prj_id);
         $proj_name = $getProjectRec ? $getProjectRec->prj_name : '';
         $checkIfExist = HumanResourceModel::where('ssp_agn_id',  $agencyID)->whereBetween('ssp_date', [$getProjectRec->prj_yr_start.'-01-01', $getProjectRec->prj_yr_end.'-12-31'])->orderBy('ssp_date', 'DESC')->first();
-        $proj_category = $request->pmf_proj_cat == 1 ? 'Internal' : 
-            ($request->pmf_proj_cat == 2 ? 'GIA' : 
+        $proj_category = $request->pmf_proj_cat == 1 ? 'Internal' :
+            ($request->pmf_proj_cat == 2 ? 'GIA' :
             ($request->pmf_proj_cat == 3 ? 'Cross-Agency' : 'GAA'));
         if($checkIfExist){
             $check_status = new AgencyProfileController();
@@ -911,7 +911,7 @@ class IctProjectController extends Controller
 
             $old_ssp_revision =  $getAlteredData->log_ssp_revision;
             // if(strpos($checkIfExist->ssp_revision, '-curr')){
-            //     $old_ssp_revision = substr($checkIfExist->ssp_revision, 0, -5); 
+            //     $old_ssp_revision = substr($checkIfExist->ssp_revision, 0, -5);
             // }else{
             //     $old_ssp_revision =  $getAlteredData && $getAlteredData->log_ssp_revision > 0 ? $getAlteredData->log_ssp_revision + 1 : 1;
             // }
@@ -929,13 +929,13 @@ class IctProjectController extends Controller
                 // Array to hold altered data
                 $existingRecord = PMFModel::where('msm_id',$request->pmf_id)->first();
                 $previousRecord = $existingRecord ? $existingRecord->toArray() : [];
-                
+
                 if($previousRecord){
                     //Compare existing values with new values
                     foreach ($newValues as $column => $newValue) {
                         $newValueInt = is_numeric($newValue) ? intval($newValue) : $newValue;
-                        $oldValue = isset($previousRecord[$column]) && is_numeric($previousRecord[$column]) 
-                                ? intval($previousRecord[$column]) 
+                        $oldValue = isset($previousRecord[$column]) && is_numeric($previousRecord[$column])
+                                ? intval($previousRecord[$column])
                                 : (isset($previousRecord[$column]) ? $previousRecord[$column] : null);
                         if ($previousRecord[$column] != null && $oldValue !== $newValueInt) {
                             // Store the previous
@@ -949,7 +949,7 @@ class IctProjectController extends Controller
                                 'old_value' => $oldValue,
                                 'new_value' => $newValueInt,
                                 'ssp_revision' => $old_ssp_revision
-                            ];  
+                            ];
                         }
                     }
                 }
@@ -982,10 +982,10 @@ class IctProjectController extends Controller
                             // If data are different, log the change
                             if ($oldIndicator != $new_indicator) {
                                 $alteredData[] = [
-                                    'ssp_id' => $checkIfExist->ssp_id,  
+                                    'ssp_id' => $checkIfExist->ssp_id,
                                     'action' => 'Updated ' . $proj_category . ' PMF',
-                                    // 'module' => $proj_category . ' PMF', 
-                                    'module' => 'Strategic Plan / ICT Projects', 
+                                    // 'module' => $proj_category . ' PMF',
+                                    'module' => 'Strategic Plan / ICT Projects',
                                     'mod_field' => 'OVI Indicator',
                                     'mod_id' => $ovi_id,
                                     'old_value' => $oldIndicator,
@@ -996,7 +996,7 @@ class IctProjectController extends Controller
                             // If data are different, log the change
                             if ($oldbaseline != $new_base_data) {
                                 $alteredData[] = [
-                                    'ssp_id' => $checkIfExist->ssp_id,  
+                                    'ssp_id' => $checkIfExist->ssp_id,
                                     'action' => 'Updated ' . $proj_category . ' PMF',
                                     'module' => 'Strategic Plan / ICT Projects',
                                     'mod_field' => 'OVI Baseline',
@@ -1009,7 +1009,7 @@ class IctProjectController extends Controller
                             // If data are different, log the change
                             if ($oldTarget != $new_target) {
                                 $alteredData[] = [
-                                    'ssp_id' => $checkIfExist->ssp_id,  
+                                    'ssp_id' => $checkIfExist->ssp_id,
                                     'action' => 'Updated ' . $proj_category . ' PMF',
                                     // 'module' => $proj_category . ' PMF',
                                     'module' => 'Strategic Plan / ICT Projects',
@@ -1064,15 +1064,15 @@ class IctProjectController extends Controller
             $ovi = ProjectOvisModel::where('ovi_msm_id', $request->pmf_id);
             $ovi->delete();
         }else{
-            $hierarchy = ($request->pmf_type == 1) ? 'Intermediate Outcome' 
+            $hierarchy = ($request->pmf_type == 1) ? 'Intermediate Outcome'
             : (($request->pmf_type == 2) ? 'Immediate Outcome' : 'Output');
             AuditTrailLogsModel::create(
                 [
                     'log_usr_id' => auth()->user()->usr_id,
                     'log_ssp_id' =>  $checkIfExist ? $checkIfExist->ssp_id : 0,
                     'log_action' => 'Added New PMF entry under ' .$proj_category.' ICT Project: <b>' . $proj_name . '</b> with Hierarchy type: <b>' . $hierarchy. '</b>',
-                    // 'log_module' => $proj_category . ' PMF', 
-                    'log_module' => 'Strategic Plan / ICT Projects', 
+                    // 'log_module' => $proj_category . ' PMF',
+                    'log_module' => 'Strategic Plan / ICT Projects',
                     'log_mod_id' => $lastInsertedId,
                     'log_ssp_revision' => $old_ssp_revision ?? 0
                 ]
@@ -1086,7 +1086,7 @@ class IctProjectController extends Controller
             $ovis->ovi_target = $row['pmf_targets'];
             $ovis->save();
         }
-        
+
         //Save or update status of submission
         ISPStatusModel::create(
             [
@@ -1135,13 +1135,13 @@ class IctProjectController extends Controller
         $pmfArray = [];
 
         foreach ($pmf as $row) {
-            $hierarchy = ($row['hierarchy'] == 1) ? 'Intermediate Outcome' 
+            $hierarchy = ($row['hierarchy'] == 1) ? 'Intermediate Outcome'
             : (($row['hierarchy'] == 2) ? 'Immediate Outcome' : 'Output');
 
             $data = [
-                'id' => $row['msm_id'], 
-                'hierarchy' =>  $hierarchy, 
-                'outcome' => $row['outcome'], 
+                'id' => $row['msm_id'],
+                'hierarchy' =>  $hierarchy,
+                'outcome' => $row['outcome'],
                 'ovi' => ProjectOvisModel::select('ovi_indicator')->where('ovi_msm_id', $row['msm_id'])->get(),
                 'base' => ProjectOvisModel::select('ovi_baseline')->where('ovi_msm_id', $row['msm_id'])->get(),
                 'targets' => ProjectOvisModel::select('ovi_target')->where('ovi_msm_id', $row['msm_id'])->get(),
@@ -1172,7 +1172,7 @@ class IctProjectController extends Controller
             $ovis->delete();
 
             $log->save_logs('Deleted a Performance Measurement Framework entry');
-            
+
             return response()->json(['success' => true, 'message' => 'Item deleted successfully.']);
         } catch (\Exception $e) {
             return response()->json(['success' => false, 'message' => 'Item deletion failed.'], 500);
@@ -1190,28 +1190,109 @@ class IctProjectController extends Controller
             $searchString = $request->input('search', '');
 
             $category = $request->input('category', 1);
+            $revision_no = $request->input('revision_no', '');
 
-            $query = ICTProjectsModel::query();
-            $query->where('prj_category', $category);
-
-            if (!empty($searchString)) {
-                $query->where(function($q) use ($searchString) {
-                    $q->where('prj_name', 'LIKE', "%{$searchString}%")
-                    ->orWhere('prj_yr_start', 'LIKE', "%{$searchString}%")
-                    ->orWhere('prj_yr_end', 'LIKE', "%{$searchString}%");
-                });
-            }
-
-            if($start > 0 && $end > 0){
-                $query->where('prj_yr_start', '<=', $end)
-                    ->where('prj_yr_end', '>=', $start);
-            }
+            //dd($revision_no);
             $agencyID =  $agencyID > 0 ? $agencyID : auth()->user()->usr_agn_id;
-            $query = $query->where('prj_agn_id', $agencyID);
-            $query->orderBy($orderByColumn, $orderDirection)->orderBy('prj_rank', 'ASC');
+
+            //Get SSP ID
+            $ssp_rec = DB::table('tblissps')->select('ssp_id','ssp_revision')->where('ssp_agn_id', $agencyID)->whereBetween('ssp_date', [$start . '-01-01', $end . '-12-31'])->orderBy('ssp_date', 'DESC')->first();
+
+            //Get current ISSP version if any
+            $currentVersion = isset($ssp_rec->ssp_revision) ? intval(substr($ssp_rec->ssp_revision, 0, -5)) : null;
+
+            //Get all data based on revision number
+            if(($revision_no === '') || ($revision_no >= 0 && $currentVersion == $revision_no)){
+                // Fetch current data from ICTProjectsModel
+                $query = ICTProjectsModel::query()
+                ->where('prj_category', $category)
+                ->where('prj_agn_id', $agencyID);
+
+                // Apply search filter
+                if (!empty($searchString)) {
+                    $query->where(function($q) use ($searchString) {
+                        $q->where('prj_name', 'LIKE', "%{$searchString}%")
+                        ->orWhere('prj_yr_start', 'LIKE', "%{$searchString}%")
+                        ->orWhere('prj_yr_end', 'LIKE', "%{$searchString}%");
+                    });
+                }
+
+                // Apply year filter
+                if ($start > 0 && $end > 0) {
+                    $query->where('prj_yr_start', '<=', $end)
+                        ->where('prj_yr_end', '>=', $start);
+                }
+
+                // Order results
+                $query->orderBy($orderByColumn, $orderDirection)
+                    ->orderBy('prj_rank', 'ASC');
+
+                $results = $query->paginate($perPage, ['*'], 'page', $page);
+            }else{
+                // Step 1: Fetch matching ICT Projects based on audit logs
+                $projects = ICTProjectsModel::whereIn('prj_id', function ($subquery) use ($revision_no, $ssp_rec, $category) {
+                    $subquery->select('log_mod_id')
+                        ->from('tblaudit_trail_logs')
+                        ->join('tblrevision_history', 'log_ssp_revision', '=', 'rev_no')
+                        ->where('rev_no', $revision_no)
+                        ->where('log_ssp_id', $ssp_rec->ssp_id)
+                        ->where('rev_ssp_id', $ssp_rec->ssp_id)
+                        ->where('log_module', 'Strategic Plan / ICT Projects');
+                })
+                ->where('prj_category', $category)
+                ->orderBy('prj_rank', 'ASC')
+                ->get(); // Important: get() to transform into Collection
+
+                // Step 2: Get audit log changes grouped by project ID
+                $logs = AuditTrailLogsModel::where('log_ssp_id', $ssp_rec->ssp_id)
+                    ->where('log_ssp_revision', $revision_no)
+                    ->whereIn('log_mod_field', [
+                        'prj_name',
+                        'prj_objectives',
+                        'prj_yr_start',
+                        'prj_yr_end',
+                        'prj_deliverables',
+                        'prj_lead_agn_id',
+                        'prj_implmnt_agncy',
+                    ])
+                    ->get()
+                    ->groupBy('log_mod_id');
+
+                // Step 3: Override fields in result collection
+                $projects->transform(function ($project) use ($logs) {
+                    if (isset($logs[$project->prj_id])) {
+                        foreach ($logs[$project->prj_id] as $log) {
+                            $field = $log->log_mod_field;
+                            $value = is_numeric($log->log_new_value) ? (int) $log->log_new_value : $log->log_new_value;
+                            $project->$field = $value;
+                        }
+                    }
+                    return $project;
+                });
+
+                // Step 4: Apply search filtering manually (since it's no longer a query builder)
+                if (!empty($searchString)) {
+                    $projects = $projects->filter(function ($item) use ($searchString) {
+                        return stripos($item->prj_name, $searchString) !== false ||
+                            stripos($item->prj_yr_start, $searchString) !== false ||
+                            stripos($item->prj_yr_end, $searchString) !== false;
+                    })->values(); // Reset keys
+                }
+
+                // Step 5: Optional — Paginate manually if needed
+                $results = new \Illuminate\Pagination\LengthAwarePaginator(
+                    $projects->forPage($page, $perPage),
+                    $projects->count(),
+                    $perPage,
+                    $page,
+                    ['path' => request()->url(), 'query' => request()->query()]
+                );
+            }
+            //dd($results);
+            //Check Status
             $check_status = new AgencyProfileController();
-            $ssp_rec = DB::table('tblissps')->select('ssp_id')->where('ssp_agn_id', $agencyID)->whereBetween('ssp_date', [$start . '-01-01', $end . '-12-31'])->orderBy('ssp_date', 'DESC')->first();
-            return (!$ssp_rec && auth()->user()->usr_level != 3) || ($ssp_rec && $check_status->check_access($check_status->cnt_status($ssp_rec->ssp_id))) ? [] : $query->paginate($perPage, ['*'], 'page', $page);
+
+            return (!$ssp_rec && auth()->user()->usr_level != 3) || ($ssp_rec && $check_status->check_access($check_status->cnt_status($ssp_rec->ssp_id))) ? [] : $results;
         } catch (\Exception $e) {
             return response()->json(['success' => false, 'message' => 'Failed to retrieve ICT Projects. Error: ' . $e->getMessage()], 500);
         }

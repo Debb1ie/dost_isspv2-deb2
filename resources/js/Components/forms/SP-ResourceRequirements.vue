@@ -230,7 +230,7 @@
                                         <td colspan="2"
                                             class="font-bold text-right py-3 px-5 align-text-top border-gray-300 border-b-2 border-r-2">
                                             Total CO</td>
-                                        <td v-for="(total, year) in res_co_total " :key="'co-' + year" colspan="2" 
+                                        <td v-for="(total, year) in res_co_total " :key="'co-' + year" colspan="2"
                                             class="font-bold py-3 px-5 text-right align-text-top border-gray-300 border-b-2 border-r-2">
                                             {{ total === 0 ? '-' : formatCurrency(total) }}
                                         </td>
@@ -242,7 +242,7 @@
                                         <td colspan="2"
                                             class="font-bold text-right py-3 px-5 align-text-top border-gray-300 border-b-2 border-r-2">
                                             Total MOOE</td>
-                                        <td v-for="(total, year) in res_mooe_total" :key="'mooe-' + year" colspan="2" 
+                                        <td v-for="(total, year) in res_mooe_total" :key="'mooe-' + year" colspan="2"
                                             class="font-bold py-3 px-5 text-right align-text-top border-gray-300 border-b-2 border-r-2">
                                             {{ total === 0 ? '-' : formatCurrency(total) }}
                                         </td>
@@ -254,7 +254,7 @@
                                         <td colspan="2"
                                             class="font-bold text-right py-3 px-5 align-text-top border-gray-300 border-b-2 border-r-2 uppercase">
                                             Total</td>
-                                        <td v-for="(total, year) in res_grand_total" :key="'total-' + year" colspan="2" 
+                                        <td v-for="(total, year) in res_grand_total" :key="'total-' + year" colspan="2"
                                             class="font-bold py-3 px-5 text-right align-text-top border-gray-300 border-b-2 border-r-2">
                                             {{ total === "0.00" ? '-' : formatCurrency(total) }}
                                         </td>
@@ -310,21 +310,21 @@
                                     </td>
                                     <td class="text-center w-1/8 border-gray-300 border-2 p-0">
                                         <!-- v-select dropdown -->
-                                        <v-select 
+                                        <v-select
                                             :clearable="false"
-                                            :options="listPositions" 
-                                            v-model="item.prmnt_pos_desc" 
+                                            :options="listPositions"
+                                            v-model="item.prmnt_pos_desc"
                                             :disabled="isDisabled"
-                                            class="custom-v-select w-full text-center placeholder-gray-400 placeholder-opacity-75 text-sm" 
-                                            id="prmnt_pos_desc" 
+                                            class="custom-v-select w-full text-center placeholder-gray-400 placeholder-opacity-75 text-sm"
+                                            id="prmnt_pos_desc"
                                             label="label"
                                             :reduce="label => label.value"
                                             @update:modelValue="(value) => handleSelectChangePosDesc(value, 'exist_prmnt', 'prmnt_pos_desc', `exist_permanent_pos.${index}.prmnt_pos_desc`, item.prmnt_pos_id, index)"
-                                        /> 
+                                        />
                                             <p v-if="errors_pos[`exist_permanent_pos.${index}.prmnt_pos_desc`]" class="text-left text-red-500 text-sm mt-1 text-error ml-2">{{ errors_pos[`exist_permanent_pos.${index}.prmnt_pos_desc`][0] }} </p>
                                     </td>
                                     <td class="text-center w-1/8 border-gray-300 border-2">
-                                        <input 
+                                        <input
                                             v-model="item.prmnt_pos_sg" :class="{'cursor-not-allowed': isDisabled}" :readonly="isDisabled"
                                             class="border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm"
                                             @blur="checkAndSaveDraft('exist_prmnt', 'prmnt_pos_sg',`exist_permanent_pos.${index}.prmnt_pos_sg`, item.prmnt_pos_id, index)" placeholder="Salary Grade" @input="handleInput($event, item, `exist_permanent_pos.${index}.prmnt_pos_sg`, 'prmnt_pos_sg','pos', index)"/>
@@ -332,7 +332,7 @@
                                                 {{ errors_pos[`exist_permanent_pos.${index}.prmnt_pos_sg`][0] }} </p>
                                     </td>
                                     <td class="text-center w-1/8 border-gray-300 border-2">
-                                        <input 
+                                        <input
                                             v-model="item.prmnt_pos_personnel" :class="{'cursor-not-allowed': isDisabled}" :readonly="isDisabled"
                                             class="border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm"
                                             @blur="checkAndSaveDraft('exist_prmnt', 'prmnt_pos_personnel', `exist_permanent_pos.${index}.prmnt_pos_personnel`, item.prmnt_pos_id, index)" placeholder="No. of Personnel" @input="handleInput($event, item, `exist_permanent_pos.${index}.prmnt_pos_personnel`, 'prmnt_pos_personnel','pos', index)"/>
@@ -341,13 +341,13 @@
                                     </td>
                                     <!-- Button add and minus -->
                                     <td class="text-center" v-if="index === exist_permanent_pos.length - 1">
-                                        <font-awesome-icon icon="fa-solid fa-circle-plus" 
+                                        <font-awesome-icon icon="fa-solid fa-circle-plus"
                                             :class="['text-xl mt-4', {'cursor-pointer': !isDisabled, 'cursor-not-allowed': isDisabled}]"
                                                     style="color: #0B6687"
                                             @click="!isDisabled && addRowPermanent(index, 'existing_permanent')" />
                                     </td>
                                     <td class="text-center" v-if="index < exist_permanent_pos.length - 1">
-                                        <font-awesome-icon icon="fa-solid fa-circle-minus" 
+                                        <font-awesome-icon icon="fa-solid fa-circle-minus"
                                         :class="['text-xl mt-4', {'cursor-pointer': !isDisabled, 'cursor-not-allowed': isDisabled}]"
                                                     style="color: #0B6687"
                                             @click="!isDisabled && removeRowPosition(index, item.prmnt_pos_id,'existing_permanent')" />
@@ -385,21 +385,21 @@
                                     </td>
                                     <td class="text-center w-1/8 border-gray-300 border-2 p-0">
                                         <!-- v-select dropdown -->
-                                            <v-select 
+                                            <v-select
                                             :clearable="false"
-                                            :options="listPositions" 
-                                            v-model="item.cos_pos_desc" 
+                                            :options="listPositions"
+                                            v-model="item.cos_pos_desc"
                                             :disabled="isDisabled"
-                                            class="custom-v-select text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm" 
-                                            id="cos_pos_desc" 
+                                            class="custom-v-select text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm"
+                                            id="cos_pos_desc"
                                             label="label"
                                             :reduce="label => label.value"
                                             @update:modelValue="(value) => handleSelectChangePosDesc(value, 'exist_cos', 'cos_pos_desc', `exist_contractual_pos.${index}.cos_pos_desc`, item.cos_pos_id, index)"
-                                        /> 
+                                        />
                                             <p v-if="errors_pos[`exist_contractual_pos.${index}.cos_pos_desc`]" class="text-left text-red-500 text-sm mt-1 text-error ml-2">{{ errors_pos[`exist_contractual_pos.${index}.cos_pos_desc`][0] }} </p>
                                     </td>
                                     <td class="text-center w-1/8 border-gray-300 border-2">
-                                        <input 
+                                        <input
                                             v-model="item.cos_pos_sg" :class="{'cursor-not-allowed': isDisabled}" :readonly="isDisabled"
                                             class="border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm"
                                             @blur="checkAndSaveDraft('exist_cos', 'cos_pos_sg', `exist_contractual_pos.${index}.cos_pos_sg`, item.cos_pos_id, index)" placeholder="Salary Grade" @input="handleInput($event, item, `exist_contractual_pos.${index}.cos_pos_sg`, 'cos_pos_sg','pos', index)"/>
@@ -407,7 +407,7 @@
                                                 {{ errors_pos[`exist_contractual_pos.${index}.cos_pos_sg`][0] }} </p>
                                     </td>
                                     <td class="text-center w-1/8 border-gray-300 border-2">
-                                        <input 
+                                        <input
                                             v-model="item.cos_pos_personnel" :class="{'cursor-not-allowed': isDisabled}" :readonly="isDisabled"
                                             class="border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm"
                                             @blur="checkAndSaveDraft('exist_cos', 'cos_pos_personnel', `exist_contractual_pos.${index}.cos_pos_personnel`, item.cos_pos_id, index)" placeholder="No. of Personnel" @input="handleInput($event, item, `exist_contractual_pos.${index}.cos_pos_personnel`, 'cos_pos_personnel','pos', index)"/>
@@ -416,13 +416,13 @@
                                     </td>
                                     <!-- Button add and minus -->
                                     <td class="text-center" v-if="index === exist_contractual_pos.length - 1">
-                                        <font-awesome-icon icon="fa-solid fa-circle-plus" 
+                                        <font-awesome-icon icon="fa-solid fa-circle-plus"
                                             :class="['text-xl mt-4', {'cursor-pointer': !isDisabled, 'cursor-not-allowed': isDisabled}]"
                                                     style="color: #0B6687"
                                             @click="!isDisabled && addRowContractual(index, 'existing_contractual')" />
                                     </td>
                                     <td class="text-center" v-if="index < exist_contractual_pos.length - 1">
-                                        <font-awesome-icon icon="fa-solid fa-circle-minus" 
+                                        <font-awesome-icon icon="fa-solid fa-circle-minus"
                                         :class="['text-xl mt-4', {'cursor-pointer': !isDisabled, 'cursor-not-allowed': isDisabled}]"
                                                     style="color: #0B6687"
                                             @click="!isDisabled && removeRowPosition(index, item.cos_pos_id,'existing_contractual')" />
@@ -440,7 +440,7 @@
                                     </td>
                                     <td></td>
                                 </tr>
-                                
+
                                 <p class="text-gray-500 font-semibold text-sm mt-1">
                                     <font-awesome-icon v-if="autosave_loading.existing"
                                         color="blue"
@@ -454,7 +454,7 @@
                                 </p>
                                 <!-- <p v-if="autosave.autosave_msg_exist_cos" class="text-gray-500 text-sm italic ml-2 mt-1"><font-awesome-icon color="blue" icon="fa-solid fa-circle-info"/>{{ autosave.autosave_msg_exist_cos }}</p> -->
                             </tbody>
-                        </table> 
+                        </table>
                     </div>
                     <!-- proposed ict organizational structure -->
                     <div class="bg-white text-sm px-5 py-5 pb-0 mt-4">
@@ -490,21 +490,21 @@
                                 <tr v-for="(item, index) in prop_permanent_pos" :key="'prop-perm-' + index" class="mx-5 p-3">
                                     <td class="text-center w-1/8 border-gray-300 border-2 p-0">
                                         <!-- v-select dropdown -->
-                                        <v-select 
+                                        <v-select
                                             :clearable="false"
-                                            :options="listPositions" 
-                                            v-model="item.prmnt_pos_desc2" 
+                                            :options="listPositions"
+                                            v-model="item.prmnt_pos_desc2"
                                             :disabled="isDisabled"
-                                            class="custom-v-select text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm" 
-                                            id="prmnt_pos_desc2" 
+                                            class="custom-v-select text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm"
+                                            id="prmnt_pos_desc2"
                                             label="label"
                                             :reduce="label => label.value"
                                             @update:modelValue="(value) => handleSelectChangePosDesc(value, 'prop_prmnt', 'prmnt_pos_desc2', `prop_permanent_pos.${index}.prmnt_pos_desc2`, item.prmnt_pos_id2, index)"
-                                        /> 
+                                        />
                                             <p v-if="errors_pos[`prop_permanent_pos.${index}.prmnt_pos_desc2`]" class="text-left text-red-500 text-sm mt-1 text-error ml-2">{{ errors_pos[`prop_permanent_pos.${index}.prmnt_pos_desc2`][0] }} </p>
                                     </td>
                                     <td class="text-center w-1/8 border-gray-300 border-2">
-                                        <input 
+                                        <input
                                             v-model="item.prmnt_pos_sg2" :class="{'cursor-not-allowed': isDisabled}" :readonly="isDisabled"
                                             class="border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm"
                                             @blur="checkAndSaveDraft('prop_prmnt', 'prmnt_pos_sg2', `prop_permanent_pos.${index}.prmnt_pos_sg2`, item.prmnt_pos_id2, index)" placeholder="Salary Grade" @input="handleInput($event, item, `prop_permanent_pos.${index}.prmnt_pos_sg2`, 'prmnt_pos_sg2','pos', index)"/>
@@ -512,7 +512,7 @@
                                                 {{ errors_pos[`prop_permanent_pos.${index}.prmnt_pos_sg2`][0] }} </p>
                                     </td>
                                     <td class="text-center w-1/8 border-gray-300 border-2">
-                                        <input 
+                                        <input
                                             v-model="item.prmnt_pos_personnel2" :class="{'cursor-not-allowed': isDisabled}" :readonly="isDisabled"
                                             class="border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm"
                                             @blur="checkAndSaveDraft('prop_prmnt', 'prmnt_pos_personnel2', `prop_permanent_pos.${index}.prmnt_pos_personnel2`, item.prmnt_pos_id2, index)" placeholder="No. of Personnel" @input="handleInput($event, item, `prop_permanent_pos.${index}.prmnt_pos_personnel2`, 'prmnt_pos_personnel2','pos', index)"/>
@@ -521,13 +521,13 @@
                                     </td>
                                     <!-- Button add and minus -->
                                     <td class="text-center" v-if="index === prop_permanent_pos.length - 1">
-                                        <font-awesome-icon icon="fa-solid fa-circle-plus" 
+                                        <font-awesome-icon icon="fa-solid fa-circle-plus"
                                             :class="['text-xl mt-4', {'cursor-pointer': !isDisabled, 'cursor-not-allowed': isDisabled}]"
                                                     style="color: #0B6687"
                                             @click="!isDisabled && addRowPermanent(index, 'proposed_permanent')" />
                                     </td>
                                     <td class="text-center" v-if="index < prop_permanent_pos.length - 1">
-                                        <font-awesome-icon icon="fa-solid fa-circle-minus" 
+                                        <font-awesome-icon icon="fa-solid fa-circle-minus"
                                         :class="['text-xl mt-4', {'cursor-pointer': !isDisabled, 'cursor-not-allowed': isDisabled}]"
                                                     style="color: #0B6687"
                                             @click="!isDisabled && removeRowPosition(index, item.prmnt_pos_id2,'proposed_permanent')" />
@@ -564,21 +564,21 @@
                                     </td>
                                     <td class="text-center w-1/8 border-gray-300 border-2 p-0">
                                         <!-- v-select dropdown -->
-                                        <v-select 
+                                        <v-select
                                             :clearable="false"
-                                            :options="listPositions" 
-                                            v-model="item.cos_pos_desc2" 
+                                            :options="listPositions"
+                                            v-model="item.cos_pos_desc2"
                                             :disabled="isDisabled"
-                                            class="custom-v-select text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm" 
-                                            id="cos_pos_desc2" 
+                                            class="custom-v-select text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm"
+                                            id="cos_pos_desc2"
                                             label="label"
                                             :reduce="label => label.value"
                                             @update:modelValue="(value) => handleSelectChangePosDesc(value, 'prop_cos', 'cos_pos_desc2', `prop_contractual_pos.${index}.cos_pos_desc2`, item.cos_pos_id2, index)"
-                                        /> 
+                                        />
                                             <p v-if="errors_pos[`prop_contractual_pos.${index}.cos_pos_desc2`]" class="text-left text-red-500 text-sm mt-1 text-error ml-2">{{ errors_pos[`prop_contractual_pos.${index}.cos_pos_desc2`][0] }} </p>
                                     </td>
                                     <td class="text-center w-1/8 border-gray-300 border-2">
-                                        <input 
+                                        <input
                                             v-model="item.cos_pos_sg2" :class="{'cursor-not-allowed': isDisabled}" :readonly="isDisabled"
                                             class="border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm"
                                             @blur="checkAndSaveDraft('prop_cos', 'cos_pos_sg2', `prop_contractual_pos.${index}.cos_pos_sg2`, item.cos_pos_id2, index)" placeholder="Salary Grade" @input="handleInput($event, item, `prop_contractual_pos.${index}.cos_pos_sg2`, 'cos_pos_sg2','pos', index)"/>
@@ -586,7 +586,7 @@
                                                 {{ errors_pos[`prop_contractual_pos.${index}.cos_pos_sg2`][0] }} </p>
                                     </td>
                                     <td class="text-center w-1/8 border-gray-300 border-2">
-                                        <input 
+                                        <input
                                             v-model="item.cos_pos_personnel2" :class="{'cursor-not-allowed': isDisabled}" :readonly="isDisabled"
                                             class="border-transparent rounded text-center w-full placeholder-gray-400 placeholder-opacity-75 text-sm"
                                             @blur="checkAndSaveDraft('prop_cos', 'cos_pos_personnel2', `prop_contractual_pos.${index}.cos_pos_personnel2`, item.cos_pos_id2, index)" placeholder="No. of Personnel" @input="handleInput($event, item, `prop_contractual_pos.${index}.cos_pos_personnel2`, 'cos_pos_personnel2','pos', index)"/>
@@ -595,13 +595,13 @@
                                     </td>
                                     <!-- Button add and minus -->
                                     <td class="text-center" v-if="index === prop_contractual_pos.length - 1">
-                                        <font-awesome-icon icon="fa-solid fa-circle-plus" 
+                                        <font-awesome-icon icon="fa-solid fa-circle-plus"
                                             :class="['text-xl mt-4', {'cursor-pointer': !isDisabled, 'cursor-not-allowed': isDisabled}]"
                                                     style="color: #0B6687"
                                             @click="!isDisabled && addRowContractual(index, 'proposed_contractual')" />
                                     </td>
                                     <td class="text-center" v-if="index < prop_contractual_pos.length - 1">
-                                        <font-awesome-icon icon="fa-solid fa-circle-minus" 
+                                        <font-awesome-icon icon="fa-solid fa-circle-minus"
                                         :class="['text-xl mt-4', {'cursor-pointer': !isDisabled, 'cursor-not-allowed': isDisabled}]"
                                                     style="color: #0B6687"
                                             @click="!isDisabled && removeRowPosition(index, item.cos_pos_id2,'proposed_contractual')" />
@@ -619,7 +619,7 @@
                                     </td>
                                     <td></td>
                                 </tr>
-                                
+
                                 <p class="text-gray-500 font-semibold text-sm mt-1">
                                     <font-awesome-icon v-if="autosave_loading.proposed"
                                         color="blue"
@@ -633,7 +633,7 @@
                                 </p>
                                 <!-- <p v-if="autosave.autosave_msg_prop_cos" class="text-gray-500 text-sm italic ml-2 mt-1"><font-awesome-icon color="blue" icon="fa-solid fa-circle-info"/>{{ autosave.autosave_msg_prop_cos }}</p> -->
                             </tbody>
-                        </table>    
+                        </table>
                     </div>
                     <!-- placement of the proposed ict organizational structure in the agency organizational chart -->
                     <div class="bg-white text-sm px-5 py-5 pb-0 mt-4 mb-8">
@@ -651,7 +651,7 @@
 
                         <FileUpload :disabled="isDisabled" ref="img_file3" class="bg-transparent overflow-hidden"  :initial-value="placement_ict_org_struct_upload" @file-selected="handleFileSelected_placement"  @error-message="error_msg_plmnt" @clear-error="clearError('placement_ictos')" @mouseleave="checkAndSaveDraft3('placement_ict_org_struct_upload')"/>
                         <p v-if="errors.placement_ict_org_struct_upload" class="text-red-500 text-sm mt-1 text-error">{{ errors.placement_ict_org_struct_upload[0] }}</p>
-                        
+
                         <p class="text-gray-500 font-semibold text-sm mt-1">
                             <font-awesome-icon v-if="autosave_loading.placement"
                                 color="blue"
@@ -662,7 +662,7 @@
                                 color="blue"
                                 icon="fa-solid fa-floppy-disk"
                             /> {{ autosave.placement }}
-                        </p>                        
+                        </p>
                         <!-- <p v-if="autosave.placement_ict_org_struct_upload" class="text-gray-500 text-sm italic mt-1"><font-awesome-icon color="blue" icon="fa-solid fa-circle-info"/>{{ autosave.placement_ict_org_struct_upload }}</p> -->
                     </div>
                 </div>
@@ -701,7 +701,7 @@
                             <p class="text-xs text-gray-500 mb-2">Indicate the ICT item to be dsiplayed</p>
                             <v-select :options="ictOptions" v-model="frmResReq.rr_ict_item" :disabled="isDisabled"
                                 class="my-1 block border-gray-400 w-full rounded-md" id="rr_ict_item" label="label"
-                                @update:modelValue="(value) => handleSelectChange(value, 'rr_ict_item')" 
+                                @update:modelValue="(value) => handleSelectChange(value, 'rr_ict_item')"
                                 >
                             </v-select>
                             <p v-if="errors.rr_ict_item" class="text-red-500 text-sm text-error">{{
@@ -732,7 +732,7 @@
                             </p>
                             <v-select v-model="frmResReq.rr_office" :options="officeOptions" :disabled="isDisabled"
                                 class="my-1 block border-gray-400 w-full rounded-md" id="rr_office" label="label"
-                                @update:modelValue="(value) => handleSelectChange(value, 'rr_office')" 
+                                @update:modelValue="(value) => handleSelectChange(value, 'rr_office')"
                                 ></v-select>
                             <p v-if="errors.rr_office" class="text-red-500 text-sm text-error">{{ errors.rr_office[0] }}
                             </p>
@@ -769,14 +769,14 @@
                                     <div class="flex-1">
                                         <div class="relative">
                                             <!-- <VueDatePicker text-input v-model="frmModICT.ict_yr_from" year-picker hide-input-icon class="mt-2 my-1 block w-72 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"  -->
-                                            <VueDatePicker 
-                                                :config="datepickerConfig" 
-                                                text-input 
-                                                year-picker 
+                                            <VueDatePicker
+                                                :config="datepickerConfig"
+                                                text-input
+                                                year-picker
                                                 hide-input-icon
                                                 :year-range="yearRange"
                                                 auto-apply
-                                                :min-date="minDate" 
+                                                :min-date="minDate"
                                                 :max-date="maxDate"
                                                 class="my-1 block border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
                                                 ref="datepicker"
@@ -795,7 +795,7 @@
                                     </div>
                                     <div class="flex-1">
                                         <TextInput v-model="item.rr_prop_unit"
-                                            @input="handleInput($event, item, `units.${index}.rr_prop_unit`, 'rr_prop_unit', 'frm', index)" 
+                                            @input="handleInput($event, item, `units.${index}.rr_prop_unit`, 'rr_prop_unit', 'frm', index)"
                                             class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-white block w-full rounded-md" />
                                         <p v-if="errors[`units.${index}.rr_prop_unit`]"
                                             class="text-red-500 text-sm mt-1 text-error">
@@ -846,7 +846,7 @@
                                     <div v-show="!editMode">
                                         <SecondaryButton class="border-btn text-base mr-2 never-disable" @click="closeModal()">Cancel
                                         </SecondaryButton>
-                                        <PrimaryButton type="button" class="bg-sidebar text-base" 
+                                        <PrimaryButton type="button" class="bg-sidebar text-base"
                                             @click="saveResourceRequirements" v-show="!editMode">
                                             Save
                                         </PrimaryButton>
@@ -860,7 +860,7 @@
                                             Update
                                         </PrimaryButton>
                                     </div>
-                                </div>    
+                                </div>
                             </div>
                         </div>
                     </form>
@@ -892,7 +892,7 @@
                             <span class="flex flex-row label-text mb-1">Classification</span>
                             <v-select :options="classificationOptions" v-model="frmResReq.rr_classification" :disabled="isDisabled"
                                 class="my-1 block border-gray-400 w-full rounded-md" id="rr_classif" label="label"
-                                @update:modelValue="(value) => handleSelectChange(value, 'rr_classif')" 
+                                @update:modelValue="(value) => handleSelectChange(value, 'rr_classif')"
                                 >
                             </v-select>
                             <p v-if="errors.rr_classif" class="text-red-500 text-sm text-error">{{ errors.rr_classif[0]
@@ -903,7 +903,7 @@
                             <span class="flex flex-row label-text mb-1">Name of Ongoing ICT Project</span>
                             <v-select :options="ongoingProjOptions" v-model="frmResReq.rr_ongoing_proj" :disabled="isDisabled"
                                 class="my-1 block border-gray-400 w-full rounded-md" id="rr_ongoing_proj" label="label"
-                                @update:modelValue="(value) => handleSelectChange(value, 'rr_ongoing_proj')" 
+                                @update:modelValue="(value) => handleSelectChange(value, 'rr_ongoing_proj')"
                                 >
                             </v-select>
                             <p v-if="errors.rr_ongoing_proj" class="text-red-500 text-sm text-error">{{
@@ -914,7 +914,7 @@
                             <span class="flex flex-row label-text mb-1">Name of Information System / Sub-System</span>
                             <v-select :options="infoSysOptions" v-model="frmResReq.rr_system" :disabled="isDisabled"
                                 class="my-1 block border-gray-400 w-full rounded-md" id="rr_system" label="label"
-                                @update:modelValue="(value) => handleSelectChange(value, 'rr_system')" 
+                                @update:modelValue="(value) => handleSelectChange(value, 'rr_system')"
                                 >
                             </v-select>
                             <p v-if="errors.rr_system" class="text-red-500 text-sm text-error">{{ errors.rr_system[0] }}
@@ -925,7 +925,7 @@
                             <span class="flex flex-row label-text mb-1">Name of Database</span>
                             <v-select :options="infoDbaseOptions" v-model="frmResReq.rr_database" :disabled="isDisabled"
                                 class="my-1 block border-gray-400 w-full rounded-md" id="rr_database" label="label"
-                                @update:modelValue="(value) => handleSelectChange(value, 'rr_database')" 
+                                @update:modelValue="(value) => handleSelectChange(value, 'rr_database')"
                                 >
                             </v-select>
                             <p v-if="errors.rr_database" class="text-red-500 text-sm text-error">{{
@@ -944,7 +944,7 @@
                             <p class="text-xs text-gray-500 mb-2">Indicate the ICT item to be dsiplayed.</p>
                             <v-select :options="ictOptions" v-model="frmResReq.rr_ict_item" :disabled="isDisabled"
                                 class="my-1 block border-gray-400 w-full rounded-md" id="rr_ict_item" label="label"
-                                @update:modelValue="(value) => handleSelectChange(value, 'rr_ict_item')" 
+                                @update:modelValue="(value) => handleSelectChange(value, 'rr_ict_item')"
                                 >
                             </v-select>
                             <p v-if="errors.rr_ict_item" class="text-red-500 text-sm text-error">{{
@@ -1010,14 +1010,14 @@
                                     <div class="flex-1">
                                         <div class="relative">
                                             <!-- <VueDatePicker text-input v-model="frmModICT.ict_yr_from" year-picker hide-input-icon class="mt-2 my-1 block w-72 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"  -->
-                                            <VueDatePicker 
-                                                :config="datepickerConfig" 
-                                                text-input 
-                                                year-picker 
+                                            <VueDatePicker
+                                                :config="datepickerConfig"
+                                                text-input
+                                                year-picker
                                                 hide-input-icon
                                                 :year-range="yearRange"
                                                 auto-apply
-                                                :min-date="minDate" 
+                                                :min-date="minDate"
                                                 :max-date="maxDate"
                                                 class="my-1 block border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
                                                 ref="datepicker"
@@ -1086,7 +1086,7 @@
                                     <div v-show="!editMode">
                                         <SecondaryButton class="border-btn text-base mr-2 never-disable" @click="closeModal()">Cancel
                                         </SecondaryButton>
-                                        <PrimaryButton type="button" class="bg-sidebar text-base" 
+                                        <PrimaryButton type="button" class="bg-sidebar text-base"
                                             @click="saveResourceRequirements" v-show="!editMode" >
                                             Save
                                         </PrimaryButton>
@@ -1100,7 +1100,7 @@
                                             Update
                                         </PrimaryButton>
                                     </div>
-                                </div>    
+                                </div>
                             </div>
                         </div>
                     </form>
@@ -1118,7 +1118,7 @@
 <style>
 @import "vue-select/dist/vue-select.css";
 /* Remove border from the v-select combobox dropdown */
-#vs1__combobox, 
+#vs1__combobox,
 .custom-v-select .vs__dropdown-toggle {
     border: none !important;
 }
@@ -1139,7 +1139,7 @@
 }
 </style>
 <script>
-import disableMixin from "../mixin/disableFormMixin.js"; 
+import disableMixin from "../mixin/disableFormMixin.js";
 import { reactive, ref, inject } from "vue";
 import InputLabel from "../InputLabel.vue";
 import PrimaryButton from "../PrimaryButton.vue";
@@ -1157,7 +1157,7 @@ import positionsData from '../../getPositions.json';
 
 import '@vuepic/vue-datepicker/dist/main.css'
 
-import { mapGetters, mapState } from 'vuex';
+import { mapGetters, mapState, mapActions } from 'vuex';
 import { EditingController, FileLoader } from "ckeditor5";
 
 import { toRaw } from 'vue';
@@ -1198,7 +1198,7 @@ export default {
                 shadowDom: false,
             },
             yearRange: [1990, new Date().getFullYear() + 10],
-            
+
             rr_category: 1,
 
             frmResReq: {
@@ -1276,7 +1276,7 @@ export default {
                 existing_ict_org_struct_upload: "",
                 proposed_ict_org_struct_upload: "",
                 placement_ict_org_struct_upload: ""
-            }, 
+            },
             //existing values for positions
             exist_permanent_pos: reactive([{ prmnt_pos_id: "", prmnt_pos_desc: "", prmnt_pos_sg: "", prmnt_pos_personnel: "" }]),
             exist_contractual_pos: reactive([{ cos_pos_id: "", cos_pos_desc: "", cos_pos_sg: "", cos_pos_personnel: "" }]),
@@ -1292,9 +1292,9 @@ export default {
             totalExistingContractual: 0,
             totalPropPermanent: 0,
             totalPropContractual: 0,
-            filterByAllotmentClass: 0, 
+            filterByAllotmentClass: 0,
             filterByItemCategory: 0,
-            
+
             statusStage:'',
             revisionsCopy : [],
             selectedVer: 0,
@@ -1307,6 +1307,7 @@ export default {
         ...mapState('sel_version', ['selectedVersion']),
         // listen to changes in revision data and revision number
         ...mapGetters('revision_data', ['allRevisions','revisions', 'isspStatus']),
+        ...mapGetters('category_data', ['latResReqCategory']),
     },
     // created(){
     //     this.selVersion = localStorage.getItem("versionNo");
@@ -1329,13 +1330,10 @@ export default {
         this.statusStage = this.isspStatus;
     },
     methods: {
+        ...mapActions("category_data", ["storeLatestResReqCategory"]),
+        //TODO:: adjust table display based on selected project type
         handleRevisionsUpdate(newRevisions) {
-            // console.log("🚀 ~ handleRevisionsUpdate ~ newRevisions:", newRevisions)
-            // Handle the updated revisions data here
 
-            // console.log("Handling revision number:", this.revNo);
-            // console.log('budget: ', this.budget);
-            
             if (newRevisions && typeof newRevisions === "object") {
                 const firstKey = Object.keys(newRevisions)[0];
                 const revisionsArray = newRevisions[firstKey]; // Get the corresponding array
@@ -1347,7 +1345,7 @@ export default {
                 };
 
                 revisionsArray.forEach(revision => {
-                    // Directly get the corresponding field 
+                    // Directly get the corresponding field
                     const targetField = fieldMappings[revision.log_mod_field];
 
                     if (targetField) { // Ensure mapping exists
@@ -1356,12 +1354,12 @@ export default {
                         if(targetField == 'existing_ict_org_struct_upload'){
                             this.$refs.img_file1.displayImage(revision.log_new_value);
                         }
-                        
+
                         if(targetField == 'proposed_ict_org_struct_upload'){
                             this.$refs.img_file2.displayImage(revision.log_new_value);
                         }
-                        
-                        if(targetField == 'placement_ict_org_struct_upload'){  
+
+                        if(targetField == 'placement_ict_org_struct_upload'){
                             this.$refs.img_file3.displayImage(revision.log_new_value);
                         }
 
@@ -1379,20 +1377,20 @@ export default {
                     let revisionArrPos = this.revisionsCopy.find((revision) => revision.log_mod_id == item.prmnt_pos_id && revision.log_ssp_revision == this.selectedVer && revision.log_mod_field == 'org_position');
                     let revisionArrSal = this.revisionsCopy.find((revision) => revision.log_mod_id == item.prmnt_pos_id && revision.log_ssp_revision == this.selectedVer && revision.log_mod_field == 'org_sg');
                     let revisionArrPer = this.revisionsCopy.find((revision) => revision.log_mod_id == item.prmnt_pos_id && revision.log_ssp_revision == this.selectedVer && revision.log_mod_field == 'org_no_personnel');
-           
-                    if (revisionArrPos) {  
+
+                    if (revisionArrPos) {
                         item.prmnt_pos_desc = revisionArrPos.log_new_value; // Update org position
-                    }  
+                    }
 
-                    if (revisionArrSal) {  
+                    if (revisionArrSal) {
                         item.prmnt_pos_sg = revisionArrSal.log_new_value; // Update org sg
-                    }  
+                    }
 
-                    if (revisionArrPer) {  
+                    if (revisionArrPer) {
                         item.prmnt_pos_personnel = revisionArrPer.log_new_value; // Update no. of personnel
-                    }  
+                    }
                 });
-                
+
                 this.exist_permanent_pos = rawData;
                 this.totalExistingPermanent = this.calculateTotal(this.exist_permanent_pos, 'prmnt_pos_personnel');
 
@@ -1407,23 +1405,23 @@ export default {
                     let revisionArrPos = this.revisionsCopy.find((revision) => revision.log_mod_id == item.cos_pos_id && revision.log_ssp_revision == this.selectedVer && revision.log_mod_field == 'org_position');
                     let revisionArrSal = this.revisionsCopy.find((revision) => revision.log_mod_id == item.cos_pos_id && revision.log_ssp_revision == this.selectedVer && revision.log_mod_field == 'org_sg');
                     let revisionArrPer = this.revisionsCopy.find((revision) => revision.log_mod_id == item.cos_pos_id && revision.log_ssp_revision == this.selectedVer && revision.log_mod_field == 'org_no_personnel');
-           
-                    if (revisionArrPos) {  
+
+                    if (revisionArrPos) {
                         item.cos_pos_desc = revisionArrPos.log_new_value; // Update amount
-                    }  
+                    }
 
-                    if (revisionArrSal) {  
+                    if (revisionArrSal) {
                         item.cos_pos_sg = revisionArrSal.log_new_value; // Update amount
-                    }  
+                    }
 
-                    if (revisionArrPer) {  
+                    if (revisionArrPer) {
                         item.cos_pos_personnel = revisionArrPer.log_new_value; // Update amount
-                    }  
+                    }
                 });
 
                 this.exist_contractual_pos = rawData2;
                 this.totalExistingContractual = this.calculateTotal(this.exist_contractual_pos, 'cos_pos_personnel');
-                
+
                 // display proposed permnanet
                 const filteredData3 = this.initial_prop_permanent_pos.filter(item =>
                     this.revisionsCopy.some(revision => revision.log_mod_id == item.prmnt_pos_id2 && revision.log_action.includes('Added Proposed Permanent') && revision.log_ssp_revision <= this.selectedVer)
@@ -1436,19 +1434,19 @@ export default {
                     let revisionArrSal = this.revisionsCopy.find((revision) => revision.log_mod_id == item.prmnt_pos_id2 && revision.log_ssp_revision == this.selectedVer && revision.log_mod_field == 'org_sg');
                     let revisionArrPer = this.revisionsCopy.find((revision) => revision.log_mod_id == item.prmnt_pos_id2 && revision.log_ssp_revision == this.selectedVer && revision.log_mod_field == 'org_no_personnel');
 
-                    if (revisionArrPos) {  
+                    if (revisionArrPos) {
                         item.prmnt_pos_desc2 = revisionArrPos.log_new_value; // Update amount
-                    }  
+                    }
 
-                    if (revisionArrSal) {  
+                    if (revisionArrSal) {
                         item.prmnt_pos_sg2 = revisionArrSal.log_new_value; // Update amount
-                    }  
+                    }
 
-                    if (revisionArrPer) {  
+                    if (revisionArrPer) {
                         item.prmnt_pos_personnel2 = revisionArrPer.log_new_value; // Update amount
-                    }  
+                    }
                 });
-                
+
                 this.prop_permanent_pos = rawData3;
                 this.totalPropPermanent = this.calculateTotal(this.prop_permanent_pos, 'prmnt_pos_personnel2');
 
@@ -1463,17 +1461,17 @@ export default {
                     let revisionArrSal = this.revisionsCopy.find((revision) => revision.log_mod_id == item.cos_pos_id2 && revision.log_ssp_revision == this.selectedVer && revision.log_mod_field == 'org_sg');
                     let revisionArrPer = this.revisionsCopy.find((revision) => revision.log_mod_id == item.cos_pos_id2 && revision.log_ssp_revision == this.selectedVer && revision.log_mod_field == 'org_no_personnel');
 
-                    if (revisionArrPos) {  
+                    if (revisionArrPos) {
                         item.cos_pos_desc2 = revisionArrPos.log_new_value; // Update amount
-                    }  
+                    }
 
-                    if (revisionArrSal) {  
+                    if (revisionArrSal) {
                         item.cos_pos_sg2 = revisionArrSal.log_new_value; // Update amount
-                    }  
+                    }
 
-                    if (revisionArrPer) {  
+                    if (revisionArrPer) {
                         item.cos_pos_personnel2 = revisionArrPer.log_new_value; // Update amount
-                    }  
+                    }
                 });
 
                 this.prop_contractual_pos = filteredData4;
@@ -1602,7 +1600,7 @@ export default {
                     this.ict_item_cost = parseFloat(newCost);
                     this.totalCost += parseFloat(this.ict_item_cost);
                 }
-                
+
                 this.currentYear++;
                 this.units.push({ rr_prop_year: this.currentYear, rr_prop_unit: "", rr_prop_unit_cost: this.ict_item_cost, rr_prop_cost: this.formatCurrency(this.ict_item_cost) });
             }else{
@@ -1671,14 +1669,14 @@ export default {
         //call autosave data per field
         checkAndSaveDraft1(field) {
 
-            
+
             if(this.statusStage == 2 || this.statusStage == 5){
                 return;
             }
 
             // Check if the value has changed
             let newValue;
-            newValue = this.file_existing_ictos; 
+            newValue = this.file_existing_ictos;
 
             this.enable_autosave = !!this.file_existing_ictos;
             this.errors.file_existing_ictos = [""];
@@ -1694,7 +1692,7 @@ export default {
         },
         checkAndSaveDraft2(field) {
 
-            
+
             if(this.statusStage == 2 || this.statusStage == 5){
                 return;
             }
@@ -1702,7 +1700,7 @@ export default {
             // Check if the value has changed
             let newValue;
             newValue = this.file_proposed_ictos;
-            
+
             this.enable_autosave = !!this.file_proposed_ictos;
             this.errors.file_proposed_ictos = [""];
 
@@ -1717,18 +1715,18 @@ export default {
         },
         checkAndSaveDraft3(field) {
 
-            
+
             if(this.statusStage == 2 || this.statusStage == 5){
                 return;
             }
-            
+
             // Check if the value has changed
             let newValue;
-            newValue = this.file_placement_ictos; 
-            
+            newValue = this.file_placement_ictos;
+
             this.enable_autosave = !!this.file_placement_ictos;
             this.errors.file_placement_ictos = [""];
-            
+
             if (newValue !== this.initialField[field]) {
                 // If the value has changed, save the draft
                 this.saveAsDraft('ict_chart', field, newValue);
@@ -1806,25 +1804,25 @@ export default {
             }
 
             if (module === 'exist_prmnt') {
-                rowID == 0 
+                rowID == 0
                     ?  appendFormDataForModule(formData, 'exist_permanent_pos', this.exist_permanent_pos, 'prmnt_pos_desc')
                     : formData.append('updatedValue', this.exist_permanent_pos[fieldIndex][field]);
-                
+
             } else if (module === 'exist_cos') {
-                rowID == 0 
+                rowID == 0
                     ?  appendFormDataForModule(formData, 'exist_contractual_pos', this.exist_contractual_pos, 'cos_pos_desc')
                     : formData.append('updatedValue', this.exist_contractual_pos[fieldIndex][field]);
             } else if (module === 'prop_prmnt') {
-                rowID == 0 
+                rowID == 0
                     ?  appendFormDataForModule(formData, 'prop_permanent_pos', this.prop_permanent_pos, 'prmnt_pos_desc2')
                     : formData.append('updatedValue', this.prop_permanent_pos[fieldIndex][field]);
             } else if (module === 'prop_cos') {
-                rowID == 0 
+                rowID == 0
                     ?  appendFormDataForModule(formData, 'prop_contractual_pos', this.prop_contractual_pos, 'cos_pos_desc2')
                     : formData.append('updatedValue', this.prop_contractual_pos[fieldIndex][field]);
             } else {
                 updatedValue = updatedValue === undefined || updatedValue === null || updatedValue === '' ? '' : updatedValue;
-                formData.append(field, updatedValue);       
+                formData.append(field, updatedValue);
             }
 
             try {
@@ -1872,7 +1870,7 @@ export default {
                 if(this.enable_autosave){
                     this.handleAutoSave(autosave_field);
                 }
-                
+
             } catch (error) {
                 console.error('Error saving draft:', error);
             }
@@ -1907,7 +1905,7 @@ export default {
                     // No duplicates, push a new empty row
                     // Push a new empty row to the exist_permanent_pos array
                     this.exist_permanent_pos.push({
-                        prmnt_pos_id: '', 
+                        prmnt_pos_id: '',
                         prmnt_pos_desc: '',
                         prmnt_pos_sg: '',
                         prmnt_pos_personnel: ''
@@ -1937,7 +1935,7 @@ export default {
                     }
                     // Push a new empty row to the prop_permanent_pos array
                     this.prop_permanent_pos.push({
-                        prmnt_pos_id2: '', 
+                        prmnt_pos_id2: '',
                         prmnt_pos_desc2: '',
                         prmnt_pos_sg2: '',
                         prmnt_pos_personnel2: ''
@@ -1970,7 +1968,7 @@ export default {
                     }
                     // Push a new empty row to the exist_contractual_pos array
                     this.exist_contractual_pos.push({
-                        cos_pos_id: '', 
+                        cos_pos_id: '',
                         cos_pos_desc: '',
                         cos_pos_sg: '',
                         cos_pos_personnel: ''
@@ -2000,7 +1998,7 @@ export default {
                     }
                     // Push a new empty row to the prop_contractual_pos array
                     this.prop_contractual_pos.push({
-                        cos_pos_id2: '', 
+                        cos_pos_id2: '',
                         cos_pos_desc2: '',
                         cos_pos_sg2: '',
                         cos_pos_personnel2: ''
@@ -2034,8 +2032,8 @@ export default {
             }else{
                 msg = 'Proposed Contractual Position';
                 countRows = this.prop_contractual_pos.length;
-            } 
-            this.deleteRowPosition(index, countRows, type, msg, pos_id);   
+            }
+            this.deleteRowPosition(index, countRows, type, msg, pos_id);
         },
         deleteRowPosition(index, cntRows, type, msg, pos_id){
             let module = '';
@@ -2122,7 +2120,7 @@ export default {
                 this.errors[`units.${index}.rr_prop_year`] = ['Selected Year must be later than previous year.']
             }
 
-            //Calculate total cost 
+            //Calculate total cost
             if (this.ict_item_cost > 0) {
                 const yearDiff = value - this.units[0].rr_prop_year;
 
@@ -2218,10 +2216,16 @@ export default {
                 item[field] = formattedValue;
             }
         },
-        changeRRCategory() {
+        async changeRRCategory() {
             this.searchQuery = "";
             this.filterByAllotmentClass = 0;
             this.filterByItemCategory = 0;
+            //Save ICT project Category to mapAction
+            await this.storeLatestResReqCategory({
+                latResReqCategory : this.rr_category
+            });
+            console.log('Revision No:' + this.selectedVer + ' | Category: ' + this.latResReqCategory);
+
             this.getResourceRequirements(this.rr_category);
         },
         // on change event of filter by allotment class
@@ -2398,7 +2402,7 @@ export default {
                 // console.log(response);
                 if (response.data.status === 'validation') {
                     // Update errors object with validation errors
-                // console.log(response.data.errors);
+                    // console.log(response.data.errors);
                     this.errors = response.data.errors;
                 } else if (response.data.status === 'failed') {
                     // Handle other failure cases, if any
@@ -2610,16 +2614,16 @@ export default {
                 console.error('Error fetching data:', error);
             } finally {
                 this.isLoading = false;
-            }    
+            }
         },
         processPositions(dataKey, targetArray, initialArray, idPrefix, positionPrefix, useSuffix = false, totalField) {
             let positions = dataKey;
             let totalPersonnel = 0; // Variable to keep track of the total personnel
-            
+
             if (positions.length > 0) {
                 targetArray.splice(0); // Clear existing data
                 initialArray.splice(0); // Clear existing data
-                
+
                 // Create a deep copy of the initial data
                 initialArray.push(...positions.map(item => ({
                     [`${idPrefix}`]: item.org_id,
@@ -2648,16 +2652,16 @@ export default {
         // Now, this function can be used in both 'exist_prmnt' and 'exist_cos' cases:
         checkAndSaveDraft(module, field, err, id, index) {
 
-            
+
             if(this.statusStage == 2 || this.statusStage == 5){
                 return;
             }
-           
+
         const isChanged = this.checkAndSaveChanges(module, field, err, id);
             if(isChanged) {
                 this.saveAsDraft(module, field, '', id, index); // Save the changes if there's any change
             }
-        
+
         },
         // Refactor the logic into a reusable function
         checkAndSaveChanges(module, field, err, id) {
@@ -2700,10 +2704,10 @@ export default {
 
                 // If initialItem is undefined, proceed as if there’s a change
                 const initialItem = initialArray[index] || {}; // Default to empty object if undefined
-                
+
                 // Check if any field is empty or undefined
                 if (
-                    !newItem[`${positionPrefix}_desc${positionSuffix}`] || 
+                    !newItem[`${positionPrefix}_desc${positionSuffix}`] ||
                     !newItem[`${positionPrefix}_sg${positionSuffix}`] ||
                     !newItem[`${positionPrefix}_personnel${positionSuffix}`] ||
                     newItem[`${positionPrefix}_desc${positionSuffix}`] === "" ||
@@ -2738,14 +2742,14 @@ export default {
                 if (isUpdated) {
                     console.log('Field has been updated.');
                     this.errors_pos[err] = [''];
-                    
+
                     this.enable_autosave = true;
                     return true; // Proceed with saving the draft since there are updates
                 }
 
                 return false; // No changes detected
             });
-            
+
             // console.log("Current Array:", JSON.stringify(arrayPosition));
 
             return isChanged; // If any item was updated, return true (indicating changes)
@@ -2784,10 +2788,10 @@ export default {
                         this.totalCost += parseFloat(row.dst_cost);
                         this.ict_item_cost = this.ict_item_cost + (this.ict_item_cost * .2);
                         this.currentYear = row.dst_year;
-                       
+
                     });
                     this.ict_item_cost = this.units[this.units.length - 1].rr_prop_unit_cost;
-                   
+
                     if (this.rr_category == 1) {
                         this.isOpen_add_op = true;
                     } else {
@@ -2841,21 +2845,21 @@ export default {
 
         //functions to upload files
         handleFileSelected_existing(file) {
-            this.file_existing_ictos = file; // Store the selected file in the parent component 
+            this.file_existing_ictos = file; // Store the selected file in the parent component
             if (this.file_existing_ictos) {
                 this.errors.existing_ict_org_struct_upload = [''];
             }
         },
 
         handleFileSelected_proposed(file) {
-            this.file_proposed_ictos = file; // Store the selected file in the parent component 
+            this.file_proposed_ictos = file; // Store the selected file in the parent component
             if (this.file_proposed_ictos) {
                 this.errors.proposed_ict_org_struct_upload = [''];
             }
         },
 
         handleFileSelected_placement(file) {
-            this.file_placement_ictos = file; // Store the selected file in the parent component 
+            this.file_placement_ictos = file; // Store the selected file in the parent component
             if (this.file_placement_ictos) {
                 this.errors.placement_ict_org_struct_upload = [''];
             }
@@ -2866,7 +2870,7 @@ export default {
                     this.errors[field] = ['This field is required.'];
                 }else{
                     this.errors[field] = [''];
-                } 
+                }
             }else if (field === 'existing_ictos') {
                 if (this.file_existing_ictos instanceof File && this.file_existing_ictos.type.startsWith('image/')) {
                     // Valid image file
@@ -2898,24 +2902,24 @@ export default {
                 this.errors.existing_ict_org_struct_upload = ['This field is required.'];
             }else{
                 this.errors.existing_ict_org_struct_upload = [''];
-            } 
+            }
         },
         error_msg_prop(value) {
             if(value == true){
                 this.errors.proposed_ict_org_struct_upload = ['This field is required.'];
             }else{
                 this.errors.proposed_ict_org_struct_upload = [''];
-            } 
+            }
         },
         error_msg_plmnt(value) {
             if(value == true){
                 this.errors.placement_ict_org_struct_upload = ['This field is required.'];
             }else{
                 this.errors.placement_ict_org_struct_upload = [''];
-            } 
+            }
         },
 
-        // save image file/s 
+        // save image file/s
         async saveICTStructure() {
             try {
                 this.isLoading = true;

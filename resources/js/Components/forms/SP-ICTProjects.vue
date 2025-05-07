@@ -30,7 +30,7 @@
                         <font-awesome-icon icon="fa-solid fa-magnifying-glass" color="#0C6787" class="text-xl mt-4 mr-3"
                             @click="toggleSearch" />
                         <button type="button" @click="openModal(true)" :disabled="isDisabled"
-                            :class="{'cursor-not-allowed': isDisabled}" 
+                            :class="{'cursor-not-allowed': isDisabled}"
                             class="flex-shrink-0 mx-5 px-6 py-2 bg-sidebar text-white rounded-2xl mt-4 ml-auto">
                             <font-awesome-icon icon="fa-solid fa-plus pr" color="#ffffff" /> Add New
                         </button>
@@ -160,13 +160,13 @@
                                 <div class="flex-grow md:w-3\/8 relative">
                                     <span class="flex flex-row label-text">Duration</span>
                                     <div class="relative">
-                                        <VueDatePicker 
+                                        <VueDatePicker
                                             :startDate = "startDate"
-                                            :config="datepickerConfig" 
-                                            text-input 
-                                            year-picker 
+                                            :config="datepickerConfig"
+                                            text-input
+                                            year-picker
                                             hide-input-icon
-                                            auto-apply 
+                                            auto-apply
                                             v-model="frmModICT.ict_yr_from"
                                             class="mt-2 my-1 block w-72 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
                                             ref="datepicker" @closed="checkDateFrom('ict_yr_from', 'ict_yr_to')" :disabled="isDisabled" placeholder="From">
@@ -185,13 +185,13 @@
                                         <span class="flex flex-row label-text text-white">-</span>
                                     </span>
                                     <div class="relative">
-                                        <VueDatePicker 
+                                        <VueDatePicker
                                             :startDate = "startDate"
-                                            :config="datepickerConfig" 
-                                            text-input 
-                                            year-picker 
+                                            :config="datepickerConfig"
+                                            text-input
+                                            year-picker
                                             hide-input-icon
-                                            auto-apply 
+                                            auto-apply
                                             v-model="frmModICT.ict_yr_to"
                                             class="mt-2 my-1 block w-72 border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
                                             ref="datepicker" @closed="checkDateTo('ict_yr_from', 'ict_yr_to')" :disabled="isDisabled" placeholder="To">
@@ -445,7 +445,7 @@
                                                                                 {{ formatCurrency(unit.cost) }}
                                                                             </td>
                                                                         </template>
-                                                                        
+
                                                                 </tr>
                                                             </template>
                                                         </template>
@@ -457,7 +457,7 @@
                                                         <td colspan="2"
                                                             class="font-bold text-right py-3 px-5 align-text-top border-gray-300 border-b-2 border-r-2">
                                                             Total CO</td>
-                                                        <td v-for="(total, year) in res_co_total " :key="'co-' + year" colspan="2" 
+                                                        <td v-for="(total, year) in res_co_total " :key="'co-' + year" colspan="2"
                                                             class="font-bold py-3 px-5 text-right align-text-top border-gray-300 border-b-2 border-r-2">
                                                             {{ total === 0 ? '-' : formatCurrency(total) }}
                                                         </td>
@@ -469,7 +469,7 @@
                                                         <td colspan="2"
                                                             class="font-bold text-right py-3 px-5 align-text-top border-gray-300 border-b-2 border-r-2">
                                                             Total MOOE</td>
-                                                        <td v-for="(total, year) in res_mooe_total" :key="'mooe-' + year" colspan="2" 
+                                                        <td v-for="(total, year) in res_mooe_total" :key="'mooe-' + year" colspan="2"
                                                             class="font-bold py-3 px-5 text-right align-text-top border-gray-300 border-b-2 border-r-2">
                                                             {{ total === 0 ? '-' : formatCurrency(total) }}
                                                         </td>
@@ -481,7 +481,7 @@
                                                         <td colspan="2"
                                                             class="font-bold text-right py-3 px-5 align-text-top border-gray-300 border-b-2 border-r-2 uppercase">
                                                             Total</td>
-                                                        <td v-for="(total, year) in res_grand_total" :key="'total-' + year" colspan="2" 
+                                                        <td v-for="(total, year) in res_grand_total" :key="'total-' + year" colspan="2"
                                                             class="font-bold py-3 px-5 text-right align-text-top border-gray-300 border-b-2 border-r-2">
                                                             {{ total === "0.00" ? '-' : formatCurrency(total) }}
                                                         </td>
@@ -590,16 +590,16 @@
                                 <div class="flex space-x-4">
                                     <div class="flex-1">
                                         <div class="relative">
-                                            <VueDatePicker 
-                                                :config="datepickerConfig" 
-                                                text-input 
-                                                year-picker 
+                                            <VueDatePicker
+                                                :config="datepickerConfig"
+                                                text-input
+                                                year-picker
                                                 hide-input-icon
                                                 :year-range="yearRange"
                                                 auto-apply
-                                                :min-date="minDate" 
-                                                :max-date="maxDate" 
-                                                v-model="item.rr_prop_year" 
+                                                :min-date="minDate"
+                                                :max-date="maxDate"
+                                                v-model="item.rr_prop_year"
                                                 class="my-1 block border-gray-400 w-full rounded-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]">
                                                 <template #clear-icon="">
                                                     <font-awesome-icon icon="fa-solid fa-calendar-days"
@@ -631,7 +631,7 @@
                                         <p v-if="errors_rr[`units.${index}.rr_prop_cost`]"
                                             class="text-red-500 text-sm mt-1 text-error">
                                             {{ errors_rr[`units.${index}.rr_prop_cost`][0] }} </p>
-                                    </div> 
+                                    </div>
                                     <div class="w-7 flex items-center justify-center h-auto">
                                         <!-- Button add and minus -->
                                         <div v-if="index === units.length - 1">
@@ -666,7 +666,7 @@
                                     <div v-show="!editMode">
                                         <SecondaryButton class="border-btn text-base mr-2 never-disable" @click="closeModal_add_rr()">Cancel
                                         </SecondaryButton>
-                                        <PrimaryButton type="button" class="bg-sidebar text-base" 
+                                        <PrimaryButton type="button" class="bg-sidebar text-base"
                                             @click="saveResourceRequirements" v-show="!editMode" :disabled="isDisabled">
                                             Save
                                         </PrimaryButton>
@@ -680,7 +680,7 @@
                                             Update
                                         </PrimaryButton>
                                     </div>
-                                </div>    
+                                </div>
                             </div>
                         </div>
                     </form>
@@ -722,7 +722,7 @@
                                     <input ref="inputElement_pmf" @input="filterTable_pmf" v-show="searchExpanded_pmf" type="text"  v-model="searchQuery_pmf" placeholder="Search..." class="never-disable mr-1 border border-gray-400 rounded px-3 py-1 transition-width duration-300 search-input" />
                                     <font-awesome-icon icon="fa-solid fa-magnifying-glass" color="#0C6787" class="text-xl mr-3" @click="toggleSearch_pmf"/>
                                     <button type="button" @click="openModal_add_pmf(true)" :disabled="isDisabled"
-                                    :class="{'cursor-not-allowed': isDisabled}" 
+                                    :class="{'cursor-not-allowed': isDisabled}"
                                         class="flex-shrink-0 px-5 mr-8 py-2 bg-sidebar text-white rounded-2xl ml-auto">
                                         <font-awesome-icon icon="fa-solid fa-plus pr" color="#ffffff" /> Add New
                                     </button>
@@ -1069,14 +1069,14 @@
                         <!-- save and update button -->
                         <div class="mt-8 flex flex-row justify-end">
                             <div class="flex flex-row gap-1">
-                                <SecondaryButton class="border-btn text-base no_spacing never-disable" @click="closeModal_agn()">Cancel</SecondaryButton> 
+                                <SecondaryButton class="border-btn text-base no_spacing never-disable" @click="closeModal_agn()">Cancel</SecondaryButton>
                             </div>
                             <PrimaryButton type="button" class="bg-sidebar text-base no_spacing"
                                 @click="saveAgency" :disabled="isDisabled">
                                 Save
                             </PrimaryButton>
                         </div>
-                    </form> 
+                    </form>
                 </div>
             </div>
         </Modal>
@@ -1094,7 +1094,7 @@
 </style>
 
 <script>
-import disableMixin from "../mixin/disableFormMixin.js"; 
+import disableMixin from "../mixin/disableFormMixin.js";
 import { reactive, ref, toHandlers, inject,computed } from "vue";
 import PrimaryButton from "../PrimaryButton.vue";
 import SecondaryButton from "../SecondaryButton.vue";
@@ -1108,7 +1108,7 @@ import '@vuepic/vue-datepicker/dist/main.css'
 import draggable from "vuedraggable";
 // import { extractIdentifiers } from "vue/compiler-sfc";
 
-import { mapGetters, useStore, mapState } from 'vuex';
+import { mapGetters, useStore, mapState, mapActions } from 'vuex';
 
 import { vInfiniteScroll } from '@vueuse/components';
 import { useTableData } from "../composables/tables.js";
@@ -1118,7 +1118,6 @@ import { toRaw } from 'vue';
 
 export default {
     setup(){
-
         const config = {
             allowStopPropagation: true,
             closeOnScroll: false,
@@ -1135,7 +1134,7 @@ export default {
             timeArrowHoldThreshold: 0,
             shadowDom: false,
         }
-        const store = useStore(); 
+        const store = useStore();
 
         const startYear = computed(() => store.getters['year/startYear']);
         const endYear = computed(() => store.getters['year/endYear']);
@@ -1147,8 +1146,8 @@ export default {
         const startCY = globalState.globalStartCY;
         const endCY = globalState.globalEndCY;
 
-        console.log("🚀 ~ setup ~ startCY:", startCY)
-        console.log("🚀 ~ setup ~ ${endCY}:", endCY)
+        //console.log("🚀 ~ setup ~ startCY:", startCY)
+        //console.log("🚀 ~ setup ~ ${endCY}:", endCY)
         if(startYear > 0 && endYear > 0){ //dynamic year value
             start.value = startYear;
             end.value = endYear;
@@ -1168,14 +1167,16 @@ export default {
         const ictTable = useTableData(`/get-ict-projects-with-pagination/${start.value}/${end.value}/${agencyID}`, 'prj_category');
 
         const defaultICTCateg = 1;
+        const defaultRevNo = store.getters['revision_data/latRevNo'];
         ictTable.customParameters({
-            category: defaultICTCateg
+            category: defaultICTCateg,
+            revision_no: defaultRevNo
         });
 
-        
         const ictTableInitial = null;
 
         return {ictTable};
+
     },
     directives: {
         'infinite-scroll': vInfiniteScroll
@@ -1327,13 +1328,13 @@ export default {
             //initial selected calendar year
             startCY: null,
             endCY: null,
-            
+
             //selected agency for admin account
             initialAgencyID: 0,
             startDate: new Date().getFullYear().toString(),
-            filterByAllotmentClass: 0, 
+            filterByAllotmentClass: 0,
             filterByItemCategory: 0,
-            
+
             revisionsCopy : [],
             selectedVer: 0,
         };
@@ -1361,8 +1362,10 @@ export default {
         ...mapGetters('year', ['startYear', 'endYear']),
         ...mapGetters('agency', ['agencyID']),
         ...mapState("sel_version", ["selectedVersion"]),
+        ...mapState("revision_data", ["latRevNo"]),
         // listen to changes in revision data and revision number
         ...mapGetters('revision_data', ['allRevisions','revisions', 'isspStatus']),
+        //...mapGetters('category_data', ['latICTCategory']),
     },
     mounted() {
         //Get selected calendar year if has selected value initially
@@ -1382,28 +1385,25 @@ export default {
         this.fetchItemCategories();
     },
     methods: {
+        ...mapActions("category_data", ["storeLatestICTProjCategory"]),
         //TODO:: adjust table display based on selected project type
-        handleRevisionsUpdate(newRevisions) {
-            // Handle the updated revisions data here
-            // console.log("Handling revisions update:", newRevisions);
-            // return false;
-            // console.log("Handling revision number:", this.revNo);
-            // console.log('budget: ', this.budget);
-            
-            if (newRevisions && typeof newRevisions === "object") {
+        // handleRevisionsUpdate(newRevisions) {
+        //     // Handle the updated revisions data here
 
-                // display versions of databases
-                const filteredDatabaseData = this.ictTableInitial.filter(item =>
-                    this.revisionsCopy.some(revision => revision.log_mod_id == item.prj_id && revision.log_action.includes('Added <b>Internal ICT') && revision.log_ssp_revision <= this.selectedVer)
-                );
+        //     if (newRevisions && typeof newRevisions === "object") {
 
-                this.ictTable.data.value = filteredDatabaseData;
-                console.log("🚀 ~ handleRevisionsUpdate ~ this.ictTable:", this.ictTable)
+        //         // display versions of databases
+        //         const filteredDatabaseData = this.ictTableInitial.filter(item =>
+        //             this.revisionsCopy.some(revision => revision.log_mod_id == item.prj_id && revision.log_action.includes('Added <b>Internal ICT') && revision.log_ssp_revision <= this.selectedVer)
+        //         );
 
-            } else {
-                console.error("newRevisions is null or undefined!", newRevisions);
-            }
-        },
+        //         this.ictTable.data.value = filteredDatabaseData;
+        //         console.log("🚀 ~ handleRevisionsUpdate ~ this.ictTable:", this.ictTable)
+
+        //     } else {
+        //         console.error("newRevisions is null or undefined!", newRevisions);
+        //     }
+        // },
         getCSRFToken() {
             return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
         },
@@ -1420,7 +1420,8 @@ export default {
             }
         },
         //function to be call if year changes
-        checkYears() {
+        async checkYears() {
+            console.log('checkYears triggered')
             let start,end;
             if(this.startYear > 0 && this.endYear > 0){ //dynamic year value
                 start = this.startYear;
@@ -1433,10 +1434,12 @@ export default {
                 end = new Date().getFullYear();
             }
             let agency = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
-            this.loadData(start, end, agency);
+
+            await this.loadData(start, end, agency);
+            //this.loadData(start, end, agency);
             //validation to check for editable fields
-            this.fetchUserData(agency, start, end); 
-            this.clearErrors();  
+            this.fetchUserData(agency, start, end);
+            this.clearErrors();
         },
         clearErrors(){
             this.errors = {};
@@ -1447,11 +1450,17 @@ export default {
         async loadData(start, end, agencyID) {
             this.isLoading = true;
             try {
+                console.log('Start loadData:', { start, end, agencyID });
                 this.ictTable.data.value = [];
                 this.ictTable.checker.value = true;
                 // Execute the data fetching
-                await this.ictTable.changeRoute("/get-ict-projects-with-pagination/" + start + "/" + end + "/" + agencyID);
-                
+                await this.ictTable.changeRoute("/get-ict-projects-with-pagination/" + start + "/" + end + "/" + agencyID, 'prj_category');
+                //const ictTable = useTableData(`/get-ict-projects-with-pagination/${start.value}/${end.value}/${agencyID}`, 'prj_category');
+                this.ictTable.customParameters({
+                    category: this.ict_project,
+                    revision_no: this.latRevNo
+                });
+
             } catch (error) {
                 console.error('There was a problem with the fetch operation:', error);
             } finally {
@@ -1461,7 +1470,7 @@ export default {
             }
         },
         //function to be call if agency changes
-        checkAgency() {
+        async checkAgency() {
             let start,end;
             if(this.startYear > 0 && this.endYear > 0){ //dynamic year value
                 start = this.startYear;
@@ -1474,10 +1483,10 @@ export default {
                 end = new Date().getFullYear();
             }
             const agency =  this.agencyID > 0 ? this.agencyID : this.initialAgencyID;
-            this.loadData(start, end, agency);
+            await this.loadData(start, end, agency);
             //validation to check for editable fields
-            this.fetchUserData(agency, start, end); 
-            this.clearErrors();  
+            this.fetchUserData(agency, start, end);
+            this.clearErrors();
         },
         //get initial global value of start and end year
         getSelCY() {
@@ -1530,23 +1539,22 @@ export default {
              // Show loading indicator
              this.isLoading = true;
             try {
-                
                 var selectedOption = e.target.options[e.target.options.selectedIndex];
+
                 var name = selectedOption.text;
                 var value = selectedOption.value;
 
-                // if(this.statusStage == 2 || this.statusStage == 5){
-                //     //TODO: get ict by select project type base on revision number
-                //     this.handleRevisionsUpdate();
-                // }else{
-                //     // Set parameters for the asynchronous operation
-                   
-                // }
+                //Save ICT project Category to mapAction
+                await this.storeLatestICTProjCategory({
+                    latICTCategory : value
+                });
+                //console.log('Revision No:' + this.selectedVer + ' | Category: ' + this.latICTCategory);
 
                 await this.ictTable.customParameters({
-                        category: value
+                    category: value,
+                    revision_no: this.latRevNo
                 });
-                
+
                 // Update data and state after successful operation
                 this.ict_project_name = name;
                 this.filteredDataProj = this.filterbyType;
@@ -1566,10 +1574,12 @@ export default {
         // on change event of filter by ICT Project type
         triggerSelectChange() {
             const selectElement = this.$refs.ictProjectSelect;
-            // Create a mock event object to pass to the method
+
+            //Create a mock event object to pass to the method
             const event = {
                 target: selectElement
             };
+
             // Call the changeICTProject method directly
             this.changeICTProject(event);
         },
@@ -1587,36 +1597,38 @@ export default {
         //Fetch details of ICT project to be updated
         edit_data: function (id) {
             this.editMode = true;
-            axios
-                .get("/get-info-proj/" + id)
-                .then((res) => {
-                    res.data.forEach((item) => {
-                        // Map each item to a new object with desired property names
-                        this.frmModICT = {
-                            ict_proj_id: id,
-                            ict_proj_name: item.prj_name,
-                            ict_yr_from: item.prj_yr_start,
-                            ict_yr_to: item.prj_yr_end,
-                            ict_objectives: item.prj_objectives,
-                            ict_deliverables: item.prj_deliverables,
-                            ict_lead_agency: item.prj_lead_agn_id,
-                        };
-                        const imp_agns = item.prj_implmnt_agncy.split(',');
-                        const imp_agns_with_names = imp_agns.map(agn_id => {
-                            const agency = this.agenciesArray.find(agn => agn.agn_id === parseInt(agn_id));
-                            //console.log("Agency Object:", agency);
-                            return agency ? { agn_id: agency.agn_id, agn_name: agency.agn_name } : '';  // If agency is found, return its name    
-                        });
-                        // Setting the selected agencies in the v-model
-                        this.frmModICT.ict_imp_agencies = imp_agns_with_names.filter(Boolean); // Filtering out any empty strings
-                        this.check_type(item.prj_category);
-                        this.showHiddenFields(item.prj_category);
-                    });
-                    this.isOpen = true;
+
+            // Get the project data from the already loaded ictTable
+            const item = this.ictTable.data.value.find(el => el.prj_id === id);
+
+            if (!item) {
+                console.warn('Project not found in ictTable.data');
+                return;
+            }
+
+            this.frmModICT = {
+                ict_proj_id: id,
+                ict_proj_name: item.prj_name,
+                ict_yr_from: item.prj_yr_start,
+                ict_yr_to: item.prj_yr_end,
+                ict_objectives: item.prj_objectives,
+                ict_deliverables: item.prj_deliverables,
+                ict_lead_agency: item.prj_lead_agn_id,
+                ict_imp_agencies: []
+            };
+
+            // Split implementers and map with agency names
+            const imp_agns = item.prj_implmnt_agncy?.split(',') || [];
+            this.frmModICT.ict_imp_agencies = imp_agns
+                .map(agn_id => {
+                    const agency = this.agenciesArray.find(agn => agn.agn_id === parseInt(agn_id));
+                    return agency ? { agn_id: agency.agn_id, agn_name: agency.agn_name } : null;
                 })
-                .catch((error) => {
-                    console.error('Error fetching IS data:', error);
-                });
+                .filter(Boolean);
+
+            this.check_type(item.prj_category);
+            this.showHiddenFields(item.prj_category);
+            this.isOpen = true;
         },
         //Show hidden fields if ICT Project is Cross Agency
         showHiddenFields(value) {
@@ -1692,8 +1704,8 @@ export default {
                 const formData = new FormData();
                 for (const key in this.frmModICT) {
                     if(this.frmModICT[key]){
-                        formData.append(key, this.frmModICT[key]);  
-                    } 
+                        formData.append(key, this.frmModICT[key]);
+                    }
                 }
                 formData.append('ict_proj_id', this.frmModICT.ict_proj_id ?? 0);
                 formData.append('ict_project', this.ict_project);
@@ -1726,7 +1738,7 @@ export default {
                         this.closeModal();
                     });
                 }else {
-                    //ICT Project type 
+                    //ICT Project type
                     const proj_type = (this.ict_project == '1') ? 'Internal' : (this.ict_project == '2') ? 'Grants-In-Aid (GIA)' : (this.ict_project == '3') ? 'Cross-Agency' : 'General Appropriations Act (GAA)';
                     // Success case
                     Swal.fire({
@@ -1788,7 +1800,7 @@ export default {
                 console.error('Error fetching data:', error);
             } finally {
                 this.isLoading = false;
-            } 
+            }
         },
 
         //Load agencies
@@ -1927,13 +1939,13 @@ export default {
                             }
                                 return { agn_id: item }; // Fallback if item is not an object
                         });
-                        this.frmModICT.ict_imp_agencies = tempValue;  
+                        this.frmModICT.ict_imp_agencies = tempValue;
                     });
                 }
             } else {
                 this.prevAgnVals =  tempValue.map(name => ({ agn_id: name }));
                 this.frmModICT.ict_imp_agencies = tempValue;
-            }  
+            }
             if (tempValue.length > 0) {
                 this.errors_ict.ict_imp_agencies = [''];
             }
@@ -1948,7 +1960,7 @@ export default {
                 '(\\:\\d+)?(\\/[-a-z\\d%_.~+]*)*' + // Port and path
                 '(\\?[;&a-z\\d%_.~+=-]*)?' + // Query string
                 '(\\#[-a-z\\d_]*)?$', 'i'); // Fragment locator
-            
+
             if(this.frmModal.agn_website){
                 if(urlRegex.test(this.frmModal.agn_website)){
                     this.errors.agn_website = [''];
@@ -1957,7 +1969,7 @@ export default {
                 }
             }else{
                 this.clearError('agn_website','agn');
-            } 
+            }
         },
         //Delete record for ICT Project
         delRecord(type) {
@@ -2119,7 +2131,7 @@ export default {
                     if (this.ict_item_cost > 0) {
                         const percentagePerYear = 0.2;
                         let cost = parseFloat(this.ict_item_cost);
-                        
+
                         // Calculate the new cost with 20% increment
                         const newCost = cost + (cost * percentagePerYear);
                         // Store the result as a number, formatted to two decimal places
@@ -2137,7 +2149,7 @@ export default {
                     this.errors_rr[`rr_ict_item`] = ['This field is required.'];
                 }
             }
-            
+
         },
         removeRowUnit: function (index) {
             if (this.units.length > 1) {
@@ -2184,7 +2196,7 @@ export default {
             this.filterByItemCategory = 0;
             this.getICTProjectData();
             this.getResourceRequirements(proj_id, prj_start, prj_end);
-        }, 
+        },
         closeModal_rr() {
             this.isOpen_rr = false;
             this.editMode = false;
@@ -2243,7 +2255,7 @@ export default {
                 this.errors_rr[`units.${index}.rr_prop_year`] = ['Selected Year must be later than previous year.']
             }
 
-            //Calculate total cost 
+            //Calculate total cost
             if (this.ict_item_cost > 0) {
                 const yearDiff = value - this.units[0].rr_prop_year;
 
@@ -2290,7 +2302,7 @@ export default {
                     }
 
                     this.totalCost = total;
-                   
+
                 }
             }
         },
@@ -2454,7 +2466,7 @@ export default {
                 formData.append('verifyEndYear', (this.endYear > 0) ? this.endYear : (this.endCY > 0) ? this.endCY  : new Date().getFullYear());
                 axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
                 const response = await axios.post('/store-ict-resource', formData);
-                
+
                 if (response.data.status === 'validation') {
                     // Update errors object with validation errors
                     this.errors_rr = response.data.errors;
@@ -2790,7 +2802,7 @@ export default {
                 this.isLoading = false;
             }
         },
-        //Get PMF        
+        //Get PMF
         async getPMF(proj_id) {
             try {
                 this.isLoading = true;
@@ -2936,13 +2948,11 @@ export default {
         filteredDataComp(newVal) {
             this.filteredDataProj = newVal;
         },
-        //check if dynamic variables has value
-        startYear: 'checkYears',
-        endYear: 'checkYears',
-        agencyID: 'checkAgency',
         // apply past revisions data
-        revisions(newRevisions) {
-            this.handleRevisionsUpdate(newRevisions);
+        async revisions() {
+            if (this.latRevNo || this.latRevNo == '') {
+                await this.checkYears();
+            }
         },
         isspStatus(newValue) {
             this.statusStage = newValue;
@@ -2952,6 +2962,26 @@ export default {
         },
         selectedVersion(data) {
             this.selectedVer = data;
+        },
+        async startYear() {
+            if (this.latRevNo || this.latRevNo == '') {
+                await this.checkYears();
+            }
+        },
+        async latRevNo(newVal) {
+            if (this.startYear > 0 && this.endYear > 0 && (newVal || newVal == '')) {
+                await this.checkYears();
+            }
+        },
+        async endYear() {
+            if (this.latRevNo || this.latRevNo == '') {
+                await this.checkYears();
+            }
+        },
+        async agencyID() {
+            if (this.latRevNo) {
+                await this.checkAgency();
+            }
         },
     },
 };

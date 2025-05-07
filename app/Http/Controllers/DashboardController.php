@@ -670,8 +670,7 @@ class DashboardController extends Controller
                     'status.sts_stage',
                     'status.sts_agn_id',
                     'status.sts_ssp_id',
-                    'status.sts_remarks',
-                    'isp.ssp_revision'
+                    'status.sts_remarks'
                 )
                 ->whereBetween('isp.ssp_date', [$start . '-01-01', $end . '-12-31'])
                 ->get();

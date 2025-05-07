@@ -31,7 +31,7 @@ class OrgStructureController extends Controller
             $agencyID = $agencyID > 0 ? $agencyID : auth()->user()->usr_agn_id;
             // Base query
             $latestRecord_isp = DB::table('tblissps AS isp')
-            
+
             ->select('agn.agn_name', 'agn.agn_plantilla', 'isp.*', 'diagram.ssp_ict_situation', 'diagram.ssp_isdiagram', 'diagram.ssp_ntwrklayout', 'diagram.ssp_ict_orgchart', 'diagram.ssp_ict_orgplcmnt', 'diagram.ssp_existing_ntwrklayout')
             ->join('tbldost_agencies AS agn', 'agn.agn_id', '=', 'isp.ssp_agn_id')
             ->leftJoin('tblissp_diagrams AS diagram', 'isp.ssp_id', '=', 'diagram.ssp_id')
@@ -51,9 +51,9 @@ class OrgStructureController extends Controller
                     ->where('isp.ssp_agn_id', $agencyID)
                     ->where('isp.ssp_date', '<', $start . '-01-01') // Ensure date is before the start
                     ->orderBy('isp.ssp_date', 'DESC')
-                    ->first();   
+                    ->first();
             }
-            
+
             $latest_entry = null;
             if($latestRecord && (is_null($latestRecord->ssp_isdiagram) || $latestRecord->ssp_isdiagram == "") && (is_null($latestRecord->ssp_ntwrklayout) || $latestRecord->ssp_ntwrklayout == "")) {
                 $get_strat_diagrams = DB::table('tblissps AS isp')
@@ -77,7 +77,7 @@ class OrgStructureController extends Controller
                 $latestRecord->ssp_ntwrklayout = $latest_entry->ssp_ntwrklayout;
             }
             //Get agency name
-            $get_agn_data = AgencyProfileModel::select('agn_name', 'agn_plantilla')->where('agn_id', $agencyID)->first(); 
+            $get_agn_data = AgencyProfileModel::select('agn_name', 'agn_plantilla')->where('agn_id', $agencyID)->first();
             // Merge agency name with latest record data
             $latestRecordData = $latestRecord ? (array) $latestRecord : [];
             $latestRecordData['agn_name'] = $get_agn_data ? $get_agn_data->agn_name : null;
@@ -292,11 +292,11 @@ public function getFundingSources($agencyID)
 
     public function getStrategicConcerns(Request $request, $id, $start, $end)
     {
-        $page = $request->input('page', 1); 
-        $perPage = $request->input('per_page', 100); 
-        $orderByColumn = $request->input('column', 'ofc_code'); 
-        $orderDirection = $request->input('direction', 'ASC'); 
-        $searchString = $request->input('search', ''); 
+        $page = $request->input('page', 1);
+        $perPage = $request->input('per_page', 100);
+        $orderByColumn = $request->input('column', 'ofc_code');
+        $orderDirection = $request->input('direction', 'ASC');
+        $searchString = $request->input('search', '');
 
         $cnt_rec = DB::table('tblagency_mfos AS mfo')->where('mfo_ssp_id', $id)->join('tblissps AS isp', 'isp.ssp_id', '=', 'mfo.mfo_ssp_id')->first();
         $query = DB::table('tblagency_mfos AS mfo')
@@ -313,7 +313,7 @@ public function getFundingSources($agencyID)
                 'con.con_desc',
                 'use.use_desc'
             );
-    
+
         if (!empty($searchString)) {
             $query->where(function($q) use ($searchString) {
                 $q->where('mfo.mfo_desc', 'LIKE', "%{$searchString}%")
@@ -333,7 +333,7 @@ public function getFundingSources($agencyID)
 
                 foreach ($getPrevRecord2 as $prev) {
                     if (DB::table('tblagency_mfos')->where('mfo_ssp_id', $prev->ssp_id)->exists()) {
-                        $sspId = $prev->ssp_id; 
+                        $sspId = $prev->ssp_id;
                         break; // Use break instead of return to exit the loop
                     }
                 }
@@ -342,28 +342,28 @@ public function getFundingSources($agencyID)
 
                 foreach ($getPrevRecord2 as $prev) {
                     if (DB::table('tblagency_mfos')->where('mfo_ssp_id', $prev->ssp_id)->exists()) {
-                        $sspId = $prev->ssp_id; 
+                        $sspId = $prev->ssp_id;
                         break; // Use break instead of return to exit the loop
                     }
                 }
             }
             $query->where('mfo.mfo_ssp_id', $sspId);
         }
-        
+
         $query->orderBy($orderByColumn, $orderDirection);
 
             // Use paginate method for infinite scrolling
         $paginatedResults = $query->paginate($perPage, ['*'], 'page', $page);
-    
+
         // Convert the results to an array
         $arrayResult = json_decode(json_encode($paginatedResults->items()), true);
-    
+
         // Grouping the array by mfo_desc and ops_desc
         $groupedArray = collect($arrayResult)->groupBy([
             'mfo_desc',
             'ops_desc',
         ])->toArray();
-    
+
         // Combining con_desc and use_desc based on the unique combinations of mfo_desc and ops_desc
         $tableData = [];
         foreach ($groupedArray as $mfoDesc => $mfoItems) {
@@ -379,7 +379,7 @@ public function getFundingSources($agencyID)
                 $combinedConID = implode('|', array_unique($useConsID));
                 $combinedConDesc = implode('|', array_unique($conDescs));
                 $combinedUseDesc = implode('|', array_unique($useDescs));
-    
+
                 $tableData[] = [
                     'mfo_id' => $opsItems[0]['mfo_id'],
                     'ops_id' => $opsItems[0]['ops_id'],
@@ -404,7 +404,7 @@ public function getFundingSources($agencyID)
         //             'con_desc',
         //             //'use_desc',
         //         ])->where('log_ssp_revision', $version)->select('alt_field', 'alt_value', 'alt_mfo_id', 'alt_ops_id', 'alt_con_id')->get();
-           
+
         //     //loop through the fields from selected version
         //     $getPrevVersionresults = [];
         //     foreach ($getPreviousVersion as $item) {
@@ -419,19 +419,19 @@ public function getFundingSources($agencyID)
         //             $getPrevVersionresults['con_id'] = $item->alt_con_id;
         //         }
         //     }
-            
+
         //     if($getPrevVersionresults){
         //         // Loop through tableData and replace values
         //         foreach ($tableData as &$entry) {
-        //             if (isset($entry['mfo_id']) && isset($getPrevVersionresults['mfo_id']) && 
+        //             if (isset($entry['mfo_id']) && isset($getPrevVersionresults['mfo_id']) &&
         //                 $entry['mfo_id'] === $getPrevVersionresults['mfo_id'] && !empty($getPrevVersionresults['mfo_desc'])) {
         //                 $entry['mfo_desc'] = $getPrevVersionresults['mfo_desc'];
         //             }
-        //             if (isset($entry['ops_id']) && isset($getPrevVersionresults['ops_id']) &&  
+        //             if (isset($entry['ops_id']) && isset($getPrevVersionresults['ops_id']) &&
         //                 $entry['ops_id'] === $getPrevVersionresults['ops_id'] && !empty($getPrevVersionresults['ops_desc'])) {
         //                 $entry['ops_desc'] = $getPrevVersionresults['ops_desc'];
         //             }
-        //             if (isset($entry['con_id']) && isset($getPrevVersionresults['con_id']) && 
+        //             if (isset($entry['con_id']) && isset($getPrevVersionresults['con_id']) &&
         //                 $entry['con_id'] === $getPrevVersionresults['con_id'] && !empty($getPrevVersionresults['con_desc'])) {
         //                 $entry['con_desc'] = $getPrevVersionresults['con_desc'];
         //             }
@@ -500,7 +500,7 @@ public function getFundingSources($agencyID)
     // Saving organizational structure
     public function saveOrgStructure(Request $request, UserLogsController $log)
     {
-        try {   
+        try {
             $messages = [
                 'required' => 'This field is required.',
             ];
@@ -512,7 +512,7 @@ public function getFundingSources($agencyID)
                 'female_contractual' => 'required',
                 'male_non_permanent' => 'required',
                 'female_non_permanent' => 'required',
-                'present_ict_situation' => 'required', 
+                'present_ict_situation' => 'required',
                 'budget.*.budget_amount' => 'required',
                 'budget.*.budget_src_fund' => ['required', function ($attribute, $value, $fail) use ($request) {
                     $budgetSrcFunds = $request->input('budget.*.budget_src_fund');
@@ -522,7 +522,7 @@ public function getFundingSources($agencyID)
                     });
 
                     $duplicates = array_count_values($filteredFunds);
-                    
+
                     // Get the index of the current field
                     $currentIndex = (int) substr($attribute, strpos($attribute, '.') + 1);
 
@@ -570,17 +570,16 @@ public function getFundingSources($agencyID)
                     $sspDate = $existingRecord &&  $ssp_startYear == date('Y')
                     ? date('Y-m-d') : $ssp_startYear . '-01-01';
 
-                    //Check latest status if ISSP
-                    $check_status = new AgencyProfileController();
-                    $getLastStatus = $check_status->cnt_status($sspID);
-                    //Update or create the record if not for revision or existing for revision
-                    $getAlteredData = AuditTrailLogsModel::where('log_ssp_id', $sspID)->orderBy('log_ssp_revision', 'DESC')->first();
-                    
                     if ($existingRecord) {
+                        //Check latest status if ISSP
+                        $check_status = new AgencyProfileController();
+                        $getLastStatus = $check_status->cnt_status($sspID);
+                        //Update or create the record if not for revision or existing for revision
+                        $getAlteredData = AuditTrailLogsModel::where('log_ssp_id', $sspID)->orderBy('log_ssp_revision', 'DESC')->first();
                         $sts_stat = $getLastStatus;
                         //update versions
                         if(strpos($existingRecord->ssp_revision, '-curr')){
-                            $old_ssp_revision = substr($existingRecord->ssp_revision, 0, -5); 
+                            $old_ssp_revision = substr($existingRecord->ssp_revision, 0, -5);
                             $new_ssp_revision = $existingRecord->ssp_revision;
                         }else{
                             $old_ssp_revision =  $getAlteredData && $getAlteredData->log_ssp_revision > 0 ? $getAlteredData->log_ssp_revision + 1 : 1;
@@ -613,7 +612,7 @@ public function getFundingSources($agencyID)
                                         'old_value' => $oldValue,
                                         'new_value' => $newValueInt,
                                         'log_ssp_revision' => $old_ssp_revision
-                                    ];  
+                                    ];
                                 }
                             }
                             // If there are changes, save them to another table
@@ -659,7 +658,7 @@ public function getFundingSources($agencyID)
                                 'fnd_source' => $budget->fnd_source,
                                 'fnd_amount' => $budget->fnd_amount,
                             ])->first();
-                            
+
                             // If no existing record, create a new one
                             if (!$existingBudget) {
                                 $newBudget = CurrentAnnualIctBudgetModel ::create([
@@ -670,7 +669,7 @@ public function getFundingSources($agencyID)
                                 ]);
                             }
                         }
-                    }else{ 
+                    }else{
                         $sts_stat = 1;
                         $old_ssp_revision =  null;
                         $new_ssp_revision =  null;
@@ -685,19 +684,19 @@ public function getFundingSources($agencyID)
                             'ssp_nprmnt_male' => $data['male_non_permanent'] ?? 0,
                             'ssp_nprmnt_female' => $data['female_non_permanent'] ?? 0,
                         ]);
-                        
+
                         //Save New Added Logs
                         AuditTrailLogsModel::create(
                             [
                                 'log_usr_id' => auth()->user()->usr_id,
                                 'log_ssp_id' =>  $humanResource->ssp_id,
                                 'log_action' => 'Added ISSP Record for Agency:  ' . $agencyID . ' as of: ' . $sspDate,
-                                'log_module' => 'Strategic Plan / Organizational Structure', 
+                                'log_module' => 'Strategic Plan / Organizational Structure',
                             ]
                         );
                     }
                     //Save previous data if none
-                    $ssp_id = $humanResource->ssp_id; 
+                    $ssp_id = $humanResource->ssp_id;
                     //Save MFOs based from previous issp
                     if(DB::table('tblagency_mfos')->where('mfo_ssp_id', $ssp_id)->count() > 0){
                         $sspId = $ssp_id;
@@ -706,19 +705,19 @@ public function getFundingSources($agencyID)
                         $getPrevRecord1 = DB::table('tblissps')->whereBetween('ssp_date', [$ssp_startYear.'-01-01', $ssp_endYear.'-12-31'])->orderBy('ssp_date', 'DESC')->select('ssp_id')->get();
                         if($getPrevRecord1){
                             $getPrevRecord2 = DB::table('tblissps')->where('ssp_date', '<', $ssp_startYear . '-01-01')->orderBy('ssp_date', 'DESC')->select('ssp_id')->get();
-            
+
                             foreach ($getPrevRecord2 as $prev) {
                                 if (DB::table('tblagency_mfos')->where('mfo_ssp_id', $prev->ssp_id)->exists()) {
-                                    $sspId = $prev->ssp_id; 
+                                    $sspId = $prev->ssp_id;
                                     break; // Use break instead of return to exit the loop
                                 }
                             }
                         }else{
                             $getPrevRecord2 = DB::table('tblissps')->where('ssp_date', '<', $ssp_startYear . '-01-01')->orderBy('ssp_date', 'DESC')->select('ssp_id')->get();
-            
+
                             foreach ($getPrevRecord2 as $prev) {
                                 if (DB::table('tblagency_mfos')->where('mfo_ssp_id', $prev->ssp_id)->exists()) {
-                                    $sspId = $prev->ssp_id; 
+                                    $sspId = $prev->ssp_id;
                                     break; // Use break instead of return to exit the loop
                                 }
                             }
@@ -739,7 +738,7 @@ public function getFundingSources($agencyID)
                                         'ops_mfo_id' => $newMFO,
                                         'ops_desc' => $ops->ops_desc,
                                     ]);
-    
+
                                     //Save ict concerns
                                     $record_cons = DB::table('tblagency_mfo_concerns')->where('con_ops_id', $ops->ops_id)->get();
                                     foreach ($record_cons as $con) {
@@ -747,7 +746,7 @@ public function getFundingSources($agencyID)
                                             'con_ops_id' => $newOps,
                                             'con_desc' => $con->con_desc,
                                         ]);
-    
+
                                         //Save ict uses
                                         $record_uses = DB::table('tblagency_mfo_ict_uses')->where('use_con_id', $con->con_id)->first();
                                         DB::table('tblagency_mfo_ict_uses')->insert([
@@ -815,7 +814,7 @@ public function getFundingSources($agencyID)
                                 'old_value' => $removedPortion,
                                 'new_value' => $addedPortion,
                                 'ssp_revision' => $old_ssp_revision
-                            ]; 
+                            ];
                         }
                     }
                     // Save/update budget data
@@ -827,7 +826,7 @@ public function getFundingSources($agencyID)
                                 $new_fnd_source = $ict_budget['budget_src_fund'];
                                 $fnd_time = $ict_budget['budget_fnd_time'];
                                 $new_fnd_amount = str_replace(',', '', $ict_budget['budget_amount']);
-                        
+
                                 // Find the corresponding record in the existing data based on dst_year and dst_ict_id
                                 $matchingOldFnd = null;
                                 $cnt_records = DB::table('tblagency_fund_sources')->where('fnd_ssp_id', $ssp_id)->get();
@@ -849,7 +848,7 @@ public function getFundingSources($agencyID)
                                     // If data are different, log the change
                                     if ($oldFndSource != $new_fnd_source) {
                                         $alteredData[] = [
-                                            'ssp_id' => $ssp_id,  
+                                            'ssp_id' => $ssp_id,
                                             'action' => 'Update',
                                             'module' => 'ICT Budget',
                                             'mod_field' => 'Funding Source',
@@ -862,7 +861,7 @@ public function getFundingSources($agencyID)
                                     // If data are different, log the change
                                     if ($oldAmount != $new_fnd_amount) {
                                         $alteredData[] = [
-                                            'ssp_id' => $ssp_id,  
+                                            'ssp_id' => $ssp_id,
                                             'action' => 'Update',
                                             'module' => 'ICT Budget',
                                             'mod_field' => 'Funding Amount',
@@ -897,8 +896,8 @@ public function getFundingSources($agencyID)
                                     'log_usr_id' => auth()->user()->usr_id,
                                     'log_ssp_id' =>  $ssp_id,
                                     'log_action' => 'Added ICT Budget under Fund Source:<b>' . $fund_source->fnd_name . '(' . $fund_source->fnd_code . ')</b>, amounting to: <b>₱' . $ict_budget['budget_amount'].'</b>',
-                                    'log_module' => 'Strategic Plan / Organizational Structure', 
-                                    'log_mod_id' => $fund_source->fnd_time, 
+                                    'log_module' => 'Strategic Plan / Organizational Structure',
+                                    'log_mod_id' => $fund_source->fnd_time,
                                     'log_ssp_revision' => $old_ssp_revision
                                 ]
                             );
@@ -922,21 +921,21 @@ public function getFundingSources($agencyID)
                             );
                         }
                     }
-            
+
                     // get current status for revision
                     $get_status = ISPStatusModel::orderBy('sts_time', 'DESC')
                     ->where('sts_agn_id', $agencyID)
-                    ->where('sts_ssp_id', $sspID)
+                    ->where('sts_ssp_id', $ssp_id)
                     ->whereBetween('sts_time', [$ssp_startYear.'-01-01', $ssp_endYear.'-12-31'])
                     ->select('sts_stage')->first();
-            
+
                     $sts_stat = $get_status ? $get_status->sts_stage : null;
-            
+
                     //Save or update status of submission
                     ISPStatusModel::updateOrCreate(
                         [
                             'sts_agn_id' => $agencyID,
-                            'sts_ssp_id' => $sspID
+                            'sts_ssp_id' => $ssp_id
                         ],
                         [
                             'sts_time' => date('Y-m-d H:i:s'),
@@ -948,12 +947,12 @@ public function getFundingSources($agencyID)
                     return response()->json(['status' => 'success', 'data' => null]);
                 }else{
                     return response()->json(['status' => 'invalid', 'error' => "Please contact System Administrator or update your affiliated Agency instead."]);
-                }   
-            } 
+                }
+            }
         }catch (\Exception $e) {
             // Rollback database changes
             DB::rollBack();
-            
+
             return response()->json(['status' => 'failed', 'error' =>  "An error occured. ".$e->getMessage()]);
         }
     }
@@ -995,7 +994,7 @@ public function getFundingSources($agencyID)
                 'ict_use.*.problem' => 'required',
                 'ict_use.*.intended' => 'required',
             ], $messages);
-    
+
             // Check if validation fails
             if ($validator->fails()) {
                 return response()->json(['status' => 'validation', 'errors' => $validator->errors()]);
@@ -1024,7 +1023,7 @@ public function getFundingSources($agencyID)
                             $newISSP->ssp_nprmnt_female = $issp_rec->ssp_nprmnt_female;
                             //Save the new instance
                             $newISSP->save();
-                            $ssp_id = $newISSP->ssp_id;  
+                            $ssp_id = $newISSP->ssp_id;
                             //Save new ict present situation
                             $ict_situation = ResourceOrganizationalStructure::find($data['ssp_id']);
                             $newRec = new ResourceOrganizationalStructure();
@@ -1039,7 +1038,7 @@ public function getFundingSources($agencyID)
                             $record_budget = CurrentAnnualIctBudgetModel ::where('fnd_ssp_id', $data['ssp_id'])->get();
                             foreach ($record_budget as $budget) {
                                 $newBudget = CurrentAnnualIctBudgetModel ::create([
-                                    'fnd_ssp_id' => $ssp_id,    
+                                    'fnd_ssp_id' => $ssp_id,
                                     'fnd_time' =>  date('Y-m-d H:i:s.') . sprintf('%03d', (int)((microtime(true) - floor(microtime(true))) * 1000)),
                                     'fnd_source' => $budget->fnd_source,
                                     'fnd_amount' => $budget->fnd_amount,
@@ -1083,7 +1082,7 @@ public function getFundingSources($agencyID)
                                 }
                             }
                         }else{
-                            $ssp_id = $data['ssp_id']; 
+                            $ssp_id = $data['ssp_id'];
                         }
                     }else{
                         //Save Human Resources
@@ -1097,7 +1096,7 @@ public function getFundingSources($agencyID)
                             'ssp_nprmnt_male' => $data['male_non_permanent'] ?? 0,
                             'ssp_nprmnt_female' => $data['female_non_permanent'] ?? 0,
                         ]);
-                        $ssp_id = $humanResource->ssp_id; 
+                        $ssp_id = $humanResource->ssp_id;
 
                         ResourceOrganizationalStructure::create([
                             'ssp_id' => $ssp_id,
@@ -1120,13 +1119,13 @@ public function getFundingSources($agencyID)
 
                     //update versions
                     //   `  if(strpos($issp_record->ssp_revision, '-curr')){
-                    //         $old_ssp_revision = substr($issp_record->ssp_revision, 0, -5); 
+                    //         $old_ssp_revision = substr($issp_record->ssp_revision, 0, -5);
                     //         //$new_ssp_revision = $existingRecord->ssp_revision;
                     //     }else{
                     //         $old_ssp_revision =  $getAlteredData && $getAlteredData->log_ssp_revision > 0 ? $getAlteredData->log_ssp_revision + 1 : 1;
                     //         //`$new_ssp_revision =  $old_ssp_revision + 1 . '-curr';
                     //     }
-                    
+
                     $alteredData = [];
                     $newValues = [];
                     $previousRecord = [];
@@ -1139,7 +1138,7 @@ public function getFundingSources($agencyID)
                             'mfo_id' => $mfo_id,
                             'mfo_desc' => $data['major_final_output'],
                         ];
-                        $previousRecord = $mfo ? (array)$mfo : []; 
+                        $previousRecord = $mfo ? (array)$mfo : [];
                         DB::table('tblagency_mfos')->where('mfo_id', $mfo_id)->update(
                         [
                             'mfo_ssp_id' => $ssp_id,
@@ -1160,8 +1159,8 @@ public function getFundingSources($agencyID)
                                 'log_usr_id' => auth()->user()->usr_id,
                                 'log_ssp_id' =>  $ssp_id,
                                 'log_action' => 'Added Strategic Concern for ICT Use entry with MFO name: <b>' . $new_mfo->mfo_desc.'</b>',
-                                'log_module' => 'Strategic Plan / Organizational Structure', 
-                                'log_mod_id' => $newOrUpdatedMfoId, 
+                                'log_module' => 'Strategic Plan / Organizational Structure',
+                                'log_mod_id' => $newOrUpdatedMfoId,
                                 'log_ssp_revision' => $old_ssp_revision
                             ]
                         );
@@ -1199,7 +1198,7 @@ public function getFundingSources($agencyID)
                                 'mfo_desc' => $newOrUpdatedMfoId,
                                 'ops_desc' => $newOrUpdatedMfoOpsId,
                             ];
-                            
+
                             $modId = $modIdMap[$column] ?? 0;
                             $alteredData[] = [
                                 'ssp_id' => $ssp_id,
@@ -1210,7 +1209,7 @@ public function getFundingSources($agencyID)
                                 'old_value' => $previousRecord[$column],
                                 'new_value' => $newValueInt,
                                 'ssp_revision' => $old_ssp_revision
-                            ]; 
+                            ];
                         }
                     }
                     //Loop through the ict use items
@@ -1242,7 +1241,7 @@ public function getFundingSources($agencyID)
                                     // If data are different, log the change
                                     if ($oldConDesc != $new_problem) {
                                         $alteredData[] = [
-                                            'ssp_id' => $ssp_id,  
+                                            'ssp_id' => $ssp_id,
                                             'action' => 'Update',
                                             'module' => 'Strategic Concerns for ICT Use',
                                             'mod_field' => 'con_desc',
@@ -1255,7 +1254,7 @@ public function getFundingSources($agencyID)
                                     // If data are different, log the change
                                     if ($oldUseDesc != $new_intended) {
                                         $alteredData[] = [
-                                            'ssp_id' => $ssp_id,  
+                                            'ssp_id' => $ssp_id,
                                             'action' => 'Update',
                                             'module' => 'Strategic Concerns for ICT Use',
                                             'mod_field' => 'use_desc',
@@ -1287,7 +1286,7 @@ public function getFundingSources($agencyID)
                             [
                                 'use_time' => $ict_item['int_time'] ?? date('Y-m-d H:i:s.') . sprintf('%03d', (int)((microtime(true) - floor(microtime(true))) * 1000)),
                                 'use_desc' => $ict_item['intended']
-                            ]); 
+                            ]);
                         }else {
                             // Handle case where dst_year or dst_qty is missing in the new data
                             \Log::error("Missing dst_year or dst_qty in new data", ['data' => $ict_budget]);
@@ -1301,7 +1300,7 @@ public function getFundingSources($agencyID)
                                     'log_usr_id' => auth()->user()->usr_id,
                                     'log_ssp_id' => $change['ssp_id'],
                                     'log_action' => $change['action'],
-                                    'log_module' => $change['module'],  
+                                    'log_module' => $change['module'],
                                     'log_mod_field' => $change['mod_field'],
                                     'log_mod_id' => $change['mod_id'],
                                     'log_new_value' => $change['new_value'],
@@ -1326,7 +1325,7 @@ public function getFundingSources($agencyID)
                     //     ]
                     // );
 
-                    
+
                     return response()->json(['status' => 'success', 'data' => null]);
                 }else{
                     return response()->json(['status' => 'invalid', 'error' => "Please contact System Administrator or update your affiliated Agency instead."]);
@@ -1335,7 +1334,7 @@ public function getFundingSources($agencyID)
         }catch (\Exception $e) {
             // Rollback database changes
             DB::rollBack();
-            
+
             return response()->json(['status' => 'failed', 'error' =>  "An error occured. ".$e->getMessage()]);
         }
     }
@@ -1376,20 +1375,20 @@ public function getFundingSources($agencyID)
                 [
                     'log_usr_id' => auth()->user()->usr_id,
                     'log_action' => 'Deleted ' . $action . ' with ID number: ' . $id,
-                    'log_module' => 'Strategic Plan / Organization Structure',  
+                    'log_module' => 'Strategic Plan / Organization Structure',
                     'log_mod_id' => $id,
                     'log_date' => now()
                 ]
             );
 
-            //Delete update entry 
+            //Delete update entry
             AuditTrailLogsModel::where('log_mod_id', $id)->where('log_usr_id', auth()->user()->usr_id)->where('log_action', 'Updated Amount')->delete();
 
             return response()->json(['status' => 'success', 'data' => null]);
         }catch (\Exception $e) {
             // Rollback database changes
             DB::rollBack();
-            
+
             return response()->json(['status' => 'failed', 'error' =>  "An error occured. ".$e->getMessage()]);
         }
     }
@@ -1403,7 +1402,7 @@ public function getFundingSources($agencyID)
         $endYear = $request->endYear;
         $sspID = $request->sspID;
 
-        
+
         // get issp
         $get_issp = HumanResourceModel::orderBy('ssp_date', 'DESC')
         ->where('ssp_agn_id', $agencyID)
@@ -1426,7 +1425,7 @@ public function getFundingSources($agencyID)
         ->select('sts_stage', 'sts_agn_id', 'sts_ssp_id', 'sts_usr_id', 'sts_time')->first();
 
         $sts_stat = $get_status ? $get_status->sts_stage : null;
-       
+
         if($sts_stat == 3){
             //Save or update status of submission
             ISPStatusModel::create(
@@ -1441,7 +1440,7 @@ public function getFundingSources($agencyID)
             );
         }
 
-       
+
         //check for existing SSP ID
         if($sspID > 0){
             $sspID = $sspID;
@@ -1450,7 +1449,7 @@ public function getFundingSources($agencyID)
 
             //update versions
             if(strpos($existingISSPRecord->ssp_revision, '-curr')){
-                $old_ssp_revision = substr($existingISSPRecord->ssp_revision, 0, -5); 
+                $old_ssp_revision = substr($existingISSPRecord->ssp_revision, 0, -5);
                 $new_ssp_revision = $existingISSPRecord->ssp_revision;
             }else{
                 $old_ssp_revision =  $getAlteredData && $getAlteredData->log_ssp_revision > 0 ? $getAlteredData->log_ssp_revision + 1 : 1;
@@ -1508,7 +1507,7 @@ public function getFundingSources($agencyID)
                 "present_ict_situation" => "ssp_ict_situation",
             ];
 
-            $table_field = $fieldMappings[$field] ?? $field; 
+            $table_field = $fieldMappings[$field] ?? $field;
             $updatedValue = $request->updatedValue;
             $newValues = [
                 $table_field => $updatedValue,
@@ -1535,15 +1534,15 @@ public function getFundingSources($agencyID)
                 ]);
                 $autosave_field = 'autosave_msg_hr';
                 $module_name = "Strategic Plan / Organizational Structure / Human Resources";
-            }      
+            }
 
             if($oldValue != $updatedValue){
-        
+
                 $auditTrail = AuditTrailLogsModel::select('log_old_value')->where('log_mod_field', $table_field)
                 ->where('log_ssp_revision', $revNo)
                 ->where('log_usr_id', auth()->user()->usr_id)
                 ->where('log_ssp_id', $sspID)->first();
-        
+
                 if($auditTrail){
                     // update new value only if old value is not empty
                     if($auditTrail->log_old_value){
@@ -1582,7 +1581,7 @@ public function getFundingSources($agencyID)
                             'log_ssp_revision' => $revNo ?? '',
                         ]
                     );
-        
+
                 }
             }
 
@@ -1592,7 +1591,7 @@ public function getFundingSources($agencyID)
             //     $existingISSPRecord->save();
             //     // Array to hold altered data
             //     $previousRecord = $existingRecord ? $existingRecord->toArray() : [];
-               
+
             //     // Compare existing values with new values
             //     foreach ($newValues as $column => $newValue) {
             //         $newValueInt = is_numeric($newValue) ? intval($newValue) : $newValue;
@@ -1632,7 +1631,7 @@ public function getFundingSources($agencyID)
             //                 ]
             //             );
             //         }
-            //     }    
+            //     }
             // }
         }else{
             //Array to hold altered data
@@ -1646,7 +1645,7 @@ public function getFundingSources($agencyID)
                         $new_fnd_source = $ict_budget['budget_src_fund'];
                         $fnd_time = $ict_budget['budget_fnd_time'];
                         $new_fnd_amount = str_replace(',', '', $ict_budget['budget_amount']);
-                
+
                         // Find the corresponding record in the existing data based on dst_year and dst_ict_id
                         $matchingOldFnd = null;
                         $cnt_records = DB::table('tblagency_fund_sources')->where('fnd_ssp_id', $sspID)->get();
@@ -1669,7 +1668,7 @@ public function getFundingSources($agencyID)
                             // If data are different, log the change
                             if ($oldFndSource != $new_fnd_source) {
                                 $alteredData[] = [
-                                    'ssp_id' => $sspID,  
+                                    'ssp_id' => $sspID,
                                     'action' => 'Updated Source of Funds',
                                     'module' => 'Strategic Plan / Organizational Structure / ICT Budget',
                                     // 'mod_field' => 'Funding Source',
@@ -1685,7 +1684,7 @@ public function getFundingSources($agencyID)
                             // If data are different, log the change
                             if ($oldAmount != $new_fnd_amount) {
                                 $alteredData[] = [
-                                    'ssp_id' => $sspID,  
+                                    'ssp_id' => $sspID,
                                     'action' => 'Updated Amount',
                                     'module' => 'Strategic Plan / Organizational Structure / ICT Budget',
                                     // 'mod_field' => 'Funding Amount',
@@ -1697,7 +1696,7 @@ public function getFundingSources($agencyID)
                                     // 'new_value' => "₱" . number_format($new_fnd_amount, 2, '.', ','),
                                 ];
 
-                                
+
                                 $log_mod_id = $oldTime;
 
                             }
@@ -1721,8 +1720,8 @@ public function getFundingSources($agencyID)
                                 'log_usr_id' => auth()->user()->usr_id,
                                 'log_ssp_id' =>  $sspID,
                                 'log_action' => 'Added Fund Source:<b>' . $fund_source->fnd_name . '(' . $fund_source->fnd_code . ')</b>, amounting to: <b>₱' . $ict_budget['budget_amount'].'</b>',
-                                'log_module' => 'Strategic Plan / Organizational Structure / ICT Budget', 
-                                'log_mod_id' => $fund_source->fnd_datetime, 
+                                'log_module' => 'Strategic Plan / Organizational Structure / ICT Budget',
+                                'log_mod_id' => $fund_source->fnd_datetime,
                                 'log_ssp_revision' => $revNo,
                             ]
                         );
@@ -1736,7 +1735,7 @@ public function getFundingSources($agencyID)
                     ->where('log_ssp_revision', $revNo)
                     ->where('log_usr_id', auth()->user()->usr_id)
                     ->where('log_ssp_id', $sspID)->first();
-            
+
                     if($auditTrail){
                         // update new value only if old value is not empty
                         if($auditTrail->log_old_value){
@@ -1778,7 +1777,7 @@ public function getFundingSources($agencyID)
                                 'log_ssp_revision' => $revNo,
                             ]
                         );
-            
+
                     }
                 }
             }
