@@ -856,7 +856,7 @@
                                             Delete
                                         </SecondaryButton>
                                         <PrimaryButton type="button" class="bg-sidebar text-base"
-                                            @click="saveResourceRequirements" >
+                                            @click="saveResourceRequirements('update')" >
                                             Update
                                         </PrimaryButton>
                                     </div>
@@ -2483,7 +2483,7 @@ export default {
             }
         },
         // save resource requirements
-        async saveResourceRequirements() {
+        async saveResourceRequirements(action = null) {
             try {
                 this.isLoading = true;
                 const formData = new FormData();
@@ -2498,6 +2498,7 @@ export default {
                 });
                 const agencyID = (this.agencyID > 0) ? this.agencyID : this.initialAgencyID;
                 formData.append('agencyID', agencyID);
+                formData.append('action', action);
                 formData.append('rr_id', this.frmResReq.rr_id ?? 0);
                 // formData.append('rr_proj_id', this.ict_proj_id);
                 formData.append('rr_proj_cat', this.rr_category);

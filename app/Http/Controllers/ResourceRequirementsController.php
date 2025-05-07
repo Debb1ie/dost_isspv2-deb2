@@ -569,11 +569,13 @@ class ResourceRequirementsController extends Controller
             $check_if_existing =  $check_if_existing->where('res_id', '!=', $request->rr_id);
         }
         
-        $check_if_existing =  $check_if_existing->exists();
+        if($request->action != 'update'){
+            $check_if_existing =  $check_if_existing->exists();
         
-        if($check_if_existing){
-            $validator->errors()->add("ict_exist", "ICT Item already exsists in the office allotment class.");
-            return response()->json(['status' => 'validation', 'errors' => $validator->errors()]);
+            if($check_if_existing){
+                $validator->errors()->add("ict_exist", "ICT Item already exsists in the office allotment class.");
+                return response()->json(['status' => 'validation', 'errors' => $validator->errors()]);
+            }
         }
 
         if ($validator->fails()) {
