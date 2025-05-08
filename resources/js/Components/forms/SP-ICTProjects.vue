@@ -781,22 +781,21 @@
                                                             row.hierarchy }}</span>
                                                         {{ row.outcome }}
                                                     </td>
-                                                    <td
-                                                        class="ms-5 py-3 px-5 text-left align-text-top border-gray-300 border-b-2 border-r-2">
-                                                        <ul v-for="(rovi, iovi) in row.ovi" key="iovi">
-                                                            <li class="mb-2">{{ rovi.ovi_indicator }}</li>
+                                                    <td class="ms-5 py-3 px-5 text-left align-text-top border-gray-300 border-b-2 border-r-2">
+                                                        <ul v-for="(rovi, iovi) in row.ovis" :key="iovi">
+                                                            <li class="mb-2">{{ rovi.indicator }}</li>
                                                         </ul>
                                                     </td>
-                                                    <td
-                                                        class="ms-5 py-3 px-5 text-left align-text-top border-gray-300 border-b-2 border-r-2">
-                                                        <ul v-for="(rbase, ibase) in row.base" key="ibase">
-                                                            <li class="mb-2">{{ rbase.ovi_baseline }}</li>
+
+                                                    <td class="ms-5 py-3 px-5 text-left align-text-top border-gray-300 border-b-2 border-r-2">
+                                                        <ul v-for="(rovi, iovi) in row.ovis" :key="iovi">
+                                                            <li class="mb-2">{{ rovi.baseline }}</li>
                                                         </ul>
                                                     </td>
-                                                    <td
-                                                        class="ms-5 py-3 px-5 text-left align-text-top border-gray-300 border-b-2 border-r-2">
-                                                        <ul v-for="(rtgts, itgts) in row.targets" key="itgts">
-                                                            <li class="mb-2">{{ rtgts.ovi_target }}</li>
+
+                                                    <td class="ms-5 py-3 px-5 text-left align-text-top border-gray-300 border-b-2 border-r-2">
+                                                        <ul v-for="(rovi, iovi) in row.ovis" :key="iovi">
+                                                            <li class="mb-2">{{ rovi.target }}</li>
                                                         </ul>
                                                     </td>
                                                     <td
@@ -1500,6 +1499,11 @@ export default {
             this.initialAgencyID = globalStateAgency.globalAgencyID;
         },
         formatCurrency(value) {
+             // If value is already a string like "₱1,234.56", return it as-is
+            if (typeof value === 'string' && /^₱\d{1,3}(,\d{3})*(\.\d{2})?$/.test(value)) {
+                return '₱' + value;
+            }
+
             // Parse the value to a float
             const numberValue = parseFloat(value);
 
@@ -2512,7 +2516,7 @@ export default {
                 this.filterByAllotmentClass = this.filterByAllotmentClass ? this.filterByAllotmentClass : 0;
                 this.filterByItemCategory = this.filterByItemCategory ? this.filterByItemCategory : 0;
                 await axios
-                .get("/get-project-resources/" + proj_id + "/" + this.searchQuery_rr + "/" + this.filterByAllotmentClass + "/" + this.filterByItemCategory)
+                .get("/get-project-resources/" + proj_id + "/" + this.searchQuery_rr + "/" + this.filterByAllotmentClass + "/" + this.filterByItemCategory + "/" + this.latRevNo + "/" + this.ict_project)
                 .then((res) => {
                     this.resources = res.data;
                     this.res_co_total = {};
@@ -2616,11 +2620,11 @@ export default {
         async editResReq(id) {
             axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
             await axios
-                .get("/get-item-info/" + id)
+                .get("/get-item-info/" + id + "/" + this.latRevNo)
                 .then((res) => {
                     //display data
-                    res.data["item"].forEach((row) => {
-
+                    const items = [res.data.item]; // wrap in array
+                    items.forEach((row) => {
                         this.ict_item_cost = parseFloat(row.itm_cost);
                         this.frmResReq.rr_id = row.ict_id;
                         this.ict_item_name = row.ict_name;
@@ -2809,7 +2813,7 @@ export default {
                 axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
                 this.searchQuery_pmf = this.searchQuery_pmf ? this.searchQuery_pmf : null;
                 await axios
-                    .get("/get-pmf/" + proj_id + "/" + this.searchQuery_pmf)
+                    .get("/get-pmf/" + proj_id + "/" + this.searchQuery_pmf + "/" + this.latRevNo + "/" + this.ict_project)
                     .then((res) => {
                         this.pmfs = res.data;
                         if (res.data.length == 0) {
@@ -2831,12 +2835,12 @@ export default {
         async editPMF(id) {
             axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
             await axios
-                .get("/get-pmf-info/" + id)
+                .get("/get-pmf-info/" + id + "/" + this.latRevNo)
                 .then((res) => {
 
                     //display datacon
-                    res.data["pmf"].forEach((row) => {
-
+                    const pmf_items = [res.data.pmf]; // wrap in array
+                    pmf_items.forEach((row) => {
                         this.frmPMF.pmf_id = row.msm_id;
                         const option = this.hTypeOptions.find(option => option.value === parseInt(row.msm_hierarchy));
                         if (option) {

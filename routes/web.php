@@ -52,7 +52,7 @@ Route::middleware([
     config('jetstream.auth_session'),
     'verified',
 ])->group(function () {
-    
+
     Route::middleware('checkUserFirstLogin')->group(function () {
         Route::get('/dashboard', [DashboardController::class, "dashboardPage"])->name('dashboard');
 
@@ -79,7 +79,7 @@ Route::middleware([
         Route::get('/get-agency-id', [AgencyProfileController::class, 'getAgencyID']);
         Route::get('/get-agency-id-admin/{id}', [AgencyProfileController::class, 'getAgencyIDFromAdmin']);
         Route::get('/get-agn-code/{id}', [AgencyProfileController::class, 'getAgencyCode']);
-        
+
         // Ensure specific route for Strategic Plan is defined
         Route::get('/strategic-plan', [StrategicPlanController::class, 'index'])->name('strategic-plan');
         Route::post('/update-rank', [StrategicPlanController::class, 'updateRanking']);
@@ -109,27 +109,27 @@ Route::middleware([
         Route::get('/get-pmf', [IctProjectController::class, 'getPMFList']);
         Route::get('/get-info-proj/{id}', [IctProjectController::class, 'getInfoProj']);
         Route::delete('/del-ict_proj/{id}/{type}', [IctProjectController::class, 'deleteICTProject']);
-        
+
         //Manage ICT Resource Requirements
         Route::get('/get-ict-items', [IctProjectController::class, 'getGroupedIctItems']);
         Route::get('/get-project-duration/{id}', [IctProjectController::class, 'getProjectDuration']);
-        Route::get('/get-project-resources/{id}/{search?}/{classID}/{catID}', [IctProjectController::class, 'getProjectResources']);
+        Route::get('/get-project-resources/{id}/{search?}/{classID}/{catID}/{revNo?}/{ictCategoryID}', [IctProjectController::class, 'getProjectResources']);
         Route::get('/get-proj-res-units/{id}', [IctProjectController::class, 'getProjectResourcesUnits']);
         Route::get('/get-item-cost/{id}', [IctProjectController::class, 'getItemCost']);
-        Route::get('/get-item-info/{id}', [IctProjectController::class, 'getItemInfo']);
+        Route::get('/get-item-info/{id}/{revNo?}', [IctProjectController::class, 'getItemInfo']);
         Route::get('/get-item-categories', [IctProjectController::class, 'getItemCategories']);
         Route::delete('/delete-ict-resource/{id}', [IctProjectController::class, 'destroyResourceReq']);
         Route::delete('/delete-pmf/{id}', [IctProjectController::class, 'destroyPMF']);
 
-        //Manage PMF
-        Route::get('/get-pmf/{id}/{search?}', [IctProjectController::class, 'getPMF']);
-        Route::get('/get-pmf-info/{id}', [IctProjectController::class, 'getPMFInfo']);
-        
+        //Manage PMF (Performance Measurement Framework)
+        Route::get('/get-pmf/{id}/{search?}/{revNo?}/{ictCategoryID}', [IctProjectController::class, 'getPMF']);
+        Route::get('/get-pmf-info/{id}/{revNo?}', [IctProjectController::class, 'getPMFInfo']);
+
         //Manage Resource Requirements
         //Office Productivity, Continuing Costs
-        Route::get('/get-resource-ict', [ResourceRequirementsController::class, 'getResourceICTStruct']);     
-        Route::get('/get-resource-req/{id}/{start}/{end}/{search?}/{agencyID}/{classID}/{catID}', [ResourceRequirementsController::class, 'getResourceRequirements']);
-        Route::get('/get-res-info/{id}', [ResourceRequirementsController::class, 'getResourceInfo']);
+        Route::get('/get-resource-ict', [ResourceRequirementsController::class, 'getResourceICTStruct']);
+        Route::get('/get-resource-req/{id}/{start}/{end}/{search?}/{agencyID}/{classID}/{catID}/{revNo?}/{ictCategoryID}', [ResourceRequirementsController::class, 'getResourceRequirements']);
+        Route::get('/get-res-info/{id}/{revNo?}', [ResourceRequirementsController::class, 'getResourceInfo']);
         Route::delete('/delete-resource-requirement/{id}', [ResourceRequirementsController::class, 'destroyResourceReq']);
         Route::delete('/delete-position/{id}/{type}', [ResourceRequirementsController::class, 'deletePosition']);
 
@@ -218,7 +218,7 @@ Route::middleware([
         Route::get('/get-revisions/{mainSection}/{agencyID}/{start}/{end}/{tabSection}/{sspID}/{revNo?}', [StrategicPlanController::class, "getRevisions"]);
         Route::get('/get-all-revisions/{mainSection}/{agencyID}/{start}/{end}/{tabSection}/{sspID}/{revNo?}', [StrategicPlanController::class, "getAllRevisions"]);
     });
-    
+
     Route::get('/first-login', [DashboardController::class, 'firstLoginPage'])->name('first-login');
     Route::post('/first-login-submit', [DashboardController::class, 'firstLoginSubmit'])->name('first-login-submit');
 });

@@ -390,7 +390,7 @@ class IctProjectController extends Controller
                                     'ssp_id' => $checkIfExist->ssp_id,
                                     'action' => 'Updated ' . $proj_category . ' Resources',
                                     // 'module' => $proj_category . ' Resources',
-                                    'module' => 'Strategic Plan / ICT Projects',
+                                    'module' => 'Strategic Plan / ICT Projects / ' . $proj_category . ' Resources / Resource Requirements',
                                     'mod_field' => $column,
                                     'mod_id' => $request->rr_id,
                                     'old_value' => $oldValue,
@@ -503,7 +503,7 @@ class IctProjectController extends Controller
                     'log_ssp_id' => $checkIfExist ? $checkIfExist->ssp_id : 0,
                     'log_action' => 'Added ICT equipment service under Item class:<b>' . $itm_class . '</b> for ' .$proj_category.' ICT Project: <b>' . $proj_name . '</b> with ICT Name: <b>' . $post->ict_name . '</b',
                     // 'log_module' => $proj_category . ' Resources',
-                    'log_module' => 'Strategic Plan / ICT Projects / ' . $proj_category . ' Resources',
+                    'log_module' => 'Strategic Plan / ICT Projects / ' . $proj_category . ' Resources / Resource Requirements',
                     'log_mod_id' => $lastInsertedId,
                     'log_ssp_revision' => $old_ssp_revision ?? 0
                 ]
@@ -565,58 +565,188 @@ class IctProjectController extends Controller
     }
 
     //Get project resources
-    public function getProjectResources(int $id, string $search = null, int $classID, int $catID){
-        $resources = ICTEquipmentServices::select('ict_id as res_id','prj_yr_start as start','prj_yr_end as end','ict_aclass as allot','itm_name as ict_item','cat_name as ict_group','ofc_code as office')
-        ->join('tblict_projects', 'ict_prj_id', '=', 'prj_id')
-        ->join('tblobject_items', 'ict_itm_id', '=', 'itm_id')
-        ->join('tbl_library_item_category', 'itm_cat_id', '=', 'cat_id')
-        ->join('tbldost_agency_offices', 'ict_ofc_id', '=', 'ofc_id');
+    public function getProjectResources(int $id, string $search = null, int $classID, int $catID, $revision_no = null, int $ictCategoryID){
+        $proj_category = $ictCategoryID == 1 ? 'Internal' :
+                    ($ictCategoryID == 2 ? 'GIA' :
+                    ($ictCategoryID == 3 ? 'Cross-Agency' : 'GAA'));
+        $section = 'Strategic Plan / ICT Projects / ' . $proj_category . ' Resources / Resource Requirements';
 
-        //search resource requirements
-        $search = ($search === 'null' || $search === null || $search === '') ? null : $search;
-        if(!is_null($search)){
+        //Get details based on project id
+        $proj_data = ICTProjectsModel::where('prj_id',$id)->first();
 
-            $index = false;
-            $allotClassArray = ['A. Capital Outlay', 'B. Maintenance and Other Operating Expenses'];
-            $allot = 0;
+        //Get SSP ID
+        $ssp_rec = DB::table('tblissps')->select('ssp_id','ssp_revision')->where('ssp_agn_id', $proj_data->prj_agn_id)->whereBetween('ssp_date', [$proj_data->prj_yr_start . '-01-01', $proj_data->prj_yr_end . '-12-31'])->orderBy('ssp_date', 'DESC')->first();
 
-            foreach ($allotClassArray as $key => $value) {
-                if (stripos($value, $search) !== false) {
-                    $index = $key;
-                    break;
+        //Get current ISSP version if any
+        $currentVersion = isset($ssp_rec->ssp_revision) ? intval(substr($ssp_rec->ssp_revision, 0, -5)) : null;
+        //original data
+        if(($revision_no === '') || ($revision_no >= 0 && $currentVersion == $revision_no)){
+            $resources = ICTEquipmentServices::select('ict_id as res_id','prj_yr_start as start','prj_yr_end as end','ict_aclass as allot','itm_name as ict_item','cat_name as ict_group','ofc_code as office')
+            ->join('tblict_projects', 'ict_prj_id', '=', 'prj_id')
+            ->join('tblobject_items', 'ict_itm_id', '=', 'itm_id')
+            ->join('tbl_library_item_category', 'itm_cat_id', '=', 'cat_id')
+            ->join('tbldost_agency_offices', 'ict_ofc_id', '=', 'ofc_id');
+
+            //search resource requirements
+            $search = ($search === 'null' || $search === null || $search === '') ? null : $search;
+            if(!is_null($search)){
+                $index = false;
+                $allotClassArray = ['A. Capital Outlay', 'B. Maintenance and Other Operating Expenses'];
+                $allot = 0;
+
+                foreach ($allotClassArray as $key => $value) {
+                    if (stripos($value, $search) !== false) {
+                        $index = $key;
+                        break;
+                    }
                 }
+
+                if ($index !== false) {
+                    $allot = $index + 1;
+                } else {
+                    // echo "Keyword not found in the array.";
+                }
+
+                $resources = $resources->where(function ($query) use ($search, $allot) {
+                    $query->where('ofc_code', 'LIKE', '%' . $search . '%')
+                          ->orWhere('cat_name', 'LIKE', '%' . $search . '%')
+                          ->orWhere('ict_aclass', 'LIKE', $allot)
+                          ->orWhere('ict_name', 'LIKE', '%' . $search . '%');
+                });
+            }
+            //filter by allotment class
+            if($classID > 0){
+                $resources = $resources->where('ict_aclass', $classID);
             }
 
-            if ($index !== false) {
-                $allot = $index + 1;
-            } else {
-                // echo "Keyword not found in the array.";
+            //filter by item category
+            if($catID > 0){
+                $resources = $resources->where('itm_cat_id', $catID);
             }
 
-            $resources = $resources->where(function ($query) use ($search, $allot) {
-                $query->where('ofc_code', 'LIKE', '%' . $search . '%')
-                      ->orWhere('cat_name', 'LIKE', '%' . $search . '%')
-                      ->orWhere('ict_aclass', 'LIKE', $allot)
-                      ->orWhere('ict_name', 'LIKE', '%' . $search . '%');
+            $resources = $resources->where('ict_prj_id', $id)
+            ->orderBy('ict_aclass', 'asc')
+            ->orderBy('cat_name', 'asc')
+            ->orderBy('ict_name', 'asc')
+            ->orderBy('ofc_code', 'asc')
+            ->get();
+        }else{
+            // Step 1: Get ict_ids that were changed in this revision
+            $changedIctIds = AuditTrailLogsModel::where('log_ssp_id', $ssp_rec->ssp_id)
+            ->where('log_ssp_revision', $revision_no)
+            ->where('log_module', $section)
+            ->whereIn('log_mod_field', [
+                'ict_aclass',
+                'ict_name',
+                'ict_itm_id',
+                'ict_ofc_id',
+                'ict_prj_id',
+                'ict_yr_start',
+                'ict_yr_end'
+            ])
+            ->pluck('log_mod_id') // returns ict_ids
+            ->unique()
+            ->toArray();
+
+            // Step 2: Load all ICT resources under this project ID (not only changed ones)
+            $resources = ICTEquipmentServices::select(
+                'ict_id as res_id',
+                'ict_itm_id',
+                'prj_yr_start as start',
+                'prj_yr_end as end',
+                'ict_aclass as allot',
+                'ict_name as ict_item',
+                'cat_name as ict_group',
+                'ofc_code as office'
+            )
+            ->join('tblict_projects', 'ict_prj_id', '=', 'prj_id')
+            ->join('tblobject_items', 'ict_itm_id', '=', 'itm_id')
+            ->join('tbl_library_item_category', 'itm_cat_id', '=', 'cat_id')
+            ->join('tbldost_agency_offices', 'ict_ofc_id', '=', 'ofc_id')
+            ->where('ict_prj_id', $id); // <- fetch ALL ICTs under this project
+
+            // Optional filters
+            if ($classID > 0) {
+                $resources->where('ict_aclass', $classID);
+            }
+            if ($catID > 0) {
+                $resources->where('itm_cat_id', $catID);
+            }
+
+            // Execute query
+            $resources = $resources
+                ->orderBy('ict_aclass', 'asc')
+                ->orderBy('cat_name', 'asc')
+                ->orderBy('ict_name', 'asc')
+                ->orderBy('ofc_code', 'asc')
+                ->get();
+
+            // Step 3: Get logs and group by ict_id (log_mod_id)
+            $logs = AuditTrailLogsModel::where('log_ssp_id', $ssp_rec->ssp_id)
+                ->where('log_ssp_revision', $revision_no)
+                ->whereIn('log_mod_field', [
+                    'ict_aclass',
+                    'ict_name',
+                    'ict_itm_id',
+                    'ict_ofc_id',
+                    'ict_yr_start',
+                    'ict_yr_end'
+                ])
+                ->get()
+                ->groupBy('log_mod_id');
+
+            // Step 4: Apply overrides to only the changed records
+            $resources->transform(function ($project) use ($logs) {
+                if (isset($logs[$project->res_id])) {
+                    foreach ($logs[$project->res_id] as $log) {
+                        $field = $log->log_mod_field;
+                        $value = is_numeric($log->log_new_value) ? (int) $log->log_new_value : $log->log_new_value;
+
+                        switch ($field) {
+                            case 'ict_itm_id':
+                                $item = DB::table('tblobject_items')->where('itm_id', $value)->first();
+                                $project->ict_item = $item ? $item->itm_name : $project->ict_item; // fallback to original
+                                break;
+                            case 'ict_ofc_id':
+                                $office = DB::table('tbldost_agency_offices')->where('ofc_id', $value)->first();
+                                if ($office) $project->office = $office->ofc_code;
+                                break;
+                            case 'ict_aclass':
+                                $project->allot = $value;
+                                break;
+                            case 'ict_name':
+                                $project->ict_item = $value;
+                                break;
+                            case 'ict_yr_start':
+                                $project->start = $value;
+                                break;
+                            case 'ict_yr_end':
+                                $project->end = $value;
+                                break;
+                        }
+                    }
+                }
+                return $project;
             });
-        }
-        //filter by allotment class
-        if($classID > 0){
-            $resources = $resources->where('ict_aclass', $classID);
+
+            // ✅ Search filter
+            $search = ($search === 'null' || $search === null || $search === '') ? null : $search;
+            // ✅ Apply search after override
+            if (!is_null($search)) {
+                $allotClassArray = ['A. Capital Outlay', 'B. Maintenance and Other Operating Expenses'];
+                $allotIndex = collect($allotClassArray)->search(fn($item) => stripos($item, $search) !== false);
+                $allotMatch = $allotIndex !== false ? $allotIndex + 1 : null;
+
+                $resources = $resources->filter(function ($project) use ($search, $allotMatch) {
+                    return str_contains(strtolower($project->office), strtolower($search)) ||
+                        str_contains(strtolower($project->ict_group), strtolower($search)) ||
+                        ($allotMatch && $project->allot == $allotMatch) ||
+                        str_contains(strtolower($project->ict_item), strtolower($search));
+                })->values(); // reset keys
+            }
         }
 
-        //filter by item category
-        if($catID > 0){
-            $resources = $resources->where('itm_cat_id', $catID);
-        }
-
-        $resources = $resources->where('ict_prj_id', $id)
-        ->orderBy('ict_aclass', 'asc')
-        ->orderBy('cat_name', 'asc')
-        ->orderBy('ict_name', 'asc')
-        ->orderBy('ofc_code', 'asc')
-        ->get();
-
+        //Displaying the data to the table
         $nestedArray = [];
 
         foreach ($resources as $row) {
@@ -657,7 +787,6 @@ class IctProjectController extends Controller
     }
 
     public function getYears(int $projID, int $resourceID){
-
         //get project duration
         $duration = ICTProjectsModel::where('prj_id',$projID)->first();
         $startYear = $duration->prj_yr_start;
@@ -845,14 +974,103 @@ class IctProjectController extends Controller
     }
 
     //Get item info
-    public function getItemInfo(int $id){
+    public function getItemInfo(int $id, $revision_no = null){
+        // Step 1: Get original item details
         $item = ICTEquipmentServices::selectRaw('tblict_equipment_services.*, itm_cost')
         ->join('tblobject_items', 'ict_itm_id', '=', 'itm_id')
-        ->where('ict_id',$id)
+        ->where('ict_id', $id)
+        ->first(); // only one row expected
+
+        // Step 2: Apply changes from audit trail if applicable
+        $logs = AuditTrailLogsModel::where('log_ssp_revision', $revision_no)
+        ->where('log_mod_id', $id)
+        ->whereIn('log_mod_field', [
+            'ict_aclass',
+            'ict_name',
+            'ict_itm_id',
+            'ict_ofc_id',
+            'ict_prj_id',
+            'ict_agn_id',
+        ])
         ->get();
 
-        $units = EquipmentDistributionModel::where('dst_ict_id',$id)->get();
-        return response()->json(['item'=>$item, 'units'=>$units]);
+        if ($item && $logs->isNotEmpty()) {
+            foreach ($logs as $log) {
+                $field = $log->log_mod_field;
+                $value = is_numeric($log->log_new_value) ? (int) $log->log_new_value : $log->log_new_value;
+
+                switch ($field) {
+                    case 'ict_itm_id':
+                        $newItem = DB::table('tblobject_items')->where('itm_id', $value)->first();
+                        if ($newItem) {
+                            $item->ict_itm_id = $value;
+                            $item->itm_cost = $newItem->itm_cost;
+                            $item->ict_name = $newItem->itm_name;
+                        }
+                        break;
+
+                    case 'ict_name':
+                        $item->ict_name = $value;
+                        break;
+
+                    case 'ict_aclass':
+                        $item->ict_aclass = $value;
+                        break;
+
+                    case 'ict_yr_start':
+                        $item->ict_yr_start = $value;
+                        break;
+
+                    case 'ict_yr_end':
+                        $item->ict_yr_end = $value;
+                        break;
+
+                    case 'ict_ofc_id':
+                        $item->ict_ofc_id = $value;
+                        break;
+
+                    case 'ict_prj_id':
+                        $item->ict_prj_id = $value;
+                        break;
+                }
+            }
+        }
+
+        // Step 3: Get unit distribution
+        $unitLogs = AuditTrailLogsModel::where('log_ssp_revision', $revision_no)
+            ->where('log_mod_id', $id)
+            ->whereIn('log_mod_field', ['dst_year', 'dst_qty', 'dst_cost'])
+            ->get()
+            ->groupBy('log_mod_id'); // Group by dst_ict_id
+
+        // Step 3: Get unit distribution
+        $units = EquipmentDistributionModel::where('dst_ict_id', $id)->get();
+
+        // Step 4: Apply field overrides if present
+        $units->transform(function ($unit) use ($unitLogs) {
+            if (isset($unitLogs[$unit->dst_ict_id])) {
+                foreach ($unitLogs[$unit->dst_ict_id] as $log) {
+                    $field = $log->log_mod_field;
+                    $value = is_numeric($log->log_new_value) ? (float) $log->log_new_value : $log->log_new_value;
+
+                    switch ($field) {
+                        case 'dst_year':
+                            $unit->dst_year = $value;
+                            break;
+                        case 'dst_qty':
+                            $unit->dst_qty = $value;
+                            break;
+                        case 'dst_cost':
+                            $unit->dst_cost = $value;
+                            break;
+                    }
+                }
+            }
+            return $unit;
+        });
+
+        // Final output
+        return response()->json(['item' => $item, 'units' => $units]);
     }
 
     //Delete resource requirement
@@ -943,7 +1161,7 @@ class IctProjectController extends Controller
                                 'ssp_id' => $checkIfExist->ssp_id,
                                 'action' => 'Updated ' . $proj_category . ' PMF',
                                 // 'module' => $proj_category . ' PMF',
-                                'module' => 'Strategic Plan / ICT Projects',
+                                'module' => 'Strategic Plan / ICT Projects / ' . $proj_category . ' Resources / PMF',
                                 'mod_field' => $column,
                                 'mod_id' => $request->pmf_id,
                                 'old_value' => $oldValue,
@@ -985,7 +1203,7 @@ class IctProjectController extends Controller
                                     'ssp_id' => $checkIfExist->ssp_id,
                                     'action' => 'Updated ' . $proj_category . ' PMF',
                                     // 'module' => $proj_category . ' PMF',
-                                    'module' => 'Strategic Plan / ICT Projects',
+                                    'module' => 'Strategic Plan / ICT Projects / ' . $proj_category . ' Resources / PMF',
                                     'mod_field' => 'OVI Indicator',
                                     'mod_id' => $ovi_id,
                                     'old_value' => $oldIndicator,
@@ -998,7 +1216,7 @@ class IctProjectController extends Controller
                                 $alteredData[] = [
                                     'ssp_id' => $checkIfExist->ssp_id,
                                     'action' => 'Updated ' . $proj_category . ' PMF',
-                                    'module' => 'Strategic Plan / ICT Projects',
+                                    'module' => 'Strategic Plan / ICT Projects / ' . $proj_category . ' Resources / PMF',
                                     'mod_field' => 'OVI Baseline',
                                     'mod_id' => $ovi_id,
                                     'old_value' => $oldbaseline,
@@ -1012,7 +1230,7 @@ class IctProjectController extends Controller
                                     'ssp_id' => $checkIfExist->ssp_id,
                                     'action' => 'Updated ' . $proj_category . ' PMF',
                                     // 'module' => $proj_category . ' PMF',
-                                    'module' => 'Strategic Plan / ICT Projects',
+                                    'module' => 'Strategic Plan / ICT Projects / ' . $proj_category . ' Resources / PMF',
                                     'mod_field' => 'OVI Target',
                                     'mod_id' => $ovi_id,
                                     'old_value' => $oldTarget,
@@ -1072,7 +1290,7 @@ class IctProjectController extends Controller
                     'log_ssp_id' =>  $checkIfExist ? $checkIfExist->ssp_id : 0,
                     'log_action' => 'Added New PMF entry under ' .$proj_category.' ICT Project: <b>' . $proj_name . '</b> with Hierarchy type: <b>' . $hierarchy. '</b>',
                     // 'log_module' => $proj_category . ' PMF',
-                    'log_module' => 'Strategic Plan / ICT Projects',
+                    'log_module' => 'Strategic Plan / ICT Projects / ' . $proj_category . ' Resources / PMF',
                     'log_mod_id' => $lastInsertedId,
                     'log_ssp_revision' => $old_ssp_revision ?? 0
                 ]
@@ -1101,33 +1319,44 @@ class IctProjectController extends Controller
         return response()->json(['success' => true]);
     }
 
-    //Get project pmf
-    public function getPMF(int $id, string $search = null){
-        // Default PMF query
+    //Get project PMF
+    public function getPMF(int $id, string $search = null, $revision_no = null, int $category){
+        // Step 1: Fetch base PMF data
+        $proj_category = $category == 1 ? 'Internal' :
+                ($category == 2 ? 'GIA' :
+                ($category == 3 ? 'Cross-Agency' : 'GAA'));
+
+        $section = 'Strategic Plan / ICT Projects / ' . $proj_category . ' Resources / PMF';
+
+        // Step 1: Build base PMF query
         $pmf = PMFModel::select(
-                'msm_id',
-                'msm_hierarchy as hierarchy',
-                'msm_outcome as outcome',
-                'msm_method as methods',
-                'msm_rspnsble as rspnsble'
-                )
-            ->join('tblict_project_ovis', 'ovi_msm_id', '=', 'msm_id')
-            ->where('msm_prj_id', $id);
+            'msm_id',
+            'msm_hierarchy as hierarchy',
+            'msm_outcome as outcome',
+            'msm_method as methods',
+            'msm_rspnsble as rspnsble'
+        )
+        ->join('tblict_project_ovis', 'ovi_msm_id', '=', 'msm_id')
+        ->where('msm_prj_id', $id);
 
-        // Search PMF if provided
-        if ($search && $search !== 'null') {
-            $pmf = $pmf->where(function ($query) use ($search) {
-                $query->where('msm_hierarchy', 'LIKE', '%' . $search . '%')
-                    ->orWhere('msm_outcome', 'LIKE', '%' . $search . '%')
-                    ->orWhere('msm_method', 'LIKE', '%' . $search . '%')
-                    ->orWhere('msm_rspnsble', 'LIKE', '%' . $search . '%')
-                    ->orWhere('ovi_indicator', 'LIKE', '%' . $search . '%')
-                    ->orWhere('ovi_baseline', 'LIKE', '%' . $search . '%')
-                    ->orWhere('ovi_target', 'LIKE', '%' . $search . '%');
-            });
-        }
+        // Step 3: Fetch audit logs
+        $pmfLogs = AuditTrailLogsModel::where('log_ssp_revision', $revision_no)
+            ->where('log_module', $section)
+            ->whereIn('log_mod_field', [
+                'msm_hierarchy', 'msm_outcome', 'msm_method', 'msm_rspnsble'
+            ])
+            ->get()
+            ->groupBy('log_mod_id');
 
-        // Group by necessary fields and order the results
+        $oviLogs = AuditTrailLogsModel::where('log_ssp_revision', $revision_no)
+            ->where('log_module', $section)
+            ->whereIn('log_mod_field', [
+                'ovi_indicator', 'ovi_baseline', 'ovi_target'
+            ])
+            ->get()
+            ->groupBy('log_mod_id');
+
+        // Step 4: Process and transform results
         $pmf = $pmf->groupBy('msm_id', 'msm_hierarchy', 'msm_outcome', 'msm_method', 'msm_rspnsble')
             ->orderBy('msm_hierarchy', 'asc')
             ->get();
@@ -1135,31 +1364,185 @@ class IctProjectController extends Controller
         $pmfArray = [];
 
         foreach ($pmf as $row) {
-            $hierarchy = ($row['hierarchy'] == 1) ? 'Intermediate Outcome'
-            : (($row['hierarchy'] == 2) ? 'Immediate Outcome' : 'Output');
+            $id = $row['msm_id'];
 
-            $data = [
-                'id' => $row['msm_id'],
-                'hierarchy' =>  $hierarchy,
+            // Override PMF fields
+            if (isset($pmfLogs[$id])) {
+                foreach ($pmfLogs[$id] as $log) {
+                    switch ($log->log_mod_field) {
+                        case 'msm_hierarchy':
+                            $row['hierarchy'] = $log->log_new_value;
+                            break;
+                        case 'msm_outcome':
+                            $row['outcome'] = $log->log_new_value;
+                            break;
+                        case 'msm_method':
+                            $row['methods'] = $log->log_new_value;
+                            break;
+                        case 'msm_rspnsble':
+                            $row['rspnsble'] = $log->log_new_value;
+                            break;
+                    }
+                }
+            }
+
+            // Base OVI values
+            $oviData = ProjectOvisModel::where('ovi_msm_id', $id)->get();
+            $oviRows = [];
+
+            foreach ($oviData as $ovi) {
+                $ovi_id = $ovi->ovi_id;
+
+                // Override OVI fields if logs exist
+                if (isset($oviLogs[$ovi_id])) {
+                    foreach ($oviLogs[$ovi_id] as $log) {
+                        switch ($log->log_mod_field) {
+                            case 'ovi_indicator':
+                                $ovi->ovi_indicator = $log->log_new_value;
+                                break;
+                            case 'ovi_baseline':
+                                $ovi->ovi_baseline = $log->log_new_value;
+                                break;
+                            case 'ovi_target':
+                                $ovi->ovi_target = $log->log_new_value;
+                                break;
+                        }
+                    }
+                }
+
+                $oviRows[] = [
+                    'ovi_id' => $ovi->ovi_id,
+                    'indicator' => $ovi->ovi_indicator,
+                    'baseline' => $ovi->ovi_baseline,
+                    'target'   => $ovi->ovi_target,
+                ];
+            }
+
+            // Label translation for hierarchy
+            $hierarchy = ($row['hierarchy'] == 1) ? 'Intermediate Outcome'
+                : (($row['hierarchy'] == 2) ? 'Immediate Outcome' : 'Output');
+
+            $pmfArray[] = [
+                'id' => $id,
+                'hierarchy' => $hierarchy,
                 'outcome' => $row['outcome'],
-                'ovi' => ProjectOvisModel::select('ovi_indicator')->where('ovi_msm_id', $row['msm_id'])->get(),
-                'base' => ProjectOvisModel::select('ovi_baseline')->where('ovi_msm_id', $row['msm_id'])->get(),
-                'targets' => ProjectOvisModel::select('ovi_target')->where('ovi_msm_id', $row['msm_id'])->get(),
                 'methods' => $row['methods'],
                 'responsible' => $row['rspnsble'],
+                'ovis' => $oviRows
             ];
 
-            array_push($pmfArray, $data);
+            if ($search && $search !== 'null') {
+                $search = strtolower($search);
+
+                $pmfArray = array_filter($pmfArray, function ($row) use ($search) {
+                    // Check main PMF fields
+                    if (
+                        str_contains(strtolower($row['hierarchy']), $search) ||
+                        str_contains(strtolower($row['outcome']), $search) ||
+                        str_contains(strtolower($row['methods']), $search) ||
+                        str_contains(strtolower($row['responsible']), $search)
+                    ) {
+                        return true;
+                    }
+
+                    // Check OVI fields
+                    foreach ($row['ovis'] as $ovi) {
+                        if (
+                            str_contains(strtolower($ovi['indicator']), $search) ||
+                            str_contains(strtolower($ovi['baseline']), $search) ||
+                            str_contains(strtolower($ovi['target']), $search)
+                        ) {
+                            return true;
+                        }
+                    }
+
+                    return false;
+                });
+
+                // Re-index array
+                $pmfArray = array_values($pmfArray);
+            }
         }
+        // Final response
         return response()->json($pmfArray);
     }
 
     //Get pmf info
-    public function getPMFInfo(int $id){
-        $pmf = PMFModel::where('msm_id', $id)->get();
-        $ovis = ProjectOvisModel::where('ovi_msm_id', $id)->get();
+    public function getPMFInfo(int $id, $revision_no = null){
+        // Step 1: Get original item details
+        $pmf = PMFModel::where('msm_id', $id)->first();
 
-        return response()->json(['pmf'=>$pmf,'ovis'=>$ovis]);
+        // Step 2: Apply changes from audit trail if applicable
+        $pmfLogs = AuditTrailLogsModel::where('log_ssp_revision', $revision_no)
+            ->where('log_mod_id', $id)
+            ->whereIn('log_mod_field', [
+                'msm_hierarchy',
+                'msm_outcome',
+                'msm_method',
+                'msm_rspnsble'
+            ])->get();
+
+        if ($pmf && $pmfLogs->isNotEmpty()) {
+            foreach ($pmfLogs as $log) {
+                $field = $log->log_mod_field;
+                $value = is_numeric($log->log_new_value) ? (int) $log->log_new_value : $log->log_new_value;
+
+                switch ($field) {
+                    case 'msm_hierarchy':
+                        $pmf->msm_hierarchy = $value;
+                        break;
+                    case 'msm_outcome':
+                        $pmf->msm_outcome = $value;
+                        break;
+                    case 'msm_method':
+                        $pmf->msm_method = $value;
+                        break;
+                    case 'msm_rspnsble':
+                        $pmf->msm_rspnsble = $value;
+                        break;
+                }
+            }
+        }
+
+        // Step 5: Apply OVI field changes
+        $oviLogs = AuditTrailLogsModel::where('log_ssp_revision', $revision_no)
+            ->whereIn('log_mod_field', [
+                'ovi_indicator',
+                'ovi_baseline',
+                'ovi_target'
+            ])
+            ->get()
+            ->groupBy('log_mod_id'); // Group by dst_ict_id
+        $ovis = ProjectOvisModel::where('ovi_msm_id', $id)->get();
+        $ovis->transform(function ($ovi) use ($oviLogs) {
+            $ovi_id = $ovi->ovi_id;
+
+            // Apply OVI field changes
+            if (isset($oviLogs[$ovi_id])) {
+                foreach ($oviLogs[$ovi_id] as $log) {
+                    $field = $log->log_mod_field;
+                    $value = $log->log_new_value;
+
+                    switch ($field) {
+                        case 'ovi_indicator':
+                            $ovi->ovi_indicator = $value;
+                            break;
+                        case 'ovi_baseline':
+                            $ovi->ovi_baseline = $value;
+                            break;
+                        case 'ovi_target':
+                            $ovi->ovi_target = $value;
+                            break;
+                    }
+                }
+            }
+
+            return $ovi;
+        });
+
+        // Step 6: Return the updated PMF and OVI data as JSON
+        return response()->json(['pmf' => $pmf, 'ovis' => $ovis]);
+
     }
 
     //Delete pmf
