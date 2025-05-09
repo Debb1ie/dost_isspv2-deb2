@@ -2504,6 +2504,8 @@ export default {
                 formData.append('rr_proj_cat', this.rr_category);
                 formData.append('rr_item_name', this.ict_item_name);
                 formData.append('res_ict_ongoing', this.frmResReq.res_ict_ongoing != null ? this.frmResReq.res_ict_ongoing : '');
+                formData.append('startYear',(this.startYear > 0) ? this.startYear : (this.startCY > 0) ? this.startCY  : new Date().getFullYear());
+                formData.append('endYear', (this.endYear > 0) ? this.endYear : (this.endCY > 0) ? this.endCY  : new Date().getFullYear());
 
                 if (this.frmResReq.rr_ict_item) {
                     formData.append('rr_ict_item', this.frmResReq.rr_ict_item.value);

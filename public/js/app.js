@@ -258597,6 +258597,8 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               formData.append('rr_proj_cat', _this17.rr_category);
               formData.append('rr_item_name', _this17.ict_item_name);
               formData.append('res_ict_ongoing', _this17.frmResReq.res_ict_ongoing != null ? _this17.frmResReq.res_ict_ongoing : '');
+              formData.append('startYear', _this17.startYear > 0 ? _this17.startYear : _this17.startCY > 0 ? _this17.startCY : new Date().getFullYear());
+              formData.append('endYear', _this17.endYear > 0 ? _this17.endYear : _this17.endCY > 0 ? _this17.endCY : new Date().getFullYear());
               if (_this17.frmResReq.rr_ict_item) {
                 formData.append('rr_ict_item', _this17.frmResReq.rr_ict_item.value);
               }
@@ -258607,9 +258609,9 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                 formData.append('rr_office', _this17.frmResReq.rr_office.value);
               }
               formData.append('ssp_id', _this17.ssp_id);
-              _context9.next = 18;
+              _context9.next = 20;
               return axios__WEBPACK_IMPORTED_MODULE_17__["default"].post('/store-resource-req', formData);
-            case 18:
+            case 20:
               response = _context9.sent;
               // console.log(response);
               if (response.data.status === 'validation') {
@@ -258635,10 +258637,10 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                   _this17.getResourceRequirements(_this17.rr_category);
                 });
               }
-              _context9.next = 26;
+              _context9.next = 28;
               break;
-            case 22:
-              _context9.prev = 22;
+            case 24:
+              _context9.prev = 24;
               _context9.t0 = _context9["catch"](1);
               // Handle network errors or other unexpected errors
               sweetalert2__WEBPACK_IMPORTED_MODULE_9___default().fire({
@@ -258647,15 +258649,15 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                 text: 'There was a problem with the form submission.'
               });
               console.error('There was a problem with the fetch operation:', _context9.t0);
-            case 26:
-              _context9.prev = 26;
+            case 28:
+              _context9.prev = 28;
               _this17.isLoading = false;
-              return _context9.finish(26);
-            case 29:
+              return _context9.finish(28);
+            case 31:
             case "end":
               return _context9.stop();
           }
-        }, _callee9, null, [[1, 22, 26, 29]]);
+        }, _callee9, null, [[1, 24, 28, 31]]);
       }))();
     },
     //Get resource requirements
