@@ -51,37 +51,46 @@
                         <h4 class="indent-75">{{ $agencyNames[$agencies[$counter]] }}</h4>
                     @endif
 
-                    <table class="table-plain">
-                        <tr>
-                            <th style="width: 340px;">NAME OF ICT PROJECT/S</th>
-                            @php
-                                $width = (370 - (($header['years'] + 1) * 20)) / ($header['years'] + 1);
-                                $yearCount = $header['yearStart'];
-                                $buffer -= $MARGIN + $CELL;
-                            @endphp
-                            @for ($year = 1; $year < $header['years'] + 2; $year++)
-                                <th style="width: {{ $width }}px;">{{ $yearCount++ }}</th>
-                            @endfor
-                        </tr>
+                    @php
+                        $years = range($header['yearStart'], $header['yearStart'] + $header['years']);
+                        $yearChunks = array_chunk($years, 3); // Split years into chunks of 3
+                    @endphp
 
-                        @foreach($part5a as $project)
-                            @if ($project->prj_agn_id == $agencies[$counter])
-                                <tr>
-                                    <td>{{ $project->prj_name }}</td>
-                                    @php
-                                        $charCount = Str::length($project->prj_name);
-                                        $lineCount = ceil($charCount / 60);
-                                        $buffer -= $CELL + ($lineCount * $EXTRA_LINE);
-                                    @endphp
-                                    @for ($year = 1; $year < $header['years'] + 2; $year++)
-                                        <td class="{{ ($header['yearStart'] + $year - 1 >= $project->prj_yr_start) && ($header['yearStart'] + $year - 1 <= $project->prj_yr_end) ? 'greyed' : '' }}">
-                                            &nbsp;
-                                        </td>
-                                    @endfor
-                                </tr>
-                            @endif
-                        @endforeach
-                    </table>
+                    @foreach ($yearChunks as $chunkIndex => $yearChunk)
+                        @if ($chunkIndex > 0)
+                            <div class="page-break"></div>
+                        @endif
+
+                        <table class="table-plain">
+                            <tr>
+                                <th style="width: 340px;">NAME OF ICT PROJECT/S</th>
+                                @php
+                                    $width = (370 - (count($yearChunk) * 20)) / count($yearChunk);
+                                @endphp
+                                @foreach ($yearChunk as $year)
+                                    <th style="width: {{ $width }}px;">{{ $year }}</th>
+                                @endforeach
+                            </tr>
+
+                            @foreach($part5a as $project)
+                                @if ($project->prj_agn_id == $agencies[$counter])
+                                    <tr>
+                                        <td>{{ $project->prj_name }}</td>
+                                        @php
+                                            $charCount = Str::length($project->prj_name);
+                                            $lineCount = ceil($charCount / 60);
+                                            $buffer -= $CELL + ($lineCount * $EXTRA_LINE);
+                                        @endphp
+                                        @foreach ($yearChunk as $year)
+                                            <td class="{{ ($year >= $project->prj_yr_start) && ($year <= $project->prj_yr_end) ? 'greyed' : '' }}">
+                                                &nbsp;
+                                            </td>
+                                        @endforeach
+                                    </tr>
+                                @endif
+                            @endforeach
+                        </table>
+                    @endforeach
 
                     @php $counter++; @endphp
                 @endwhile
@@ -114,29 +123,39 @@
                 <li><b>ICT PROJECTS IMPLEMENTATION SCHEDULE</b></li>
             </ol>
 
-            <table class="table-plain">
-                <tr>
-                    <th style="width: 340px;">NAME OF ICT PROJECT/S</th>
-                    @php
-                        $width = (370 - (($header['years'] + 1) * 20)) / ($header['years'] + 1);
-                        $yearCount = $header['yearStart'];
-                    @endphp
-                    @for ($year = 1; $year < $header['years'] + 2; $year++)
-                        <th style="width: {{ $width }}px;">{{ $yearCount++ }}</th>
-                    @endfor
-                </tr>
+            @php
+                $years = range($header['yearStart'], $header['yearStart'] + $header['years']);
+                $yearChunks = array_chunk($years, 3); // Split years into chunks of 3
+            @endphp
 
-                @foreach($part5a as $project)
+            @foreach ($yearChunks as $chunkIndex => $yearChunk)
+                @if ($chunkIndex > 0)
+                    <div class="page-break"></div>
+                @endif
+
+                <table class="table-plain">
                     <tr>
-                        <td>{{ $project->prj_name }}</td>
-                        @for ($year = 1; $year < $header['years'] + 2; $year++)
-                            <td class="{{ ($header['yearStart'] + $year - 1 >= $project->prj_yr_start) && ($header['yearStart'] + $year - 1 <= $project->prj_yr_end) ? 'greyed' : '' }}">
-                                &nbsp;
-                            </td>
-                        @endfor
+                        <th style="width: 340px;">NAME OF ICT PROJECT/S</th>
+                        @php
+                            $width = (370 - (count($yearChunk) * 20)) / count($yearChunk);
+                        @endphp
+                        @foreach ($yearChunk as $year)
+                            <th style="width: {{ $width }}px;">{{ $year }}</th>
+                        @endforeach
                     </tr>
-                @endforeach
-            </table>
+
+                    @foreach($part5a as $project)
+                        <tr>
+                            <td>{{ $project->prj_name }}</td>
+                            @foreach ($yearChunk as $year)
+                                <td class="{{ ($year >= $project->prj_yr_start) && ($year <= $project->prj_yr_end) ? 'greyed' : '' }}">
+                                    &nbsp;
+                                </td>
+                            @endforeach
+                        </tr>
+                    @endforeach
+                </table>
+            @endforeach
         </div>
     </div>
 @endif
