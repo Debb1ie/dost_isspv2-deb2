@@ -8,7 +8,6 @@
     $agencies = $part5b->pluck('sys_agn_id')->unique()->values();
     $agencyCount = count($agencies);
     $counter = 0;
-    $buffer = 390; // Initialize buffer
 @endphp
 @if (empty($part5b))
     @if($is_generate_all == false)
@@ -98,72 +97,68 @@
                         @if ($agencyNames != null)
                             <h4 class="m-0 indent-75" style="margin-bottom: 8px;">{{ $agencyNames[$agencies[$counter]] }}</h4>
                         @endif
-                        @php
-                            $years = range($header['yearStart'], $header['yearStart'] + $header['years']);
-                            $yearChunks = array_chunk($years, 3); // Split years into chunks of 3
-                        @endphp
-
-                        @foreach ($yearChunks as $chunkIndex => $yearChunk)
-                            @if ($chunkIndex > 0)
-                                <div class="page-break"></div>
-                            @endif
-
-                            <table class="table-plain">
-                                <tr>
-                                    <th style="width: 340px; text-align: center;">NAME OF INFORMATION SYSTEM/S <br> SUB-SYSTEMS OR MODULES</th>
-                                    @php
-                                        $width = (370 - (count($yearChunk) * 20)) / count($yearChunk);
-                                    @endphp
-                                    @foreach ($yearChunk as $year)
-                                        <th style="width: {{ $width }}px; text-align: center;">{{ $year }}</th>
-                                    @endforeach
-                                </tr>
-
-                                @foreach ($part5b as $system)
+                        <table class="table-plain">
+                            <tr>
+                                <th style="width: 340px; text-align: center;">NAME OF INFORMATION SYSTEM/S <br> SUB-SYSTEMS OR MODULES</th>
+                                @php 
+                                    $width = ((370 - (($header['years'] + 1) * 20)) / ($header['years'] + 1));
+                                    $yearCount = $header['yearStart'];
+                                    $buffer -= $MARGIN + $CELL;
+                                @endphp
+                                @for ($year = 1; $year < $header['years'] + 2; $year++)
+                                    <th style="width: {{ $width }}px; text-align: center;">{{ $yearCount++ }}</th>
+                                @endfor
+                            </tr>
+                            @foreach ($part5b as $system)
+                                @if ($system->sys_agn_id == $agencies[$counter])
                                     @if ($system->sys_parent == null)
                                         <tr>
                                             <td>
-                                                {{ $system->sys_name }}
+                                                {{ $system->sys_name }} 
                                                 @php
                                                     $charCount = Str::length($system->sys_name);
                                                     $lineCount = $charCount < 60 ? 0 : ceil($charCount / 60);
                                                     $buffer -= $CELL + ($lineCount * $EXTRA_LINE);
                                                 @endphp
                                             </td>
-                                            @foreach ($yearChunk as $year)
+                                            @for ($year = 1; $year < $header['years'] + 2; $year++)
                                                 <td @class([
-                                                    'greyed' => ($year >= $system->sys_yr_start) && ($year <= $system->sys_yr_end)
+                                                    'greyed' => ($header['yearStart'] + $year - 1 >= $system->sys_yr_start) && ($header['yearStart'] + $year - 1 <= $system->sys_yr_end)
                                                 ])>
                                                     &nbsp;
                                                 </td>
-                                            @endforeach
+                                            @endfor
                                         </tr>
+                                        @php
+                                            $sub = 1;
+                                        @endphp
                                         @foreach ($part5b as $subsystem)
                                             @if ($subsystem->sys_parent == $system->sys_id)
                                                 <tr>
-                                                    <td style="padding-left: 35px;">
-                                                        {{ $subsystem->sys_name }}
+                                                    <td style="padding-left: 35px; "> 
+                                                        {{$subsystem->sys_name }}
                                                         @php
                                                             $charCount = Str::length($subsystem->sys_name);
                                                             $lineCount = $charCount < 54 ? 0 : ceil($charCount / 54);
                                                             $buffer -= $CELL + ($lineCount * $EXTRA_LINE);
                                                         @endphp
                                                     </td>
-                                                    @foreach ($yearChunk as $year)
+                                                    @for ($year = 1; $year < $header['years'] + 2; $year++)
                                                         <td @class([
-                                                            'greyed' => ($year >= $subsystem->sys_yr_start) && ($year <= $subsystem->sys_yr_end)
+                                                            'greyed' => ($header['yearStart'] + $year - 1 >= $subsystem->sys_yr_start) && ($header['yearStart'] + $year - 1 <= $subsystem->sys_yr_end)
                                                         ])>
                                                             &nbsp;
                                                         </td>
-                                                    @endforeach
+                                                    @endfor
                                                 </tr>
                                             @endif
+                                            
                                         @endforeach
                                     @endif
-                                @endforeach
-                            </table>
-                            <div style="margin-bottom: 10px"></div>
-                        @endforeach
+                                @endif
+                            @endforeach
+                        </table>
+                        <div style="margin-bottom: 10px"></div>
                         @php
                             $counter++;
                         @endphp                
@@ -211,72 +206,61 @@
                         <b>INFORMATION SYSTEMS (IS) IMPLEMENTATION SCHEDULE</b>
                     </li>
                 </ol>
-                @php
-                    $years = range($header['yearStart'], $header['yearStart'] + $header['years']);
-                    $yearChunks = array_chunk($years, 3); // Split years into chunks of 3
-                @endphp
-
-                @foreach ($yearChunks as $chunkIndex => $yearChunk)
-                    @if ($chunkIndex > 0)
-                        <div class="page-break"></div>
-                    @endif
-
-                    <table class="table-plain">
-                        <tr>
-                            <th style="width: 340px; text-align: center;">NAME OF INFORMATION SYSTEM/S <br> SUB-SYSTEMS OR MODULES</th>
-                            @php
-                                $width = (370 - (count($yearChunk) * 20)) / count($yearChunk);
-                            @endphp
-                            @foreach ($yearChunk as $year)
-                                <th style="width: {{ $width }}px; text-align: center;">{{ $year }}</th>
-                            @endforeach
-                        </tr>
-
-                        @foreach ($part5b as $system)
-                            @if ($system->sys_parent == null)
-                                <tr>
-                                    <td>
-                                        {{ $system->sys_name }}
-                                        @php
-                                            $charCount = Str::length($system->sys_name);
-                                            $lineCount = $charCount < 60 ? 0 : ceil($charCount / 60);
-                                            $buffer -= $CELL + ($lineCount * $EXTRA_LINE);
-                                        @endphp
+                <table class="table-plain">
+                    <tr>
+                        <th style="width: 340px; text-align: center;">NAME OF INFORMATION SYSTEM/S <br> SUB-SYSTEMS OR MODULES</th>
+                        @php 
+                            $width = ((370 - (($header['years'] + 1) * 20)) / ($header['years'] + 1));
+                            $yearCount = $header['yearStart']
+                        @endphp
+                        @for ($year = 1; $year < $header['years'] + 2; $year++)
+                            <th style="width: {{ $width }}px; text-align: center;">{{ $yearCount++ }}</th>
+                        @endfor
+                    </tr>
+                    @foreach ($part5b as $system)
+                        @if ($system->sys_parent == null)
+                            <tr>
+                                <td>
+                                    {{ $system->sys_name }} 
+                                    @php
+                                        $charCount = Str::length($system->sys_name);
+                                        $lineCount = $charCount < 60 ? 0 : ceil($charCount / 60);
+                                    @endphp
+                                </td>
+                                @for ($year = 1; $year < $header['years'] + 2; $year++)
+                                    <td @class([
+                                        'greyed' => ($header['yearStart'] + $year - 1 >= $system->sys_yr_start) && ($header['yearStart'] + $year - 1 <= $system->sys_yr_end)
+                                    ])>
+                                        &nbsp;
                                     </td>
-                                    @foreach ($yearChunk as $year)
-                                        <td @class([
-                                            'greyed' => ($year >= $system->sys_yr_start) && ($year <= $system->sys_yr_end)
-                                        ])>
-                                            &nbsp;
+                                @endfor
+                            </tr>
+                            @php
+                                $sub = 1;
+                            @endphp
+                            @foreach ($part5b as $subsystem)
+                                @if ($subsystem->sys_parent == $system->sys_id)
+                                    <tr>
+                                        <td style="padding-left: 35px; "> 
+                                            {{$subsystem->sys_name }}
+                                            @php
+                                                $charCount = Str::length($subsystem->sys_name);
+                                                $lineCount = $charCount < 54 ? 0 : ceil($charCount / 54);
+                                            @endphp
                                         </td>
-                                    @endforeach
-                                </tr>
-                                @foreach ($part5b as $subsystem)
-                                    @if ($subsystem->sys_parent == $system->sys_id)
-                                        <tr>
-                                            <td style="padding-left: 35px;">
-                                                {{ $subsystem->sys_name }}
-                                                @php
-                                                    $charCount = Str::length($subsystem->sys_name);
-                                                    $lineCount = $charCount < 54 ? 0 : ceil($charCount / 54);
-                                                    $buffer -= $CELL + ($lineCount * $EXTRA_LINE);
-                                                @endphp
+                                        @for ($year = 1; $year < $header['years'] + 2; $year++)
+                                            <td @class([
+                                                'greyed' => ($header['yearStart'] + $year - 1 >= $subsystem->sys_yr_start) && ($header['yearStart'] + $year - 1 <= $subsystem->sys_yr_end)
+                                            ])>
+                                                &nbsp;
                                             </td>
-                                            @foreach ($yearChunk as $year)
-                                                <td @class([
-                                                    'greyed' => ($year >= $subsystem->sys_yr_start) && ($year <= $subsystem->sys_yr_end)
-                                                ])>
-                                                    &nbsp;
-                                                </td>
-                                            @endforeach
-                                        </tr>
-                                    @endif
-                                @endforeach
-                            @endif
-                        @endforeach
-                    </table>
-                    <div style="margin-bottom: 10px"></div>
-                @endforeach
+                                        @endfor
+                                    </tr>
+                                @endif
+                            @endforeach
+                        @endif
+                    @endforeach
+                </table>
                 <div style="margin-bottom: 50px"></div>
             </div>
         </div>
