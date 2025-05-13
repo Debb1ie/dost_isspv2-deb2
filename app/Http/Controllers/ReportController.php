@@ -2232,7 +2232,9 @@ return $pdf->stream($filename, array('Attachment' => false));
             ->join('tbldost_agencies AS agn', 'prj.prj_agn_id', '=', 'agn.agn_id')
             ->whereNot('prj_yr_start', '>', $cyEnd)
             ->whereNot('prj_yr_end', '<', $cyStart)
+            ->whereIn('prj_category', [1]) // Filter only ICT project categories
             ->select('prj.*');
+            
         if ($user_level == 1) {
             $part5a = $part5a
                 ->orderBy('agn.agn_group', 'asc')
