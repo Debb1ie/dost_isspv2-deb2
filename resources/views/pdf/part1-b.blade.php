@@ -238,7 +238,7 @@
                     
                     <div style="margin-bottom: 40px;"></div>
                     
-                    <div>
+                    <div style="page-break-inside: avoid;">
                         <p style="margin-left: 40px;">
                             B.4 Organizational Chart
                         </p>
@@ -264,22 +264,23 @@
                     </div>
                     
                     <div style="margin-bottom: 40px;"></div>
-                    
-                    <div style="margin-left: 40px;">
-                        @if (!empty($agencyOffices))
-                            <div class="mt-5">
-                                @foreach ($agencyOffices as $office)
-                                    <div class="mt-4">
-                                        <p class="font-bold">{{ $office['ofc_name'] }}</p>
-                                        <p style="text-indent: 40px;">{{ $office['ofc_function'] }}</p> <!-- Indents first line -->
-                                        <br><br> <!-- Space between different offices -->
-                                    </div>
-                                @endforeach
-                            </div>
-                        @else
-                            <p style="margin-left: 40px;">No offices found.</p>
-                        @endif
-                    </div>                    
+
+<div style="margin-left: 40px;">
+    @if (!empty($agencyOffices))
+        <div class="mt-5">
+            @foreach ($agencyOffices as $office)
+                <div class="mt-4">
+                    <p class="font-bold">{{ $office['ofc_name'] }}</p>
+                    <p style="text-indent: 40px; font-weight: normal;">{{ $office['ofc_function'] }}</p> <!-- Normal text with indent -->
+                    <br><br> <!-- Space between different offices -->
+                </div>
+            @endforeach
+        </div>
+    @else
+        <p style="margin-left: 40px;">No offices found.</p>
+    @endif
+</div>
+                 
     </b>
     </div>
 </div>
