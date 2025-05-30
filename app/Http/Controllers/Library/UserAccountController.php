@@ -19,23 +19,22 @@ use Illuminate\Support\Facades\Session;
 class UserAccountController extends Controller
 {
     //Get List of Users
-    
+
     public function getUsers(Request $request)
     {
         try{
+            $page = $request->input('page', 1);
+            $perPage = $request->input('per_page', 100);
+            $orderByColumn = $request->input('column', 'usr.usr_id');
+            $orderDirection = $request->input('direction', 'ASC');
+            $searchString = $request->input('search', '');
 
-            $page = $request->input('page', 1); 
-            $perPage = $request->input('per_page', 100); 
-            $orderByColumn = $request->input('column', 'usr.usr_id'); 
-            $orderDirection = $request->input('direction', 'ASC'); 
-            $searchString = $request->input('search', ''); 
-    
             $query = DB::table('tblusers AS usr')
                 ->select('usr.*', 'agn.agn_code', 'agn.agn_name', 'ofc.ofc_code', 'ofc.ofc_name', 'role.role_name')
                 ->join('tbluser_roles AS role', 'role.role_id', '=', 'usr.usr_level')
                 ->leftJoin('tbldost_agencies AS agn', 'usr.usr_agn_id', '=', 'agn.agn_id')
                 ->leftJoin('tbldost_agency_offices AS ofc', 'usr.usr_ofc_id', '=', 'ofc.ofc_id');
-    
+
             // Apply search filter if searchString is provided
             if (!empty($searchString)) {
                 $query->where(function($q) use ($searchString) {
@@ -51,7 +50,7 @@ class UserAccountController extends Controller
                     ->orWhere('usr.usr_sfx', 'LIKE', "%{$searchString}%");
                 });
             }
-    
+
             // Set user account list if User is Agency Focal Person
             if(auth()->user()->usr_level === 3){
                 $query->where('usr.usr_agn_id', auth()->user()->usr_agn_id)
@@ -64,11 +63,10 @@ class UserAccountController extends Controller
             // Apply ordering
             $query->orderBy($orderByColumn, $orderDirection);
             $query->distinct();
-    
+
             // Use paginate method for infinite scrolling or simply limiting the number of results per page
             return $query->paginate($perPage, ['*'], 'page', $page);
-        }
-        catch (Exception $e) {
+        }catch (Exception $e) {
             return response()->json(['status' => 'failed', 'error' =>  "An error occured. ".$e->getMessage()]);
         }
     }
@@ -141,7 +139,7 @@ class UserAccountController extends Controller
             $rules = array_merge($commonRules, $additionalRules);
             // Create validator instance
             $validator = Validator::make($request->all(), $rules, $messages);
-    
+
             if ($validator->fails()) {
                 return response()->json(['status' => 'validation', 'errors' => $validator->errors()]);
             }
@@ -292,9 +290,9 @@ class UserAccountController extends Controller
         }catch (Exception $e) {
             // Rollback database changes
             DB::rollBack();
-            
+
             return response()->json(['status' => 'failed', 'error' =>  "An error occured. ".$e->getMessage()]);
-        }      
+        }
     }
 
     //Delete user account record
@@ -303,8 +301,8 @@ class UserAccountController extends Controller
             // Retrieve usr_office, usr_agency, and usr_level columns for the user
             $user = User::where('usr_id', $id)->first(['usr_agn_id', 'usr_level']);
 
-            $usrAgnId = $user->usr_agn_id; 
-            $usrLevel = $user->usr_level; 
+            $usrAgnId = $user->usr_agn_id;
+            $usrLevel = $user->usr_level;
 
             if($usrLevel == 2){
                 //IS Planner
@@ -337,12 +335,12 @@ class UserAccountController extends Controller
             }
 
             User::where('usr_id', $id)->delete();
-    
+
             return response()->json(['status' => 'success', 'data' => null]);
         }catch (Exception $e) {
             // Rollback database changes
             DB::rollBack();
-            
+
             return response()->json(['status' => 'failed', 'error' =>  "An error occured. ".$e->getMessage()]);
         }
     }
@@ -353,7 +351,7 @@ class UserAccountController extends Controller
         $form = $request->input('form');
         $url = $request->input('url');
         $password = Session::get('systemGeneratedPassword') ?? '';
-        
+
         try {
             Mail::to($email)->send(new InviteConfirmation($form, $password, $url));
             Session::forget('systemGeneratedPassword');
@@ -362,5 +360,5 @@ class UserAccountController extends Controller
         } catch (\Exception $e) {
             return response()->json(['message' => 'Failed to send invite confirmation: ' . $e->getMessage()], 500);
         }
-    } 
+    }
 }

@@ -80,7 +80,7 @@
                                                 color="#9ca3af" /></td>
                                         <td class="d-none">{{ element.prj_category }}</td>
                                         <td @click="edit_data(element.prj_id)" class="border px-4 py-2">
-                                            {{ element.prj_name }}
+                                            {{ element.prj_rank }}. {{ element.prj_name }}
                                         </td>
                                         <td @click="edit_data(element.prj_id)" class="border px-4 py-2">
                                             {{ element.prj_yr_start }} - {{ element.prj_yr_end }}
@@ -1145,8 +1145,6 @@ export default {
         const startCY = globalState.globalStartCY;
         const endCY = globalState.globalEndCY;
 
-        //console.log("🚀 ~ setup ~ startCY:", startCY)
-        //console.log("🚀 ~ setup ~ ${endCY}:", endCY)
         if(startYear > 0 && endYear > 0){ //dynamic year value
             start.value = startYear;
             end.value = endYear;
@@ -1364,7 +1362,6 @@ export default {
         ...mapState("revision_data", ["latRevNo"]),
         // listen to changes in revision data and revision number
         ...mapGetters('revision_data', ['allRevisions','revisions', 'isspStatus']),
-        //...mapGetters('category_data', ['latICTCategory']),
     },
     mounted() {
         //Get selected calendar year if has selected value initially
@@ -1385,24 +1382,7 @@ export default {
     },
     methods: {
         ...mapActions("category_data", ["storeLatestICTProjCategory"]),
-        //TODO:: adjust table display based on selected project type
-        // handleRevisionsUpdate(newRevisions) {
-        //     // Handle the updated revisions data here
 
-        //     if (newRevisions && typeof newRevisions === "object") {
-
-        //         // display versions of databases
-        //         const filteredDatabaseData = this.ictTableInitial.filter(item =>
-        //             this.revisionsCopy.some(revision => revision.log_mod_id == item.prj_id && revision.log_action.includes('Added <b>Internal ICT') && revision.log_ssp_revision <= this.selectedVer)
-        //         );
-
-        //         this.ictTable.data.value = filteredDatabaseData;
-        //         console.log("🚀 ~ handleRevisionsUpdate ~ this.ictTable:", this.ictTable)
-
-        //     } else {
-        //         console.error("newRevisions is null or undefined!", newRevisions);
-        //     }
-        // },
         getCSRFToken() {
             return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
         },
@@ -2515,8 +2495,9 @@ export default {
                 this.searchQuery_rr = this.searchQuery_rr ? this.searchQuery_rr : null;
                 this.filterByAllotmentClass = this.filterByAllotmentClass ? this.filterByAllotmentClass : 0;
                 this.filterByItemCategory = this.filterByItemCategory ? this.filterByItemCategory : 0;
+                const latestRevNo = this.latRevNo ? this.latRevNo : null;
                 await axios
-                .get("/get-project-resources/" + proj_id + "/" + this.searchQuery_rr + "/" + this.filterByAllotmentClass + "/" + this.filterByItemCategory + "/" + this.latRevNo + "/" + this.ict_project)
+                .get("/get-project-resources/" + proj_id + "/" + this.searchQuery_rr + "/" + this.filterByAllotmentClass + "/" + this.filterByItemCategory + "/" + latestRevNo + "/" + this.ict_project)
                 .then((res) => {
                     this.resources = res.data;
                     this.res_co_total = {};
@@ -2619,8 +2600,9 @@ export default {
         },
         async editResReq(id) {
             axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
+            const latestRevNo = this.latRevNo ? this.latRevNo : null;
             await axios
-                .get("/get-item-info/" + id + "/" + this.latRevNo)
+                .get("/get-item-info/" + id + "/" + latestRevNo)
                 .then((res) => {
                     //display data
                     const items = [res.data.item]; // wrap in array
@@ -2812,8 +2794,9 @@ export default {
                 this.isLoading = true;
                 axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
                 this.searchQuery_pmf = this.searchQuery_pmf ? this.searchQuery_pmf : null;
+                const latestRevNo = this.latRevNo ? this.latRevNo : null;
                 await axios
-                    .get("/get-pmf/" + proj_id + "/" + this.searchQuery_pmf + "/" + this.latRevNo + "/" + this.ict_project)
+                    .get("/get-pmf/" + proj_id + "/" + this.searchQuery_pmf + "/" + latestRevNo + "/" + this.ict_project)
                     .then((res) => {
                         this.pmfs = res.data;
                         if (res.data.length == 0) {

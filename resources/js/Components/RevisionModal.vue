@@ -388,7 +388,7 @@
                     const response = await axios.get('/get-revisions/' + selectedTab + '/' + agency + '/' + startYear + '/' + endYear + '/' + selectedTab + '/' + sspID + '/' + revisionNo);
                     // console.log("🚀 ~ getRevisionHistory ~ response:", response)
 
-                    console.log('Revision No:' + this.latRevNo + ' | Category: ' + this.latICTCategory);
+                    console.log('Revision No:' + this.latRevNo + ' | Category: ' + this.latResReqCategory);
 
                     await this.fetchRevisionData({
                         section: selectedTab,

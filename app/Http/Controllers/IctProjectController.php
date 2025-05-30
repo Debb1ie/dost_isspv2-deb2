@@ -683,6 +683,7 @@ class IctProjectController extends Controller
 
             // Step 3: Get logs and group by ict_id (log_mod_id)
             $logs = AuditTrailLogsModel::where('log_ssp_id', $ssp_rec->ssp_id)
+                ->where('log_module', $section)
                 ->where('log_ssp_revision', $revision_no)
                 ->whereIn('log_mod_field', [
                     'ict_aclass',
@@ -981,9 +982,15 @@ class IctProjectController extends Controller
         ->where('ict_id', $id)
         ->first(); // only one row expected
 
+        $proj_category = $item->ict_category == 1 ? 'Internal' :
+            ($item->ict_category == 2 ? 'GIA' :
+            ($item->ict_category == 3 ? 'Cross-Agency' : 'GAA'));
+        $section = 'Strategic Plan / ICT Projects / ' . $proj_category . ' Resources';
+
         // Step 2: Apply changes from audit trail if applicable
         $logs = AuditTrailLogsModel::where('log_ssp_revision', $revision_no)
         ->where('log_mod_id', $id)
+        ->where('log_module', 'LIKE', '%'.$section.'%')
         ->whereIn('log_mod_field', [
             'ict_aclass',
             'ict_name',
@@ -1039,6 +1046,7 @@ class IctProjectController extends Controller
         // Step 3: Get unit distribution
         $unitLogs = AuditTrailLogsModel::where('log_ssp_revision', $revision_no)
             ->where('log_mod_id', $id)
+            ->where('log_module', 'LIKE', '%'.$section.'%')
             ->whereIn('log_mod_field', ['dst_year', 'dst_qty', 'dst_cost'])
             ->get()
             ->groupBy('log_mod_id'); // Group by dst_ict_id

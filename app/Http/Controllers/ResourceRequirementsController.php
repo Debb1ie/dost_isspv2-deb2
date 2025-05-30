@@ -65,13 +65,13 @@ class ResourceRequirementsController extends Controller
         $messages = [
             'required' => 'This field is required.',
         ];
-        
+
         $validator = Validator::make($request->all(), [
             'existing_ict_org_struct_upload' => 'required',
             'proposed_ict_org_struct_upload' => 'required',
             'placement_ict_org_struct_upload' => 'required',
             //validate existing permanent positions
-            'exist_permanent_pos.*.prmnt_pos_desc' => ['required',  
+            'exist_permanent_pos.*.prmnt_pos_desc' => ['required',
                 function ($attribute, $value, $fail) use ($request) {
                     $this->checkForDuplicates(
                         $attribute,
@@ -85,7 +85,7 @@ class ResourceRequirementsController extends Controller
             'exist_permanent_pos.*.prmnt_pos_personnel' => 'required',
             //validate existing contractual positions
             // 'exist_contractual_pos.*.cos_pos_desc' => 'required',
-            'exist_contractual_pos.*.cos_pos_desc' => ['required', 
+            'exist_contractual_pos.*.cos_pos_desc' => ['required',
                 function ($attribute, $value, $fail) use ($request) {
                     $this->checkForDuplicates(
                         $attribute,
@@ -98,7 +98,7 @@ class ResourceRequirementsController extends Controller
             'exist_contractual_pos.*.cos_pos_sg' => 'required',
             'exist_contractual_pos.*.cos_pos_personnel' => 'required',
             //validate proposed permanent positions
-            'prop_permanent_pos.*.prmnt_pos_desc2' => ['required', 
+            'prop_permanent_pos.*.prmnt_pos_desc2' => ['required',
                 function ($attribute, $value, $fail) use ($request) {
                     $this->checkForDuplicates(
                         $attribute,
@@ -111,7 +111,7 @@ class ResourceRequirementsController extends Controller
             'prop_permanent_pos.*.prmnt_pos_sg2' => 'required',
             'prop_permanent_pos.*.prmnt_pos_personnel2' => 'required',
             //validate proposed contractual positions
-            'prop_contractual_pos.*.cos_pos_desc2' => ['required', 
+            'prop_contractual_pos.*.cos_pos_desc2' => ['required',
                 function ($attribute, $value, $fail) use ($request) {
                     $this->checkForDuplicates(
                         $attribute,
@@ -138,7 +138,7 @@ class ResourceRequirementsController extends Controller
         if ($request->hasFile('existing_ict_org_struct_upload')) {
             $originalFile1 = $request->file('existing_ict_org_struct_upload');
             $modifiedFilename1 = $originalFile1->getClientOriginalName();
-            $originalFile1->storeAs('public/file_uploads/', $modifiedFilename1); 
+            $originalFile1->storeAs('public/file_uploads/', $modifiedFilename1);
             $data['existing_ict_org_struct_upload'] = $modifiedFilename1;
         } else {
             if($data['existing_ict_org_struct_upload'] != ''){
@@ -177,7 +177,7 @@ class ResourceRequirementsController extends Controller
         if ($request->hasFile('proposed_ict_org_struct_upload')) {
             $originalFile1 = $request->file('proposed_ict_org_struct_upload');
             $modifiedFilename1 = $originalFile1->getClientOriginalName();
-            $originalFile1->storeAs('public/file_uploads/', $modifiedFilename1); 
+            $originalFile1->storeAs('public/file_uploads/', $modifiedFilename1);
             $data['proposed_ict_org_struct_upload'] = $modifiedFilename1;
         } else {
             if($data['proposed_ict_org_struct_upload'] != ''){
@@ -190,7 +190,7 @@ class ResourceRequirementsController extends Controller
         if ($request->hasFile('placement_ict_org_struct_upload')) {
             $originalFile1 = $request->file('placement_ict_org_struct_upload');
             $modifiedFilename1 = $originalFile1->getClientOriginalName();
-            $originalFile1->storeAs('public/file_uploads/', $modifiedFilename1); 
+            $originalFile1->storeAs('public/file_uploads/', $modifiedFilename1);
             $data['placement_ict_org_struct_upload'] = $modifiedFilename1;
         } else {
             if($data['placement_ict_org_struct_upload'] != ''){
@@ -199,7 +199,7 @@ class ResourceRequirementsController extends Controller
                 $data['placement_ict_org_struct_upload'] = "";
             }
         }
-        if($request->ssp_id > 0){  
+        if($request->ssp_id > 0){
             $sspID = $request->ssp_id;
             //Check previous version/s
             $check_status = new AgencyProfileController();
@@ -210,7 +210,7 @@ class ResourceRequirementsController extends Controller
             $old_ssp_revision = $getAlteredData->log_ssp_revision;
             //update versions
             if(strpos($existingRecord->ssp_revision, '-curr')){
-                // $old_ssp_revision = substr($existingRecord->ssp_revision, 0, -5); 
+                // $old_ssp_revision = substr($existingRecord->ssp_revision, 0, -5);
                 $new_ssp_revision = $existingRecord->ssp_revision;
             }else{
                 // $old_ssp_revision =  $getAlteredData && $getAlteredData->log_ssp_revision > 0 ? $getAlteredData->log_ssp_revision + 1 : 1;
@@ -246,7 +246,7 @@ class ResourceRequirementsController extends Controller
                 // If there are changes, save them to another table
                 if (!empty($alteredData)) {
                     foreach ($alteredData as $change) {
-                         
+
                         AuditTrailLogsModel::create(
                             [
                                 'log_usr_id' => auth()->user()->usr_id,
@@ -290,7 +290,7 @@ class ResourceRequirementsController extends Controller
                     'ssp_nprmnt_male' => 0,
                     'ssp_nprmnt_female' => 0,
                 ]);
-                $sspID = $newRecord->ssp_id;   
+                $sspID = $newRecord->ssp_id;
             }else{
                 $sspID = $ssp_id;
             }
@@ -303,20 +303,20 @@ class ResourceRequirementsController extends Controller
                 'ssp_ict_orgchart' => $data['proposed_ict_org_struct_upload'],
                 'ssp_ict_orgplcmnt' => $data['placement_ict_org_struct_upload'],
             ]);
- 
+
             //Save New Added Logs
             AuditTrailLogsModel::create(
                 [
                     'log_usr_id' => auth()->user()->usr_id,
                     'log_ssp_id' =>  $sspID,
                     'log_action' => 'Added ISSP Record for Agency:  ' . $agencyID . ' as of: ' . $year . ' and Existing, Proposed, and Placement ICT Organizational Chart.',
-                    'log_module' => 'Strategic Plan / Resource Requirements', 
+                    'log_module' => 'Strategic Plan / Resource Requirements',
                 ]
             );
         }
         // Fetch all existing positions at once
         $existingPositions = ICTOrgStructureDiagram::where('org_ssp_id', $sspID)->get()->keyBy('org_id');
-        
+
         // Prepare arrays for altered data and logs
         $alteredData_pos = [];
         $newPositions = [];
@@ -341,7 +341,7 @@ class ResourceRequirementsController extends Controller
                     $position = $this->saveNewICTPosition($sspID, 'permanent', $exist_prmnt['prmnt_pos_desc'], $exist_prmnt['prmnt_pos_sg'], $exist_prmnt['prmnt_pos_personnel'], 'existing');
                     // Log new position
                     $this->logNewPosition('Existing Permanent Position', $position, $sspID, $old_ssp_revision);
-                }     
+                }
             }
         }
 
@@ -366,7 +366,7 @@ class ResourceRequirementsController extends Controller
                     $position = $this->saveNewICTPosition($sspID, 'contractual', $exist_cos['cos_pos_desc'], $exist_cos['cos_pos_sg'], $exist_cos['cos_pos_personnel'], 'existing');
                     // Log new position
                     $this->logNewPosition('Existing Contractual Position', $position, $sspID, $old_ssp_revision);
-                }      
+                }
             }
         }
         // Process Proposed Permanent Positions
@@ -390,7 +390,7 @@ class ResourceRequirementsController extends Controller
                     $position = $this->saveNewICTPosition($sspID, 'permanent', $prop_prmnt['prmnt_pos_desc2'], $prop_prmnt['prmnt_pos_sg2'], $prop_prmnt['prmnt_pos_personnel2'], 'proposed');
                     // Log new position
                     $this->logNewPosition('Proposed Permanent Position', $position, $sspID, $old_ssp_revision);
-                }    
+                }
             }
         }
 
@@ -415,7 +415,7 @@ class ResourceRequirementsController extends Controller
                     $position = $this->saveNewICTPosition($sspID, 'contractual', $prop_cos['cos_pos_desc2'], $prop_cos['cos_pos_sg2'], $prop_cos['cos_pos_personnel2'], 'proposed');
                     // Log new position
                     $this->logNewPosition('Proposed Contractual Position', $position, $sspID, $old_ssp_revision);
-                }  
+                }
             }
         }
 
@@ -453,17 +453,17 @@ class ResourceRequirementsController extends Controller
         if (isset($oldData->org_position) && isset($oldData->org_sg) && isset($oldData->org_no_personnel) && $oldData->org_id == $id) {
             $matchingOldValue = $oldData;
         }
-       
+
         // If a matching old ict budget exists, compare the fund source and amount
         if ($matchingOldValue) {
             $oldPosition = $matchingOldValue->org_position;
-            $oldSG = $matchingOldValue->org_sg; 
-            $oldPersonnel = $matchingOldValue->org_no_personnel; 
+            $oldSG = $matchingOldValue->org_sg;
+            $oldPersonnel = $matchingOldValue->org_no_personnel;
             // If data are different, log the change
             if ($oldPosition != $newPosition) {
                 $alteredData[] = [
                     'log_usr_id' => auth()->user()->usr_id,
-                    'log_ssp_id' => $sspID,  
+                    'log_ssp_id' => $sspID,
                     'log_action' => 'Update',
                     'log_module' => $moduleName,
                     'log_mod_field' => 'org_position',
@@ -477,7 +477,7 @@ class ResourceRequirementsController extends Controller
             if ($oldSG != $newSG) {
                 $alteredData[] = [
                     'log_usr_id' => auth()->user()->usr_id,
-                    'log_ssp_id' => $sspID,  
+                    'log_ssp_id' => $sspID,
                     'log_action' => 'Update',
                     'log_module' => $moduleName,
                     'log_mod_field' => 'org_sg',
@@ -491,7 +491,7 @@ class ResourceRequirementsController extends Controller
             if($oldPersonnel != $newPersonnel){
                 $alteredData[] = [
                     'log_usr_id' => auth()->user()->usr_id,
-                    'log_ssp_id' => $sspID,  
+                    'log_ssp_id' => $sspID,
                     'log_action' => 'Update',
                     'log_module' => $moduleName,
                     'log_mod_field' => 'org_no_personnel',
@@ -510,14 +510,14 @@ class ResourceRequirementsController extends Controller
 
     private function logNewPosition($moduleName, $position, $sspID, $sspRevision)
     {
-         
+
         AuditTrailLogsModel::create([
             'log_usr_id' => auth()->user()->usr_id,
             'log_ssp_id' => $sspID,
             'log_action' => 'Added New ' . $moduleName . ': <b>' . $position->org_position . '</b>, with salary grade: <b>' . $position->org_sg.'</b> and No. of Personnel: <b>' . $position->org_no_personnel . '</b>',
-            // 'log_module' => $moduleName, 
-            'log_module' => 'Strategic Plan / Resource Requirements / ICT Organization Structure', 
-            'log_mod_id' => $position->org_id, 
+            // 'log_module' => $moduleName,
+            'log_module' => 'Strategic Plan / Resource Requirements / ICT Organization Structure',
+            'log_mod_id' => $position->org_id,
             'log_ssp_revision' => $sspRevision
         ]);
     }
@@ -535,7 +535,7 @@ class ResourceRequirementsController extends Controller
             'res_ict_ongoing.required_if' => 'This field is required.',
             'units.*.rr_prop_unit.gt' => 'Number of units must be greater than 0.',
         ];
-        
+
         $validator = Validator::make($request->all(), [
             'rr_ict_item' => 'required',
             'rr_allot_class' => 'required',
@@ -555,7 +555,7 @@ class ResourceRequirementsController extends Controller
                     $validator->errors()->add("units.$index.rr_prop_year", "Selected year already exists.");
                 }
             }
-        });  
+        });
         $agencyID =  $request->agencyID > 0 ? $request->agencyID : auth()->user()->usr_agn_id;
         //validate if entry is exsiting already
         $check_if_existing = ResourceRequirementsModel::where('res_itm_id', $request->rr_ict_item)
@@ -564,13 +564,13 @@ class ResourceRequirementsController extends Controller
         ->where('res_ofc_id',$request->rr_office)
         ->where('res_agn_id',$agencyID)
         ->where('res_ict_ongoing',$request->res_ict_ongoing);
-        
+
         if($request->rr_id > 0){
             $check_if_existing =  $check_if_existing->where('res_id', '!=', $request->rr_id);
         }
-        
+
         $check_if_existing =  $check_if_existing->exists();
-        
+
         if($check_if_existing){
             $validator->errors()->add("ict_exist", "ICT Item already exsists in the office allotment class.");
             return response()->json(['status' => 'validation', 'errors' => $validator->errors()]);
@@ -591,7 +591,7 @@ class ResourceRequirementsController extends Controller
             $issp_record = HumanResourceModel::find($sspID);
             $old_ssp_revision = $getAlteredData->log_ssp_revision;
             // if(strpos($issp_record->ssp_revision, '-curr')){
-            //     $old_ssp_revision = substr($issp_record->ssp_revision, 0, -5); 
+            //     $old_ssp_revision = substr($issp_record->ssp_revision, 0, -5);
             // }else{
             //     $old_ssp_revision =  $getAlteredData && $getAlteredData->log_ssp_revision > 0 ? $getAlteredData->log_ssp_revision + 1 : 1;
             // }
@@ -624,13 +624,13 @@ class ResourceRequirementsController extends Controller
                                 'ssp_id' => $sspID,
                                 'action' => 'Updated ' . $proj_category,
                                 // 'module' => $proj_category . ' Resource Requirements',
-                                'module' => 'Strategic Plan / Resource Requirements',
+                                'module' => 'Strategic Plan / Resource Requirements / ' . $proj_category,
                                 'mod_field' => $column,
                                 'mod_id' => $request->rr_id,
                                 'old_value' => $oldValue,
                                 'new_value' => $newValueInt,
                                 'log_ssp_revision' => $old_ssp_revision
-                            ]; 
+                            ];
                         }
                     }
                 }
@@ -641,30 +641,30 @@ class ResourceRequirementsController extends Controller
                         $year = $newDst['rr_prop_year'];
                         $newQty = $newDst['rr_prop_unit'];
                         $cost = $newDst['rr_prop_cost'];
-                
+
                         // Find the corresponding record in the existing data based on dst_year and dst_res_id
                         $matchingOldDst = null;
                         $existingDistributions = EquipmentDistributionModel::where('dst_res_id', $request->rr_id)->get();
                         foreach ($existingDistributions as $oldDst) {
-                            if (isset($oldDst['dst_year']) && isset($oldDst['dst_res_id']) 
-                                && $oldDst['dst_year'] == $year 
+                            if (isset($oldDst['dst_year']) && isset($oldDst['dst_res_id'])
+                                && $oldDst['dst_year'] == $year
                                 && $oldDst['dst_res_id'] == $request->rr_id) {
                                 $matchingOldDst = $oldDst;
                                 break;
                             }
                         }
-                
+
                         // If a matching old distribution exists, compare the qty
                         if ($matchingOldDst) {
                             $oldQty = $matchingOldDst['dst_qty']; // oldQty from existing distribution
-                
+
                             // If quantities are different, log the change
                             if ($oldQty != $newQty) {
                                 $alteredData[] = [
                                     'ssp_id' => $sspID,  // Assuming $sspID is defined elsewhere
                                     'action' => 'Updated ' . $proj_category,
                                     // 'module' => $proj_category . ' Resource Requirements',
-                                    'module' => 'Strategic Plan / Resource Requirements',
+                                    'module' => 'Strategic Plan / Resource Requirements / ' . $proj_category,
                                     'mod_field' => 'dst_qty',
                                     'mod_id' => $request->rr_id,
                                     'old_value' => $oldQty,
@@ -675,9 +675,9 @@ class ResourceRequirementsController extends Controller
                         }else {
                             // If no matching old record for this year and res_id, it's a new entry
                             $alteredData[] = [
-                                'ssp_id' => $sspID, 
+                                'ssp_id' => $sspID,
                                 'action' => 'Added ICT item: <b>' . $proj_category . '</b> ,Year: <b>'. $year . '</b> ,Quantity: <b>'. $newQty .'</b>, Cost: <b>₱'. $cost.'</b>',
-                                'module' => $proj_category . ' Resource Requirements',
+                                'module' => 'Strategic Plan / Resource Requirements / ' . $proj_category,
                                 'mod_field' => 'dst_qty',
                                 'mod_id' => $request->rr_id,
                                 'ssp_revision' => $old_ssp_revision,
@@ -691,13 +691,13 @@ class ResourceRequirementsController extends Controller
 
                 // If there are changes, save them to the audit trail log
                 if (!empty($alteredData)) {
-                    foreach ($alteredData as $change) {  
-                         
+                    foreach ($alteredData as $change) {
+
                         AuditTrailLogsModel::create(
                             [
                                 'log_usr_id' => auth()->user()->usr_id,
                                 'log_ssp_id' => $change['ssp_id'],
-                                'log_action' => $change['action'], 
+                                'log_action' => $change['action'],
                                 'log_module' => $change['module'],
                                 'log_mod_field' => $change['mod_field'],
                                 'log_mod_id' => $change['mod_id'],
@@ -732,15 +732,15 @@ class ResourceRequirementsController extends Controller
         }else{
             $itm_class = ($request->rr_allot_class == 1) ? 'A. Capital Outlay' : 'B. Maintenance and Other Operating';
             //Save New Added Logs
-             
+
             AuditTrailLogsModel::create(
                 [
                     'log_usr_id' => auth()->user()->usr_id,
                     'log_ssp_id' => $sspID,
                     'log_action' => 'Added Resource Requirement under Item class:<b>' . $itm_class . '</b> for <b>' .$proj_category.' Resource Requirements</b> with ICT Name: <b>' . $post->rr_item_name . '</b',
                     // 'log_action' => 'Added Item Class:<b>' . $itm_class . '</b> with ICT Name: <b>' . $post->rr_item_name . '</b',
-                    'log_module' => 'Strategic Plan / Resource Requirements',
-                    'log_mod_id' => $lastInsertedId, 
+                    'log_module' => 'Strategic Plan / Resource Requirements / ' . $proj_category,
+                    'log_mod_id' => $lastInsertedId,
                     'log_ssp_revision' => $old_ssp_revision ?? 0
                 ]
             );
@@ -766,7 +766,7 @@ class ResourceRequirementsController extends Controller
             ]
         );
     }
-    
+
     // Function to get duplicate indices
     private function getDuplicateIndices(array $values)
     {
@@ -787,8 +787,12 @@ class ResourceRequirementsController extends Controller
     }
 
     //Get resourcer requirements OP/CC
-    public function getResourceRequirements(int $id, $startCY, $endCY, string $search = null, int $agencyID, int $classID, int $catID){
+    public function getResourceRequirements(int $id, $startCY, $endCY, string $search = null, int $agencyID, int $classID, int $catID, $revision_no = null, int $ictCategoryID){
+        $proj_category = $ictCategoryID == 1 ? 'Office Productivity' : 'Continuing Costs';
+        $section = 'Strategic Plan / Resource Requirements / ' . $proj_category;
+        $agencyID = $agencyID > 0 ? $agencyID : auth()->user()->usr_agn_id;
 
+        //Get duration
         $duration = EquipmentDistributionModel::selectRaw('MIN(dst_year) as start, MAX(dst_year) as end')
         ->join('tblresource_requirements', 'dst_res_id', '=', 'res_id')
         ->where('res_category', $id)
@@ -797,70 +801,187 @@ class ResourceRequirementsController extends Controller
         $start = $duration->start;
         $end = $duration->end;
 
+        //Get SSP ID
+        $ssp_rec = DB::table('tblissps')->select('ssp_id','ssp_revision')->where('ssp_agn_id', $agencyID)->whereBetween('ssp_date', [$start . '-01-01', $end . '-12-31'])->orderBy('ssp_date', 'DESC')->first();
+
+        //Get current ISSP version if any
+        $currentVersion = isset($ssp_rec->ssp_revision) ? intval(substr($ssp_rec->ssp_revision, 0, -5)) : null;
         $nestedArray = [];
-        
-        $resources = ResourceRequirementsModel::select('res_id', 'res_ict_ongoing', 'res_aclass as allot', 'itm_name as ict_item', 'cat_name as ict_group', 'ofc_code as office')
-        ->join('tblobject_items', 'res_itm_id', '=', 'itm_id')
-        ->join('tbl_library_item_category', 'itm_cat_id', '=', 'cat_id')
-        ->join('tbldost_agency_offices', 'res_ofc_id', '=', 'ofc_id');
 
-        $agencyID = $agencyID > 0 ? $agencyID : auth()->user()->usr_agn_id;
-        $resources = $resources->where('res_agn_id', $agencyID);
+        if($ssp_rec){
+            //Get original data
+            if(($revision_no === '') || ($revision_no >= 0 && $currentVersion == $revision_no)){
+                $resources = ResourceRequirementsModel::select('res_id', 'res_ict_ongoing', 'res_aclass as allot', 'itm_name as ict_item', 'cat_name as ict_group', 'ofc_code as office')
+                ->join('tblobject_items', 'res_itm_id', '=', 'itm_id')
+                ->join('tbl_library_item_category', 'itm_cat_id', '=', 'cat_id')
+                ->join('tbldost_agency_offices', 'res_ofc_id', '=', 'ofc_id')
+                ->where('res_agn_id', $agencyID);
 
-        if($startCY > 0 && $endCY > 0){
-            $resources = $resources->leftJoin('tblict_equipment_distributions', 'res_id', '=', 'dst_res_id')
-            ->whereBetween('dst_year' ,[$startCY, $endCY]);
-        }
+                if($startCY > 0 && $endCY > 0){
+                    $resources = $resources->leftJoin('tblict_equipment_distributions', 'res_id', '=', 'dst_res_id')
+                    ->whereBetween('dst_year' ,[$startCY, $endCY]);
+                }
 
-        //search resource requirements
-        $search = ($search === 'null' || $search === null || $search === '') ? null : $search;
-        if(!is_null($search)){
-    
-            $index = false;
-            $allotClassArray = ['A. Capital Outlay', 'B. Maintenance and Other Operating Expenses'];
-            $allot = 0;
-    
-            foreach ($allotClassArray as $key => $value) {
-                if (stripos($value, $search) !== false) {
-                    $index = $key;
-                    break;
+                //search resource requirements
+                $search = ($search === 'null' || $search === null || $search === '') ? null : $search;
+                if(!is_null($search)){
+
+                    $index = false;
+                    $allotClassArray = ['A. Capital Outlay', 'B. Maintenance and Other Operating Expenses'];
+                    $allot = 0;
+
+                    foreach ($allotClassArray as $key => $value) {
+                        if (stripos($value, $search) !== false) {
+                            $index = $key;
+                            break;
+                        }
+                    }
+
+                    if ($index !== false) {
+                        $allot = $index + 1;
+                    } else {
+                        // echo "Keyword not found in the array.";
+                    }
+
+                    $resources = $resources->where(function ($query) use ($search, $allot) {
+                        $query->where('ofc_code', 'LIKE', '%' . $search . '%')
+                            ->orWhere('res_name', 'LIKE', '%' . $search . '%')
+                            ->orWhere('cat_name', 'LIKE', '%' . $search . '%')
+                            ->orWhere('res_aclass', 'LIKE', $allot)
+                            ->orWhere('res_ict_ongoing', 'LIKE', '%' . $search . '%');
+                    });
+                }
+
+                //filter by allotment class
+                if($classID > 0){
+                    $resources = $resources->where('res_aclass', $classID);
+                }
+
+                //filter by item category
+                if($catID > 0){
+                    $resources = $resources->where('itm_cat_id', $catID);
+                }
+
+                $resources = $resources->where('res_category', $id)
+                ->orderBy('res_ict_ongoing', 'asc')
+                ->orderBy('res_aclass', 'asc')
+                ->orderBy('cat_name', 'asc')
+                ->orderBy('itm_name', 'asc')
+                ->orderBy('ofc_code', 'asc')
+                //->groupBy('res_id')
+                ->get();
+            }else{
+                // Step 1: Get ict_ids that were changed in this revision
+                $changedIctIds = AuditTrailLogsModel::where('log_ssp_id', $ssp_rec->ssp_id)
+                ->where('log_ssp_revision', $revision_no)
+                ->where('log_module', $section)
+                ->whereIn('log_mod_field', [
+                    'res_aclass',
+                    'res_name',
+                    'res_itm_id',
+                    'res_ofc_id',
+                    'res_ict_ongoing',
+                ])
+                ->pluck('log_mod_id') // returns ict_ids
+                ->unique()
+                ->toArray();
+
+                // Step 2: Load all ICT resources under this project ID (not only changed ones)
+                $resources = ResourceRequirementsModel::select('res_id', 'res_ict_ongoing', 'res_aclass as allot', 'itm_name as ict_item', 'cat_name as ict_group', 'ofc_code as office')
+                ->join('tblobject_items', 'res_itm_id', '=', 'itm_id')
+                ->join('tbl_library_item_category', 'itm_cat_id', '=', 'cat_id')
+                ->join('tbldost_agency_offices', 'res_ofc_id', '=', 'ofc_id')
+                ->where('res_agn_id', $agencyID)
+                ->where('res_category', $id); // <- fetch ALL ICTs under this project
+
+                if($startCY > 0 && $endCY > 0){
+                    $resources = $resources->leftJoin('tblict_equipment_distributions', 'res_id', '=', 'dst_res_id')
+                    ->whereBetween('dst_year' ,[$startCY, $endCY]);
+                }
+
+                // Optional filters
+                if ($classID > 0) {
+                    $resources->where('res_aclass', $classID);
+                }
+                if ($catID > 0) {
+                    $resources->where('itm_cat_id', $catID);
+                }
+
+                // Execute query
+                $resources = $resources
+                    ->orderBy('res_ict_ongoing', 'asc')
+                    ->orderBy('res_aclass', 'asc')
+                    ->orderBy('cat_name', 'asc')
+                    ->orderBy('itm_name', 'asc')
+                    ->orderBy('ofc_code', 'asc')
+                    ->get();
+
+                // Step 3: Get logs and group by ict_id (log_mod_id)
+                $logs = AuditTrailLogsModel::where('log_ssp_id', $ssp_rec->ssp_id)
+                    ->where('log_ssp_revision', $revision_no)
+                    ->where('log_module', $section)
+                    ->whereIn('log_mod_field', [
+                        'res_aclass',
+                        'res_name',
+                        'res_itm_id',
+                        'res_ofc_id',
+                        'res_ict_ongoing'
+                    ])
+                    ->get()
+                    ->groupBy('log_mod_id');
+
+                // Step 4: Apply overrides to only the changed records
+                $resources->transform(function ($project) use ($logs) {
+                    if (isset($logs[$project->res_id])) {
+                        foreach ($logs[$project->res_id] as $log) {
+                            $field = $log->log_mod_field;
+                            $value = is_numeric($log->log_new_value) ? (int) $log->log_new_value : $log->log_new_value;
+
+                            switch ($field) {
+                                case 'res_itm_id':
+                                    $item = DB::table('tblobject_items')->where('itm_id', $value)->first();
+                                    $project->ict_item = $item ? $item->itm_name : $project->ict_item; // fallback to original
+                                    break;
+                                case 'res_ofc_id':
+                                    $office = DB::table('tbldost_agency_offices')->where('ofc_id', $value)->first();
+                                    if ($office) $project->office = $office->ofc_code;
+                                    break;
+                                case 'res_aclass':
+                                    $project->allot = $value;
+                                    break;
+                                case 'res_name':
+                                    $project->ict_item = $value;
+                                    break;
+                                case 'res_ict_ongoing':
+                                    $project->res_ict_ongoing = $value;
+                                    break;
+                            }
+                        }
+                    }
+                    return $project;
+                });
+
+                // ✅ Search filter
+                $search = ($search === 'null' || $search === null || $search === '') ? null : $search;
+                // ✅ Apply search after override
+                if (!is_null($search)) {
+                    $allotClassArray = ['A. Capital Outlay', 'B. Maintenance and Other Operating Expenses'];
+                    $allotIndex = collect($allotClassArray)->search(fn($item) => stripos($item, $search) !== false);
+                    $allotMatch = $allotIndex !== false ? $allotIndex + 1 : null;
+
+                    // Filter based on text or numeric match
+                    $resources = $resources->filter(function ($project) use ($search, $allotMatch) {
+                        return str_contains(strtolower($project->office), strtolower($search)) ||
+                            str_contains(strtolower($project->ict_group), strtolower($search)) ||
+                            ($allotMatch && $project->allot == $allotMatch) ||
+                            str_contains(strtolower($project->ict_item), strtolower($search)) ||
+                            str_contains(strtolower($project->res_ict_ongoing), strtolower($search));
+                    })->values(); // Reset keys after filtering
                 }
             }
-            
-            if ($index !== false) {
-                $allot = $index + 1;
-            } else {
-                // echo "Keyword not found in the array.";
-            }
-
-            $resources = $resources->where(function ($query) use ($search, $allot) {
-                $query->where('ofc_code', 'LIKE', '%' . $search . '%')
-                      ->orWhere('res_name', 'LIKE', '%' . $search . '%')
-                      ->orWhere('cat_name', 'LIKE', '%' . $search . '%')
-                      ->orWhere('res_aclass', 'LIKE', $allot)
-                      ->orWhere('res_ict_ongoing', 'LIKE', '%' . $search . '%');
-            });
+        }else{
+            $resources = [];
         }
-
-        //filter by allotment class
-        if($classID > 0){
-            $resources = $resources->where('res_aclass', $classID);
-        }
-
-        //filter by item category
-        if($catID > 0){
-            $resources = $resources->where('itm_cat_id', $catID);
-        }
-
-        $resources = $resources->where('res_category', $id)
-        ->orderBy('res_ict_ongoing', 'asc')
-        ->orderBy('res_aclass', 'asc')
-        ->orderBy('cat_name', 'asc')
-        ->orderBy('itm_name', 'asc')
-        ->orderBy('ofc_code', 'asc')
-        //->groupBy('res_id')
-        ->get();
-
 
         //office productivity
         if($id == 1){
@@ -871,32 +992,32 @@ class ResourceRequirementsController extends Controller
                 $resId = $row['res_id'];
                 // Create a unique identifier for the office entry
                 $officeId = md5($resId . $row['office'] . $row['ict_item']); // Unique ID based on res_id, office, and item
-                
+
                 $office = [
-                    'item' => $row['ict_item'], 
-                    'office' => $row['office'], 
+                    'item' => $row['ict_item'],
+                    'office' => $row['office'],
                     'res_id' => $resId,
                     'start' => $startCY,
                     'end' => $endCY,
-                    'years' => $this->getYears($id, $resId, $startCY, $endCY),
+                    'years' => $this->getYears($id, $resId, $startCY, $endCY, $revision_no, $section),
                 ];
-    
+
                 // Ensure the main category exists
                 if (!isset($nestedArray[$category])) {
                     $nestedArray[$category] = [];
                 }
-    
+
                 // Ensure the sub-category exists
                 if (!isset($nestedArray[$category][$subCategory])) {
                     // $nestedArray[$category][$subCategory] = $item;
                     $nestedArray[$category][$subCategory] = [];
                 }
-    
+
                 // Ensure the item exists and initialize as array if not exists
                 if (!isset($nestedArray[$category][$subCategory][$item])) {
                     $nestedArray[$category][$subCategory][$item] = [];
                 }
-    
+
                 // // Add the department to the item
                 //$nestedArray[$category][$subCategory][$item][] = $office;
                 // Add the department to the item only if it doesn't already exist
@@ -907,12 +1028,12 @@ class ResourceRequirementsController extends Controller
                         break;
                     }
                 }
-                
+
                 if (!$exists) {
                     $nestedArray[$category][$subCategory][$item][] = $office;
                 }
             }
-        }else{ 
+        }else{
             //continuing costs
             foreach ($resources as $row) {
                 $main = $row['res_ict_ongoing'];
@@ -922,16 +1043,16 @@ class ResourceRequirementsController extends Controller
                 $resId = $row['res_id'];
                 // Create a unique identifier for the office entry
                 $officeId = md5($resId . $row['office'] . $row['ict_item']); // Unique ID based on res_id, office, and item
-                
+
                 $office = [
-                    'item' => $row['ict_item'], 
-                    'office' => $row['office'], 
+                    'item' => $row['ict_item'],
+                    'office' => $row['office'],
                     'res_id' => $resId,
                     'start' => $startCY,
                     'end' => $endCY,
-                    'years' => $this->getYears($id, $resId, $startCY, $endCY),
+                    'years' => $this->getYears($id, $resId, $startCY, $endCY, $revision_no, $section),
                 ];
-    
+
                 // Ensure the main category exists
                 if (!isset($nestedArray[$main])) {
                     $nestedArray[$main] = [];
@@ -941,18 +1062,18 @@ class ResourceRequirementsController extends Controller
                 if (!isset($nestedArray[$main][$category])) {
                     $nestedArray[$main][$category] = [];
                 }
-    
+
                 // Ensure the sub-category exists
                 if (!isset($nestedArray[$main][$category][$subCategory])) {
                     // $nestedArray[$category][$subCategory] = $item;
                     $nestedArray[$main][$category][$subCategory] = [];
                 }
-    
+
                 // Ensure the item exists and initialize as array if not exists
                 if (!isset($nestedArray[$main][$category][$subCategory][$item])) {
                     $nestedArray[$main][$category][$subCategory][$item] = [];
                 }
-    
+
                 // Add the department to the item only if it doesn't already exist
                 $exists = false;
                 foreach ($nestedArray[$main][$category][$subCategory][$item] as $existingOffice) {
@@ -961,14 +1082,13 @@ class ResourceRequirementsController extends Controller
                         break;
                     }
                 }
-                
+
                 if (!$exists) {
                     $nestedArray[$main][$category][$subCategory][$item][] = $office;
                 }
             }
         }
         //Get diagrams
-        $currentVersion = 0;
         $get_strat_isp = DB::table('tblissps AS isp')
                 ->select('isp.ssp_date', 'diagram.ssp_ict_orgchart', 'diagram.ssp_ict_orgplcmnt', 'isp.ssp_id as sspID')
                 ->join('tblissp_diagrams AS diagram', 'isp.ssp_id', '=', 'diagram.ssp_id')
@@ -976,7 +1096,7 @@ class ResourceRequirementsController extends Controller
         $get_strat_original = $get_strat_isp->whereBetween('isp.ssp_date', [$startCY . '-01-01', $endCY . '-12-31'])
                 ->orderBy('isp.ssp_date', 'DESC')
                 ->first();
-        
+
         // If no record is found, get the latest record before the range
         if (!$get_strat_original) {
             $get_strat = DB::table('tblissps AS isp')
@@ -1023,29 +1143,8 @@ class ResourceRequirementsController extends Controller
         if(!$latestRecordData){
             $latestRecordData = null;
         }
-        // //Get current ISSP version if any
-        // $currentVersion = isset($latestRecordData['ssp_version']) ? intval(substr($latestRecordData['ssp_version'], 0, -5)) : null;
-        // //Check previous record based on selected version
-        // if($version > 0 && $currentVersion != $version){
-        //     $prevVersionArray = [];
-        //     $getPreviousVersion = AlteredDataForVersioningModel::where('alt_ssp_id', $latestRecordData['sspID'])
-        //         ->whereIn('alt_field', ['ssp_ict_orgchart','ssp_ict_orgplcmnt','agn_ict_orgchart'])->where('alt_ssp_version', $version)->select('alt_field', 'alt_value')->get();
-        //     //loop through the fields from selected version
-        //     foreach ($getPreviousVersion as $field){
-        //         $newValue = is_numeric($field['alt_value']) ? intval($field['alt_value']) : $field['alt_value'];
-        //         $prevVersionArray += [
-        //             $field['alt_field'] => $newValue,
-        //         ];
-        //     }
-        //     if($prevVersionArray){
-        //         // Loop through the keys and replace their values
-        //         foreach ($prevVersionArray as $key => $newValue) {
-        //             if (array_key_exists($key, $latestRecordData)) {
-        //                 $latestRecordData[$key] = $newValue;
-        //             }
-        //         }
-        //     }
-        // }
+
+
         //Check status
         $check_status = new AgencyProfileController();
         $ssp_rec = DB::table('tblissps')->select('ssp_id')->where('ssp_agn_id', $agencyID)->whereBetween('ssp_date', [$startCY . '-01-01', $endCY . '-12-31'])->orderBy('ssp_date', 'DESC')->first();
@@ -1067,16 +1166,49 @@ class ResourceRequirementsController extends Controller
         'proposed_permanent' => $get_permanent_pos2, 'proposed_contractual' => $get_cos_pos2]);
     }
 
-    public function getYears(int $catID, int $resourceID, $start, $end){
+    public function getYears(int $catID, int $resourceID, $start, $end, $revision_no, $section){
+
+        // Step 1: Get unit distribution
+        $unitLogs = AuditTrailLogsModel::where('log_ssp_revision', $revision_no)
+            ->where('log_mod_id', $resourceID)
+            ->where('log_module', 'LIKE', '%'.$section.'%')
+            ->whereIn('log_mod_field', ['dst_year', 'dst_qty', 'dst_cost'])
+            ->get()
+            ->groupBy('log_mod_id'); // Group by dst_res_id
+
         // Fetch data from database for the specified range of years
         $data = EquipmentDistributionModel::where('dst_res_id', $resourceID)->whereBetween('dst_year', [$start, $end])
         ->orderBy('dst_year')
         ->get();
 
+        if($unitLogs){
+            // Step 2: Apply field overrides if present
+            $data->transform(function ($unit) use ($unitLogs) {
+                if (isset($unitLogs[$unit->dst_res_id])) {
+                    foreach ($unitLogs[$unit->dst_res_id] as $log) {
+                        $field = $log->log_mod_field;
+                        $value = is_numeric($log->log_new_value) ? (float) $log->log_new_value : $log->log_new_value;
+
+                        switch ($field) {
+                            case 'dst_year':
+                                $unit->dst_year = $value;
+                                break;
+                            case 'dst_qty':
+                                $unit->dst_qty = $value;
+                                break;
+                            case 'dst_cost':
+                                $unit->dst_cost = $value;
+                                break;
+                        }
+                    }
+                }
+                return $unit;
+            });
+        }
         // Extract years and values from the fetched data
         $yearsWithValues = $data->keyBy('dst_year')->map(function ($item) {
             return [
-                'year' => $item->dst_year,   // Assuming dst_qty represents the value
+                'year' => $item->dst_year,   // Assuming dst_year represents the value
                 'value' => $item->dst_qty,   // Assuming dst_qty represents the value
                 'cost' => $item->dst_cost    // Assuming dst_cost represents the cost
             ];
@@ -1125,7 +1257,7 @@ class ResourceRequirementsController extends Controller
         //search resource requirements
         $search = ($search === 'null' || $search === null || $search === '') ? null : $search;
         if(!is_null($search)){
-         
+
             $coTotal = $coTotal->where(function ($query) use ($search) {
                 $query->where('ofc_code', 'LIKE', '%' . $search . '%')
                     ->orWhere('res_name', 'LIKE', '%' . $search . '%')
@@ -1146,7 +1278,7 @@ class ResourceRequirementsController extends Controller
                 'total' => $coTotal->has($year) ? $coTotal->get($year)->total : 0
             ];
         });
-        
+
         $mooeTotal = EquipmentDistributionModel::selectRaw('dst_year, SUM(dst_cost) as total')
         ->join('tblresource_requirements', 'dst_res_id','=','res_id')
         ->join('tblobject_items', 'res_itm_id', '=', 'itm_id')
@@ -1193,18 +1325,18 @@ class ResourceRequirementsController extends Controller
         //search resource requirements
         $search = ($search === 'null' || $search === null || $search === '') ? null : $search;
         if(!is_null($search)){
-    
+
             $index = false;
             $allotClassArray = ['A. Capital Outlay', 'B. Maintenance and Other Operating Expenses'];
             $allot = 0;
-    
+
             foreach ($allotClassArray as $key => $value) {
                 if (stripos($value, $search) !== false) {
                     $index = $key;
                     break;
                 }
             }
-            
+
             if ($index !== false) {
                 $allot = $index + 1;
             } else {
@@ -1233,22 +1365,115 @@ class ResourceRequirementsController extends Controller
             ];
         });
 
-      
+
         return response()->json(["co"=>$coTotal, "mooe"=>$mooeTotal, "gtotal"=>$grandTotal]);
 
     }
 
      //Get resource requirement info
-     public function getResourceInfo(int $id){
+     public function getResourceInfo(int $id, $revision_no = null){
+        // Step 1: Get original item details
         $item = ResourceRequirementsModel::selectRaw('tblresource_requirements.*, itm_cost')
         ->join('tblobject_items', 'res_itm_id', '=', 'itm_id')
-        ->where('res_id',$id)
+        ->where('res_id', $id)
+        ->first(); // only one row expected
+
+        $proj_category = $item->res_category == 1 ? 'Office Productivity' : 'Continuing Costs';
+        $section = 'Strategic Plan / Resource Requirements / ' . $proj_category;
+
+        // Step 2: Apply changes from audit trail if applicable
+        $logs = AuditTrailLogsModel::where('log_ssp_revision', $revision_no)
+        ->where('log_mod_id', $id)
+        ->where('log_module', $section)
+        ->whereIn('log_mod_field', [
+            'res_aclass',
+            'res_name',
+            'res_itm_id',
+            'res_ofc_id',
+            'res_agn_id',
+        ])
         ->get();
-        
-        $units = EquipmentDistributionModel::where('dst_res_id',$id)->get();
-        return response()->json(['item'=>$item, 'units'=>$units]);
+
+        if ($item && $logs->isNotEmpty()) {
+            foreach ($logs as $log) {
+                $field = $log->log_mod_field;
+                $value = is_numeric($log->log_new_value) ? (int) $log->log_new_value : $log->log_new_value;
+
+                switch ($field) {
+                    case 'res_itm_id':
+                        $newItem = DB::table('tblobject_items')->where('itm_id', $value)->first();
+                        if ($newItem) {
+                            $item->res_itm_id = $value;
+                            $item->itm_cost = $newItem->itm_cost;
+                            $item->res_name = $newItem->itm_name;
+                        }
+                        break;
+
+                    case 'res_name':
+                        $item->res_name = $value;
+                        break;
+
+                    case 'res_aclass':
+                        $item->res_aclass = $value;
+                        break;
+
+                    case 'res_yr_start':
+                        $item->res_yr_start = $value;
+                        break;
+
+                    case 'res_yr_end':
+                        $item->res_yr_end = $value;
+                        break;
+
+                    case 'res_ofc_id':
+                        $item->res_ofc_id = $value;
+                        break;
+
+                    case 'res_ict_ongoing':
+                        $item->res_ict_ongoing = $value;
+                        break;
+                }
+            }
+        }
+
+        // Step 3: Get unit distribution
+        $unitLogs = AuditTrailLogsModel::where('log_ssp_revision', $revision_no)
+            ->where('log_mod_id', $id)
+            ->where('log_module', $section)
+            ->whereIn('log_mod_field', ['dst_year', 'dst_qty', 'dst_cost'])
+            ->get()
+            ->groupBy('log_mod_id'); // Group by dst_ict_id
+
+        // Step 3: Get unit distribution
+        $units = EquipmentDistributionModel::where('dst_res_id', $id)->get();
+
+        // Step 4: Apply field overrides if present
+        $units->transform(function ($unit) use ($unitLogs) {
+            if (isset($unitLogs[$unit->dst_res_id])) {
+                foreach ($unitLogs[$unit->dst_res_id] as $log) {
+                    $field = $log->log_mod_field;
+                    $value = is_numeric($log->log_new_value) ? (float) $log->log_new_value : $log->log_new_value;
+
+                    switch ($field) {
+                        case 'dst_year':
+                            $unit->dst_year = $value;
+                            break;
+                        case 'dst_qty':
+                            $unit->dst_qty = $value;
+                            break;
+                        case 'dst_cost':
+                            $unit->dst_cost = $value;
+                            break;
+                    }
+                }
+            }
+            return $unit;
+        });
+
+        // Final output
+        return response()->json(['item' => $item, 'units' => $units]);
      }
-     
+
     //Delete resource requirement
     public function destroyResourceReq(int $id, UserLogsController $log){
         try {
@@ -1258,7 +1483,7 @@ class ResourceRequirementsController extends Controller
 
             $units = EquipmentDistributionModel::where('dst_res_id', $id);
             $units->delete();
-            
+
             $log->save_logs('Deleted a Resource Requirements entry');
             return response()->json(['success' => true, 'message' => 'Item deleted successfully.']);
         } catch (\Exception $e) {
@@ -1276,15 +1501,15 @@ class ResourceRequirementsController extends Controller
             // Strategic Plan / Resource Requirements / ICT Organizational Stucture
 
             $module = 'Strategic Plan / Resource Requirements / ' . $chartType . ' ICT Organizational Structure';
-            
+
             // get ssp revision
             $existingISSPRecord = HumanResourceModel::find($sspID);
             $sspRevision = $existingISSPRecord->ssp_revision;
             if(strpos($existingISSPRecord->ssp_revision, '-curr')){
-                $old_ssp_revision = substr($sspRevision, 0, -5); 
+                $old_ssp_revision = substr($sspRevision, 0, -5);
                 $sspRevision = $old_ssp_revision;
             }else{
-                $old_ssp_revision = substr($sspRevision, 0, -5); 
+                $old_ssp_revision = substr($sspRevision, 0, -5);
                 $sspRevision =  $old_ssp_revision;
             }
 
@@ -1302,7 +1527,7 @@ class ResourceRequirementsController extends Controller
             $position->delete();
 
             // $log->save_logs('Deleted ' . $type . ' entry.');
-            
+
             return response()->json(['success' => true, 'message' => $type. ' deleted successfully.']);
         } catch (\Exception $e) {
             return response()->json(['success' => false, 'message' => 'Item deletion failed.'], 500);
@@ -1369,7 +1594,7 @@ class ResourceRequirementsController extends Controller
             $old_ssp_revision = $getAlteredData->log_ssp_revision;
             //update versions
             // if(strpos($existingISSPRecord->ssp_revision, '-curr')){
-            //     $old_ssp_revision = substr($existingISSPRecord->ssp_revision, 0, -5); 
+            //     $old_ssp_revision = substr($existingISSPRecord->ssp_revision, 0, -5);
             //     $new_ssp_revision = $existingISSPRecord->ssp_revision;
             // }else{
             //     $old_ssp_revision =  $getAlteredData && $getAlteredData->log_ssp_revision > 0 ? $getAlteredData->log_ssp_revision + 1 : 1;
@@ -1407,7 +1632,7 @@ class ResourceRequirementsController extends Controller
                 if($request->hasFile('existing_ict_org_struct_upload')) {
                     $originalFile = $request->file('existing_ict_org_struct_upload');
                     $modifiedFilename = $originalFile->getClientOriginalName();
-                    $originalFile->storeAs('public/file_uploads/', $modifiedFilename); 
+                    $originalFile->storeAs('public/file_uploads/', $modifiedFilename);
                     $updatedValue = $modifiedFilename;
                 }else{
                     $updatedValue = $request->existing_ict_org_struct_upload;
@@ -1419,7 +1644,7 @@ class ResourceRequirementsController extends Controller
 
                 $ssp_diagrams = VisionMissionStatement::find($agencyID);
                 $oldValue = VisionMissionStatement::where('agn_id', $agencyID)->first()->agn_ict_orgchart;
-                
+
                 VisionMissionStatement::where('agn_id', $agencyID)
                     ->update([
                         'agn_ict_orgchart' => $updatedValue
@@ -1431,7 +1656,7 @@ class ResourceRequirementsController extends Controller
                 if($request->hasFile('proposed_ict_org_struct_upload')) {
                     $originalFile = $request->file('proposed_ict_org_struct_upload');
                     $modifiedFilename = $originalFile->getClientOriginalName();
-                    $originalFile->storeAs('public/file_uploads/', $modifiedFilename); 
+                    $originalFile->storeAs('public/file_uploads/', $modifiedFilename);
                     $updatedValue = $modifiedFilename;
                 }else{
                     $updatedValue = $request->proposed_ict_org_struct_upload;
@@ -1448,7 +1673,7 @@ class ResourceRequirementsController extends Controller
                     ->update([
                         'ssp_ict_orgchart' => $updatedValue
                 ]);
-                
+
                 $mod_field = "Proposed ICT Organization Structure";
                 $table_field = "ssp_ict_orgchart";
             }else {
@@ -1456,7 +1681,7 @@ class ResourceRequirementsController extends Controller
                 if($request->hasFile('placement_ict_org_struct_upload')) {
                     $originalFile2 = $request->file('placement_ict_org_struct_upload');
                     $modifiedFilename2 = $originalFile2->getClientOriginalName();
-                    $originalFile2->storeAs('public/file_uploads/', $modifiedFilename2); 
+                    $originalFile2->storeAs('public/file_uploads/', $modifiedFilename2);
                     $updatedValue = $modifiedFilename2;
                 }else{
                     $updatedValue = $request->placement_ict_org_struct_upload;
@@ -1472,7 +1697,7 @@ class ResourceRequirementsController extends Controller
                     ->update([
                         'ssp_ict_orgplcmnt' => $updatedValue
                 ]);
-                
+
                 $mod_field = "Placement ICT Organization Structure";
                 $table_field = "ssp_ict_orgplcmnt";
             }
@@ -1502,15 +1727,15 @@ class ResourceRequirementsController extends Controller
             //                 ]
             //             );
             //         }
-            //     } 
-            // }   
+            //     }
+            // }
             if($oldValue != $updatedValue){
-        
+
                 $auditTrail = AuditTrailLogsModel::select('log_old_value')->where('log_mod_field', $table_field)
                 ->where('log_ssp_revision', $revNo)
                 ->where('log_usr_id', auth()->user()->usr_id)
                 ->where('log_ssp_id', $sspID)->first();
-        
+
                 if($auditTrail){
                     // update new value only if old value is not empty
                     if($auditTrail->log_old_value){
@@ -1549,9 +1774,9 @@ class ResourceRequirementsController extends Controller
                             'log_ssp_revision' => $revNo ?? '',
                         ]
                     );
-        
+
                 }
-            } 
+            }
         }else{
 
             $fieldMappingsForAudit = [
@@ -1590,7 +1815,7 @@ class ResourceRequirementsController extends Controller
 
             //Save to Draft per altered position - Existing/Proposed Permanent/Contractual Positions
             if ($module === 'exist_prmnt') {
- 
+
                 $updatedValue = $request->updatedValue;
                 $exist_permanent_pos = $request->exist_permanent_pos;
                 $newFiltered = collect($exist_permanent_pos)->where('prmnt_pos_id', null)->values();
@@ -1612,11 +1837,11 @@ class ResourceRequirementsController extends Controller
                                 }
                             }
                         }
-                        
+
                         // audit trail logs values
                         $module_name = 'Strategic Plan / Resource Requirements / ICT Organizational Stucture';
                         $log_action = 'Added Existing Permanent Position, Salary Grade, and No. of Personnel';
-                
+
                         // Store the previous
                         AuditTrailLogsModel::create(
                             [
@@ -1656,11 +1881,11 @@ class ResourceRequirementsController extends Controller
                                 }
                             }
                         }
-                        
+
                         // audit trail logs values
                         $module_name = 'Strategic Plan / Resource Requirements / ICT Organizational Stucture';
                         $log_action = 'Added Existing Permanent Position, Salary Grade, and No. of Personnel';
-                
+
                         // Store the previous
                         AuditTrailLogsModel::create(
                             [
@@ -1699,11 +1924,11 @@ class ResourceRequirementsController extends Controller
                                 }
                             }
                         }
-                        
+
                         // audit trail logs values
                         $module_name = 'Strategic Plan / Resource Requirements / ICT Organizational Stucture';
                         $log_action = 'Added Proposed Permanent Position, Salary Grade, and No. of Personnel';
-                
+
                         // Store the previous
                         AuditTrailLogsModel::create(
                             [
@@ -1742,11 +1967,11 @@ class ResourceRequirementsController extends Controller
                                 }
                             }
                         }
-                        
+
                         // audit trail logs values
                         $module_name = 'Strategic Plan / Resource Requirements / ICT Organizational Stucture';
                         $log_action = 'Added Proposed Contractual Position, Salary Grade, and No. of Personnel';
-                
+
                         // Store the previous
                         AuditTrailLogsModel::create(
                             [
@@ -1764,18 +1989,18 @@ class ResourceRequirementsController extends Controller
                     }
                 }
             }
-            
+
             if($rowID > 0 && $existingPosition->$table_field != $updatedValue){
 
                 // audit trail logs values
                 $module_name = 'Strategic Plan / Resource Requirements / ICT Organizational Stucture';
-            
+
                 $auditTrail = AuditTrailLogsModel::select('log_old_value')->where('log_mod_field', $table_field)
                 ->where('log_ssp_revision', $revNo)
                 ->where('log_usr_id', auth()->user()->usr_id)
                 ->where('log_mod_id', $rowID)
                 ->where('log_ssp_id', $sspID)->first();
-        
+
                 if($auditTrail){
                     // update new value only if old value is not empty
                     if($auditTrail->log_old_value){
@@ -1817,7 +2042,7 @@ class ResourceRequirementsController extends Controller
                             'log_ssp_revision' => $revNo ?? '',
                         ]
                     );
-        
+
                 }
 
                 // Update position
@@ -1825,7 +2050,7 @@ class ResourceRequirementsController extends Controller
                 ->update([$table_field => $updatedValue]);
 
             }
-        }   
+        }
 
         $updatedField = [
             $autosave_field => "Successfully saved as draft as of: " . Carbon::now()->format('M d, Y | h:i A'),
@@ -1835,7 +2060,7 @@ class ResourceRequirementsController extends Controller
     }
 
     public function saveNewICTPosition($sspID, $pos_type, $pos_desc, $pos_sg, $pos_personnel, $pos_chart){
-       
+
         $orgStructure = ICTOrgStructureDiagram::create([
             'org_ssp_id' => $sspID,
             'org_pos_type' => $pos_type,

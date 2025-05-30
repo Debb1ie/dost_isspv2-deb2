@@ -1305,12 +1305,13 @@ export default {
         ...mapGetters('year', ['startYear', 'endYear']),
         ...mapGetters('agency', ['agencyID']),
         ...mapState('sel_version', ['selectedVersion']),
+        ...mapState("revision_data", ["latRevNo"]),
         // listen to changes in revision data and revision number
         ...mapGetters('revision_data', ['allRevisions','revisions', 'isspStatus']),
         ...mapGetters('category_data', ['latResReqCategory']),
     },
     // created(){
-    //     this.selVersion = localStorage.getItem("versionNo");
+        // this.selVersion = localStorage.getItem("versionNo");
     // },
     mounted() {
         //Get selected calendar year
@@ -1512,21 +1513,16 @@ export default {
             this.initialAgencyID = globalStateAgency.globalAgencyID;
         },
         //function to be call if year changes
-        checkYears() {
-             this.getResourceRequirements(this.rr_category);
-             this.errors = {};
-        },
-        //function to be call if agency changes
-        checkAgency() {
-            this.getResourceRequirements(this.rr_category);
+        async checkYears() {
+            console.log('checkYears triggered')
+            await this.getResourceRequirements(this.rr_category);
             this.errors = {};
         },
-        // getSelVersion(version) {
-        //     this.selVersion = version;
-        //     this.getResourceRequirements(this.rr_category);
-        //     this.errors = {};
-        //     //console.log('Method called with value:', version);
-        // },
+        //function to be call if agency changes
+        async checkAgency() {
+            await this.getResourceRequirements(this.rr_category);
+            this.errors = {};
+        },
         filterTable() {
             this.getResourceRequirements(this.rr_category);
         },
@@ -1545,6 +1541,10 @@ export default {
             }, 100);
         },
         formatCurrency(value) {
+             // If value is already a string like "₱1,234.56", return it as-is
+             if (typeof value === 'string' && /^₱\d{1,3}(,\d{3})*(\.\d{2})?$/.test(value)) {
+                return '₱' + value;
+            }
             // Parse the value to a float
             const numberValue = parseFloat(value);
 
@@ -2221,12 +2221,12 @@ export default {
             this.filterByAllotmentClass = 0;
             this.filterByItemCategory = 0;
             //Save ICT project Category to mapAction
-            await this.storeLatestResReqCategory({
+            this.storeLatestResReqCategory({
                 latResReqCategory : this.rr_category
             });
-            console.log('Revision No:' + this.selectedVer + ' | Category: ' + this.latResReqCategory);
+            // console.log('Revision No:' + this.latRevNo + ' | Category: ' + this.latResReqCategory);
 
-            this.getResourceRequirements(this.rr_category);
+            await this.getResourceRequirements(this.rr_category);
         },
         // on change event of filter by allotment class
         triggerFilterByClass() {
@@ -2261,10 +2261,6 @@ export default {
                         //display cost if input year matched in complete list
                         this.units.forEach((item1, index) => {
                             const match = unitCosts.value.find(item2 => item2.year === parseInt(item1.rr_prop_year));
-                            // this.units[index].rr_prop_cost = this.formatCurrency(cost);
-                            //     this.totalCost = this.totalCost + cost;
-                            //     this.ict_item_cost = cost;
-                            //     cost = cost + (cost * percentagePerYear);
 
                             if (match) {
                                 let newCost;
@@ -2281,7 +2277,6 @@ export default {
                                 console.log(`No match found for item: ${item1.rr_prop_year}`);
                             }
                         });
-
                     } else {
                         this.ict_item_cost = res.data.itm_cost;
                         this.totalCost = parseFloat(res.data);
@@ -2459,8 +2454,9 @@ export default {
                 this.searchQuery = this.searchQuery ? this.searchQuery : null;
                 this.filterByAllotmentClass = this.filterByAllotmentClass ? this.filterByAllotmentClass : 0;
                 this.filterByItemCategory = this.filterByItemCategory ? this.filterByItemCategory : 0;
+                const latestRevNo = this.latRevNo ? this.latRevNo : null;
                 await axios
-                    .get("/get-resource-req/" + cat_id + "/" + start + "/" + end + "/" + this.searchQuery + "/" + agency + "/" + this.filterByAllotmentClass + "/" + this.filterByItemCategory)
+                    .get("/get-resource-req/" + cat_id + "/" + start + "/" + end + "/" + this.searchQuery + "/" + agency + "/" + this.filterByAllotmentClass + "/" + this.filterByItemCategory + "/" + latestRevNo + "/" + this.rr_category)
                     .then((res) => {
                         // console.log(res);
                         this.resources = res.data['resources'];
@@ -2757,10 +2753,11 @@ export default {
         async editResReq(id) {
             axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
             await axios
-                .get("/get-res-info/" + id)
+                .get("/get-res-info/" + id + "/" + this.latRevNo)
                 .then((res) => {
                     //display data
-                    res.data["item"].forEach((row) => {
+                    const items = [res.data.item]; // wrap in array
+                    items.forEach((row) => {
                         this.ict_item_cost = parseFloat(row.itm_cost);
                         this.frmResReq.rr_id = row.res_id;
                         this.ict_item_name = row.res_name;
@@ -3012,13 +3009,12 @@ export default {
         },
     },
     watch: {
-        startYear: 'checkYears',
-        endYear: 'checkYears',
-        agencyID: 'checkAgency',
         // apply past revisions data
-        revisions(newRevisions) {
-            // console.log("🚀 ~ revisions ~ newRevisions:", newRevisions)
-            this.handleRevisionsUpdate(newRevisions);
+        async revisions(newRevisions) {
+            if (this.latRevNo || this.latRevNo == '') {
+                await this.checkYears();
+                await this.handleRevisionsUpdate(newRevisions);
+            }
         },
         isspStatus(newValue) {
             // console.log("🚀 ~ isspStatus ~ newValue:", newValue)
@@ -3029,6 +3025,26 @@ export default {
         },
         selectedVersion(data) {
             this.selectedVer = data;
+        },
+        async startYear() {
+            if (this.latRevNo || this.latRevNo == '') {
+                await this.checkYears();
+            }
+        },
+        async latRevNo(newVal) {
+            if (this.startYear > 0 && this.endYear > 0 && (newVal || newVal == '')) {
+                await this.checkYears();
+            }
+        },
+        async endYear() {
+            if (this.latRevNo || this.latRevNo == '') {
+                await this.checkYears();
+            }
+        },
+        async agencyID() {
+            if (this.latRevNo) {
+                await this.checkAgency();
+            }
         },
     }
 };
