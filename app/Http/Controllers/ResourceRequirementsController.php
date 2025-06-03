@@ -569,16 +569,19 @@ class ResourceRequirementsController extends Controller
             $check_if_existing =  $check_if_existing->where('res_id', '!=', $request->rr_id);
         }
 
-        $check_if_existing =  $check_if_existing->exists();
+        if($request->action != 'update'){ //add new
+            $check_if_existing =  $check_if_existing->exists();
 
-        if($check_if_existing){
-            $validator->errors()->add("ict_exist", "ICT Item already exsists in the office allotment class.");
-            return response()->json(['status' => 'validation', 'errors' => $validator->errors()]);
+            if($check_if_existing){
+                $validator->errors()->add("ict_exist", "ICT Item already exsists in the office allotment class.");
+                return response()->json(['status' => 'validation', 'errors' => $validator->errors()]);
+            }
         }
 
         if ($validator->fails()) {
             return response()->json(['status' => 'validation', 'errors' => $validator->errors()]);
         }
+
         $units = $request->units;
         $proj_category = $request->rr_proj_cat == 1 ? 'Office Productivity' : 'Continuing Costs';
         //Check if the record is existing
@@ -590,11 +593,24 @@ class ResourceRequirementsController extends Controller
             $getAlteredData = AuditTrailLogsModel::where('log_ssp_id', $sspID)->orderBy('log_ssp_revision', 'DESC')->first();
             $issp_record = HumanResourceModel::find($sspID);
             $old_ssp_revision = $getAlteredData->log_ssp_revision;
-            // if(strpos($issp_record->ssp_revision, '-curr')){
-            //     $old_ssp_revision = substr($issp_record->ssp_revision, 0, -5);
-            // }else{
-            //     $old_ssp_revision =  $getAlteredData && $getAlteredData->log_ssp_revision > 0 ? $getAlteredData->log_ssp_revision + 1 : 1;
-            // }
+            $startYear = $request->startYear;
+            $endYear = $request->endYear;
+
+            // get rev number
+            $get_issp = HumanResourceModel::orderBy('ssp_date', 'DESC')
+            ->where('ssp_agn_id', $agencyID)
+            ->whereBetween('ssp_date', [$startYear.'-01-01', $endYear.'-12-31'])
+            ->select('ssp_id', 'ssp_revision')->first();
+
+            // $sspID = $get_issp->ssp_id;
+            $revNo = $get_issp->ssp_revision ?? 0;
+
+            // check if revision no. exist then remove -curr or -done to be stored in audito trail logs
+            if($revNo != 0){
+                $revNo = substr($revNo, 0, -5);
+            }
+
+
             $newValues = [];
             $alteredData = [];
             $previousRecord = [];
@@ -706,6 +722,55 @@ class ResourceRequirementsController extends Controller
                                 'log_ssp_revision' => $change['ssp_revision'] ?? $old_ssp_revision,
                             ]
                         );
+                    foreach ($alteredData as $change) {
+
+                        //TODO: add update audit trail log
+
+                        $auditTrail = AuditTrailLogsModel::select('log_old_value')->where('log_mod_field', $change['mod_field'])
+                        ->where('log_ssp_revision', $revNo)
+                        ->where('log_usr_id', auth()->user()->usr_id)
+                        ->where('log_ssp_id', $sspID)->first();
+
+                        if($auditTrail){
+                            // update new value only if old value is not empty
+                            if($auditTrail->log_old_value){
+                                // update trail log
+                                AuditTrailLogsModel::where([
+                                    'log_usr_id' => auth()->user()->usr_id,
+                                    'log_ssp_id' => $change['ssp_id'],
+                                    'log_ssp_revision' => $revNo,
+                                    'log_mod_field' => $change['mod_field'],
+                                ])->update([
+                                    'log_new_value' => $change['new_value'] ?? '',
+                                ]);
+                            }else{
+                                // update trail log and set old value only if old value is empty
+                                AuditTrailLogsModel::where([
+                                    'log_usr_id' => auth()->user()->usr_id,
+                                    'log_ssp_id' => $change['ssp_id'],
+                                    'log_ssp_revision' => $revNo,
+                                    'log_mod_field' => $change['mod_field'],
+                                ])->update([
+                                    'log_new_value' => $change['new_value'] ?? '',
+                                    'log_old_value' => $change['old_value'] ?? '',
+                                ]);
+                            }
+                        }else{
+                            // insert trail log
+                            AuditTrailLogsModel::create(
+                                [
+                                    'log_usr_id' => auth()->user()->usr_id,
+                                    'log_ssp_id' => $change['ssp_id'],
+                                    'log_action' => $change['action'],
+                                    'log_module' => $change['module'],
+                                    'log_mod_field' => $change['mod_field'],
+                                    'log_mod_id' => $change['mod_id'],
+                                    'log_new_value' => $change['new_value'] ?? '',
+                                    'log_old_value' => $change['old_value'] ?? '',
+                                    'log_ssp_revision' => $change['ssp_revision'] ?? $old_ssp_revision,
+                                ]
+                            );
+                        }
                     }
                 }
             }
@@ -766,10 +831,10 @@ class ResourceRequirementsController extends Controller
             ]
         );
     }
+    }
 
     // Function to get duplicate indices
-    private function getDuplicateIndices(array $values)
-    {
+    private function getDuplicateIndices(array $values){
         $valueCount = array_count_values($values);
         $duplicates = array_filter($valueCount, function($count) {
             return $count > 1;
