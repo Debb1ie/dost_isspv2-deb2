@@ -16,7 +16,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Barryvdh\DomPDF\Facade\Pdf;
-use Webklex\PDFMerger\Facades\PDFMergerFacade as PDFMerger;
+use Webklex\PDFMerger\Facades\PDFMerger;
+use public\storage\file_upload;
 
 ini_set('max_execution_time', 1800); // 30 minutes
 class ReportController extends Controller
@@ -46,27 +47,26 @@ class ReportController extends Controller
         Session::put('pdfData', $pdfData);
     }
 
-    public function generatePDF($id)
-    {
-        if (!Session::has('pdfData')) {
-            return redirect('report');
-        }
-        $rptType = Session::get('pdfData')['rptType'];
-        $cyStart = Session::get('pdfData')['cyStart'];
-        $cyEnd = Session::get('pdfData')['cyEnd'];
-        $agency_id = Auth::user()->usr_agn_id;
-        $selectedAgency = Session::get('pdfData')['selectedAgency'];
-        $user_level = Auth::user()->usr_level;
-        if ($user_level <= 1) {
-            $agencyID = $selectedAgency;
-        } else {
-            $agencyID = $agency_id;
-        }
-        $logo = AgencyProfileModel::select('agn_logo')->where('agn_id', $agencyID)->first();
+    public function generatePDF($id) {
+            if(!Session::has('pdfData')) {
+                return redirect('report');
+            }
+            $rptType = Session::get('pdfData')['rptType'];
+            $cyStart = Session::get('pdfData')['cyStart'];
+            $cyEnd = Session::get('pdfData')['cyEnd'];
+            $agency_id = Auth::user()->usr_agn_id;
+            $selectedAgency = Session::get('pdfData')['selectedAgency'];
+            $user_level = Auth::user()->usr_level;
+            if($user_level <= 1){
+                $agencyID = $selectedAgency;
+            }else{
+                $agencyID = $agency_id;
+            }
+            $logo = AgencyProfileModel::select('agn_logo')->where('agn_id', $agencyID)->first();
 
-        $is_generate_all = false;
-        switch ($id) {
-                // Part 1-A
+            $is_generate_all = false;
+        switch($id) {
+            // Part 1-A
             case 1:
                 $header = [
                     'title' => 'Part I. A. Department/Agency Vision/Mission Statement',
@@ -93,12 +93,38 @@ class ReportController extends Controller
                         $buffer -= 26;
                     }
                 }
-                $pdf = Pdf::loadView('pdf.layout', compact('header', 'part1a', 'is_generate_all'))->setPaper('a4', 'landscape');
+
+                // Call getCurrentAgency() to fetch agency details
+                $orgStructureController = new OrgStructureController();
+                $currentAgencyResponse = json_decode($orgStructureController->getCurrentAgency($agencyID)->getContent(), true);
+                $currentAgency = $currentAgencyResponse['success'] ? $currentAgencyResponse['data'] : null;
+
+                // Get the office name based on $agencyID (whether admin or not)
+                if ($agencyID) {
+                $officeNameResponse = $orgStructureController->getOfficeName($selectedAgency);
+                $officeNameData = json_decode($officeNameResponse->getContent(), true);
+                $officeName = $officeNameData['success'] ? $officeNameData['data'] : 'No Office';
+                } else {
+                // Non-admin logic: get office name based on user's associated agency
+                $officeName = !empty($agencyOffices) ? $agencyOffices[0]['ofc_name'] : 'No Office';
+                }
+
+                // Call getAgencyOutcomes() and decode JSON response
+                $agencyOutcomeResponse = json_decode($orgStructureController->getAgencyOutcomes($agencyID)->getContent(), true);
+                $agencyOutcomeData = $agencyOutcomeResponse['success'] ? $agencyOutcomeResponse['data'] : null;
+
+                $pdf = Pdf::loadView('pdf.layout', compact(
+                'header',
+                'part1a',
+                'is_generate_all',
+                'officeName',
+                'agencyOutcomeData'
+                ))->setPaper('a4', 'landscape');
                 $filename = str_replace(' ', '_', $header['title']) . '.pdf';
                 return $pdf->stream($filename, array('Attachment' => false));
                 break;
 
-                // Part 1-B
+            // Part 1-B
             case 2:
                 $header = [
                     'title' => 'Part I. B. Department/Agency Profile',
@@ -163,13 +189,22 @@ class ReportController extends Controller
                 // Retrieve the logged-in user's agency ID
                 $userAgencyID = auth()->user()->usr_agn_id ?? null;
 
+                // Determine the agency ID based on user level (using $agencyID)
+                if ($agencyID) {
+                    // If $agencyID is set (i.e., the user is an admin)
+                    $selectedAgency = $agencyID;  // Admin can have a different selected agency logic
+                } else {
+                    // For non-admin users, use their associated agency
+                    $agencyID = $userAgencyID;  // This would typically be set based on the user's info
+                }
+
                 // Call getCurrentAgency() to fetch agency details
                 $orgStructureController = new OrgStructureController();
-                $currentAgencyResponse = json_decode($orgStructureController->getCurrentAgency($userAgencyID)->getContent(), true);
+                $currentAgencyResponse = json_decode($orgStructureController->getCurrentAgency($agencyID)->getContent(), true);
                 $currentAgency = $currentAgencyResponse['success'] ? $currentAgencyResponse['data'] : null;
 
                 // Retrieve the agency plantilla data
-                 $agencyPlantillaResponse = json_decode($orgStructureController->getAgencyPlantilla($userAgencyID)->getContent(), true);
+                $agencyPlantillaResponse = json_decode($orgStructureController->getAgencyPlantilla($agencyID)->getContent(), true);
                 $agencyPlantilla = $agencyPlantillaResponse['success'] ? $agencyPlantillaResponse['data'] : null;
 
                 // Retrieve Org Structure Data
@@ -177,18 +212,32 @@ class ReportController extends Controller
                 $human_resources = json_decode($orgStructureController->getHumanResources($cyStart, $cyEnd, $agencyID)->getContent(), true);
 
                 // Retrieve the agency's org chart
-                $agencyOrgChartResponse = json_decode($orgStructureController->getAgencyOrgChart($userAgencyID)->getContent(), true);
+                $agencyOrgChartResponse = json_decode($orgStructureController->getAgencyOrgChart($agencyID)->getContent(), true);
                 $agencyOrgChart = $agencyOrgChartResponse['success'] ? $agencyOrgChartResponse['data'] : null;
 
                 // Call getAgencyOffices() to fetch offices
-                $agencyOfficesResponse = json_decode($orgStructureController->getAgencyOffices($userAgencyID)->getContent(), true);
+                $agencyOfficesResponse = json_decode($orgStructureController->getAgencyOffices($agencyID)->getContent(), true);
                 $agencyOffices = $agencyOfficesResponse['success'] ? $agencyOfficesResponse['data'] : null;
 
+                // Get the office name based on $agencyID (whether admin or not)
+                if ($agencyID) {
+                    // Admin logic: use the selected agency to fetch office details
+                    $officeNameResponse = $orgStructureController->getOfficeName($selectedAgency);
+                    $officeNameData = json_decode($officeNameResponse->getContent(), true);
+                    $officeName = $officeNameData['success'] ? $officeNameData['data'] : 'No Office';
+                } else {
+                    // Non-admin logic: get office name based on user's associated agency
+                    $officeName = !empty($agencyOffices) ? $agencyOffices[0]['ofc_name'] : 'No Office';
+                }
+
                 // Retrieve agency funding sources
-                $agencyFundingResponse = json_decode($orgStructureController->getFundingSources($userAgencyID)->getContent(), true);
+                $agencyFundingResponse = json_decode($orgStructureController->getFundingSources($agencyID)->getContent(), true);
                 $agencyFunding = $agencyFundingResponse['success'] ? $agencyFundingResponse['data'] : null;
 
+                $agencyOfficesDataResponse = json_decode($orgStructureController->getAgencyOfficeCounts($agencyID)->getContent(), true);
+                $agencyOfficesData = $agencyOfficesDataResponse['success'] ? $agencyOfficesDataResponse['data'] : null;
 
+                // Generate the PDF with the required data
                 $pdf = Pdf::loadView('pdf.layout', compact(
                     'header',
                     'part1b',
@@ -196,17 +245,22 @@ class ReportController extends Controller
                     'is_generate_all',
                     'org_structure',
                     'human_resources',
+                    'agencyOfficesData',
                     'currentAgency',
                     'agencyPlantilla',
                     'agencyOrgChart',
                     'agencyOffices',
-                    'agencyFunding'
+                    'agencyFunding',
+                    'officeName'  // This will pass the office name into the PDF view
                 ))->setPaper('a4', 'landscape');
+
+                // Prepare the filename and return the PDF as stream
                 $filename = str_replace(' ', '_', $header['title']) . '.pdf';
                 return $pdf->stream($filename, array('Attachment' => false));
+
                 break;
 
-                // Part 1-C
+            // Part 1-C
             case 3:
                 $header = [
                     'title' => 'Part I. C. The Department/Agency and Its Environment (Functional Interface Chart)',
@@ -220,7 +274,7 @@ class ReportController extends Controller
                 return $pdf->stream($filename, array('Attachment' => false));
                 break;
 
-                // Part 1-D
+            // Part 1-D
             case 4:
                 $header = [
                     'title' => 'Part I. D. Present ICT Situation (Strategic Challenges)',
@@ -238,7 +292,7 @@ class ReportController extends Controller
                 return $pdf->stream($filename, array('Attachment' => false));
                 break;
 
-                // Part 1-E
+            // Part 1-E
             case 5:
                 $header = [
                     'title' => 'Part I. E. Strategic Concerns for ICT Use',
@@ -282,7 +336,7 @@ class ReportController extends Controller
                 break;
 
 
-                // Part 2-A
+            // Part 2-A
             case 6:
                 $header = [
                     'title' => 'Part II. A. Conceptual Framework for Information Systems (Diagram of IS Interface)',
@@ -295,7 +349,7 @@ class ReportController extends Controller
                 $filename = str_replace(' ', '_', $header['title']) . '.pdf';
                 return $pdf->stream($filename, array('Attachment' => false));
                 break;
-                // Part 2-B
+            // Part 2-B
             case 7:
                 $header = [
                     'title' => 'Part II. B. Detailed Description of Proposed Information Systems',
@@ -313,7 +367,7 @@ class ReportController extends Controller
                 $filename = str_replace(' ', '_', $header['title']) . '.pdf';
                 return $pdf->stream($filename, array('Attachment' => false));
                 break;
-                // Part 2-C
+            // Part 2-C
             case 8:
                 $header = [
                     'title' => 'Part II. C. Databases Required',
@@ -332,7 +386,7 @@ class ReportController extends Controller
                 return $pdf->stream($filename, array('Attachment' => false));
                 break;
 
-                // Part 2-D
+            // Part 2-D
             case 9:
                 $header = [
                     'title' => 'Part II. D. Network Layout',
@@ -346,7 +400,7 @@ class ReportController extends Controller
                 return $pdf->stream($filename, array('Attachment' => false));
                 break;
 
-                // Part 3-A
+            // Part 3-A
             case 10:
                 $header = [
                     'title' => 'Part III. A. Internal ICT Projects',
@@ -366,7 +420,7 @@ class ReportController extends Controller
                 return $pdf->stream($filename, array('Attachment' => false));
                 break;
 
-                // Part 3-B
+            // Part 3-B
             case 11:
                 $header = [
                     'title' => 'Part III. B. Cross-Agency ICT Projects',
@@ -387,7 +441,7 @@ class ReportController extends Controller
                 return $pdf->stream($filename, array('Attachment' => false));
                 break;
 
-                // Part 3-C
+            // Part 3-C
             case 12:
                 $header = [
                     'title' => 'Part III. C. Performance Measurement Framework',
@@ -402,7 +456,7 @@ class ReportController extends Controller
                 return $pdf->stream($filename, array('Attachment' => false));
                 break;
 
-                // Part 4-A
+            // Part 4-A
             case 13:
                 $header = [
                     'title' => 'Part IV. A. Deployment of ICT Equipment and Services',
@@ -422,7 +476,7 @@ class ReportController extends Controller
                 break;
 
 
-                // Part 4-B
+            // Part 4-B
             case 14:
                 $header = [
                     'title' => 'Part IV. B. ICT Organizational Structure',
@@ -439,7 +493,7 @@ class ReportController extends Controller
                 break;
 
 
-                // Part 5-A
+            // Part 5-A
             case 15:
                 $header = [
                     'title' => 'Part V. A. ICT Projects Implementation Schedule',
@@ -468,7 +522,7 @@ class ReportController extends Controller
                 return $pdf->stream($filename, array('Attachment' => false));
                 break;
 
-                // Part 5-B
+            // Part 5-B
             case 16:
                 $header = [
                     'title' => 'Part V. B. Information Systems (IS) Implementation Schedule',
@@ -497,7 +551,7 @@ class ReportController extends Controller
                 return $pdf->stream($filename, array('Attachment' => false));
                 break;
 
-                // Part 5-C
+            // Part 5-C
             case 17:
                 $header = [
                     'title' => 'Part V. C. Summary Of Investments',
@@ -517,7 +571,7 @@ class ReportController extends Controller
                 return $pdf->stream($filename, array('Attachment' => false));
                 break;
 
-                // Part 5-D
+            // Part 5-D
             case 18:
                 $header = [
                     'title' => 'Part V. D. Cost Breakdown',
@@ -653,6 +707,34 @@ class ReportController extends Controller
                     $pages += ceil($buffer / 24) + 1;
                 }
                 $content_pages += ['part1b-end' => $pages];
+
+                // Retrieve the logged-in user's agency ID
+                $userAgencyID = auth()->user()->usr_agn_id ?? null;
+
+                // Call getCurrentAgency() to fetch agency details
+                $orgStructureController = new OrgStructureController();
+                $currentAgencyResponse = json_decode($orgStructureController->getCurrentAgency($userAgencyID)->getContent(), true);
+                $currentAgency = $currentAgencyResponse['success'] ? $currentAgencyResponse['data'] : null;
+
+                // Retrieve the agency plantilla data
+                $agencyPlantillaResponse = json_decode($orgStructureController->getAgencyPlantilla($userAgencyID)->getContent(), true);
+                $agencyPlantilla = $agencyPlantillaResponse['success'] ? $agencyPlantillaResponse['data'] : null;
+
+                // Retrieve Org Structure Data
+                $org_structure = json_decode($orgStructureController->getOrgStructure($cyStart, $cyEnd, $agencyID)->getContent(), true);
+                $human_resources = json_decode($orgStructureController->getHumanResources($cyStart, $cyEnd, $agencyID)->getContent(), true);
+
+                // Retrieve the agency's org chart
+                $agencyOrgChartResponse = json_decode($orgStructureController->getAgencyOrgChart($userAgencyID)->getContent(), true);
+                $agencyOrgChart = $agencyOrgChartResponse['success'] ? $agencyOrgChartResponse['data'] : null;
+
+                // Call getAgencyOffices() to fetch offices
+                $agencyOfficesResponse = json_decode($orgStructureController->getAgencyOffices($userAgencyID)->getContent(), true);
+                $agencyOffices = $agencyOfficesResponse['success'] ? $agencyOfficesResponse['data'] : null;
+
+                // Retrieve agency funding sources
+                $agencyFundingResponse = json_decode($orgStructureController->getFundingSources($userAgencyID)->getContent(), true);
+                $agencyFunding = $agencyFundingResponse['success'] ? $agencyFundingResponse['data'] : null;
 
                 /* PART 1-C */
                 $part1c = $this->pdfPart1C($agencyID);
@@ -806,7 +888,14 @@ class ReportController extends Controller
                     'part5c',
                     'part5d',
                     'content_pages',
-                    'is_generate_all'
+                    'is_generate_all',
+                    'org_structure',
+                    'human_resources',
+                    'currentAgency',
+                    'agencyPlantilla',
+                    'agencyOrgChart',
+                    'agencyOffices',
+                    'agencyFunding'
                 ))
                     ->setPaper('a4', 'landscape');
                 $filename = str_replace(' ', '_', $header['title']) . '.pdf';
@@ -822,7 +911,7 @@ class ReportController extends Controller
                 'agn_prf.agn_mndt_legal AS legal',
                 'agn_prf.agn_mndt_func AS function',
                 'agn_prf.agn_vision AS vision',
-                'agn_prf.agn_mission AS mission'
+                'agn_prf.agn_mission AS mission',
             )
             ->where('agn_prf.agn_id', '=', $agency_id)
             ->first();
@@ -1101,7 +1190,7 @@ class ReportController extends Controller
             ->leftJoin('tblissp_diagrams AS diagrams', 'isp.ssp_id', '=', 'diagrams.ssp_id')
             ->select(
                 'diagrams.ssp_ntwrklayout AS ntwrklayout',
-            'diagrams.ssp_existing_ntwrklayout AS existing_ntwrklayout'
+                'diagrams.ssp_existing_ntwrklayout AS existing_ntwrklayout'
             )
             ->where('isp.ssp_agn_id', '=', $agency_id)
             ->where(DB::raw('YEAR(isp.ssp_date)'), '>=', $cyStart)
@@ -1110,13 +1199,19 @@ class ReportController extends Controller
         // return $part2d ? (array) $part2d : [];
         return $part2d;
     }
+
     //generate PDF Part III. A. Internal ICT Projects
     public function pdfPart3A($agency_id, $user_level, $cyStart, $cyEnd)
     {
         $part3a = DB::table('tblict_projects')
-            ->where('prj_category', 1)
-            ->whereNot('prj_yr_start', '>', $cyEnd)
-            ->whereNot('prj_yr_end', '<', $cyStart)
+            ->where(function($query) {
+                $query->where('prj_category', 1)
+                    ->orWhere('prj_category', 2)  // Include GIA projects
+                    ->orWhere('prj_category', 3)  // Include Cross Agency ICT Projects
+                    ->orWhere('prj_category', 4); // The GAA projects
+            })
+            ->where('prj_yr_start', '<=', $cyEnd)
+            ->where('prj_yr_end', '>=', $cyStart)
             ->orderBy('prj_rank', 'asc');
 
         if ($user_level == 1) {
@@ -1124,8 +1219,17 @@ class ReportController extends Controller
         } else {
             $part3a = $part3a->where('prj_agn_id', $agency_id)->get();
         }
+          // Check if there are no projects
+        if ($part3a->isEmpty()) {
+            return response()->json(['message' => 'No projects found.'], 404); // Adjust this line as needed
+        }
+
         return $part3a;
     }
+
+
+
+
     //generate PDF Part III. B. Cross-Agency ICT Projects
     public function pdfPart3B($agency_id, $user_level, $cyStart, $cyEnd)
     {
@@ -1185,7 +1289,18 @@ class ReportController extends Controller
             'msm_hierarchy as hierarchy',
             'msm_outcome as outcome',
             'msm_method as methods',
-            'msm_rspnsble as rspnsble'
+            'msm_rspnsble as rspnsble',
+            'prj.prj_name', // Include prj_name in the select statement
+            'prj.prj_category', // Include prj_category in the select statement
+            'prj.prj_yr_start', // Include prj_yr_start for sorting
+            DB::raw("CASE
+            WHEN prj.prj_category = '1' THEN 'Internal ICT Projects'
+            WHEN prj.prj_category = '2' THEN 'GIA'
+            WHEN prj.prj_category = '3' THEN 'Cross Agency ICT Projects'
+            WHEN prj.prj_category = '4' THEN 'GAA'
+            ELSE 'Unknown'
+            END AS category_name") // Add mapping for category names
+
         )
             ->join('tblict_project_ovis', 'ovi_msm_id', '=', 'msm_id')
             ->join('tblict_projects AS prj', 'msm_prj_id', '=', 'prj_id')
@@ -1193,8 +1308,9 @@ class ReportController extends Controller
             ->whereNot('prj.prj_yr_end', '<', $cyStart)
             ->where('prj_agn_id', $agency_id);
         // Group by necessary fields and order the results
-        $part3c = $part3c->groupBy('msm_id', 'msm_hierarchy', 'msm_outcome', 'msm_method', 'msm_rspnsble')
-            ->orderBy('msm_hierarchy', 'asc')
+        $part3c = $part3c->groupBy('msm_id', 'msm_hierarchy', 'msm_outcome', 'msm_method', 'msm_rspnsble', 'prj.prj_name', 'prj.prj_category', 'prj.prj_yr_start' , 'category_name') // Include prj_name in the group by
+            ->orderByRaw("FIELD(prj.prj_category, 1, 2, 3, 4) ASC") // Sort by project category
+            ->orderBy('prj.prj_yr_start', 'asc')
             ->get();
 
         $pmfArray = [];
@@ -1212,6 +1328,10 @@ class ReportController extends Controller
                 'targets' => ProjectOvisModel::select('ovi_target')->where('ovi_msm_id', $row['msm_id'])->get(),
                 'methods' => $row['methods'],
                 'responsibility' => $row['rspnsble'],
+                'project_name' => $row['prj_name'], // Add project_name to the data structure
+                'prj_category' => $row['prj_category'], // Add prj_category to the data structure
+                'category_name' => $row['category_name'], // Add category_name to the data structure
+
             ];
 
             array_push($pmfArray, $data);
@@ -1278,7 +1398,7 @@ class ReportController extends Controller
                 'o.ofc_ofc_id'
             )
             ->where('r.res_category', 1) // Office Productivity
-            ->whereIn('e.dst_year', [$cyStart, $cyStart + 1, $cyEnd])
+            ->whereBetween('e.dst_year', [$cyStart, $cyEnd])
             ->groupBy(
                 'e.dst_ict_id',
                 'e.dst_year',
@@ -1369,7 +1489,7 @@ class ReportController extends Controller
             )
             // ->where('es.ict_category', 2)
             ->where('p.prj_category', 1)
-            ->whereIn('e.dst_year', [$cyStart, $cyStart + 1, $cyEnd])
+            ->whereBetween('e.dst_year', [$cyStart, $cyEnd])
             ->orderBy('p.prj_rank')
             ->groupBy(
                 'e.dst_ict_id',
@@ -1416,6 +1536,374 @@ class ReportController extends Controller
                 'c.cat_datetime',
             );
 
+        if ($user_level == 1) {
+            if ($selectedAgency != null) {
+                $internalICTProjects = $internalICTProjectsQuery->where('es.ict_agn_id', $selectedAgency)->get();
+            } else {
+                $internalICTProjects = $internalICTProjectsQuery->get();
+            }
+        } else {
+            $internalICTProjects = $internalICTProjectsQuery->where('es.ict_agn_id', $agency_id)->get();
+        }
+
+        $internalICTProjects = $internalICTProjects->groupBy('prj_id')->map(function ($group) use ($agency_id, $user_level, $selectedAgency) {
+            // Get the project based on agency
+            $project = $user_level == 1
+                ? ($selectedAgency
+                    ? $group->where('ict_agn_id', $selectedAgency)->first()
+                    : $group->first())
+                : $group->where('ict_agn_id', $agency_id)->first();
+
+            // Initialize categories
+            $categories = [];
+            foreach ($group as $item) {
+                $categoryId = $item->cat_id;
+                $categoryName = $item->cat_name;
+
+                // Ensure the category exists and initialize the 'items' key
+                if (!isset($categories[$categoryId])) {
+                    $categories[$categoryId] = [
+                        'cat_name' => $categoryName,
+                        'items' => [] // Initialize 'items' as an empty array
+                    ];
+                }
+
+                // Fetch offices associated with the item
+                $offices = DB::table('tbldost_agency_offices')
+                    ->where('ofc_id', $item->ofc_id)
+                    ->select('ofc_id', 'ofc_name', 'ofc_code', 'ofc_head_fname', 'ofc_head_lname')
+                    ->get()
+                    ->toArray();
+
+                // Add the item to the category's 'items' array
+                $categories[$categoryId]['items'][] = [
+                    'itm_name' => $item->itm_name,
+                    'ofc_name' => $item->ofc_name,
+                    'offices' => $offices, // Populate the offices key
+                    'quantities' => [
+                        $item->dst_year => $item->total_qty,
+                    ],
+                    'aclass' => $item->ict_aclass,
+                ];
+            }
+
+            return [
+                'prj_id' => $project->prj_id,
+                'prj_name' => $project->prj_name,
+                'prj_rank' => $project->prj_rank,
+                'prj_objectives' => $project->prj_objectives,
+                'prj_yr_start' => $project->prj_yr_start,
+                'prj_yr_end' => $project->prj_yr_end,
+                'prj_deliverables' => $project->prj_deliverables,
+                'categories' => $categories, // Add categories here
+            ];
+        })->values()->toArray();
+
+        // GIA Projects controller
+        $giaProjectsQuery = DB::table('tblict_equipment_distributions as e')
+            ->join('tblict_equipment_services as es', 'e.dst_ict_id', '=', 'es.ict_id')
+            ->join('tblict_projects as p', 'es.ict_prj_id', '=', 'p.prj_id')
+            ->join('tblobject_items as i', 'es.ict_itm_id', '=', 'i.itm_id')
+            ->join('tbl_library_item_category as c', 'i.itm_cat_id', '=', 'c.cat_id')
+            ->join('tbldost_agency_offices as o', 'es.ict_ofc_id', '=', 'o.ofc_id')
+            ->select(
+                'e.dst_ict_id',
+                'e.dst_year',
+                DB::raw('SUM(e.dst_qty) as total_qty'),
+                'e.dst_cost',
+                'e.dst_res_id',
+                'p.prj_id',
+                'p.prj_agn_id',
+                'p.prj_name',
+                'p.prj_rank',
+                'p.prj_objectives',
+                'p.prj_yr_start',
+                'p.prj_yr_end',
+                'p.prj_deliverables',
+                'p.prj_lead_agn_id',
+                'p.prj_implmnt_agncy',
+                'p.prj_category',
+                'o.ofc_id',
+                'o.ofc_agn_id',
+                'o.ofc_code',
+                'o.ofc_name',
+                'o.ofc_head_fname',
+                'o.ofc_head_mi',
+                'o.ofc_head_lname',
+                'o.ofc_head_sfx',
+                'o.ofc_ofc_id',
+                'es.ict_id',
+                'es.ict_agn_id',
+                'es.ict_ofc_id',
+                'es.ict_category',
+                'es.ict_prj_id',
+                'es.ict_aclass',
+                'es.ict_itm_id',
+                'es.ict_name',
+                'i.itm_id',
+                'i.itm_name',
+                'i.itm_desc',
+                'i.itm_cost',
+                'i.itm_cost_date',
+                'i.itm_unit',
+                'i.itm_cat_id',
+                'c.cat_id',
+                'c.cat_name',
+                'c.cat_datetime',
+            )
+            ->where('p.prj_category', 2) // GIA Projects
+            ->whereBetween('e.dst_year', [$cyStart, $cyEnd])
+            ->orderBy('p.prj_rank')
+            ->groupBy(
+                'e.dst_ict_id',
+                'e.dst_year',
+                'e.dst_cost',
+                'e.dst_res_id',
+                'p.prj_id',
+                'p.prj_agn_id',
+                'p.prj_name',
+                'p.prj_rank',
+                'p.prj_objectives',
+                'p.prj_yr_start',
+                'p.prj_yr_end',
+                'p.prj_deliverables',
+                'p.prj_lead_agn_id',
+                'p.prj_implmnt_agncy',
+                'p.prj_category',
+                'o.ofc_id',
+                'o.ofc_agn_id',
+                'o.ofc_code',
+                'o.ofc_name',
+                'o.ofc_head_fname',
+                'o.ofc_head_mi',
+                'o.ofc_head_lname',
+                'o.ofc_head_sfx',
+                'o.ofc_ofc_id',
+                'es.ict_id',
+                'es.ict_agn_id',
+                'es.ict_ofc_id',
+                'es.ict_category',
+                'es.ict_prj_id',
+                'es.ict_aclass',
+                'es.ict_itm_id',
+                'es.ict_name',
+                'i.itm_id',
+                'i.itm_name',
+                'i.itm_desc',
+                'i.itm_cost',
+                'i.itm_cost_date',
+                'i.itm_unit',
+                'i.itm_cat_id',
+                'c.cat_id',
+                'c.cat_name',
+                'c.cat_datetime',
+            );
+
+        if ($user_level == 1) {
+            if ($selectedAgency != null) {
+                $giaProjects = $giaProjectsQuery->where('es.ict_agn_id', $selectedAgency)->get();
+            } else {
+                $giaProjects = $giaProjectsQuery->get();
+            }
+        } else {
+            $giaProjects = $giaProjectsQuery->where('es.ict_agn_id', $agency_id)->get();
+        }
+
+        // Group GIA Projects by project ID
+        $giaProjects = $giaProjects->groupBy('prj_id')->map(function ($group) use ($agency_id, $user_level, $selectedAgency) {
+            $project = $user_level == 1
+                ? ($selectedAgency
+                    ? $group->where('ict_agn_id', $selectedAgency)->first()
+                    : $group->first())
+                : $group->where('ict_agn_id', $agency_id)->first();
+
+            $categories = [];
+            foreach ($group as $item) {
+                $categoryId = $item->cat_id;
+                $categoryName = $item->cat_name;
+
+                if (!isset($categories[$categoryId])) {
+                    $categories[$categoryId] = [
+                        'cat_name' => $categoryName,
+                        'items' => []
+                    ];
+                }
+
+                $categories[$categoryId]['items'][] = [
+                    'itm_name' => $item->itm_name,
+                    'ofc_name' => $item->ofc_name,
+                    'quantities' => [
+                        $item->dst_year => $item->total_qty,
+                    ],
+                    'aclass' => $item->ict_aclass,
+                ];
+            }
+
+            return [
+                'prj_id' => $project->prj_id,
+                'prj_name' => $project->prj_name,
+                'prj_rank' => $project->prj_rank,
+                'prj_objectives' => $project->prj_objectives,
+                'prj_yr_start' => $project->prj_yr_start,
+                'prj_yr_end' => $project->prj_yr_end,
+                'prj_deliverables' => $project->prj_deliverables,
+                'categories' => $categories,
+            ];
+        })->values()->toArray();
+
+        // GAA Projects controller
+        $gaaProjectsQuery = DB::table('tblict_equipment_distributions as e')
+            ->join('tblict_equipment_services as es', 'e.dst_ict_id', '=', 'es.ict_id')
+            ->join('tblict_projects as p', 'es.ict_prj_id', '=', 'p.prj_id')
+            ->join('tblobject_items as i', 'es.ict_itm_id', '=', 'i.itm_id')
+            ->join('tbl_library_item_category as c', 'i.itm_cat_id', '=', 'c.cat_id')
+            ->join('tbldost_agency_offices as o', 'es.ict_ofc_id', '=', 'o.ofc_id')
+            ->select(
+                'e.dst_ict_id',
+                'e.dst_year',
+                DB::raw('SUM(e.dst_qty) as total_qty'),
+                'e.dst_cost',
+                'e.dst_res_id',
+                'p.prj_id',
+                'p.prj_agn_id',
+                'p.prj_name',
+                'p.prj_rank',
+                'p.prj_objectives',
+                'p.prj_yr_start',
+                'p.prj_yr_end',
+                'p.prj_deliverables',
+                'p.prj_lead_agn_id',
+                'p.prj_implmnt_agncy',
+                'p.prj_category',
+                'o.ofc_id',
+                'o.ofc_agn_id',
+                'o.ofc_code',
+                'o.ofc_name',
+                'o.ofc_head_fname',
+                'o.ofc_head_mi',
+                'o.ofc_head_lname',
+                'o.ofc_head_sfx',
+                'o.ofc_ofc_id',
+                'es.ict_id',
+                'es.ict_agn_id',
+                'es.ict_ofc_id',
+                'es.ict_category',
+                'es.ict_prj_id',
+                'es.ict_aclass',
+                'es.ict_itm_id',
+                'es.ict_name',
+                'i.itm_id',
+                'i.itm_name',
+                'i.itm_desc',
+                'i.itm_cost',
+                'i.itm_cost_date',
+                'i.itm_unit',
+                'i.itm_cat_id',
+                'c.cat_id',
+                'c.cat_name',
+                'c.cat_datetime',
+            )
+            ->where('p.prj_category', 4) // GAA Projects
+            ->whereBetween('e.dst_year', [$cyStart, $cyEnd])
+            ->orderBy('p.prj_rank')
+            ->groupBy(
+                'e.dst_ict_id',
+                'e.dst_year',
+                'e.dst_cost',
+                'e.dst_res_id',
+                'p.prj_id',
+                'p.prj_agn_id',
+                'p.prj_name',
+                'p.prj_rank',
+                'p.prj_objectives',
+                'p.prj_yr_start',
+                'p.prj_yr_end',
+                'p.prj_deliverables',
+                'p.prj_lead_agn_id',
+                'p.prj_implmnt_agncy',
+                'p.prj_category',
+                'o.ofc_id',
+                'o.ofc_agn_id',
+                'o.ofc_code',
+                'o.ofc_name',
+                'o.ofc_head_fname',
+                'o.ofc_head_mi',
+                'o.ofc_head_lname',
+                'o.ofc_head_sfx',
+                'o.ofc_ofc_id',
+                'es.ict_id',
+                'es.ict_agn_id',
+                'es.ict_ofc_id',
+                'es.ict_category',
+                'es.ict_prj_id',
+                'es.ict_aclass',
+                'es.ict_itm_id',
+                'es.ict_name',
+                'i.itm_id',
+                'i.itm_name',
+                'i.itm_desc',
+                'i.itm_cost',
+                'i.itm_cost_date',
+                'i.itm_unit',
+                'i.itm_cat_id',
+                'c.cat_id',
+                'c.cat_name',
+                'c.cat_datetime',
+            );
+
+        if ($user_level == 1) {
+            if ($selectedAgency != null) {
+                $gaaProjects = $gaaProjectsQuery->where('es.ict_agn_id', $selectedAgency)->get();
+            } else {
+                $gaaProjects = $gaaProjectsQuery->get();
+            }
+        } else {
+            $gaaProjects = $gaaProjectsQuery->where('es.ict_agn_id', $agency_id)->get();
+        }
+
+        // Group GAA Projects by project ID
+        $gaaProjects = $gaaProjects->groupBy('prj_id')->map(function ($group) use ($agency_id, $user_level, $selectedAgency) {
+            $project = $user_level == 1
+                ? ($selectedAgency
+                    ? $group->where('ict_agn_id', $selectedAgency)->first()
+                    : $group->first())
+                : $group->where('ict_agn_id', $agency_id)->first();
+
+            $categories = [];
+            foreach ($group as $item) {
+                $categoryId = $item->cat_id;
+                $categoryName = $item->cat_name;
+
+                if (!isset($categories[$categoryId])) {
+                    $categories[$categoryId] = [
+                        'cat_name' => $categoryName,
+                        'items' => []
+                    ];
+                }
+
+                $categories[$categoryId]['items'][] = [
+                    'itm_name' => $item->itm_name,
+                    'ofc_name' => $item->ofc_name,
+                    'quantities' => [
+                        $item->dst_year => $item->total_qty,
+                    ],
+                    'aclass' => $item->ict_aclass,
+                ];
+            }
+
+            return [
+                'prj_id' => $project->prj_id,
+                'prj_name' => $project->prj_name,
+                'prj_rank' => $project->prj_rank,
+                'prj_objectives' => $project->prj_objectives,
+                'prj_yr_start' => $project->prj_yr_start,
+                'prj_yr_end' => $project->prj_yr_end,
+                'prj_deliverables' => $project->prj_deliverables,
+                'categories' => $categories,
+            ];
+        })->values()->toArray();
+
+        // Cross Agency Projects controller
         $crossAgencyICTProjectsQuery = DB::table('tblict_equipment_distributions as e')
             ->join('tblict_equipment_services as es', 'e.dst_ict_id', '=', 'es.ict_id')
             ->join('tblict_projects as p', 'es.ict_prj_id', '=', 'p.prj_id')
@@ -1467,9 +1955,8 @@ class ReportController extends Controller
                 'c.cat_name',
                 'c.cat_datetime',
             )
-            // ->where('es.ict_category', 3)
-            ->where('p.prj_category', 3)
-            ->whereIn('e.dst_year', [$cyStart, $cyStart + 1, $cyEnd])
+            ->where('p.prj_category', 3) // Cross-Agency Projects
+            ->whereBetween('e.dst_year', [$cyStart, $cyEnd])
             ->orderBy('p.prj_rank')
             ->groupBy(
                 'e.dst_ict_id',
@@ -1516,6 +2003,61 @@ class ReportController extends Controller
                 'c.cat_datetime',
             );
 
+        if ($user_level == 1) {
+            if ($selectedAgency != null) {
+                $crossAgencyProjects = $crossAgencyICTProjectsQuery->where('es.ict_agn_id', $selectedAgency)->get();
+            } else {
+                $crossAgencyProjects = $crossAgencyICTProjectsQuery->get();
+
+            }
+        } else {
+            $crossAgencyProjects = $crossAgencyICTProjectsQuery->where('es.ict_agn_id', $agency_id)->get();
+        }
+
+        // Group Cross agency Projects by project ID
+        $crossAgencyProjects = $crossAgencyProjects->groupBy('prj_id')->map(function ($group) use ($agency_id, $user_level, $selectedAgency) {
+            $project = $user_level == 1
+                ? ($selectedAgency
+                    ? $group->where('ict_agn_id', $selectedAgency)->first()
+                    : $group->first())
+                : $group->where('ict_agn_id', $agency_id)->first();
+
+            $categories = [];
+            foreach ($group as $item) {
+                $categoryId = $item->cat_id;
+                $categoryName = $item->cat_name;
+
+                if (!isset($categories[$categoryId])) {
+                    $categories[$categoryId] = [
+                        'cat_name' => $categoryName,
+                        'items' => []
+                    ];
+                }
+
+                $categories[$categoryId]['items'][] = [
+                    'itm_name' => $item->itm_name,
+                    'ofc_name' => $item->ofc_name,
+                    'quantities' => [
+                        $item->dst_year => $item->total_qty,
+                    ],
+                    'aclass' => $item->ict_aclass,
+                ];
+            }
+
+            return [
+                'prj_id' => $project->prj_id,
+                'prj_name' => $project->prj_name,
+                'prj_rank' => $project->prj_rank,
+                'prj_objectives' => $project->prj_objectives,
+                'prj_yr_start' => $project->prj_yr_start,
+                'prj_yr_end' => $project->prj_yr_end,
+                'prj_deliverables' => $project->prj_deliverables,
+                'categories' => $categories,
+            ];
+        })->values()->toArray();
+
+
+
         $continuingCostsQuery = DB::table('tblict_equipment_distributions as e')
             ->join('tblresource_requirements as r', 'e.dst_res_id', '=', 'r.res_id')
             ->join('tblobject_items as i', 'r.res_itm_id', '=', 'i.itm_id')
@@ -1559,7 +2101,7 @@ class ReportController extends Controller
                 'o.ofc_ofc_id'
             )
             ->where('r.res_category', 2) // Continuing Costs
-            ->whereIn('e.dst_year', [$cyStart, $cyStart + 1, $cyEnd])
+            ->whereBetween('e.dst_year', [$cyStart, $cyEnd])
             ->groupBy(
                 'e.dst_ict_id',
                 'e.dst_year',
@@ -1600,18 +2142,15 @@ class ReportController extends Controller
         if ($user_level == 1) {
             if ($selectedAgency != null) {
                 $officeProductivity = $officeProductivityQuery->where('r.res_agn_id', $selectedAgency)->get();
-                $internalICTProjects = $internalICTProjectsQuery->where('es.ict_agn_id', $selectedAgency)->get();
-                $crossAgencyICTProjects = $crossAgencyICTProjectsQuery->where('es.ict_agn_id', $selectedAgency)->get();
+                $crossAgencyProjects = $crossAgencyICTProjectsQuery->where('es.ict_agn_id', $selectedAgency)->get();
                 $continuingCosts = $continuingCostsQuery->where('r.res_agn_id', $selectedAgency)->get();
             } else {
                 $officeProductivity = $officeProductivityQuery->get();
-                $internalICTProjects = $internalICTProjectsQuery->get();
-                $crossAgencyICTProjects = $crossAgencyICTProjectsQuery->get();
+                $crossAgencyProjects = $crossAgencyICTProjectsQuery->get();
                 $continuingCosts = $continuingCostsQuery->get();
             }
         } else {
             $officeProductivity = $officeProductivityQuery->where('r.res_agn_id', $agency_id)->get();
-            $internalICTProjects = $internalICTProjectsQuery->where('es.ict_agn_id', $agency_id)->get();
             $crossAgencyICTProjects = $crossAgencyICTProjectsQuery->where('es.ict_agn_id', $agency_id)->get();
             $continuingCosts = $continuingCostsQuery->where('r.res_agn_id', $agency_id)->get();
         }
@@ -1623,7 +2162,9 @@ class ReportController extends Controller
             ],
             'equipmentServices' => [
                 'internalICTProjects' => $internalICTProjects,
-                'crossAgencyICTProjects' => $crossAgencyICTProjects,
+                'crossAgencyProjects' => $crossAgencyProjects,
+                'giaProjects' => $giaProjects,
+                'gaaProjects' => $gaaProjects,
             ],
         ];
 
@@ -1691,7 +2232,9 @@ class ReportController extends Controller
             ->join('tbldost_agencies AS agn', 'prj.prj_agn_id', '=', 'agn.agn_id')
             ->whereNot('prj_yr_start', '>', $cyEnd)
             ->whereNot('prj_yr_end', '<', $cyStart)
+            ->whereIn('prj_category', [1]) // Filter only ICT project categories
             ->select('prj.*');
+
         if ($user_level == 1) {
             $part5a = $part5a
                 ->orderBy('agn.agn_group', 'asc')
@@ -2384,17 +2927,6 @@ class ReportController extends Controller
         //     ->join('tbldost_agency_offices as o', 'r.res_ofc_id', '=', 'o.ofc_id')
         //     ->select(
         //         'e.dst_ict_id', 'e.dst_year', DB::raw('SUM(e.dst_qty) as total_qty'), DB::raw('SUM(e.dst_cost) as total_cost'), 'e.dst_res_id',
-        //         'r.res_id', 'r.res_agn_id', 'r.res_ofc_id', 'r.res_category', 'r.res_classif',
-        //         'r.res_classif_related', 'r.res_aclass', 'r.res_itm_id', 'r.res_name', 'r.res_classif_rel_name', 'r.res_ict_ongoing',
-        //         'i.itm_id', 'i.itm_name', 'i.itm_desc', 'i.itm_cost', 'i.itm_cost_date', 'i.itm_unit', 'i.itm_cat_id',
-        //         'c.cat_id', 'c.cat_name', 'c.cat_datetime',
-        //         'o.ofc_id', 'o.ofc_agn_id', 'o.ofc_code', 'o.ofc_name', 'o.ofc_head_fname', 'o.ofc_head_mi',
-        //         'o.ofc_head_lname', 'o.ofc_head_sfx', 'o.ofc_ofc_id'
-        //     )
-        //     ->where('r.res_category', 2) // Continuing Costs
-        //     ->whereIn('e.dst_year', [$cyStart, $cyStart + 1, $cyEnd])
-        //     ->groupBy(
-        //         'e.dst_ict_id', 'e.dst_year', 'e.dst_res_id',
         //         'r.res_id', 'r.res_agn_id', 'r.res_ofc_id', 'r.res_category', 'r.res_classif',
         //         'r.res_classif_related', 'r.res_aclass', 'r.res_itm_id', 'r.res_name', 'r.res_classif_rel_name', 'r.res_ict_ongoing',
         //         'i.itm_id', 'i.itm_name', 'i.itm_desc', 'i.itm_cost', 'i.itm_cost_date', 'i.itm_unit', 'i.itm_cat_id',

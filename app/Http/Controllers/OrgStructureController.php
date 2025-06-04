@@ -14,6 +14,7 @@ use App\Models\ResourceOrganizationalStructure;
 use App\Models\LibraryFundingSource;
 use App\Models\ISPStatusModel;
 use App\Models\RevisionHistoryModel;
+use App\Models\AgencyOutcomeModel;
 use Carbon\Carbon;
 use App\Rules\UniqueBudgetSrcFund;
 use App\Http\Controllers\AgencyProfileController;
@@ -275,11 +276,68 @@ public function getFundingSources($agencyID)
     ]);
 }
 
+public function getOfficeName($userAgencyID)
+{
+    $office = LibraryOffices::where('ofc_agn_id', $userAgencyID)->first();
+
+    if (!$office) {
+        return response()->json([
+            'success' => false,
+            'message' => 'No matching office found for agency ID ' . $userAgencyID,
+            'data' => 'No Office'
+        ]);
+    }
+
+    return response()->json([
+        'success' => true,
+        'data' => $office->ofc_name ?? 'No Office'
+    ]);
+}
 
 
+public function getAgencyOfficeCounts($agencyID)
+{
+    $agency = AgencyProfileModel::find($agencyID);
 
+    if (!$agency) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Agency not found.'
+        ]);
+    }
 
+    return response()->json([
+        'success' => true,
+        'data' => [
+            'regional' => $agency->agn_regional,
+            'provincial' => $agency->agn_provincial,
+            'other_offices' => $agency->agn_other_offices,
+            'plantilla' => $agency->agn_plantilla,
+        ]
+    ]);
+}
 
+public function getAgencyOutcomes($agn_id)
+    {
+        // Fetch outcomes from AgencyOutcomeModel where agn_id matches
+        $outcomes = AgencyOutcomeModel::where('agn_id', $agn_id)
+                                      ->get(['outcome_title', 'outcome_body']); // Retrieve specific columns
+        
+        // Check if outcomes exist
+        if ($outcomes->isEmpty()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'No outcomes found for agency ID ' . $agn_id,
+                'data' => []
+            ]);
+        }
+
+        // Return outcomes as JSON response
+        return response()->json([
+            'success' => true,
+            'data' => $outcomes
+        ]);
+    }
 
     public function generateOrgStructurePdf($start, $end, $agencyID)
 {

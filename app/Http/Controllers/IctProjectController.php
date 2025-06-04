@@ -1,9 +1,11 @@
 <?php
 namespace App\Http\Controllers;
 
+use Exception;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
 
 use App\Http\Controllers\UserLogsController;
@@ -175,8 +177,11 @@ class IctProjectController extends Controller
                 //Set ranking
                 //$get_rank = ICTProjectsModel::where()->first;
                 if($data['ict_proj_id'] == 0){
-                    $ict_project->prj_rank = 0;
+                    // Calculate rank for new project within this agency
+                    $ict_project->prj_rank = ICTProjectsModel::calculateRank($data['ict_project'], $agencyID);
                     $ict_project->save();
+                    // Update ranks for all projects in this category and agency
+                    ICTProjectsModel::updateRanks($data['ict_project'], $agencyID);
                     //Save New Added Logs
                     AuditTrailLogsModel::create(
                         [
@@ -452,7 +457,7 @@ class IctProjectController extends Controller
                             }
                         } else {
                             // Handle case where dst_year or dst_qty is missing in the new data
-                            \Log::error("Missing dst_year or dst_qty in new data", ['data' => $newDst]);
+                        Log::error("Missing dst_year or dst_qty in new data", ['data' => $newDst]);
                         }
                     }
                     // If there are changes, save them to the audit trail log
@@ -1249,7 +1254,7 @@ class IctProjectController extends Controller
                         }
                     }else {
                         // Handle case where dst_year or dst_qty is missing in the new data
-                        \Log::error("Missing dst_year or dst_qty in new data", ['data' => $ict_budget]);
+                        Log::error("Missing dst_year or dst_qty in new data", ['data' => $row]);
                     }
                 }
                 // If there are changes, save them to another table

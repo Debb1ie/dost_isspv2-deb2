@@ -1,5 +1,3 @@
-
-
 {{-- Page Number --}}
 @php
     if(!isset($pages)) {
@@ -7,23 +5,22 @@
     }
 @endphp
 <!-- <div class="pagenum">Page {{ $pageCount++ }} of {{ $pages }}</div> -->
-    @if($is_generate_all == false)
-    {{-- Header --}}
-        <div class="header">
-            <div class="logo">
-                @include('pdf.logo')
-            </div>
-            <div class="title">
-                <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
-                <h3> {{ $header['cy'] }} </h3>
-            </div>
-            <!-- <hr> -->
-        </div>
-    @else
-        <div class="header-container-cover t-c">
-            @include('pdf.cover-logo')
-        </div>
-    @endif
+@if($is_generate_all == false)
+{{-- Header --}}
+<div class="header">
+    <div class="logo">
+        @include('pdf.logo')
+    </div>
+    <div class="title">
+        <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
+        <h3> {{ $header['cy'] }} </h3>
+    </div>
+</div>
+@else
+<div class="header-container-cover t-c">
+    @include('pdf.cover-logo')
+</div>
+@endif
 
 {{-- Body --}}
 <div class="container">
@@ -36,7 +33,7 @@
         <ol class="B">
             <li><b>CROSS-AGENCY ICT PROJECTS</b>
                 @if($part3b->isEmpty())
-                <p style="margin-left:35px">No projects found.</p>
+                <p style="margin-left:35px">No data to display.</p>
                 @else
                     @php
                         $agencyName = null; 
@@ -48,33 +45,33 @@
                                 $agencyName = $agencyNames[$project->prj_agn_id];
                             @endphp
                         @endif
-                        <table>
+                        <table class="part3b">
                             <colgroup>
                                 <col>
                                 <col>
                             </colgroup>
                             <tr>
-                                <th>1. NAME/TITLE</th>
-                                <td><b>RANK: {{ $project->prj_rank }}</b><br>{{ $project->prj_name }}</td>
+                                <th>NAME / TITLE</th>
+                                <td><b>{{ $project->prj_rank }}</b> {{ $project->prj_name }}</td>
                             </tr>
                             <tr>
-                                <th>2. OBJECTIVES</th>
+                                <th>OBJECTIVES</th>
                                 <td>{{ $project->prj_objectives }}</td>
                             </tr>
                             <tr>
-                                <th>3. DURATION</th>
+                                <th>DURATION</th>
                                 <td>{{ $project->prj_yr_start }} - {{ $project->prj_yr_end }}</td>
                             </tr>
                             <tr>
-                                <th>4. DELIVERABLES</th>
+                                <th>DELIVERABLES</th>
                                 <td>{{ $project->prj_deliverables }}</td>
                             </tr>
                             <tr>
-                                <th>5. LEAD AGENCY</th>
+                                <th>LEAD AGENCY</th>
                                 <td>{{ $project->lead_agency_description }}</td>
                             </tr>
                             <tr>
-                                <th>6. IMPLEMENTING AGENCIES</th>
+                                <th>IMPLEMENTING AGENCIES</th>
                                 <td>{{ $project->implementing_agency_descriptions }}</td>
                             </tr>
                         </table>
