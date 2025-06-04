@@ -2,6 +2,9 @@
     @page {
         size: A4 landscape;
         margin: 0;
+        margin-top: 50px;
+        /* Adjust as needed */
+        header: html_pdfHeader;
     }
 
     @font-face {
@@ -69,7 +72,7 @@
     .cover-logo .logo-title {
         display: table-cell;
         width: 300px;
-        padding-left: 50px;
+        padding-left: 5px;
         vertical-align: middle;
         /* text-align: center; */
     }
@@ -120,7 +123,8 @@
     .report-logo .logo-title {
         display: table-cell;
         width: 150px;
-        /* padding-left: 5px; */
+        padding-right: 30px;
+        padding-top: 10px;
         vertical-align: middle;
         text-align: center;
     }
@@ -137,6 +141,7 @@
         /* font-family: 'Palatino Linotype', serif; */
         color: #17468f;
         letter-spacing: 1px;
+        margin: 15px 0 0 0; 
     }
 
     .report-logo .logo-title p.department {
@@ -144,7 +149,8 @@
         color: #17468f;
         /* font-family: 'Palatino Linotype', serif; */
         letter-spacing: 1px;
-        font-weight: bold
+        font-weight: bold;
+        margin: 3px 0 0 0; 
     }
 
     .cover-num {
@@ -359,7 +365,7 @@
         display: flex;
         align-items: center;
         position: absolute;
-        left: 20px;
+        left: 10px;
         /* Adjust left positioning */
     }
 
@@ -367,9 +373,16 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        position: relative;
+
         /* height: 80px;  */
         /* border: 1px solid red; */
+        position: fixed;
+        top: 0;
+        left: 50;
+        right: 0;
+        height: 100px;
+        /* Adjust height as needed */
+        padding-bottom: 20px;
     }
 
     .header-hr {
@@ -379,7 +392,8 @@
     }
 
     .title {
-        padding-left: 100px;
+        /* padding-left: 95px; */
+        text-align: center;
     }
 
     .header .title {
@@ -430,15 +444,74 @@
 
     .subtitle-container h4 {
         font-family: Arial, Helvetica, sans-serif;
-        margin: 0;
+        font-size: 12;
+        margin: 0 0 15px 20px;
+        text-align: auto;
+        text-transform: capitalize;
     }
 
     /* Ordered List */
     /* Reset counters for the main ordered list */
+    /* Updated CSS for .GIA */
+    ol.GIA {
+        counter-reset: section;
+        list-style-type: none;
+        margin: 15px 0 15px 50px;
+        padding: 0;
+        /* Remove display:none to make it visible */
+    }
+
+    /* Remove list-item marker and numbering */
+    ol.GIA > li {
+        list-style-type: none;
+        counter-increment: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    /* Remove the numbering before the list item */
+    ol.GIA > li:before {
+        content: '';
+    }
+
+    /* Add spacing between the text */
+    ol.GIA > li b {
+        margin-top: 10px; /* Add top margin */
+        margin-bottom: 10px; /* Add bottom margin */
+    }
+
+    /* Updated CSS for .GIA */
+    ol.GAA {
+        counter-reset: section;
+        list-style-type: none;
+        margin: 15px 0 15px 50px;
+        padding: 0;
+        /* Remove display:none to make it visible */
+    }
+
+    /* Remove list-item marker and numbering */
+    ol.GAA > li {
+        list-style-type: none;
+        counter-increment: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    /* Remove the numbering before the list item */
+    ol.GAA > li:before {
+        content: '';
+    }
+
+    /* Add spacing between the text */
+    ol.GAA > li b {
+        margin-top: 10px; /* Add top margin */
+        margin-bottom: 10px; /* Add bottom margin */
+    }
+
     ol.A {
         counter-reset: section;
         list-style-type: none;
-        margin: 0 0 15px 50px;
+        margin: 0 0 15px 35px;
         padding: 0;
         /* border:1px solid red;/ */
 
@@ -517,7 +590,7 @@
 
     .message-body {
         font-family: Arial, Helvetica, sans-serif;
-        font-size: 10;
+        font-size: 12;
         /* margin-top:15px; */
         /* border: 1px solid red;
         margin:0;
@@ -567,10 +640,29 @@
         font-size: 8;
     }
 
+    table {
+        width: 100%;
+        border-collapse: collapse !important;
+    }
+
+    tr {
+        page-break-inside: avoid !important;
+        /* Prevent rows from breaking across pages */
+    }
+
+    th,
+    td {
+        padding: 5px;
+        text-align: left;
+        border: 1px solid #ddd;
+        /* Optional: Add borders for better readability */
+    }
+
     .table-plain {
         /* font-family: 'Palatino Linotype', serif; */
         /* font-size: 8.5; */
         border-collapse: collapse;
+        margin-top: 20px;
         margin-left: 35px;
         width: 95%;
     }
@@ -649,38 +741,101 @@
         border: 1px solid black;
     }
 
-    .part3a th,
+    .part3a th {
+    padding: 10px; /* Keep the padding for better spacing */
+    text-align: left; /* Center-align header text */
+    font-weight: bold; /* Make header text bold */
+    font-size: 14px; /* Increase font size for headers */
+    transform: capitalize; /* Transform text to uppercase */ 
+    vertical-align: middle; /* Align text to the top */
+    background-color: #f2f2f2; /* Optional: Add background color to header */
+}
+
+
     .part3a td {
-        padding: 8px;
-        text-align: left;
-    }
+    padding: 10px; /* Keep the padding for better spacing */
+    text-align: left; /* Keep text left-aligned for readability */
+    font-size: 14px; /* Set font size for table cells */
+    vertical-align: top; /* Align text to the top */
+}
 
     /* Column width styling */
     .part3a colgroup col:nth-child(1) {
-        width: 25%;
+        width: 15%;
     }
 
     .part3a colgroup col:nth-child(2) {
-        width: 75%;
+        width: 85%;
     }
 
     /* Enforce column widths */
     .part3a th:nth-child(1),
     .part3a td:nth-child(1) {
-        width: 40%;
+        width: 15%;
     }
 
     .part3a th:nth-child(2),
     .part3a td:nth-child(2) {
-        width: 60%;
+        width: 85%;
+    }
+
+    table.part3b {
+        width: 95%;
+        border-collapse: collapse;
+        margin-top: 15px;
+        margin-left: 0px;
+        /* margin-right: 0.1in;
+        margin-left: 0.1in; */
+    }
+
+    table.part3b,
+    .part3b th,
+    .part3b td {
+        border: 1px solid black;
+    }
+
+    .part3b th,
+    .part3b td {
+        padding: 8px;
+        text-align: left;
+    }
+
+    /* Column width styling */
+    .part3b colgroup col:nth-child(1) {
+        width: 15%;
+    }
+
+    .part3b colgroup col:nth-child(2) {
+        width: 85%;
+    }
+
+    /* Enforce column widths */
+    .part3b th:nth-child(1),
+    .part3b td:nth-child(1) {
+        width: 15%;
+    }
+
+    .part3b th:nth-child(2),
+    .part3b td:nth-child(2) {
+        width: 85%;
     }
 
     /* Table styling */
     table.part3c {
-        width: 95%;
+        width: 100%;
         border-collapse: collapse;
-        margin-top: 15px;
-        margin-left: 35px;
+        margin-top: 0px;
+        margin-left: 0px;
+        font-size: 16px;
+    }
+
+    .small-font {
+    font-size: 12px; /* Adjust the size as needed */
+    }
+
+    .uppercase-text {
+    font-size: 16px; /* Adjust the size as needed */
+    text-transform: uppercase; /* Transform text to uppercase */
     }
 
     table.part3c,
@@ -689,15 +844,24 @@
         border: 1px solid black;
     }
 
-    .part3c th,
+   .part3c th {
+    text-align: center; /* Center-align header text */
+    font-weight: bold; /* Make header text bold */
+    font-size: 16px; /* Increase font size for headers */
+    vertical-align: middle; /* Align text to the top */
+    background-color: #f2f2f2; /* Optional: Add background color to header */
+}
+
     .part3c td {
-        padding: 8px;
-        text-align: left;
-    }
+    padding: 10px; /* Keep the padding for better spacing */
+    text-align: left; /* Keep text left-aligned for readability */
+    font-size: 16px; /* Set font size for table cells */
+    vertical-align: top; /* Align text to the top */
+}
 
     /* Column width styling */
     .part3c colgroup col:nth-child(1) {
-        width: 30%;
+        width: 20%;
     }
 
     .part3c colgroup col:nth-child(2),
@@ -705,12 +869,16 @@
     .part3c colgroup col:nth-child(4),
     .part3c colgroup col:nth-child(5),
     .part3c colgroup col:nth-child(6) {
-        width: 14%;
+        width: 16%;
     }
 
-    .part3c th {
+    /*.part3c th {
         text-align: center;
-    }
+        font-weight: bold;
+        font-size: 16px;
+        vertical-align: top;
+
+    }*/
 
     table.part4a {
         width: 95%;

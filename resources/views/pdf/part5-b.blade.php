@@ -99,25 +99,21 @@
                         @endif
                         <table class="table-plain">
                             <tr>
-                                <th style="width: 340px;">NAME OF INFORMATION SYSTEMS/ SUB-SYSTEMS OR MODULES</th>
+                                <th style="width: 340px; text-align: center;">NAME OF INFORMATION SYSTEM/S <br> SUB-SYSTEMS OR MODULES</th>
                                 @php 
                                     $width = ((370 - (($header['years'] + 1) * 20)) / ($header['years'] + 1));
                                     $yearCount = $header['yearStart'];
                                     $buffer -= $MARGIN + $CELL;
                                 @endphp
                                 @for ($year = 1; $year < $header['years'] + 2; $year++)
-                                    <th style="width: {{ $width }}px;">{{ $yearCount++ }}</th>
+                                    <th style="width: {{ $width }}px; text-align: center;">{{ $yearCount++ }}</th>
                                 @endfor
                             </tr>
-                            @php
-                                $parent = 1;
-                            @endphp
                             @foreach ($part5b as $system)
                                 @if ($system->sys_agn_id == $agencies[$counter])
                                     @if ($system->sys_parent == null)
                                         <tr>
                                             <td>
-                                                <span style="margin-right: 3px; font-style: italic;"> {{ $parent . "." }} </span> 
                                                 {{ $system->sys_name }} 
                                                 @php
                                                     $charCount = Str::length($system->sys_name);
@@ -140,7 +136,6 @@
                                             @if ($subsystem->sys_parent == $system->sys_id)
                                                 <tr>
                                                     <td style="padding-left: 35px; "> 
-                                                        <span style="margin-right: 3px; font-style: italic;"> {{ $parent . "." . $sub++ . "." }} </span>
                                                         {{$subsystem->sys_name }}
                                                         @php
                                                             $charCount = Str::length($subsystem->sys_name);
@@ -159,9 +154,6 @@
                                             @endif
                                             
                                         @endforeach
-                                        @php
-                                            $parent++;
-                                        @endphp
                                     @endif
                                 @endif
                             @endforeach
@@ -216,23 +208,19 @@
                 </ol>
                 <table class="table-plain">
                     <tr>
-                        <th style="width: 340px;">NAME OF INFORMATION SYSTEMS/ SUB-SYSTEMS OR MODULES</th>
+                        <th style="width: 340px; text-align: center;">NAME OF INFORMATION SYSTEM/S <br> SUB-SYSTEMS OR MODULES</th>
                         @php 
                             $width = ((370 - (($header['years'] + 1) * 20)) / ($header['years'] + 1));
                             $yearCount = $header['yearStart']
                         @endphp
                         @for ($year = 1; $year < $header['years'] + 2; $year++)
-                            <th style="width: {{ $width }}px;">{{ $yearCount++ }}</th>
+                            <th style="width: {{ $width }}px; text-align: center;">{{ $yearCount++ }}</th>
                         @endfor
                     </tr>
-                    @php
-                        $parent = 1;
-                    @endphp
                     @foreach ($part5b as $system)
                         @if ($system->sys_parent == null)
                             <tr>
                                 <td>
-                                    <span style="margin-right: 3px; font-style: italic;"> {{ $parent . "." }} </span> 
                                     {{ $system->sys_name }} 
                                     @php
                                         $charCount = Str::length($system->sys_name);
@@ -254,7 +242,6 @@
                                 @if ($subsystem->sys_parent == $system->sys_id)
                                     <tr>
                                         <td style="padding-left: 35px; "> 
-                                            <span style="margin-right: 3px; font-style: italic;"> {{ $parent . "." . $sub++ . "." }} </span>
                                             {{$subsystem->sys_name }}
                                             @php
                                                 $charCount = Str::length($subsystem->sys_name);
@@ -271,9 +258,6 @@
                                     </tr>
                                 @endif
                             @endforeach
-                            @php
-                                $parent++;
-                            @endphp
                         @endif
                     @endforeach
                 </table>

@@ -40,17 +40,18 @@ function formatTextWithNewLineBeforeNumbers($text) {
     <div class="subtitle-container">
         <h4>PART I. ORGANIZATIONAL PROFILE</h4>
     </div>
+
+    <div style="margin-bottom: 20px"></div>
     {{-- Content --}}
     <div class="message-body">
-        <ol class="A">
-            <li><b>DEPARTMENT / AGENCY VISION / MISSION STATEMENT</b>
-                <ol>
-                    <li><b>Mandate</b>
-                        <ul style="margin-left: 20px;">
+            <div style="margin-left: 25px;"><b>A. DEPARTMENT / AGENCY VISION / MISSION STATEMENT</b></div>
+                
+                    <p style="margin-left: 40px;"><b>A.1 Mandate</b></p>
+                    <ul style="margin-left: 40px; padding-left: 0; list-style-type: disc;">
                             <li>
                                 <div>
-                                    <b>Legal Basis</b>
-                                    <p class="with-margin">
+                                    <strong>Legal Basis</strong>
+                                    <p style="margin-left: 20px; text-align: justify; text-indent: 20px;">
                                         @php
                                             $formattedLegal = formatTextWithNewLineBeforeNumbers($part1a['agency_profile']->legal);
                                             $charCount = Str::length(strip_tags($formattedLegal));
@@ -60,123 +61,99 @@ function formatTextWithNewLineBeforeNumbers($text) {
                                         {!! nl2br($formattedLegal) !!}
                                     </p>
                                 </div>
-                            </li>
+                            </li>                            
+                            
                             <li>
                                 <div>
                                     <b>Functions</b>
-                                    <p class="with-margin">
-                                        @php
-                                            $formattedFunction = formatTextWithNewLineBeforeNumbers($part1a['agency_profile']->function);
-                                            $charCount = Str::length(strip_tags($formattedFunction));
-                                            $lineCount = $charCount == 0 ? 1 : ceil($charCount / 100);
-                                            $buffer -= $lineCount;
-                                        @endphp
-                                        {!! nl2br($formattedFunction) !!}
-                                    </p>
+                            
+                                    @php
+                                        $functionLines = explode("\n", $part1a['agency_profile']->function);
+                                    @endphp
+                            
+                                    <table style="border-collapse: collapse; width: 100%;">
+                                        @foreach ($functionLines as $line)
+                                            @if (preg_match('/^(\d+\.)\s*(.*)/', trim($line), $matches))
+                                                <tr>
+                                                    <!-- Number column -->
+                                                    <td valign="top" style="width: 3%; text-align: right; padding-right: 5px;">
+                                                        {{ $matches[1] }}
+                                                    </td>
+                                                    <!-- Text column with space after the sentence -->
+                                                    <td style="text-align: justify; padding-left: 5px;">
+                                                        {{ $matches[2] }} &nbsp;
+                                                    </td>
+                                                </tr>
+                                            @else
+                                                <!-- Handle wrapped lines properly -->
+                                                <tr>
+                                                    <td></td>
+                                                    <td style="text-align: justify; padding-left: 5px;">{{ $line }} &nbsp;</td>
+                                                </tr>
+                                            @endif
+                                        @endforeach
+                                    </table>
                                 </div>
                             </li>
+                            
+                            
                         </ul>
-                    </li>
-                    <li>
-                        <b>Vision Statement
+                    
+                    
+                        <p style="margin-left: 40px;"><b>A.2 Vision Statement</b></p>
                         <div class="indent-75">
-                            <p class="with-margin">
+                            <p class="with-margin"><b>
                                 @php
                                     $charCount = Str::length($part1a['agency_profile']->vision);
                                     $lineCount = $charCount == 0 ? 1 : ceil($charCount / 100);
                                     $buffer -= $lineCount;
                                 @endphp
                                 {{ (Str::length($part1a['agency_profile']->vision) > 0) ? $part1a['agency_profile']->vision : 'No entry found on the database' }}
+                            </b>
                             </p>
                         </div>
-                    </b></li>
-                    <li>
-                        <b>Mission Statement
-                        <div class="indent-75"><b>
-                            <p class="with-margin">
+                    </p>
+                   
+                        <p style="margin-left: 40px;"><b>A.3 Mission Statement</b></p>
+                        <div class="indent-75">
+                            <p class="with-margin"><b>
                                 @php
                                     $charCount = Str::length($part1a['agency_profile']->mission);
                                     $lineCount = $charCount == 0 ? 1 : ceil($charCount / 100);
                                     $buffer -= $lineCount;
                                 @endphp
                                 {{(Str::length($part1a['agency_profile']->mission) > 0) ? $part1a['agency_profile']->mission : 'No entry found on the database' }}
+                            </b>
                             </p>
                         </div>
-                    </b></li>
-                    <li><b>Organizational Outcome</b></li>
+                    
+
+                    <p style="margin-left: 40px;"><b>A.4 Organizational Outcome</b></p>
                     <div>
-                        <table class="table-3c indent-50">
-                        @while ($buffer > 0 && $counter < $mfoCount)
-                                @php
-                                    $mfo = $part1a['mfo'][$counter]->mfo;
-                                    $lineCount = ceil(Str::length($mfo) / 75);
-                                    $buffer -= $lineCount;
-                                @endphp
-                                <tr>
-                                    <td>MFO {{ $counter + 1 }}</td>
-                                    <td>:</td>
-                                    <td>{{ $mfo }}</td>
-                                </tr>
-                                @php $counter++; @endphp
-                            @endwhile
-                        </table>
+
+                    <p style="margin-left: 80px;"><b>Increase benefits to Filipinos from scientific knowledge and cutting-edge technological innovations.</b></p>
+
+                    <p style="margin-left: 80px;"><b>Program Expense Classification (PREXC)</b></p>
+
+                    <!-- <p>Office Name: {{ $officeName }}</p> -->
+
+                    @if(!empty($agencyOutcomeData))
+                    @foreach($agencyOutcomeData as $outcome)
+                        <div style="margin-bottom: 15px;">
+                            <div style="font-weight: bold; margin-left: 120px;">{{ $outcome['outcome_title'] }}</div>
+                            <div style="margin-left: 160px;">{{ $outcome['outcome_body'] }}</div>
+                        </div>
+                    @endforeach
+                    @else
+                        <p>No outcomes found for this agency.</p>
+                    @endif
+
+
+
+                        
                     </div>
-                </ol>
-            </li>
-        </ol>
+                
+            
+        
     </div>
 </div>
-
-
-{{-- ANOTHER PAGE IF NEEDED --}}
-@while ( $counter < $mfoCount)
-    <div class="page-break"></div>
-
-    {{-- Page Number --}}
-    <!-- <div class="pagenum">Page {{ $pageCount++ }} of {{ $pages }}</div> -->
-    {{-- Header --}}
-    <div class="header">
-        <div class="logo">
-            @include('pdf.logo')
-        </div>
-        <div class="title">
-            <h2>INFORMATION SYSTEMS STRATEGIC PLAN</h2>
-            <h3> {{ $header['cy'] }} </h3>
-        </div>
-        <hr>
-    </div>
-
-    {{-- Body --}}
-    <div class="container">
-        {{-- Subtitle --}}
-        <div class="subtitle-container">
-            <h4>PART I. ORGANIZATIONAL PROFILE</h4>
-        </div>
-        {{-- Content --}}
-        <div class="message-body">
-            <ol class="A">
-                <li><b>DEPARTMENT / AGENCY VISION / MISSION STATEMENT</b>
-                    <p class="indent-25"><span style="margin-right: 0.25in">A.4</span> Major Final Outputs</p>
-                    <div>
-                        <table class="table-3c indent-75">
-                            @php $buffer = $pageHeight; @endphp
-                            @while ($buffer > 0 && $counter < $mfoCount)
-                                @php
-                                    $mfo = $part1a['mfo'][$counter]->mfo;
-                                    $lineCount = ceil(Str::length($mfo) / 75);
-                                    $buffer -= $lineCount;
-                                @endphp
-                                <tr>
-                                    <td>MFO {{ $counter + 1 }}</td>
-                                    <td>:</td>
-                                    <td>{{ $mfo }}</td>
-                                </tr>
-                                @php $counter++; @endphp
-                            @endwhile
-                        </table>
-                    </div>
-                </li>
-            </ol>
-        </div>
-    </div
-@endwhile

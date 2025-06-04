@@ -2681,6 +2681,7 @@ export default {
             this.isOpen_add_pmf = true;
             this.frmResReq.pmf_id = 0;
         },
+        //add row entries pmf
         addRowPMF: function (index) {
             if(this.ovis[index].pmf_ovi_id && this.ovis[index].pmf_indicator && this.ovis[index].pmf_base_data && this.ovis[index].pmf_targets){
                 this.ovis.push({ pmf_indicator: "", pmf_base_data: "", pmf_targets: "" });

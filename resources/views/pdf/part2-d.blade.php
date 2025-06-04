@@ -27,14 +27,14 @@
 <div class="container">
     {{-- Subtitle --}}
     <div class="subtitle-container">
-        <h4>PART II. INFORMATION SYSTEMS (ISs) STRATEGY</h4>
+        <h4>PART II. INFORMATION SYSTEMS STRATEGY</h4>
     </div>
     {{-- Content --}}
     <div class="message-body">
         @if ($part2d)
             <!-- Existing Network Layout -->
             <ol class="D">
-                <li><b>NETWORK LAYOUT (Existing Network Layout)</b></li>
+                <li><b>NETWORK LAYOUT (Existing)</b></li>
             </ol>
 
             <div style="text-align: center;">
@@ -50,7 +50,7 @@
 
             <!-- Proposed Network Layout -->
             <ol class="D">
-                <li><b>NETWORK LAYOUT (Proposed Network Layout)</b></li>
+                <li><b>NETWORK LAYOUT (Proposed)</b></li>
             </ol>
 
             <div style="text-align: center;">
