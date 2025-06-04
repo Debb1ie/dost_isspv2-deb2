@@ -45,7 +45,7 @@ function formatTextWithNewLineBeforeNumbers($text) {
     {{-- Content --}}
     <div class="message-body">
             <div style="margin-left: 25px;"><b>A. DEPARTMENT / AGENCY VISION / MISSION STATEMENT</b></div>
-                
+
                     <p style="margin-left: 40px;"><b>A.1 Mandate</b></p>
                     <ul style="margin-left: 40px; padding-left: 0; list-style-type: disc;">
                             <li>
@@ -61,16 +61,16 @@ function formatTextWithNewLineBeforeNumbers($text) {
                                         {!! nl2br($formattedLegal) !!}
                                     </p>
                                 </div>
-                            </li>                            
-                            
+                            </li>
+
                             <li>
                                 <div>
                                     <b>Functions</b>
-                            
+
                                     @php
                                         $functionLines = explode("\n", $part1a['agency_profile']->function);
                                     @endphp
-                            
+
                                     <table style="border-collapse: collapse; width: 100%;">
                                         @foreach ($functionLines as $line)
                                             @if (preg_match('/^(\d+\.)\s*(.*)/', trim($line), $matches))
@@ -95,11 +95,11 @@ function formatTextWithNewLineBeforeNumbers($text) {
                                     </table>
                                 </div>
                             </li>
-                            
-                            
+
+
                         </ul>
-                    
-                    
+
+
                         <p style="margin-left: 40px;"><b>A.2 Vision Statement</b></p>
                         <div class="indent-75">
                             <p class="with-margin"><b>
@@ -113,7 +113,7 @@ function formatTextWithNewLineBeforeNumbers($text) {
                             </p>
                         </div>
                     </p>
-                   
+
                         <p style="margin-left: 40px;"><b>A.3 Mission Statement</b></p>
                         <div class="indent-75">
                             <p class="with-margin"><b>
@@ -126,7 +126,7 @@ function formatTextWithNewLineBeforeNumbers($text) {
                             </b>
                             </p>
                         </div>
-                    
+
 
                     <p style="margin-left: 40px;"><b>A.4 Organizational Outcome</b></p>
                     <div>
@@ -134,8 +134,6 @@ function formatTextWithNewLineBeforeNumbers($text) {
                     <p style="margin-left: 80px;"><b>Increase benefits to Filipinos from scientific knowledge and cutting-edge technological innovations.</b></p>
 
                     <p style="margin-left: 80px;"><b>Program Expense Classification (PREXC)</b></p>
-
-                    <!-- <p>Office Name: {{ $officeName }}</p> -->
 
                     @if(!empty($agencyOutcomeData))
                     @foreach($agencyOutcomeData as $outcome)
@@ -150,10 +148,10 @@ function formatTextWithNewLineBeforeNumbers($text) {
 
 
 
-                        
+
                     </div>
-                
-            
-        
+
+
+
     </div>
 </div>
