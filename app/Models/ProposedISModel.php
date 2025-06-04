@@ -13,6 +13,7 @@ class ProposedISModel extends Model
     protected $fillable = [
         'sys_agn_id',
         'sys_name',
+        'sys_class',
         'sys_rank',
         'sys_desc',
         'sys_yr_start',

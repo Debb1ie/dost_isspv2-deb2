@@ -14,22 +14,12 @@
             </div>
         </a>
         <div class="mt-8 flex flex-col">
-            <div class="">
-                <!-- <select for="cy" name="cy" id="cy"
-                    class="border-gray-300 block shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] sel-cy mt-8">
-                    <option class="strong" value="" selected>Select CY</option>
-                </select> -->
-                <YearRange @input="handleCycleYear"></YearRange>
+            <label v-if="this.$page.props.auth.user.usr_level != 1" class="text-center text-white lbl_sidebar-agency mt-2">{{ agn_code }}</label>
+                <YearRange></YearRange>
+            <div v-if="this.$page.props.auth.user.usr_level === 0 || this.$page.props.auth.user.usr_level === 1">
+                <Agency></Agency>
             </div>
-            <div v-if="this.$page.props.auth.user.usr_level == 1">
-                <select for="agency" name="agency" id="agency"
-                    class="border-gray-300 block shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] sel-cy mt-3 strong">
-                    <option value="" selected>All Agencies</option>
-                </select>
-            </div>
-            <ul
-                class="text-sm text-white flex flex-col mx-8 gap-2 mt-6 cursor-pointer"
-            >
+            <ul class="text-sm text-white flex flex-col mx-8 gap-2 mt-6 cursor-pointer">
                 <template v-for="(item, index) in sidebarLinks" :key="index">
                     <li
                         :class="
@@ -91,19 +81,27 @@
                 </a>
             </div>
         </div>
+        <div v-if="isLoading == true" class = "loading-screen">
+            <div class="loadingio-spinner-ellipsis-2by998twmg8"><div class="ldio-yzaezf3dcmj">
+                <div></div><div></div><div></div><div></div><div></div>
+            </div></div>
+        </div>
     </div>
 </template>
 
 <script>
 import YearRange from "../YearRange.vue";
+import Agency from "../Agency.vue";
 export default {
     components: {
-        YearRange
+        YearRange,
+        Agency,
     },
     props: ["data", "errors", "title", "label", "isHidden"],
     data() {
         return {
             isdropdown: false,
+            agn_code: '',
             sidebarLinks: [
                 {
                     label: "Dashboard",
@@ -125,16 +123,14 @@ export default {
                     icon: "fa-solid fa-file-lines",
                     link: "/report",
                 },
-                {
-                    label: "Library",
-                    icon: "fa-solid fa-book",
-                    link: "/library",
-                },
             ],
+            filterAgency: 'all',
+            agencyList: [],
+            isLoading: false
         };
     },
     created: function () {
-        if (this.$page.props.auth.user.usr_level === 1) {
+        if (this.$page.props.auth.user.usr_level === 0 || this.$page.props.auth.user.usr_level === 1 || this.$page.props.auth.user.usr_level === 3) {
             this.sidebarLinks.push({
                 label: "Library",
                 icon: "fa-solid fa-book",
@@ -164,7 +160,33 @@ export default {
         handleCycleYear(yearRange) {
             console.log('Selected Year Range:', yearRange);
             // Handle the year range value as needed
+        },
+
+        //Load agency list
+        async loadAgencies() {
+            try {
+                const response = await fetch("/get-agencies");
+                const agnList = await response.json();
+                // Map sysList to array of objects with label and value properties
+                this.agencyList = agnList.map(item => ({
+                    agn_id: item.agn_id,
+                    agn_name: item.agn_name
+                }));
+            } catch (error) {
+                console.error(error);
+            }
+        },
+        async getAgencyCode(){
+            const response = await axios.get('/get-agn-code/' + this.$page.props.auth.user.usr_agn_id);
+            this.agn_code = response.data.agn_code;
         }
     },
+    mounted(){
+    setTimeout(() => {
+        this.isLoading = false;
+    }, 2000);
+        this.getAgencyCode();
+        this.loadAgencies();
+    }
 };
 </script>

@@ -38,22 +38,18 @@
                         <!-- save and update button -->
                         <div class="mt-8 flex flex-row justify-end">
                             <div class="flex flex-row gap-1" v-show="!editMode">
-                                <SecondaryButton class="border-btn text-base" @click="closeModal()">Cancel</SecondaryButton>
-                                <PrimaryButton type="button" class="bg-sidebar text-base"
-                                    @click="saveFunding">
-                                    Save
-                                </PrimaryButton>
+                                <SecondaryButton class="border-btn text-base no_spacing" @click="closeModal()">Cancel</SecondaryButton>
                             </div>
                             <div class="flex flex-row gap-1" v-show="editMode">
-                                <SecondaryButton class="border-btn text-base"
+                                <SecondaryButton class="border-btn text-base no_spacing"
                                     @click="delRecord">
                                     Delete
                                 </SecondaryButton>
-                                <PrimaryButton type="button" class="bg-sidebar text-base"
-                                    @click="saveFunding">
-                                    Update
-                                </PrimaryButton>
                             </div>
+                            <PrimaryButton type="button" class="bg-sidebar text-base no_spacing"
+                                @click="saveFunding">
+                                Save
+                            </PrimaryButton>
                         </div>
                     </form> 
                 </div>
@@ -64,7 +60,7 @@
             <div class="">
                 <div class="flex flex-row justify-between p-5">
                     <div class="relative">
-                        <input @input="filterTable" v-model="searchQuery" type="text" placeholder="Search..."
+                        <input @input="fundingSourceTable.search(searchQuery)" v-model="searchQuery" type="text" placeholder="Search..."
                             class="btn-circular h-10 px-5 pr-1 text-sm focus:outline-none square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] search-width" />
                         <button type="submit" class="absolute left-0 top-0 mt-2 ml-3 text-white">
                             <font-awesome-icon icon="fa-solid fa-magnifying-glass" color="white" />
@@ -81,44 +77,68 @@
             </div>
 
             <!-- table -->
-            <table class="w-full table-auto border border-collapse mr-6 mb-6">
-                <thead class="border bg-container">
-                    <tr class="border mx-5 text-left">
-                        <td class="mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title">
-                            <div class="flex items-center">
-                                <div class="flex flex-col gap-0 mr-1" style="cursor:default" @click="sortColumn('fnd_code')">
-                                    <!-- Render both up and down arrows -->
-                                    <span style="margin-bottom: -8px;" class="hover:text-gray-500">▲</span>
-                                    <span class="hover:text-gray-500">▼</span>
+            <div class= "max-h-[500px] overflow-y-auto mb-6 mr-6 " v-infinite-scroll="fundingSourceTable.loadMore">
+                <table class="w-full table-auto border border-collapse ">
+                    <thead class="border bg-container  z-10 sticky top-[-1px]">
+                        <tr class="border mx-5 text-left">
+                            <td class="mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title">
+                                <div class="flex items-center">
+                                    <div class="flex flex-col gap-0 mr-1" style="cursor:default" @click="fundingSourceTable.sortColumn('fnd_code')">
+                                        <!-- Render both up and down arrows -->
+                                        <span style="margin-bottom: -8px;" class="hover:text-gray-500">▲</span>
+                                        <span class="hover:text-gray-500">▼</span>
+                                    </div>
+                                    <div class="text-left">FUNDING SOURCE CODE</div>
                                 </div>
-                                <div class="text-left">FUNDING SOURCE CODE</div>
-                            </div>
-                        </td>
-                        <td class="mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title">
-                            <div class="flex items-center">
-                                <div class="flex flex-col gap-0 mr-1" style="cursor:default" @click="sortColumn('fnd_name')">
-                                    <!-- Render both up and down arrows -->
-                                    <span style="margin-bottom: -8px;" class="hover:text-gray-500">▲</span>
-                                    <span class="hover:text-gray-500">▼</span>
+                            </td>
+                            <td class="mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title">
+                                <div class="flex items-center">
+                                    <div class="flex flex-col gap-0 mr-1" style="cursor:default" @click="fundingSourceTable.sortColumn('fnd_name')">
+                                        <!-- Render both up and down arrows -->
+                                        <span style="margin-bottom: -8px;" class="hover:text-gray-500">▲</span>
+                                        <span class="hover:text-gray-500">▼</span>
+                                    </div>
+                                    <div class="text-left">FUNDING SOURCE</div>
                                 </div>
-                                <div class="text-left">FUNDING SOURCE</div>
-                            </div>
-                        </td>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr v-for="(row,index) in filteredData" :key="row.fnd_id"
-                        class="border mx-5 text-left align-text-top odd:white even:bg-gray-100 hover:bg-gray-200 text-sm"
-                        @click="edit_data(index)">
-                        <td class="border px-4 py-2">
-                             {{ row.fnd_code }}
-                        </td>
-                        <td class="border px-4 py-2">
-                            {{ row.fnd_name }}
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
+                            </td>
+                        </tr>
+                    </thead>
+                    <template v-if="fundingSourceTable.data.value.length > 0">
+                        <tbody>
+                            <tr v-for="(row,index) in fundingSourceTable.data.value" :key="row.fnd_id"
+                                class="border mx-5 text-left align-text-top odd:white even:bg-gray-100 hover:bg-gray-200 text-sm"
+                                @click="edit_data(index)">
+                                <td class="border px-4 py-2">
+                                    {{ row.fnd_code }}
+                                </td>
+                                <td class="border px-4 py-2 truncate-text">
+                                    {{ row.fnd_name }}
+                                </td>
+                            </tr>
+                        </tbody>
+                    </template>
+                    <template v-else-if="fundingSourceTable.checker.value == true && fundingSourceTable.loading_stat.value != ''">
+                        <tr>
+                            <td colspan="4"
+                                class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
+                                Loading data...</td>
+                        </tr>
+                    </template>
+                    <template v-else-if="fundingSourceTable.checker.value == false">
+                        <tr>
+                            <td colspan="4"
+                                class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
+                                No data to display.</td>
+                        </tr>
+                    </template>
+                </table>
+            </div>
+        </div>
+        <!-- loading screen -->
+        <div v-if="isLoading == true" class = "loading-screen">
+            <div class="loadingio-spinner-ellipsis-2by998twmg8"><div class="ldio-yzaezf3dcmj">
+                <div></div><div></div><div></div><div></div><div></div>
+            </div></div>
         </div>
     </div>
 </template>
@@ -130,7 +150,18 @@ import TextAreaInput from "../TextAreaInput.vue";
 import Modal from "../Modal.vue";
 import TextInput from "../TextInput.vue";
 import Swal from "sweetalert2";
+
+import { vInfiniteScroll } from '@vueuse/components'
+import { useTableData } from "../composables/tables.js";
+
 export default {
+    setup(){
+        const fundingSourceTable  = useTableData('/get-funding-with-pagination', 'fnd_id');
+        return {fundingSourceTable};
+    },
+    directives: {
+        'infinite-scroll': vInfiniteScroll
+    },
     components: {
         InputLabel,
         PrimaryButton,
@@ -154,9 +185,18 @@ export default {
             editMode: false,
             isOpen: false,
             tableData: [],
-            sortBy: '', 
+            sortBy: 'fnd_id', 
             sortDir: 'asc', 
             searchQuery: "",
+            keyTable: 0,
+            apiRoute: '/get-funding',
+            columns: {
+                'FUNDING SOURCE CODE': 'fnd_code',
+                'FUNDING SOURCE': 'fnd_name',
+            },
+            sortableColumns: ['FUNDING SOURCE CODE', 'FUNDING SOURCE'],
+            tableRowID: 'fnd_id',
+            isLoading: true,
         };
     },
 
@@ -213,7 +253,7 @@ export default {
             });
         },
         filterTable() {
-            this.filteredData;
+            this.keyTable++;
         },
         clearError(field) {
             // Check if the field is not empty
@@ -232,13 +272,16 @@ export default {
                 .get("/get-funding")
                 .then((res) => {
                     this.tableData = res.data;
+                    this.isLoading = false;
                 })
                 .catch();
         },
         //Edit funding source record
         edit_data(index) {
             this.editMode = true;
-            const record = this.tableData[index];
+
+            const record = this.fundingSourceTable.data.value[index];
+
             this.frmModal = {
                 fnd_id : record.fnd_id,
                 fnd_code : record.fnd_code,
@@ -249,6 +292,8 @@ export default {
         //Save Funding Source record
         async saveFunding() {
             try {
+                this.isLoading = true;
+                const msg = this.editMode === false ? 'added' : 'updated';
                 const response = await axios.post('/store-funding', this.frmModal, {
                     headers: {
                         "X-CSRF-TOKEN": this.getCSRFToken(),
@@ -268,12 +313,15 @@ export default {
                     // Success case
                     Swal.fire({
                         icon: 'success',
-                        title: 'Funding Source added successfully.',
+                        title: 'Funding Source '+ msg +' successfully.',
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
+                        this.closeModal();
+                        this.isLoading = true;
                         //Display to table ict projects
                         this.getFundingSources();
-                        this.closeModal();
+                        this.fundingSourceTable.resetTable();
+                        this.filterTable();
                     });
                 }
             } catch (error) {
@@ -285,11 +333,14 @@ export default {
                     });
                 console.error('There was a problem with the fetch operation:', error);
             }
+            finally {
+                this.isLoading = false;
+            }
         },
         //Delete record for Funding Source
         delRecord(){
             Swal.fire({
-                title: "Are you sure you want to delete this record?",
+                title: "Are you sure you want to delete this item?",
                 icon: "warning",
                 showCancelButton: true,
                 confirmButtonColor: "#ea0606",
@@ -317,8 +368,17 @@ export default {
                                 // return response.json();
                             })
                             .then((data) => {
-                                this.getFundingSources();
-                                this.closeModal();
+                                Swal.fire({
+                                    icon: 'success',
+                                    title: 'Funding Source deleted successfully.',
+                                    confirmButtonColor: '#0c6bcb',
+                                }).then(() => {
+                                    this.closeModal();
+                                    this.isLoading = true;
+                                    this.getFundingSources();
+                                    this.fundingSourceTable.resetTable();
+                                    this.filterTable();
+                                });
                             })
                             .catch((error) => {
                                 // Handle error

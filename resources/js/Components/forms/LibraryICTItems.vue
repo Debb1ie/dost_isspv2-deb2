@@ -1,7 +1,7 @@
 <template>
     <div class="mx-5 p-5 text-gray-700 bg-content border-content">
         <Modal :show="isOpen">
-            <div class="rounded-pnl sm\:max-w-4xl">
+            <div class="rounded-pnl sm\:max-w-4xl overflow-auto">
                 <div>
                     <div>
                         <p class="font-bold rounded-t-md modal-title px-5 pt-5 pb-3 flex justify-between">
@@ -23,13 +23,29 @@
                             <input type="hidden" v-model="frmModal.itm_id"/>
                             <span class="flex flex-row label-text">Item Category</span>
                                 <v-select class="my-1 block border-gray-400 w-full rounded-md" id="itm_category" v-model="frmModal.itm_category" :options="itemCategories"
-                                    label="cat_name" :reduce="cat_name => cat_name.cat_id" placeholder="Select Category" @update:modelValue="clearError('itm_category')"></v-select>
+                                    label="cat_name" :reduce="cat_name => cat_name.cat_id" @update:modelValue="clearError('itm_category')"></v-select>
                                 <p v-if="errors.itm_category" class="text-red-500 text-sm text-error">{{ errors.itm_category[0] }}</p>
+                        </div>
+                        <div class="mt-5 mx-5">
+                            <span class="flex flex-row label-text mb-1">Allotment Class</span>
+                            <p class="text-xs text-gray-500 mb-2">Classify the item into Allotment Class</p>
+                            <select name="rr_allot_class" id="rr_allot_class"
+                                    class="my-1 block w-72 border-gray-400 w-full rounded-md"
+                                    v-model="frmModal.itm_class">
+                                    <option value="1">
+                                        Capital Outlay
+                                    </option>
+                                    <option value="2">
+                                        Maintenance and Other Operating Expenses
+                                    </option>
+                            </select>
+                            <p v-if="errors.itm_class" class="text-red-500 text-sm text-error">{{
+                                errors.itm_class[0] }}</p>
                         </div>
                         <div class="mt-5 mx-5">
                             <span class="flex flex-row label-text">Parent Item</span>
                                 <v-select class="my-1 block border-gray-400 w-full rounded-md" id="itm_parent" v-model="frmModal.itm_parent" :options="itemsList"
-                                    label="itm_name" :reduce="itm_name => itm_name.itm_id" placeholder="Select Parent Item" @update:modelValue="clearError('itm_parent')"></v-select>   
+                                    label="itm_name" :reduce="itm_name => itm_name.itm_id" @update:modelValue="clearError('itm_parent')"></v-select>   
                         </div>
                         <div class="mt-5 mx-5">
                             <span class="flex flex-row label-text">Item Name</span>
@@ -67,22 +83,18 @@
                         <!-- save and update button -->
                         <div class="mt-8 flex flex-row justify-end">
                             <div class="flex flex-row gap-1" v-show="!editMode">
-                                <SecondaryButton class="border-btn text-base" @click="closeModal()">Cancel</SecondaryButton>
-                                <PrimaryButton type="button" class="bg-sidebar text-base"
-                                    @click="saveItem">
-                                    Save
-                                </PrimaryButton>
+                                <SecondaryButton class="border-btn text-base no_spacing" @click="closeModal()">Cancel</SecondaryButton>
                             </div>
                             <div class="flex flex-row gap-1" v-show="editMode">
-                                <SecondaryButton class="border-btn text-base"
+                                <SecondaryButton class="border-btn text-base no_spacing"
                                     @click="delRecord">
                                     Delete
                                 </SecondaryButton>
-                                <PrimaryButton type="button" class="bg-sidebar text-base"
-                                    @click="saveItem">
-                                    Update
-                                </PrimaryButton>
                             </div>
+                            <PrimaryButton type="button" class="bg-sidebar text-base no_spacing"
+                                @click="saveItem">
+                                Save
+                            </PrimaryButton>
                         </div>
                     </form> 
                 </div>
@@ -93,7 +105,7 @@
             <div class="">
                 <div class="flex flex-row justify-between p-5">
                     <div class="relative">
-                        <input @input="filterTable" v-model="searchQuery" type="text" placeholder="Search..."
+                        <input @input="ICTItemsTable.search(searchQuery)" v-model="searchQuery" type="text" placeholder="Search..."
                             class="btn-circular h-10 px-5 pr-1 text-sm focus:outline-none square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] search-width" />
                         <button type="submit" class="absolute left-0 top-0 mt-2 ml-3 text-white">
                             <font-awesome-icon icon="fa-solid fa-magnifying-glass" color="white" />
@@ -110,43 +122,70 @@
             </div>
 
             <!-- table -->
-            <table class="w-full table-auto border border-collapse mr-6 mb-6">
-                <thead class="border bg-container">
-                    <tr class="border mx-5 text-left">
-                        <td class="mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title">
-                            <div class="flex items-center">
-                                <div class="flex flex-col gap-0 mr-1" style="cursor:default" @click="sortColumn('itm_name')">
-                                    <!-- Render both up and down arrows -->
-                                    <span style="margin-bottom: -8px;" class="hover:text-gray-500">▲</span>
-                                    <span class="hover:text-gray-500">▼</span>
+            <div class = "max-h-[500px] overflow-y-auto mb-6 mr-6 " v-infinite-scroll="ICTItemsTable.loadMore">
+                <table class="w-full table-auto border border-collapse">
+                    <thead class="border bg-container  z-10 sticky top-[-1px]">
+                        <tr class="border mx-5 text-left">
+                            <td class="mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title">
+                                <div class="flex items-center">
+                                    <div class="flex flex-col gap-0 mr-1" style="cursor:default" @click="ICTItemsTable.sortColumn('itm_name')">
+                                        <!-- Render both up and down arrows -->
+                                        <span style="margin-bottom: -8px;" class="hover:text-gray-500">▲</span>
+                                        <span class="hover:text-gray-500">▼</span>
+                                    </div>
+                                    <div class="text-left">ICT ITEM</div>
                                 </div>
-                                <div class="text-left">ICT ITEM</div>
-                            </div>
-                        </td>
-                        <td class="mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title">
-                            ESTIMATED COST PER UOM
-                        </td>
-                        <td class="mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title">
-                            SPECIFICATIONS
-                        </td>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr v-for="(row,index) in filteredData" :key="row.itm_id"
-                        class="border mx-5 text-left align-text-top odd:white even:bg-gray-100 hover:bg-gray-200 text-sm"
-                        @click="edit_data(index)">
-                        <td class="border px-4 py-2">
-                             {{ row.itm_name }}
-                        </td>
-                        <td class="border px-4 py-2">
-                            ₱ {{ formatCurrency(row.itm_cost) }} / {{ row.itm_unit }}
-                        </td>
-                        <td class="border px-4 py-2">
-                            {{ row.itm_desc }}
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
+                            </td>
+                            <td class="mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title">
+                                ESTIMATED COST PER UOM
+                            </td>
+                            <td class="mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title">
+                                SPECIFICATIONS
+                            </td>
+                        </tr>
+                    </thead>
+                    <template v-if="ICTItemsTable.data.value.length > 0">
+                        <tbody>
+                            <tr v-for="(row,index) in ICTItemsTable.data.value" :key="row.itm_id"
+                                class="border mx-5 text-left align-text-top odd:white even:bg-gray-100 hover:bg-gray-200 text-sm"
+                                @click="edit_data(index)">
+                                <td class="border px-4 py-2">
+                                    {{ row.itm_name }}
+                                </td>
+                                <td class="border px-4 py-2">
+                                    ₱ {{ formatCurrency(calculateEstimatedCost(index)) }} / {{ row.itm_unit }}
+                                </td>
+                                <td v-if="row.itm_desc" class="border px-4 py-2 truncate-text">
+                                    {{ row.itm_desc }}
+                                </td>
+                                <td v-else class="border px-4 py-2 truncate-text">
+                                    -
+                                </td>
+                            </tr>
+                        </tbody>
+                    </template>
+                    <template v-else-if="ICTItemsTable.checker.value == true && ICTItemsTable.loading_stat.value != ''">
+                        <tr>
+                            <td colspan="4"
+                                class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
+                                Loading data...</td>
+                        </tr>
+                    </template>
+                    <template v-else-if="ICTItemsTable.checker.value == false">
+                        <tr>
+                            <td colspan="4"
+                                class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
+                                No data to display.</td>
+                        </tr>
+                    </template>
+                </table>
+            </div>
+        </div>
+        <!-- loading screen -->
+        <div v-if="isLoading == true" class = "loading-screen">
+            <div class="loadingio-spinner-ellipsis-2by998twmg8"><div class="ldio-yzaezf3dcmj">
+                <div></div><div></div><div></div><div></div><div></div>
+            </div></div>
         </div>
     </div>
 </template>
@@ -162,7 +201,18 @@ import Modal from "../Modal.vue";
 import TextInput from "../TextInput.vue";
 import Swal from "sweetalert2";
 import VueSelect from "vue-select";
+
+import { vInfiniteScroll } from '@vueuse/components' 
+import { useTableData } from "../composables/tables.js";
+
 export default {
+    setup(){
+        const ICTItemsTable  = useTableData('/get-items', 'itm_name');
+        return {ICTItemsTable};
+    },
+    directives: {
+        'infinite-scroll': vInfiniteScroll
+    },
     components: {
         InputLabel,
         PrimaryButton,
@@ -186,6 +236,7 @@ export default {
                 itm_cost: "",
                 itm_desc: "",
                 itm_unit: "",
+                itm_class: "",
             },
             itemCategories: [],
             itemsList: [],
@@ -193,15 +244,38 @@ export default {
             editMode: false,
             isOpen: false,
             tableData: [],
-            sortBy: '', 
+            sortBy: 'itm_id', 
             sortDir: 'asc', 
             searchQuery: "",
-            unitsArray: []
+            unitsArray: [], 
+            keyTable: 0,
+            apiRoute: '/get-items',
+            columns: {
+                'ICT ITEM': 'itm_name',
+                'ESTIMATED COST PER UOM': (row) =>{
+                    const itemCostDate = new Date(row.itm_cost_date);
+                    const currentDate = new Date();
+                    const years = currentDate.getFullYear() - itemCostDate.getFullYear();
+                    const months = currentDate.getMonth() - itemCostDate.getMonth();
+                    const age = years - (months < 0 ? 1 : 0);
+                    const interest_rate = 0.2;
+                    const estimatedCost = row.itm_cost * Math.pow((1 + interest_rate), age);
+
+                    const formatter = new Intl.NumberFormat('en-PH', {
+                        style: 'currency',
+                        currency: 'PHP'
+                    });
+                    return "₱" + formatter.format(estimatedCost).substring(1) + " / " + row.itm_unit;
+                },
+                'SPECIFICATIONS': 'itm_desc',
+            },
+            sortableColumns: ['ICT ITEM'],
+            tableRowID: 'itm_id',
+            isLoading: true
         };
     },
 
     computed: {
-        //
         filteredData() {
             if (!this.searchQuery) {
                 return this.tableData;
@@ -212,9 +286,9 @@ export default {
                     row.itm_cost.toLowerCase().includes(searchLower) ||
                     row.itm_unit.toLowerCase().includes(searchLower) ||
                     row.itm_desc.toLowerCase().includes(searchLower)
-                );
+                )
             }
-        },
+        }
     },
     methods: {
         getCSRFToken() {
@@ -237,6 +311,7 @@ export default {
                 itm_cost: "",
                 itm_desc: "",
                 itm_unit: "",
+                itm_class: "",
             };
             this.errors = {};
             this.editMode = false;
@@ -259,7 +334,7 @@ export default {
             });
         },
         filterTable() {
-            this.filteredData;
+            this.keyTable++;
         },
         clearError(field) {
             // Check if the field is not empty
@@ -272,16 +347,38 @@ export default {
             }
         },
         handleInput(event, field) {
-            if (this.frmModal.itm_cost) {
-                // Clear error for a specific field
-                this.errors.itm_cost = isNaN(this.frmModal.itm_cost) ? ['This field only accepts numeric values.'] : [''];
-            } else {
-                // If the field is empty, show the error message again
+            let value = event.target.value;
+            let cleanedValue = value.replace(/[^0-9.]/g, '');
+            // Validate the cleaned value to ensure it's a valid number format
+            const isValidNumber = cleanedValue === '' || /^[0-9]*\.?[0-9]*$/.test(cleanedValue);
+            const isValidNumber2 = !isNaN(value) || !isNaN(parseFloat(value)) || /^(\d*\.?\d*)$/.test(value);
+            if (value === '') {
+                // Show error if the field is empty
                 this.errors[field] = ['This field is required.'];
+            }else if (isValidNumber && isValidNumber2) {
+                this.errors[field] = [];
+                if(!isValidNumber2){
+                    this.errors[field] = ['Invalid input!'];  
+                }
+            } else {
+                // Set an error if the cleaned value is not a valid number format
+                this.errors[field] = ['Invalid input!'];
             }
-            this.frmModal.itm_cost = event.target.value.replace(/[^0-9.]/g, '');
+            //alert(isValidNumber + '-' + isValidNumber2);
+            if(cleanedValue >= 50000){
+                this.frmModal.itm_class = 1;// CO
+            }else if(cleanedValue > 0 && cleanedValue < 50000){
+                this.frmModal.itm_class = 2;// MOOE
+            }else{
+                this.frmModal.itm_class = '';//none by default
+            }
+            // Update the model value
+            this.frmModal[field] = cleanedValue;
         },
         formatAmount(field) {
+            if (!this.frmModal[field]) {
+                return;
+            }
             const value = parseFloat(this.frmModal[field].replace(/,/g, ''));
             const roundedValue = value.toFixed(2);
             const formattedValue = parseFloat(roundedValue).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -289,7 +386,7 @@ export default {
             this.errors.itm_cost = null;
         },
         formatCurrency(value) {
-             // Assuming itm_cost is a number representing the cost in PHP
+            // Assuming itm_cost is a number representing the cost in PHP
             const formatter = new Intl.NumberFormat('en-PH', {
                 style: 'currency',
                 currency: 'PHP'
@@ -299,24 +396,30 @@ export default {
         checkSelectedValue(value) {
             if (value !== null && value !== 'null' && value !== '') {
                 this.errors.itm_unit  = [''];
+                this.frmModal.itm_unit = value;
             }else{
+                this.frmModal.itm_unit = '';
                 this.errors.itm_unit  = ['This field is required.'];
             }
         },
         //Get ICT PRojects List
-        async getItemsList() {
-            await axios
-                .get("/get-items")
-                .then((res) => {
-                    this.tableData = res.data;
-                })
-                .catch();
+        calculateEstimatedCost(index) {
+            const item = this.ICTItemsTable.data.value[index];
+            const itemCostDate = new Date(item.itm_cost_date);
+            const currentDate = new Date();
+            const years = currentDate.getFullYear() - itemCostDate.getFullYear();
+            const months = currentDate.getMonth() - itemCostDate.getMonth();
+            const age = years - (months < 0 ? 1 : 0);
+            const interest_rate = 0.2;
+            const estimatedCost = item.itm_cost * Math.pow((1 + interest_rate), age);
+            return estimatedCost;
         },
+
         //Edit agency record
         edit_data(index) {
             this.editMode = true;
-            const record = this.tableData[index];
-            const value = parseFloat(record.itm_cost.replace(/,/g, ''));
+            const record = this.ICTItemsTable.data.value[index];
+            const value = this.calculateEstimatedCost(index);
             const roundedValue = value.toFixed(2);
             const formattedValue = parseFloat(roundedValue).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
             this.frmModal = {
@@ -327,9 +430,10 @@ export default {
                 itm_desc : record.itm_desc,
                 itm_cost : formattedValue,
                 itm_unit : record.itm_unit,
+                itm_class : record.itm_class,
             };
             this.isOpen = true;
-
+                                
             // Ensure that the selected itm_unit value is correctly set in the <v-select> component
             // Find the index of the selected itm_unit in unitsArray
             const unitIndex = this.unitsArray.findIndex(unit => unit.itm_unit === record.itm_unit);
@@ -341,9 +445,14 @@ export default {
         //Save Item record
         async saveItem() {
             try {
-                if (typeof this.frmModal.itm_unit === 'object' && this.frmModal.itm_unit !== null && this.frmModal.itm_unit !== 'null') {
+                this.isLoading = true;
+                const msg = this.editMode === false ? 'added' : 'updated';
+                //alert(this.frmModal.itm_unit);
+                if (typeof this.frmModal.itm_unit === 'object' && this.frmModal.itm_unit !== null) {
                     // Extract the relevant property from the object (e.g., id)
                     this.frmModal.itm_unit = this.frmModal.itm_unit.itm_unit; 
+                }else if(this.frmModal.itm_unit !== null && this.frmModal.itm_unit !== 'null' && this.frmModal.itm_unit !== 'undefined'){
+                    this.frmModal.itm_unit = this.frmModal.itm_unit; 
                 }else{
                     this.frmModal.itm_unit = '';
                 }
@@ -374,13 +483,15 @@ export default {
                     // Success case
                     Swal.fire({
                         icon: 'success',
-                        title: 'ICT Item added successfully.',
+                        title: 'ICT Item '+ msg +' successfully.',
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
                         //Display to table ict projects
-                        this.getItemsList();
-                        this.loadItems();
                         this.closeModal();
+                        this.isLoading = true;
+                        this.ICTItemsTable.resetTable();
+                        this.loadItems();
+                        this.filterTable();
                     });
                 }
             } catch (error) {
@@ -392,12 +503,15 @@ export default {
                     });
                 console.error('There was a problem with the fetch operation:', error);
             }
+            finally {
+                this.isLoading = false;
+            }
         },
         //Delete agency record
         //Delete record for ICT Project
         delRecord(){
             Swal.fire({
-                title: "Are you sure you want to delete this record?",
+                title: "Are you sure you want to delete this item?",
                 icon: "warning",
                 showCancelButton: true,
                 confirmButtonColor: "#ea0606",
@@ -425,9 +539,17 @@ export default {
                                 // return response.json();
                             })
                             .then((data) => {
-                                this.getItemsList();
-                                this.loadItems();
-                                this.closeModal();
+                                Swal.fire({
+                                    icon: 'success',
+                                    title: 'ICT Item deleted successfully.',
+                                    confirmButtonColor: '#0c6bcb',
+                                }).then(() => {
+                                    this.closeModal();
+                                    this.isLoading = true;
+                                    this.ICTItemsTable.resetTable();
+                                    this.loadItems();
+                                    this.filterTable();
+                                });
                             })
                             .catch((error) => {
                                 // Handle error
@@ -467,6 +589,9 @@ export default {
             } catch (error) {
                 console.error(error);
             }
+            finally {
+                this.isLoading = false;
+            }
         },
         //Load items list
         async loadCategories() {
@@ -484,7 +609,6 @@ export default {
         },
     },
     mounted(){
-        this.getItemsList();
         this.loadItems();
         this.loadCategories();
     }

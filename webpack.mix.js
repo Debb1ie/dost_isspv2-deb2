@@ -1,23 +1,46 @@
 const mix = require("laravel-mix");
 const path = require("path");
+const webpack = require('webpack');
 
-/*
- |--------------------------------------------------------------------------
- | Mix Asset Management
- |--------------------------------------------------------------------------
- |
- | Mix provides a clean, fluent API for defining some Webpack build steps
- | for your Laravel applications. By default, we are compiling the CSS
- | file for the application as well as bundling up all the JS files.
- |
- */
+mix.js('resources/js/app.js', 'public/js')
+   .vue()
+   .postCss("resources/css/app.css", "public/css", [])
+   .alias({
+       "@": path.join(__dirname, "resources/js"),
+   })
+   .webpackConfig({
+       resolve: {
+           alias: {
+               'pdfjs-dist': path.resolve(__dirname, 'node_modules/pdfjs-dist'),
+           },
+           fallback: {
+               "zlib": require.resolve("browserify-zlib")
+           }
+       },
+       plugins: [
+           new webpack.ProvidePlugin({
+               process: 'process/browser',
+           }),
+       ],
+       module: {
+           rules: [
+               {
+                   test: /pdf\.worker\.entry\.js$/,
+                   use: [
+                       {
+                           loader: 'worker-loader',
+                           options: {
+                               filename: 'pdf.worker.js',
+                               chunkFilename: '[id].pdf.worker.js',
+                           },
+                       },
+                   ],
+               },
+           ],
+       },
+       stats: {
+           children: true,
+       },
+   });
 
-mix.js("resources/js/app.js", "public/js")
-    .vue()
-    .postCss("resources/css/app.css", "public/css", [
-        //
-    ])
-    .alias({
-        "@": path.join(__dirname, "resources/js"),
-    });
 mix.disableNotifications();

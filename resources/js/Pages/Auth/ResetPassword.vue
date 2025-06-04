@@ -1,11 +1,10 @@
 <script setup>
 import { Head, useForm } from '@inertiajs/vue3';
-import AuthenticationCard from '@/Components/AuthenticationCard.vue';
-import AuthenticationCardLogo from '@/Components/AuthenticationCardLogo.vue';
 import InputError from '@/Components/InputError.vue';
 import InputLabel from '@/Components/InputLabel.vue';
-import PrimaryButton from '@/Components/PrimaryButton.vue';
-import TextInput from '@/Components/TextInput.vue';
+import { ref } from 'vue';
+import Swal from "sweetalert2";
+
 
 const props = defineProps({
     email: String,
@@ -17,69 +16,242 @@ const form = useForm({
     email: props.email,
     password: '',
     password_confirmation: '',
+    remember: false,
 });
 
-const submit = () => {
+const showPassword = ref(false);
+const showConfirmPassword = ref(false);
+
+const toggleVisibility = (type) => {
+  if (type === 'password') {
+    showPassword.value = !showPassword.value;
+  } else if (type === 'confirmPassword') {
+    showConfirmPassword.value = !showConfirmPassword.value;
+  } 
+};
+
+const submitForm = async () => {
+    let isValidPassword = true;
+    if (!check_val('password')) {
+        isValidPassword = false;
+    }
+    if (!check_val('password_confirmation') && isValidPassword) {
+        isValidPassword = false;
+    }
+    if (form.password != '' && !validatePassword(form.password) && isValidPassword ){
+        isValidPassword = false;
+    }
+    if (!isValidPassword) {
+        return;
+    }
     form.post(route('password.update'), {
-        onFinish: () => form.reset('password', 'password_confirmation'),
+        onSuccess: async (response) => {
+            await Swal.fire({
+                title: 'Your password has been succesfully reset.',
+                icon: 'success',
+                confirmButtonText: 'OK'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    // Navigate to the login page
+                    form.get(route("login"));
+                }
+            });
+        },
+        onError: async (error) => {
+            Swal.fire({
+                title: 'The email you entered is non-existing or the link has already expired.',
+                icon: 'error',
+                confirmButtonText: 'OK'
+            });
+            console.error('Password update failed:', error);
+        },
     });
+};
+
+const check_val = (field) => {
+    const err = (field == 'password') ? "error_pwd1" : "error_pwd2";
+    if(!form[field]){
+        document.getElementById(err).innerText = "This field is required.";
+        return false;
+    }else{
+        if(field == 'password_confirmation' && form[field] && form[field] != form.password){
+            document.getElementById(err).innerText = "Confirm Password does not match.";
+            return false;
+        }else{
+            document.getElementById(err).innerText = "";
+            return true;
+        }
+    }
+};
+const validatePassword1 = () => {
+    validatePassword(form.password);
+};
+
+const validatePassword = (field) => {
+    const password = field;
+    const hasUpperCase = /[A-Z]/.test(password);
+    const hasLowerCase = /[a-z]/.test(password);
+    const hasNumbers = /\d/.test(password);
+    const hasSpecialChars = /[!@#$%^&*(),.?":{}|<>]/.test(password);
+    const isValidLength = password.length >= 8;
+
+    // Combine all checks
+    const isValidPassword = hasUpperCase && hasLowerCase && hasNumbers && hasSpecialChars && isValidLength;
+
+    // Provide feedback to the user
+    // This is a simple example, you might want to update the UI or show messages
+    if (!isValidPassword) {     
+        document.getElementById('error_pwd1').innerText = "Password must be strong.";
+        return false;
+    } else {
+        document.getElementById('error_pwd1').innerText = "";
+        return true;
+    }
 };
 </script>
 
 <template>
-    <Head title="Reset Password" />
-
-    <AuthenticationCard>
-        <template #logo>
-            <AuthenticationCardLogo />
-        </template>
-
-        <form @submit.prevent="submit">
-            <div>
-                <InputLabel for="email" value="Email" />
-                <TextInput
-                    id="email"
-                    v-model="form.email"
-                    type="email"
-                    class="mt-1 block w-full"
-                    required
-                    autofocus
-                    autocomplete="username"
-                />
-                <InputError class="mt-2" :message="form.errors.email" />
+    <Head title="Forgot Password" />
+    <div class="w-full flex flex-row h-screen bg-main">
+        <div class="md:block w-40 bg-gradient-left">
+            <div class="min-h-screen flex flex-col sm:justify-start items-center pt-6 sm:pt-0 bg-gray-100" >
+                <div class="w-full sm:max-w-lg px-6 py-4 bg-white rounded-login-header flex items-center justify-between mt-16 shadow-lg custom-box-shadow">
+                    <div class="flex items-center">
+                        <img src="/storage/assets/dost_logo.png" style="width: 42px;height: 42px" alt="Logo">
+                        <div class="ml-2">
+                            <p class="header_t1">REPUBLIC OF THE PHILIPPINES</p>
+                            <hr class="border-r-2 border-gray-300 w-full">
+                            <p class="header_t2">DEPARTMENT OF SCIENCE AND TECHNOLOGY</p>
+                        </div>
+                    </div>
+                    <div>
+                        <img src="/storage/assets/bagong_pilipinas.png" style="width: 43px;height: 42px" alt="Logo">
+                    </div>
+                </div>
+                <div class="mt-14"></div>
+                <p class="sys_title">ISSP Integrated System</p>
+                <div class="w-full sm:max-w-md mt-16 px-6 py-4 bg-white rounded-login-content shadow-lg custom-box-shadow">
+                    <form novalidate @keyup.enter="submitForm">
+                        <div class="text-2xl font-bold text-center">
+                            <p class="mt-4 login-lbl">Reset Password</p>
+                            <label class="mt-6 lbl_login ml-2 opacity-50">Set your new password</label>
+                        </div>
+                        <div class="mt-6 ml-2 relative">
+                            <InputLabel for="password" class="font-bold lbl_login" value="New Password" />
+                             <div class="relative">
+                                <!-- Font Awesome icon at the beginning -->
+                                <span class="absolute inset-y-0 left-0 flex items-center pl-4" >
+                                    <!-- Your additional icon -->
+                                    <font-awesome-icon icon="fa-solid fa-lock" color="#d1d5db" />
+                                </span>
+                                <tippy placement="top" interactive = "true" >
+                                    <template #content>
+                                        <b>Password Requirements:</b>
+                                        <ul class="list-disc list-inside">
+                                            <li><b>Length:</b> Your password must be at least 8 characters long.</li>
+                                            <li><b>Complexity:</b> Include a mix of uppercase and lowercase letters.</li>
+                                            <li><b>Numbers:</b> Use at least one numeric digit (0-9)</li>
+                                            <li><b>Special Characters:</b> Include at least one special character (eg., !, @, #, $, %)</li>
+                                            <li><b>Exclusions:</b> Avoid using easily guessable information like your name, username, or common words.</li>
+                                        </ul>
+                                    </template>
+                                    <input
+                                    ref="passwordInput"
+                                    id="password"
+                                    v-model="form.password"
+                                    :type="showPassword ? 'text' : 'password'"
+                                    class="mt-2 block w-full rounded-lg pl-10"
+                                    required
+                                    autocomplete="new-password"
+                                    @input="check_val('password')"
+                                    @blur="validatePassword1"
+                                    name = password
+                                    />
+                                </tippy>
+                                <!-- Font Awesome icon with absolute positioning -->
+                                <span @click="toggleVisibility('password')" class="absolute inset-y-0 right-0 flex items-center pr-4">
+                                    <font-awesome-icon v-if="showPassword" icon="fa-solid fa-eye-slash" color="#278FA6" />
+                                    <font-awesome-icon v-else icon="fa-solid fa-eye" color="#278FA6"/>
+                                </span>
+                                
+                            </div>
+                            <p id="error_pwd1" class="mt-1 text-red-500 text-sm text-error"></p>
+                            <InputError class="mt-2" :message="form.errors.password" />
+                        </div>
+                        <div class="mt-6 ml-2 relative">
+                            <InputLabel for="password_confirmation" class="font-bold lbl_login" value="Confirm Password" />
+                             <div class="relative">
+                                <!-- Font Awesome icon at the beginning -->
+                                <span class="absolute inset-y-0 left-0 flex items-center pl-4">
+                                    <!-- Your additional icon -->
+                                    <font-awesome-icon icon="fa-solid fa-lock" color="#d1d5db" />
+                                </span>
+                                <input
+                                    id="password_confirmation"
+                                    v-model="form.password_confirmation"
+                                    :type="showConfirmPassword ? 'text' : 'password'"
+                                    class="mt-2 block w-full rounded-lg pl-10"
+                                    required
+                                    autocomplete="new-password"
+                                     @input="check_val('password_confirmation')"
+                                />
+                                <!-- Font Awesome icon with absolute positioning -->
+                                <span @click="toggleVisibility('confirmPassword')" class="absolute inset-y-0 right-0 flex items-center pr-4">
+                                    <font-awesome-icon v-if="showConfirmPassword" icon="fa-solid fa-eye-slash" color="#278FA6" />
+                                    <font-awesome-icon v-else icon="fa-solid fa-eye" color="#278FA6"/>
+                                </span>
+                            </div>
+                            <p id="error_pwd2" class="mt-1 text-red-500 text-sm text-error"></p>
+                            <InputError class="mt-2" :message="form.errors.password" />
+                        </div>
+                        <div class="flex mt-10 text-center">
+                            <button type="button"
+                                class="w-full px-7 py-2 lbl_login bg-login mb-6 border border-transparent rounded-lg font-semibold text-md text-white hover:bg-gray-700 focus:bg-gray-700 active:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150 text-center"
+                                :class="{ 'opacity-25': form.processing }"
+                                :disabled="form.processing" @click="submitForm"
+                            >
+                                Reset Password
+                            </button>
+                        </div>
+                        <div class="mt-4 text-center">
+                            <Link
+                                :href="route('login')"
+                                class="w-full underline text-sm txt-login hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                            >
+                                <font-awesome-icon
+                                    icon="fa-solid fa-circle-left text-xl"
+                                /> Back to Sign In page
+                            </Link>
+                        </div>
+                    </form>
+                </div>
             </div>
-
-            <div class="mt-4">
-                <InputLabel for="password" value="Password" />
-                <TextInput
-                    id="password"
-                    v-model="form.password"
-                    type="password"
-                    class="mt-1 block w-full"
-                    required
-                    autocomplete="new-password"
-                />
-                <InputError class="mt-2" :message="form.errors.password" />
+            <div class="absolute note-footer bottom-2 ml-10">
+                <p class="">Copyright 2024 DOST. All rights reserved.</p>
             </div>
-
-            <div class="mt-4">
-                <InputLabel for="password_confirmation" value="Confirm Password" />
-                <TextInput
-                    id="password_confirmation"
-                    v-model="form.password_confirmation"
-                    type="password"
-                    class="mt-1 block w-full"
-                    required
-                    autocomplete="new-password"
-                />
-                <InputError class="mt-2" :message="form.errors.password_confirmation" />
+        </div>
+       
+        <div class="md:block w-60 bg-gradient-right relative">
+            <div class="w-full h-full">
+                <div class="absolute top-0 left-0 w-full flex items-start justify-start mt-12">
+                    <img src="/storage/assets/spiral_bg.png" class="h-full" style="max-width: 100%; object-fit: cover;" alt="Overlay Image">
+                </div>
+                <div class="absolute bottom-0 left-0 w-full flex items-end justify-start mb-12">
+                    <img src="/storage/assets/spiral_bg.png" class="h-full" style="max-width: 100%; object-fit: cover;transform: rotate(180deg);" alt="Overlay Image">
+                </div>
+                <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
+                    <img src="/storage/assets/dost_dx.png" style="max-width: none !important;object-fit: cover;width: 445px;height: 445px" alt="Middle Image">
+                </div>
             </div>
-
-            <div class="flex items-center justify-end mt-4">
-                <PrimaryButton :class="{ 'opacity-25': form.processing }" :disabled="form.processing">
-                    Reset Password
-                </PrimaryButton>
-            </div>
-        </form>
-    </AuthenticationCard>
+        </div>
+    </div>
 </template>
+
+<script>
+    import { Tippy } from 'vue-tippy'
+    import 'tippy.js/dist/tippy.css'
+
+    export default {
+    components: [Tippy],
+    }
+</script>

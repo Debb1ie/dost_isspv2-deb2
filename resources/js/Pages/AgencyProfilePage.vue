@@ -5,10 +5,8 @@
                 <b><p class="mt-5 page-title">Agency Profile</p></b>
                 <!-- <SystemBreadCrumbs :navitem="navList" /> -->
             </div>
-            <div class="mx-5 mt-3">
-                <div
-                    class="text-sm font-medium text-center text-black-500 flex justify-between"
-                >
+            <div class="mx-10 mt-3">
+                <div class="flex justify-between items-center text-sm font-medium text-black-500">
                     <ul class="flex flex-wrap -mb-px">
                         <li class="mr-0.5 rounded-t-lg tab-border">
                             <p
@@ -35,13 +33,23 @@
                             </a>
                         </li>
                     </ul>
+                    <div v-if="statusStage != 3 && statusStage != 1">
+                        <RevisionModal :section="currentSection"></RevisionModal>
+                    </div>
                 </div>
             </div>
 
-            <div class="" v-if="tabPage === 0">
+            <!-- loading screen -->
+            <div v-if="isLoading == true" class = "loading-screen">
+                <div class="loadingio-spinner-ellipsis-2by998twmg8"><div class="ldio-yzaezf3dcmj">
+                    <div></div><div></div><div></div><div></div><div></div>
+                </div></div>
+            </div>
+
+            <div v-if="!isLoading && tabPage === 0" class="ml-5 mr-2">
                 <AgencyProfileForm />
             </div>
-            <div v-if="tabPage === 1">
+            <div v-if="!isLoading && tabPage === 1" class="ml-5 mr-2">
                 <VisionMissionStatementForm />
             </div>
         </div>
@@ -62,6 +70,8 @@ import StrategicConcerns from "../Components/forms/StrategicConcerns.vue";
 import PresentICTSituationForm from "../Components/forms/PresentICTSituationForm.vue";
 import AgencyProfileForm from "../Components/forms/AgencyProfileForm.vue";
 import AgencyEnvironment from "../Components/forms/AgencyEnvironment.vue";
+import RevisionModal from "../Components/RevisionModal.vue";
+import { mapGetters, mapState, mapActions } from "vuex";
 
 import jsPDF from "jspdf";
 
@@ -82,6 +92,7 @@ export default {
         StrategicConcerns,
         AgencyEnvironment,
         name: "pdf",
+        RevisionModal
     },
     props: ["data", "errors"],
     data() {
@@ -97,10 +108,20 @@ export default {
                 },
             ],
             tabPage: 0, // 0 - Vision/Mission Statement / 1 - Agency Profile/ 2 - Agency Environment/ 3 - Present ICT Situation/ 4 - Strategic Concerns
+            isLoading: false,
+            currentSection: 'Agency',
+            statusStage: '',
         };
     },
-
+    mounted() {
+        localStorage.setItem("versionNo", 'Profile');
+    },
+    computed: {
+        ...mapState('revision_data', [ 'isspStatus']),
+    },
     methods: {
+        ...mapActions("revision_data", ["setDefaultRevisionData"]),
+        
         // downloadPDF() {
         //     var pdf = new jsPDF();
 
@@ -166,9 +187,38 @@ export default {
             }
             return "inline-block p-4 border-transparent rounded-t-lg hover:text-blue-800 hover:border-gray-300 cursor-pointer";
         },
-        setPageOnClick: function (page = 0) {
+        async setPageOnClick(page = 0) {
+            this.isLoading = true;
             this.tabPage = page;
+            
+            await this.fetchTabData();
+            
+            this.isLoading = false;
+
+            if(this.tabPage == 0){
+                localStorage.setItem("versionNo", 'Profile');
+            }else{
+                localStorage.setItem("versionNo", 'Mandate');
+            }
+
+
+            this.setDefaultRevisionData(true);
+            setTimeout(() => {
+                this.setDefaultRevisionData(false);
+            }, 500);
         },
+        async fetchTabData() {
+            return new Promise(resolve => {
+                setTimeout(() => {
+                    resolve();
+                }, 500);
+            });
+        }
     },
+    watch: { 
+        isspStatus(newValue) {
+            this.statusStage = newValue;
+        },
+    }
 };
 </script>

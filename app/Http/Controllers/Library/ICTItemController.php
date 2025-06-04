@@ -10,36 +10,79 @@ use App\Models\LibraryICTCategory;
 use App\Http\Controllers\UserLogsController;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 
 class ICTItemController extends Controller
 {
     //Get List of ICT Object Items
-    public function getItems()
+    
+    public function getItems(Request $request)
     {
-        $query = LibraryObjectItems::orderBy('itm_name', 'ASC')->get();
-        return $query;
+        try{
+            $page = $request->input('page', 1); 
+            $perPage = $request->input('per_page', 100); 
+            $orderByColumn = $request->input('column', 'itm_name'); 
+            $orderDirection = $request->input('direction', 'ASC'); 
+            $searchString = $request->input('search', ''); 
+
+            $query = LibraryObjectItems::query();
+            if (!empty($searchString)) {
+                $query->where(function($q) use ($searchString) {
+                    $q->where('itm_name', 'LIKE', "%{$searchString}%")
+                    ->orWhere('itm_desc', 'LIKE', "%{$searchString}%")
+                    ->orWhere('itm_unit', 'LIKE', "%{$searchString}%")
+                    ->orWhere('itm_cost', 'LIKE', "%{$searchString}%");
+                });
+            }
+            $query->orderBy($orderByColumn, $orderDirection);
+            $query->distinct();
+
+            // Use paginate method for infinite scrolling
+            return $query->paginate($perPage, ['*'], 'page', $page);
+        }
+        catch (Exception $e) {
+            return response()->json(['status' => 'failed', 'error' =>  "An error occured. ".$e->getMessage()]);
+        }
     }
+
 
     //Save ICT Item record
     public function saveItem(Request $request, UserLogsController $log) {
         try{
             $messages = [
                 'required' => 'This field is required.',
+                'itm_name.unique' => 'Item Name under the same Item Class already exists.',
             ];
-            $validator = Validator::make($request->all(), [
+            $rules = [
                 'itm_category' => 'required',
                 'itm_name' => 'required',
                 'itm_cost' => 'required',
                 'itm_unit' => 'required',
-            ], $messages);
-    
+                'itm_class' => 'required',
+            ];
+            
+            // Conditionally add the unique rule for itm_name and itm_class
+            if($request->itm_id == 0) {
+                // If itm_id is 0, we are creating a new record
+                $rules['itm_name'] = ['required', Rule::unique('tblobject_items')->where(function ($query) use ($request) {
+                    return $query->where('itm_class', $request->itm_class); // Ensures unique name/class combination
+                })];
+            }else {
+                // If itm_id is not 0, we are updating an existing record
+                $rules['itm_name'] = ['required', Rule::unique('tblobject_items')->where(function ($query) use ($request) {
+                    return $query->where('itm_class', $request->itm_class); // Ensures unique name/class combination
+                })->ignore($request->itm_id, 'itm_id')];
+            }
+
+            $validator = Validator::make($request->all(), $rules, $messages);
+
             if ($validator->fails()) {
                 return response()->json(['status' => 'validation', 'errors' => $validator->errors()]);
             }
             // Access request data
             $data = $request->all();
             if (auth()->user()->usr_id) {
-                $action = ($data['itm_id'] > 0) ? 'Updated Existing Entry ' : 'Added New Entry ';
+                $action = ($data['itm_id'] > 0) ? 'Updated Existing ICT Item Entry: ' : 'Added New ICT Item Entry: ';
                 //Save or update agency record
                 LibraryObjectItems::updateOrCreate(
                     ['itm_id' => $data['itm_id']],
@@ -51,6 +94,7 @@ class ICTItemController extends Controller
                         'itm_unit' => strtolower($data['itm_unit']),
                         'itm_cat_id' => $data['itm_category'],
                         'itm_itm_id' => $data['itm_parent'],
+                        'itm_class' => $data['itm_class'],
                     ]
                 );
 

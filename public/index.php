@@ -1,4 +1,6 @@
 <?php
+// Set memory limit to 2 GB (adjust as necessary)
+ini_set('memory_limit', '2048M'); // You can adjust this value
 
 use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Http\Request;

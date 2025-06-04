@@ -20,6 +20,7 @@ return [
 
     'driver' => env('SESSION_DRIVER', 'database'),
 
+    
     /*
     |--------------------------------------------------------------------------
     | Session Lifetime
@@ -31,9 +32,9 @@ return [
     |
     */
 
-    'lifetime' => env('SESSION_LIFETIME', 120),
+    'lifetime' => env('SESSION_LIFETIME', 220),
 
-    'expire_on_close' => false,
+    'expire_on_close' => true,
 
     /*
     |--------------------------------------------------------------------------
@@ -130,6 +131,7 @@ return [
         'SESSION_COOKIE',
         Str::slug(env('APP_NAME', 'laravel'), '_').'_session'
     ),
+    'use_cookies' => true,
 
     /*
     |--------------------------------------------------------------------------
@@ -168,7 +170,8 @@ return [
     |
     */
 
-    'secure' => env('SESSION_SECURE_COOKIE'),
+    'secure' => env('SESSION_SECURE_COOKIE', false), // Set to true if you're using HTTPS
+    'http_only' => true, // Ensure this is set to true
 
     /*
     |--------------------------------------------------------------------------

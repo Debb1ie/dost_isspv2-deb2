@@ -38,7 +38,9 @@ class AgencyProfileModel extends Model
         'agn_plantilla',
         'agn_regional',
         'agn_provincial',
-        'agn_other_offices'
+        'agn_other_offices',
+        'agn_logo',
+        'agn_dt_added'
     ];
 
     protected $primaryKey = 'agn_id';

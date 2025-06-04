@@ -22,6 +22,7 @@ class Kernel extends HttpKernel
         \Illuminate\Foundation\Http\Middleware\ValidatePostSize::class,
         \App\Http\Middleware\TrimStrings::class,
         \Illuminate\Foundation\Http\Middleware\ConvertEmptyStringsToNull::class,
+        // \App\Http\Middleware\ContentSecurityPolicy::class
     ];
 
     /**
@@ -66,6 +67,12 @@ class Kernel extends HttpKernel
         'signed' => \App\Http\Middleware\ValidateSignature::class,
         'throttle' => \Illuminate\Routing\Middleware\ThrottleRequests::class,
         'verified' => \Illuminate\Auth\Middleware\EnsureEmailIsVerified::class,
-        'checkUserFirstLogin' => CheckUserFirstLoginMiddleware::class
+        'checkUserFirstLogin' => CheckUserFirstLoginMiddleware::class,
+        'validateEditableSPAP' => \App\Http\Middleware\ValidateEditableSPAP::class,
     ];
+
+    // protected $middleware = [
+    //     \App\Http\Middleware\ContentSecurityPolicy::class,
+    // ];
+    
 }

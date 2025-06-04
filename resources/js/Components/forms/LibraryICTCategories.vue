@@ -31,22 +31,18 @@
                         <!-- save and update button -->
                         <div class="mt-8 flex flex-row justify-end">
                             <div class="flex flex-row gap-1" v-show="!editMode">
-                                <SecondaryButton class="border-btn text-base" @click="closeModal()">Cancel</SecondaryButton>
-                                <PrimaryButton type="button" class="bg-sidebar text-base"
-                                    @click="saveCategory">
-                                    Save
-                                </PrimaryButton>
+                                <SecondaryButton class="border-btn text-base no_spacing" @click="closeModal()">Cancel</SecondaryButton> 
                             </div>
                             <div class="flex flex-row gap-1" v-show="editMode">
-                                <SecondaryButton class="border-btn text-base"
+                                <SecondaryButton class="border-btn text-base no_spacing"
                                     @click="delRecord">
                                     Delete
                                 </SecondaryButton>
-                                <PrimaryButton type="button" class="bg-sidebar text-base"
-                                    @click="saveCategory">
-                                    Update
-                                </PrimaryButton>
                             </div>
+                            <PrimaryButton type="button" class="bg-sidebar text-base no_spacing"
+                                @click="saveCategory">
+                                Save
+                            </PrimaryButton>
                         </div>
                     </form> 
                 </div>
@@ -57,7 +53,7 @@
             <div class="">
                 <div class="flex flex-row justify-between p-5">
                     <div class="relative">
-                        <input @input="filterTable" v-model="searchQuery" type="text" placeholder="Search..."
+                        <input @input="ICTCategTable.search(searchQuery)" v-model="searchQuery" type="text" placeholder="Search..."
                             class="btn-circular h-10 px-5 pr-1 text-sm focus:outline-none square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] search-width" />
                         <button type="submit" class="absolute left-0 top-0 mt-2 ml-3 text-white">
                             <font-awesome-icon icon="fa-solid fa-magnifying-glass" color="white" />
@@ -74,31 +70,55 @@
             </div>
 
             <!-- table -->
-            <table class="w-full table-auto border border-collapse mr-6 mb-6">
-                <thead class="border bg-container">
-                    <tr class="border mx-5 text-left">
-                        <td class="mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title">
-                            <div class="flex items-center">
-                                <div class="flex flex-col gap-0 mr-1" style="cursor:default" @click="sortColumn('cat_name')">
-                                    <!-- Render both up and down arrows -->
-                                    <span style="margin-bottom: -8px;" class="hover:text-gray-500">▲</span>
-                                    <span class="hover:text-gray-500">▼</span>
+            <div class = "max-h-[500px] overflow-y-auto mb-6 mr-6 " v-infinite-scroll="ICTCategTable.loadMore">
+                <table class="w-full table-auto border border-collapse">
+                    <thead class="border bg-container  z-10 sticky top-[-1px]">
+                        <tr class="border mx-5 text-left">
+                            <td class="mx-5 py-1 pl-5 text-left border-r-2 border-white thead-title">
+                                <div class="flex items-center">
+                                    <div class="flex flex-col gap-0 mr-1" style="cursor:default" @click="ICTCategTable.sortColumn('cat_name')">
+                                        <!-- Render both up and down arrows -->
+                                        <span style="margin-bottom: -8px;" class="hover:text-gray-500">▲</span>
+                                        <span class="hover:text-gray-500">▼</span>
+                                    </div>
+                                    <div class="text-left">ICT ITEM CATEGORY</div>
                                 </div>
-                                <div class="text-left">ICT Item Category</div>
-                            </div>
-                        </td>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr v-for="(row,index) in filteredData" :key="row.cat_id"
-                        class="border mx-5 text-left align-text-top odd:white even:bg-gray-100 hover:bg-gray-200 text-sm"
-                        @click="edit_data(index)">
-                        <td class="border px-4 py-2">
-                             {{ row.cat_name }}
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
+                            </td>
+                        </tr>
+                    </thead>
+                    <template v-if="ICTCategTable.data.value.length > 0">
+                        <tbody>
+                            <tr v-for="(row,index) in ICTCategTable.data.value" :key="row.cat_id"
+                                class="border mx-5 text-left align-text-top odd:white even:bg-gray-100 hover:bg-gray-200 text-sm"
+                                @click="edit_data(index)">
+                                <td class="border px-4 py-2">
+                                    {{ row.cat_name }}
+                                </td>
+                            </tr>
+                        </tbody>
+                    </template>
+                    <template v-else-if="ICTCategTable.checker.value == true && ICTCategTable.loading_stat.value != ''">
+                        <tr>
+                            <td colspan="4"
+                                class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
+                                Loading data...</td>
+                        </tr>
+                    </template>
+                    <template v-else-if="ICTCategTable.checker.value == false">
+                        <tr>
+                            <td colspan="4"
+                                class="py-3 px-5 text-center align-text-top border-gray-300 border-b-2 border-r-2">
+                                No data to display.</td>
+                        </tr>
+                    </template>
+                </table>
+            </div>
+        </div>
+        <!-- loading screen -->
+        <div v-if="isLoading == true" class = "loading-screen">
+            <div class="loadingio-spinner-ellipsis-2by998twmg8"><div class="ldio-yzaezf3dcmj">
+                <div></div><div></div><div></div><div></div><div></div>
+            </div></div>
         </div>
     </div>
 </template>
@@ -110,7 +130,19 @@ import TextAreaInput from "../TextAreaInput.vue";
 import Modal from "../Modal.vue";
 import TextInput from "../TextInput.vue";
 import Swal from "sweetalert2";
+
+import { vInfiniteScroll } from '@vueuse/components'
+import { useTableData } from "../composables/tables.js";
+
+
 export default {
+    setup(){
+        const ICTCategTable  = useTableData('/get-category', 'cat_name');
+        return {ICTCategTable};
+    },
+    directives: {
+        'infinite-scroll': vInfiniteScroll
+    },
     components: {
         InputLabel,
         PrimaryButton,
@@ -132,9 +164,17 @@ export default {
             editMode: false,
             isOpen: false,
             tableData: [],
-            sortBy: '', 
+            sortBy: 'cat_id', 
             sortDir: 'asc', 
             searchQuery: "",
+            keyTable: 0,
+            apiRoute: '/get-category',
+            columns: {
+                'ICT ITEM CATEGORY': 'cat_name',
+            },
+            sortableColumns: ['ICT ITEM CATEGORY'],
+            tableRowID: 'cat_id',
+            isLoading: true
         };
     },
 
@@ -189,7 +229,7 @@ export default {
             });
         },
         filterTable() {
-            this.filteredData;
+            this.keyTable++;
         },
         clearError() {
             // Check if the field is not empty
@@ -208,13 +248,15 @@ export default {
                 .get("/get-category")
                 .then((res) => {
                     this.tableData = res.data;
+                    this.isLoading = false;
                 })
                 .catch();
         },
         //Edit Item Category record
         edit_data(index) {
             this.editMode = true;
-            const record = this.tableData[index];
+            const record = this.ICTCategTable.data.value[index];;
+
             this.frmModal = {
                 cat_id : record.cat_id,
                 cat_name : record.cat_name,
@@ -224,6 +266,8 @@ export default {
         //Save Item Category record
         async saveCategory() {
             try {
+                this.isLoading = true;
+                const msg = this.editMode === false ? 'added' : 'updated';
                 const response = await axios.post('/store-category', this.frmModal, {
                     headers: {
                         "X-CSRF-TOKEN": this.getCSRFToken(),
@@ -243,12 +287,15 @@ export default {
                     // Success case
                     Swal.fire({
                         icon: 'success',
-                        title: 'ICT Item Category added successfully.',
+                        title: 'ICT Item Category '+ msg +' successfully.',
                         confirmButtonColor: '#0c6bcb',
                     }).then(() => {
-                        //Display to table Item Category
-                        this.getItemCategories();
                         this.closeModal();
+                        this.isLoading = true;
+                         //Display to table Item Category
+                        this.ICTCategTable.resetTable();
+                        this.getItemCategories();
+                        this.filterTable();
                     });
                 }
             } catch (error) {
@@ -260,11 +307,14 @@ export default {
                     });
                 console.error('There was a problem with the fetch operation:', error);
             }
+            finally {
+                this.isLoading = false;
+            }
         },
         //Delete record for Item Category
         delRecord(){
             Swal.fire({
-                title: "Are you sure you want to delete this record?",
+                title: "Are you sure you want to delete this item?",
                 icon: "warning",
                 showCancelButton: true,
                 confirmButtonColor: "#ea0606",
@@ -292,8 +342,17 @@ export default {
                                 // return response.json();
                             })
                             .then((data) => {
-                                this.getItemCategories();
-                                this.closeModal();
+                                Swal.fire({
+                                    icon: 'success',
+                                    title: 'ICT Item Category deleted successfully.',
+                                    confirmButtonColor: '#0c6bcb',
+                                }).then(() => {
+                                    this.closeModal();
+                                    this.isLoading = true;
+                                     this.ICTCategTable.resetTable();
+                                    this.getItemCategories();
+                                    this.filterTable();
+                                });
                             })
                             .catch((error) => {
                                 // Handle error

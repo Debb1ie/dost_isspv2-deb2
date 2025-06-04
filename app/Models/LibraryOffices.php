@@ -18,7 +18,8 @@ class LibraryOffices extends Model
         'ofc_head_mi',
         'ofc_head_lname',
         'ofc_head_sfx',
-        'ofc_ofc_id'
+        'ofc_ofc_id',
+        'ofc_function'
     ];
     public $timestamps = false;
 }

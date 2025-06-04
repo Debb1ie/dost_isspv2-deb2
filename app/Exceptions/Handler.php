@@ -2,6 +2,7 @@
 
 namespace App\Exceptions;
 
+use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
 use Throwable;
 
@@ -44,5 +45,19 @@ class Handler extends ExceptionHandler
         $this->reportable(function (Throwable $e) {
             //
         });
+    }
+
+    public function render($request, Throwable $exception)
+    {
+        // Check if it's a 419 error
+        if ($exception instanceof \Illuminate\Session\TokenMismatchException) {
+            // Redirect to the login page
+            if ($request->expectsJson()) {
+                return response()->json(['code' => '419', 'message' => 'Session expired. Please log in again.'], 419);
+            }
+            return redirect()->route('login')->with('error', 'Session expired. Please log in again.');
+        }
+
+        return parent::render($request, $exception);
     }
 }
