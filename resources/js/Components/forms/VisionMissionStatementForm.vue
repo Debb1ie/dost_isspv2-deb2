@@ -431,8 +431,7 @@ import TextEditor from "../TextEditor.vue";
 import FileUpload from "../FileUpload.vue";
 import axios from "axios";
 import Swal from "sweetalert2";
-import VueSelect from "vue-select";
-import { mapGetters } from 'vuex';
+import { mapGetters, mapState } from 'vuex';
 export default {
     components: {
         InputLabel,
