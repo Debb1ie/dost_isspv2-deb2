@@ -13,7 +13,7 @@
     </div>
 @else
     <div class="header-container-cover t-c">
-        @include('pdf.cover-logo')
+        
     </div>
 @endif
 
@@ -211,7 +211,7 @@
 
 {{-- TABLE OF CONTENTS PAGE 2 --}}
 <div class="header-container-cover t-c">
-    @include('pdf.cover-logo')
+    
 </div>
 <div class="container-cover">
     {{-- Table of Contents --}}
@@ -372,7 +372,7 @@
 {{-- DEFINITION OF TERMS PAGE 1 --}}
 <div class="cover-num">ii-a</div>
 <div class="header-container-cover t-c">
-    @include('pdf.cover-logo')
+    
 </div>
 <div class="container-cover">
     <h3 class="m-0">DEFINITION OF TERMS:</h3>
@@ -496,7 +496,7 @@
 {{-- DEFINITION OF TERMS PAGE 2 --}}
 <div class="cover-num">ii-b</div>
 <div class="header-container-cover t-c" style="margin-bottom: 15px">
-    @include('pdf.cover-logo')
+   
 </div>
 <div class="container-cover">
     <table class="table-list table_cover">
@@ -603,7 +603,7 @@
 {{-- DEFINITION OF TERMS PAGE 3 --}}
 <div class="cover-num">ii-c</div>
 <div class="header-container-cover t-c" style="margin-bottom: 15px">
-    @include('pdf.cover-logo')
+    
 </div>
 <div class="container-cover">
     <table class="table-list table_cover">
@@ -696,7 +696,7 @@
     {{-- DEFINITION OF TERMS PAGE 4 --}}
     <div class="cover-num">ii-d</div>
     <div class="header-container-cover t-c" style="margin-bottom: 15px">
-        @include('pdf.cover-logo')
+       
     </div>
     <div class="container-cover">
         <table class="table-list table_cover">
@@ -804,7 +804,7 @@
     {{-- DEFINITION OF TERMS PAGE 5 --}}
 <div class="cover-num">ii-e</div>
 <div class="header-container-cover t-c" style="margin-bottom: 15px">
-    @include('pdf.cover-logo')
+    
 </div>
 <div class="container-cover">
     <table class="table-list table_cover">
@@ -871,7 +871,7 @@
 {{-- GENERAL INSTRUCTIONS--}}
 <div class="cover-num">iv</div>
 <div class="header-container-cover t-c">
-    @include('pdf.cover-logo')
+   
 </div>
 <div class="container-cover" style="border: 2px black solid; width: 900px;">
     <h3 class="t-c">GENERAL INSTRUCTIONS</h3>

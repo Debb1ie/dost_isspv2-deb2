@@ -30,7 +30,7 @@
             </div>
         @else
             <div class="header-container-cover t-c">
-                @include('pdf.cover-logo')
+                
             </div>
         @endif
 
@@ -50,17 +50,23 @@
                     @if ($agencyNames)
                         <h4 class="indent-75">{{ $agencyNames[$agencies[$counter]] }}</h4>
                     @endif
+                    @php
+                        $maxTableWidthPx = 930;
+                        $fixedProjectColPx = 340;
+                        $yearColCount = $header['years'] + 1;
+                        $remainingWidth = 100 - (($fixedProjectColPx / $maxTableWidthPx) * 100);
+                        $yearColWidth = $remainingWidth / $yearColCount;
 
-                    <table class="table-plain">
+                        $baseFontSize = 16;
+                        $fontSize = $yearColCount > 12 ? max(8, $baseFontSize - ($yearColCount - 12)) : $baseFontSize;
+
+                        $yearCount = $header['yearStart'];
+                    @endphp
+                    <table class="table-plain" style="width: {{ $maxTableWidthPx }}px; font-size: {{ $fontSize }}px; table-layout: fixed; border-collapse: collapse;">
                         <tr>
-                            <th style="width: 340px;">NAME OF ICT PROJECT/S</th>
-                            @php
-                                $width = (370 - (($header['years'] + 1) * 20)) / ($header['years'] + 1);
-                                $yearCount = $header['yearStart'];
-                                $buffer -= $MARGIN + $CELL;
-                            @endphp
-                            @for ($year = 1; $year < $header['years'] + 2; $year++)
-                                <th style="width: {{ $width }}px;">{{ $yearCount++ }}</th>
+                            <th style="width: {{ $fixedProjectColPx }}px;">NAME OF ICT PROJECT/S</th>
+                            @for ($year = 1; $year < $yearColCount; $year++)
+                                <th style="width: {{ $yearColWidth }}%; text-align: center;">{{ $yearCount++ }}</th>
                             @endfor
                         </tr>
 
@@ -73,7 +79,7 @@
                                         $lineCount = ceil($charCount / 60);
                                         $buffer -= $CELL + ($lineCount * $EXTRA_LINE);
                                     @endphp
-                                    @for ($year = 1; $year < $header['years'] + 2; $year++)
+                                    @for ($year = 1; $year < $yearColCount; $year++)
                                         <td class="{{ ($header['yearStart'] + $year - 1 >= $project->prj_yr_start) && ($header['yearStart'] + $year - 1 <= $project->prj_yr_end) ? 'greyed' : '' }}">
                                             &nbsp;
                                         </td>
@@ -103,33 +109,42 @@
     </div>
 @else
     <div class="header-container-cover t-c">
-        @include('pdf.cover-logo')
+       
     </div>
 @endif
 
     <div class="container">
-        <h4>PART V. DEVELOPMENT AND INVESTMENT PROGRAM</h4>
+        <div class="subtitle-container">
+            <h4>PART V. DEVELOPMENT AND INVESTMENT PROGRAM</h4>
+        </div>
         <div class="message-body">
             <ol class="A">
                 <li><b>ICT PROJECTS IMPLEMENTATION SCHEDULE</b></li>
             </ol>
+            @php
+                $maxTableWidthPx = 930;
+                $fixedProjectColPx = 340;
+                $yearColCount = $header['years'] + 1;
+                $remainingWidth = 100 - (($fixedProjectColPx / $maxTableWidthPx) * 100);
+                $yearColWidth = $remainingWidth / $yearColCount;
 
-            <table class="table-plain">
+                $baseFontSize = 16;
+                $fontSize = $yearColCount > 12 ? max(8, $baseFontSize - ($yearColCount - 9)) : $baseFontSize;
+
+                $yearCount = $header['yearStart'];
+            @endphp
+            <table class="table-plain" style="font-size: {{ $fontSize }}px; table-layout: fixed; border-collapse: collapse;">
                 <tr>
-                    <th style="width: 340px;">NAME OF ICT PROJECT/S</th>
-                    @php
-                        $width = (370 - (($header['years'] + 1) * 20)) / ($header['years'] + 1);
-                        $yearCount = $header['yearStart'];
-                    @endphp
-                    @for ($year = 1; $year < $header['years'] + 2; $year++)
-                        <th style="width: {{ $width }}px;">{{ $yearCount++ }}</th>
+                    <th style="width: {{ $fixedProjectColPx }}px;">NAME OF ICT PROJECT/S</th>
+                    @for ($year = 1; $year < $yearColCount; $year++)
+                        <th style="width: {{ $yearColWidth }}%; text-align: center;">{{ $yearCount++ }}</th>
                     @endfor
                 </tr>
 
                 @foreach($part5a as $project)
                     <tr>
                         <td>{{ $project->prj_name }}</td>
-                        @for ($year = 1; $year < $header['years'] + 2; $year++)
+                        @for ($year = 1; $year < $yearColCount; $year++)
                             <td class="{{ ($header['yearStart'] + $year - 1 >= $project->prj_yr_start) && ($header['yearStart'] + $year - 1 <= $project->prj_yr_end) ? 'greyed' : '' }}">
                                 &nbsp;
                             </td>

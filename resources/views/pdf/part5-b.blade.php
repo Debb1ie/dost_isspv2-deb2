@@ -24,7 +24,7 @@
         </div>
     @else
         <div class="header-container-cover t-c">
-            @include('pdf.cover-logo')
+         
         </div>
     @endif
     {{-- Body --}}
@@ -70,7 +70,7 @@
                 </div>
             @else
                 <div class="header-container-cover t-c">
-                    @include('pdf.cover-logo')
+                    
                 </div>
             @endif
 
@@ -189,7 +189,7 @@
             </div>
         @else
             <div class="header-container-cover t-c">
-                @include('pdf.cover-logo')
+                
             </div>
         @endif
 
@@ -206,15 +206,23 @@
                         <b>INFORMATION SYSTEMS (IS) IMPLEMENTATION SCHEDULE</b>
                     </li>
                 </ol>
-                <table class="table-plain">
+                @php
+                    $maxTableWidthPx = 930;
+                    $fixedProjectColPx = 340;
+                    $yearColCount = $header['years'] + 1;
+                    $remainingWidth = 100 - (($fixedProjectColPx / $maxTableWidthPx) * 100);
+                    $yearColWidth = $remainingWidth / $yearColCount;
+
+                    $baseFontSize = 16;
+                    $fontSize = $yearColCount > 12 ? max(8, $baseFontSize - ($yearColCount - 8)) : $baseFontSize;
+
+                    $yearCount = $header['yearStart'];
+                @endphp
+                <table class="table-plain" style="font-size: {{ $fontSize }}px; table-layout: fixed; border-collapse: collapse;">
                     <tr>
-                        <th style="width: 340px; text-align: center;">NAME OF INFORMATION SYSTEM/S <br> SUB-SYSTEMS OR MODULES</th>
-                        @php 
-                            $width = ((370 - (($header['years'] + 1) * 20)) / ($header['years'] + 1));
-                            $yearCount = $header['yearStart']
-                        @endphp
-                        @for ($year = 1; $year < $header['years'] + 2; $year++)
-                            <th style="width: {{ $width }}px; text-align: center;">{{ $yearCount++ }}</th>
+                        <th style="width: {{ $fixedProjectColPx }}px; text-align: center;">NAME OF INFORMATION SYSTEM/S <br> SUB-SYSTEMS OR MODULES</th>
+                        @for ($year = 1; $year < $yearColCount; $year++)
+                            <th style="width: {{ $yearColWidth }}%; text-align: center;">{{ $yearCount++ }}</th>
                         @endfor
                     </tr>
                     @foreach ($part5b as $system)
@@ -227,7 +235,7 @@
                                         $lineCount = $charCount < 60 ? 0 : ceil($charCount / 60);
                                     @endphp
                                 </td>
-                                @for ($year = 1; $year < $header['years'] + 2; $year++)
+                                @for ($year = 1; $year < $yearColCount; $year++)
                                     <td @class([
                                         'greyed' => ($header['yearStart'] + $year - 1 >= $system->sys_yr_start) && ($header['yearStart'] + $year - 1 <= $system->sys_yr_end)
                                     ])>
@@ -248,7 +256,7 @@
                                                 $lineCount = $charCount < 54 ? 0 : ceil($charCount / 54);
                                             @endphp
                                         </td>
-                                        @for ($year = 1; $year < $header['years'] + 2; $year++)
+                                        @for ($year = 1; $year < $yearColCount; $year++)
                                             <td @class([
                                                 'greyed' => ($header['yearStart'] + $year - 1 >= $subsystem->sys_yr_start) && ($header['yearStart'] + $year - 1 <= $subsystem->sys_yr_end)
                                             ])>

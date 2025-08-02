@@ -152,7 +152,7 @@
         </div>
     @else
         <div class="header-container-cover t-c">
-            @include('pdf.cover-logo')
+           
         </div>
     @endif
 
