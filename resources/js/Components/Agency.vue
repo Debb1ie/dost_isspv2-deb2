@@ -81,7 +81,7 @@ export default {
     ...mapGetters('agency', ['agencyID']),
     filteredAgencies() {
         return this.agenciesOptions.filter(
-        agency => agency.value !== this.selectedAgencyID
+            agency => agency.value != this.selectedAgencyID
         );
     }
   },

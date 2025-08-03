@@ -242695,7 +242695,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     filteredAgencies: function filteredAgencies() {
       var _this = this;
       return this.agenciesOptions.filter(function (agency) {
-        return agency.value !== _this.selectedAgencyID;
+        return agency.value != _this.selectedAgencyID;
       });
     }
   }),
