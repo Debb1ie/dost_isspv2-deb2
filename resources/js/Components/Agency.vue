@@ -20,12 +20,20 @@
 
             <div v-if="isDropdownOpen" class="absolute left-0 right-0 z-0 mt-2 w-90vw mx-8 origin-top-right rounded-md bg-white shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none" role="menu" aria-orientation="vertical" aria-labelledby="menu-button" tabindex="-1">
                 <div  class="py-1" role="none">
-                    <template v-if="agenciesOptions" v-for="agency in agenciesOptions" :key="agency.value">
-                        <a v-if="buttonText != agency.label" class="block px-4 py-2 text-sm text-cyan-700 hover:bg-gray-200 cursor-pointer"  
-                        @click="filterAgency(agency.value, agency.label)">{{  agency.label }}</a>
+                    <template v-if="filteredAgencies.length > 0">
+                    <a
+                        v-for="agency in filteredAgencies"
+                        :key="agency.value"
+                        class="block px-4 py-2 text-sm text-cyan-700 hover:bg-gray-200 cursor-pointer"
+                        @click="filterAgency(agency.value, agency.label)"
+                    >
+                        {{ agency.label }}
+                    </a>
                     </template>
                     <template v-else>
-                        <a href="#" class="block px-4 py-2 text-sm text-cyan-700 hover:bg-gray-200">No data to display.</a>
+                    <div class="block px-4 py-2 text-sm text-gray-400 cursor-not-allowed">
+                        No other agencies available
+                    </div>
                     </template>
                 </div>
             </div>
@@ -71,6 +79,11 @@ export default {
   },
   computed: {
     ...mapGetters('agency', ['agencyID']),
+    filteredAgencies() {
+        return this.agenciesOptions.filter(
+        agency => agency.value !== this.selectedAgencyID
+        );
+    }
   },
   methods: {
     ...mapActions('agency', ['updateAgency']),
