@@ -4,7 +4,7 @@
             <button @click="toggleDropdown" class="block w-full mx-auto p-2 border-gray-300 wrap- shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] mt-3 strong rounded-full bg-gray-300 font-extrabold text-cyan-700" id="menu-button">
                 
                 <div class="flex justify-between items-center px-3">
-                    <div :class="{ 'text-ellipsis overflow-hidden text-nowrap w-36': buttonText.length > 10 }"class="text-start " >{{ buttonText || 'Select Agency' }}</div>
+                    <div :class="{ 'text-ellipsis overflow-hidden text-nowrap w-36': buttonText.length > 10 }" :title="buttonText" class="text-start " >{{ buttonText || 'Select Agency' }}</div>
                         <div class="text-end">
                         <font-awesome-icon
                             v-if="!isDropdownOpen"
