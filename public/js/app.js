@@ -242744,180 +242744,33 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     fetchAgencies: function fetchAgencies() {
       var _this3 = this;
       return _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime().mark(function _callee2() {
-        var dummyData;
+        var response;
         return _regeneratorRuntime().wrap(function _callee2$(_context2) {
           while (1) switch (_context2.prev = _context2.next) {
             case 0:
-              // --- TEMPORARY DUMMY DATA FOR TESTING ---
-              dummyData = [{
-                value: 101,
-                label: 'Department of Science and Technology'
-              }, {
-                value: 102,
-                label: 'Philippine Council for Health Research and Development'
-              }, {
-                value: 103,
-                label: 'Advanced Science and Technology Institute'
-              }, {
-                value: 104,
-                label: 'Food and Nutrition Research Institute'
-              }, {
-                value: 105,
-                label: 'Forest Products Research and Development Institute'
-              }, {
-                value: 106,
-                label: 'Industrial Technology Development Institute'
-              }, {
-                value: 107,
-                label: 'Metals Industry Research and Development Center'
-              }, {
-                value: 108,
-                label: 'Philippine Nuclear Research Institute'
-              }, {
-                value: 109,
-                label: 'Philippine Textile Research Institute'
-              }, {
-                value: 110,
-                label: 'National Research Council of the Philippines'
-              }, {
-                value: 111,
-                label: 'PAGASA - Atmospheric, Geophysical & Astronomical Services'
-              }, {
-                value: 112,
-                label: 'PHIVOLCS - Institute of Volcanology and Seismology'
-              }, {
-                value: 113,
-                label: 'Science and Technology Information Institute'
-              }, {
-                value: 114,
-                label: 'Science Education Institute'
-              }, {
-                value: 115,
-                label: 'Technology Application and Promotion Institute'
-              }, {
-                value: 116,
-                label: 'Department of Agriculture'
-              }, {
-                value: 117,
-                label: 'Bureau of Plant Industry'
-              }, {
-                value: 118,
-                label: 'Bureau of Animal Industry'
-              }, {
-                value: 119,
-                label: 'Philippine Rice Research Institute'
-              }, {
-                value: 120,
-                label: 'Philippine Center for Postharvest Development and Mechanization'
-              }, {
-                value: 121,
-                label: 'Department of Information and Communications Technology'
-              }, {
-                value: 122,
-                label: 'National Telecommunications Commission'
-              }, {
-                value: 123,
-                label: 'Cybercrime Investigation and Coordinating Center'
-              }, {
-                value: 124,
-                label: 'Department of Health'
-              }, {
-                value: 125,
-                label: 'Research Institute for Tropical Medicine'
-              }, {
-                value: 126,
-                label: 'National Institutes of Health'
-              }, {
-                value: 127,
-                label: 'Department of Environment and Natural Resources'
-              }, {
-                value: 128,
-                label: 'Environmental Management Bureau'
-              }, {
-                value: 129,
-                label: 'Mines and Geosciences Bureau'
-              }, {
-                value: 130,
-                label: 'Ecosystems Research and Development Bureau'
-              }, {
-                value: 131,
-                label: 'University of the Philippines System'
-              }, {
-                value: 132,
-                label: 'Commission on Higher Education'
-              }, {
-                value: 133,
-                label: 'National Economic and Development Authority'
-              }, {
-                value: 134,
-                label: 'Philippine Statistics Authority'
-              }, {
-                value: 135,
-                label: 'Department of Trade and Industry'
-              }, {
-                value: 136,
-                label: 'Board of Investments'
-              }, {
-                value: 137,
-                label: 'Intellectual Property Office of the Philippines'
-              }, {
-                value: 138,
-                label: 'Department of National Defense'
-              }, {
-                value: 139,
-                label: 'Office of Civil Defense'
-              }, {
-                value: 140,
-                label: 'Department of Energy'
-              }, {
-                value: 141,
-                label: 'Philippine National Oil Company'
-              }, {
-                value: 142,
-                label: 'National Power Corporation'
-              }, {
-                value: 143,
-                label: 'Department of Public Works and Highways'
-              }, {
-                value: 144,
-                label: 'National Irrigation Administration'
-              }, {
-                value: 145,
-                label: 'Climate Change Commission'
-              }, {
-                value: 146,
-                label: 'National Water Resources Board'
-              }, {
-                value: 147,
-                label: 'Philippine Space Agency'
-              }, {
-                value: 148,
-                label: 'Maritime Industry Authority'
-              }, {
-                value: 149,
-                label: 'National Mapping and Resource Information Authority'
-              }, {
-                value: 150,
-                label: 'Mindanao Development Authority'
-              }];
-              _this3.agenciesOptions = dummyData;
-              // --- END OF DUMMY DATA ---
-
-              // try {
-              //     axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
-              //     const response = await axios.get('/get-agencies');
-              //     this.agenciesOptions = response.data.map(item => ({
-              //         value: item.agn_id,
-              //         label: item.agn_name,
-              //     }));
-              // } catch (error) {
-              //     console.error('Error fetching data:', error);
-              // }
-            case 2:
+              _context2.prev = 0;
+              axios.defaults.headers.common['X-CSRF-TOKEN'] = _this3.getCSRFToken();
+              _context2.next = 4;
+              return axios.get('/get-agencies');
+            case 4:
+              response = _context2.sent;
+              _this3.agenciesOptions = response.data.map(function (item) {
+                return {
+                  value: item.agn_id,
+                  label: item.agn_name
+                };
+              });
+              _context2.next = 11;
+              break;
+            case 8:
+              _context2.prev = 8;
+              _context2.t0 = _context2["catch"](0);
+              console.error('Error fetching data:', _context2.t0);
+            case 11:
             case "end":
               return _context2.stop();
           }
-        }, _callee2);
+        }, _callee2, null, [[0, 8]]);
       }))();
     },
     filterAgency: function filterAgency(id, name) {
@@ -246499,6 +246352,28 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               response = _context2.sent;
               _this3.$page.props.agency_profile1 = response.data.agency_data;
               _this3.updateForm(); // Update the form with the fetched data
+
+              // --- TEMPORARY DUMMY DATA FOR TESTING ---
+              // const dummyFocalPersons = [
+              //     {
+              //         agn_contact_name: "Juan Dela Cruz",
+              //         agn_contact_email: "juan.cruz@agency.gov.ph",
+              //         agn_contact_number: "0917-123-4567",
+              //     },
+              //     {
+              //         agn_contact_name: "Maria Clara Santos",
+              //         agn_contact_email: "maria.santos@agency.gov.ph",
+              //         agn_contact_number: "0928-234-5678",
+              //     },
+              //     {
+              //         agn_contact_name: "Andres Bonifacio Reyes",
+              //         agn_contact_email: "andres.reyes@agency.gov.ph",
+              //         agn_contact_number: "0999-345-6789",
+              //     },
+              // ];
+              // this.get_focal_persons = dummyFocalPersons;
+              // --- END OF DUMMY DATA ---
+
               //Display all focal person/s
               if (response.data.agency_focal_persons.length > 0) {
                 _this3.get_focal_persons.splice(0);

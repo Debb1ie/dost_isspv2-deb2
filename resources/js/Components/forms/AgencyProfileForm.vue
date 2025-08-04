@@ -718,6 +718,28 @@ export default {
                 );
                 this.$page.props.agency_profile1 = response.data.agency_data;
                 this.updateForm(); // Update the form with the fetched data
+
+                // --- TEMPORARY DUMMY DATA FOR TESTING ---
+                // const dummyFocalPersons = [
+                //     {
+                //         agn_contact_name: "Juan Dela Cruz",
+                //         agn_contact_email: "juan.cruz@agency.gov.ph",
+                //         agn_contact_number: "0917-123-4567",
+                //     },
+                //     {
+                //         agn_contact_name: "Maria Clara Santos",
+                //         agn_contact_email: "maria.santos@agency.gov.ph",
+                //         agn_contact_number: "0928-234-5678",
+                //     },
+                //     {
+                //         agn_contact_name: "Andres Bonifacio Reyes",
+                //         agn_contact_email: "andres.reyes@agency.gov.ph",
+                //         agn_contact_number: "0999-345-6789",
+                //     },
+                // ];
+                // this.get_focal_persons = dummyFocalPersons;
+                // --- END OF DUMMY DATA ---
+
                 //Display all focal person/s
                 if (response.data.agency_focal_persons.length > 0) {
                     this.get_focal_persons.splice(0);
