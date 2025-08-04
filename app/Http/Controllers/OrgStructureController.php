@@ -1418,13 +1418,13 @@ public function getAgencyOutcomes($agn_id)
     public function deleteStratConcern($id, $type, UserLogsController $log){
         try{
             if($type == 'budget'){
-                // CurrentAnnualIctBudgetModel ::where('fnd_time', $id)->delete();
+                CurrentAnnualIctBudgetModel ::where('fnd_time', $id)->delete();
                 $action = 'ICT Budget';
             }else if($type == 'ict_use'){
-                // DB::table('tblagency_mfo_concerns')->where('con_id', $id)->delete();
+                DB::table('tblagency_mfo_concerns')->where('con_id', $id)->delete();
                 $action = 'Strategic concern for ICT Use';
             }else{
-                // DB::table('tblagency_mfos')->where('mfo_id', $id)->delete();
+                DB::table('tblagency_mfos')->where('mfo_id', $id)->delete();
                 $action = 'Strategic MFO';
             }
 
