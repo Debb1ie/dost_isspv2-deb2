@@ -19,8 +19,12 @@ mix.js('resources/js/app.js', 'public/js')
         },
         plugins: [
             new webpack.ProvidePlugin({
-                process: 'process/browser',
+                process: 'process/browser'
             }),
+
+            new webpack.DefinePlugin({
+                __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: JSON.stringify(false)
+            })
         ],
         module: {
             rules: [

@@ -213959,10 +213959,7 @@ function initFeatureFlags() {
   const needWarn = [];
   if (false) {}
   if (false) {}
-  if (typeof __VUE_PROD_HYDRATION_MISMATCH_DETAILS__ !== "boolean") {
-     true && needWarn.push(`__VUE_PROD_HYDRATION_MISMATCH_DETAILS__`);
-    (0,_vue_shared__WEBPACK_IMPORTED_MODULE_1__.getGlobalThis)().__VUE_PROD_HYDRATION_MISMATCH_DETAILS__ = false;
-  }
+  if (false) {}
   if ( true && needWarn.length) {
     const multi = needWarn.length > 1;
     console.warn(
@@ -243971,7 +243968,7 @@ __webpack_require__.r(__webpack_exports__);
       "default": true
     }
   },
-  emits: ['close'],
+  emits: ['close', 'open'],
   setup: function setup(__props, _ref) {
     var __expose = _ref.expose,
       __emit = _ref.emit;
@@ -262467,7 +262464,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         this.fetchICTProjectsData(this.start, this.end, this.agency);
         this.fetchAgencyProfiles(this.start, this.end, this.agency);
         this.getAdminName('1');
-        console.log(this.agencies);
+        // console.log(this.agencies);
       } catch (error) {
         console.error('There was a problem with the fetch operation:', error);
       } finally {
