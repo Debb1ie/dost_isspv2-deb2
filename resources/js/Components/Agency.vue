@@ -8,7 +8,7 @@
 * via a global state for use in other components.
 */
 <template>
-    <div class="px-8 relative">
+    <div class="px-8">
         <div ref="focusableDiv">
             <button @click="toggleDropdown" class="block w-full mx-auto p-2 border-gray-300 wrap- shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] mt-3 strong rounded-full bg-gray-300 font-extrabold text-cyan-700" id="menu-button">
                 
@@ -29,7 +29,7 @@
                 </div>
             </button>
 
-            <div v-if="isDropdownOpen" class="absolute left-0 right-0 z-50 mt-2 w-full min-w-80 origin-top-right rounded-md bg-white shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none" role="menu" aria-orientation="vertical" aria-labelledby="menu-button" tabindex="-1">
+            <div v-if="isDropdownOpen" class="absolute left-0 right-0 z-50 mt-2 min-w-60 w-90vw mx-8 origin-top-right rounded-md bg-white shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none" role="menu" aria-orientation="vertical" aria-labelledby="menu-button" tabindex="-1">
                 <div  class="py-1 max-h-72 overflow-y-auto" role="none">
                     <template v-if="filteredAgencies.length > 0">
                     <a

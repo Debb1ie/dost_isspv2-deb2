@@ -1680,11 +1680,11 @@ select {
 .min-w-0 {
   min-width: 0px;
 }
+.min-w-60 {
+  min-width: 15rem;
+}
 .min-w-72 {
   min-width: 18rem;
-}
-.min-w-80 {
-  min-width: 20rem;
 }
 .min-w-full {
   min-width: 100%;
