@@ -266644,7 +266644,7 @@ var _hoisted_6 = {
 var _hoisted_7 = {
   "class": "text-sm text-white flex flex-col mx-8 gap-2 mt-6 cursor-pointer"
 };
-var _hoisted_8 = ["href"];
+var _hoisted_8 = ["href", "title"];
 var _hoisted_9 = {
   key: 0,
   "class": /*@__PURE__*/(0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)({
@@ -266670,10 +266670,7 @@ var _hoisted_14 = {
 var _hoisted_15 = {
   "class": "absolute bottom-14 flex justify-center ml-6 m4-6 items-center"
 };
-var _hoisted_16 = {
-  href: "/",
-  "class": "flex items-center gap-1 hover:bg-gradient-menu hover:rounded-2xl hover:text-beige hover:p-3"
-};
+var _hoisted_16 = ["title"];
 var _hoisted_17 = {
   key: 0,
   "class": "text-white text-xs"
@@ -266682,10 +266679,7 @@ var _hoisted_18 = {
   key: 0,
   "class": "text-white text-xl ml-4 mr-4"
 };
-var _hoisted_19 = {
-  href: "/",
-  "class": "flex items-center gap-1 hover:bg-gradient-menu hover:rounded-2xl hover:text-beige hover:p-3"
-};
+var _hoisted_19 = ["title"];
 var _hoisted_20 = {
   key: 0,
   "class": "text-white text-xs"
@@ -266716,7 +266710,8 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(item.hasOwnProperty('more') ? 'flex flex-col' : '')
     }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" MODIFIED: Center the link content when compact "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("a", {
       href: item.link,
-      "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)([$options.activeLink(item.label, $props.label), $options.isCompact ? 'justify-center' : ''])
+      "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)([$options.activeLink(item.label, $props.label), $options.isCompact ? 'justify-center' : '']),
+      title: $options.isCompact ? item.label : null
     }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
       icon: item.icon,
       color: "#1FF3E2",
@@ -266739,15 +266734,23 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     }, "test2")], -1 /* HOISTED */)])))) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)], 64 /* STABLE_FRAGMENT */);
   }), 128 /* KEYED_FRAGMENT */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_15, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" MODIFIED: Add a container for centering when compact "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(['flex items-center', $options.isCompact ? 'flex-col gap-2' : 'flex-row'])
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("a", _hoisted_16, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("a", {
+    href: "/",
+    "class": "flex items-center gap-1 hover:bg-gradient-menu hover:rounded-2xl hover:text-beige hover:p-3",
+    title: $options.isCompact ? 'Online Help' : null
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
     icon: "fa-solid fa-circle-question",
     color: "#1FF3E2",
     "class": "text-xl"
-  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" MODIFIED: Hide text when compact "), !$options.isCompact ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_17, "Online Help")) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" MODIFIED: Hide divider when compact "), !$options.isCompact ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_18, "|")) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("a", _hoisted_19, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" MODIFIED: Hide text when compact "), !$options.isCompact ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_17, "Online Help")) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)], 8 /* PROPS */, _hoisted_16), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" MODIFIED: Hide divider when compact "), !$options.isCompact ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_18, "|")) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("a", {
+    href: "/",
+    "class": "flex items-center gap-1 hover:bg-gradient-menu hover:rounded-2xl hover:text-beige hover:p-3",
+    title: $options.isCompact ? 'FAQs' : null
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
     icon: "fa-solid fa-book-bookmark",
     color: "#1FF3E2",
     "class": "text-xl"
-  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" MODIFIED: Hide text when compact "), !$options.isCompact ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_20, "FAQs")) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])], 2 /* CLASS */)])]), $data.isLoading == true ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_21, _cache[3] || (_cache[3] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" MODIFIED: Hide text when compact "), !$options.isCompact ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_20, "FAQs")) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)], 8 /* PROPS */, _hoisted_19)], 2 /* CLASS */)])]), $data.isLoading == true ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_21, _cache[3] || (_cache[3] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "loadingio-spinner-ellipsis-2by998twmg8"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "ldio-yzaezf3dcmj"

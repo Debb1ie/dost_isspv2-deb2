@@ -45,6 +45,7 @@
                         <a
                             :href="item.link"
                             :class="[activeLink(item.label, label), isCompact ? 'justify-center' : '']"
+                            :title="isCompact ? item.label : null"
                         >
                             <font-awesome-icon
                                 :icon="item.icon"
@@ -90,14 +91,14 @@
             <div class="absolute bottom-14 flex justify-center ml-6 m4-6 items-center">
                  <!-- MODIFIED: Add a container for centering when compact -->
                 <div :class="['flex items-center', isCompact ? 'flex-col gap-2' : 'flex-row']">
-                    <a href="/" class="flex items-center gap-1 hover:bg-gradient-menu hover:rounded-2xl hover:text-beige hover:p-3">
+                    <a href="/" class="flex items-center gap-1 hover:bg-gradient-menu hover:rounded-2xl hover:text-beige hover:p-3" :title="isCompact ? 'Online Help' : null">
                         <font-awesome-icon icon="fa-solid fa-circle-question" color="#1FF3E2" class="text-xl"></font-awesome-icon>
                         <!-- MODIFIED: Hide text when compact -->
                         <p v-if="!isCompact" class="text-white text-xs">Online Help</p>
                     </a>
                     <!-- MODIFIED: Hide divider when compact -->
                     <p v-if="!isCompact" class="text-white text-xl ml-4 mr-4">|</p> 
-                    <a href="/" class="flex items-center gap-1 hover:bg-gradient-menu hover:rounded-2xl hover:text-beige hover:p-3">
+                    <a href="/" class="flex items-center gap-1 hover:bg-gradient-menu hover:rounded-2xl hover:text-beige hover:p-3" :title="isCompact ? 'FAQs' : null">
                         <font-awesome-icon icon="fa-solid fa-book-bookmark" color="#1FF3E2" class="text-xl"></font-awesome-icon>
                         <!-- MODIFIED: Hide text when compact -->
                         <p v-if="!isCompact" class="text-white text-xs">FAQs</p>
