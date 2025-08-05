@@ -1,12 +1,30 @@
+/**
+* System Name: ISSP Integrated System
+* Module Name: SystemLayout
+*
+* Purpose of this file:
+* This is the main layout component that structures the application's interface. It includes
+* the resizable sidebar (`SystemSideBar`), the top navigation bar (`SystemNavBar`), and the main
+* content area where pages are slotted. It handles the logic for resizing and toggling
+* the sidebar.
+*/
 <template>
     <div class="">
         <Head :title="title" />
         <div class="w-full flex flex-row h-screen bg-main">
-            <!-- MODIFIED: Pass sidebarWidth as a 'width' prop -->
-            <SystemSideBar :label="label" :isHidden="isHiddenSidebar" :style="{ width: sidebarWidth + 'px' }" :width="sidebarWidth" />
+            <SystemSideBar 
+                :label="label" 
+                :isHidden="isHiddenSidebar" 
+                :style="{ width: sidebarWidth + 'px' }" 
+                :width="sidebarWidth" 
+            />
 
             <div :style="getStyle(isHiddenSidebar)" class="w-full h-full overflow-y-hidden flex flex-col">
-                <SystemNavBar :isHide = "!isHiddenSidebar" :hide-sidebar="hideSidebar" :style = "getRadiusNavBar(isHiddenSidebar)" />
+                <SystemNavBar 
+                    :isHide = "!isHiddenSidebar" 
+                    :hide-sidebar="hideSidebar" 
+                    :style = "getRadiusNavBar(isHiddenSidebar)" 
+                />
                 <div class="swipe-button" 
                     @mousedown="startDrag" 
                     @click="hideSidebar">
@@ -47,7 +65,9 @@ export default {
         SystemNavBar,
         SystemSideBar,
     },
+
     props: ["data", "errors", "title", "label"],
+
     data() {
         return {
             isHiddenSidebar: false,
@@ -55,67 +75,104 @@ export default {
             startX: 0,
             startWidth: 0,
             minWidth: 50,
-            // MODIFIED: Added a max width to prevent sidebar from taking over the screen
             maxWidth: 600
         };
     },
+
     methods: {
+        /**
+        * Logs out the current user by posting to the logout route.
+        */
         logout: () => {
             router.post(route("logout"));
-        },
+        }, // end of logout
+
+
+        /**
+        * Toggles the visibility state of the sidebar.
+        */
         hideSidebar: function () {
             this.isHiddenSidebar = !this.isHiddenSidebar;
-        },
+        }, // end of hideSidebar
+
+        
+        /**
+        * Initializes the drag-to-resize functionality for the sidebar.
+        * @param {MouseEvent} event - The mousedown event.
+        */
         startDrag(event) {
-            // Prevent text selection while dragging
             event.preventDefault(); 
             this.startX = event.clientX;
             this.startWidth = this.sidebarWidth;
             document.addEventListener('mousemove', this.onDrag);
             document.addEventListener('mouseup', this.stopDrag);
-        },
-        // MODIFIED: Improved onDrag logic
+        }, // end of startDrag
+
+
+        /**
+        * Handles the sidebar width update during a drag operation.
+        * @param {MouseEvent} event - The mousemove event.
+        */
         onDrag(event) {
             const newWidth = this.startWidth + (event.clientX - this.startX);
         
             if (newWidth <= this.minWidth) {
-                // Snap to hidden state if dragged too small
                 this.sidebarWidth = this.minWidth;
                 this.isHiddenSidebar = true;
             } else if (newWidth >= this.maxWidth) {
-                // Cap the width at the maximum
                 this.sidebarWidth = this.maxWidth;
                 this.isHiddenSidebar = false;
             } else {
-                // Update width and ensure sidebar is visible
                 this.sidebarWidth = newWidth;
                 this.isHiddenSidebar = false;
             }
-        },
+        }, // end of onDrag
+
+
+        /**
+        * Cleans up event listeners after the drag operation is finished.
+        */
         stopDrag() {
             document.removeEventListener('mousemove', this.onDrag);
             document.removeEventListener('mouseup', this.stopDrag);
 
-            // Optional: If the user stops dragging and the sidebar is very narrow, collapse it.
             if(this.sidebarWidth < 150) {
                  this.isHiddenSidebar = true;
             }
-        },
+        }, // end of stopDrag
+
+
+        /**
+        * Gets the style for the main content area based on sidebar visibility.
+        * @param {boolean} hidden - The visibility state of the sidebar.
+        */
         getStyle(hidden) {
             if (hidden == true) {
                 return 'margin-left: 30px; border-radius: 30px 30px 30px 0; ';
             }
-        },
+        }, // end of getStyle
+
+        
+        /**
+        * Gets the border-radius style for the Navbar based on sidebar visibility.
+        * @param {boolean} hidden - The visibility state of the sidebar.
+        */
         getRadiusNavBar(hidden) {
             if (hidden == true) {
                 return 'border-radius: 30px 30px 0 0';
             }
-        },
+        }, // end of getRadiusNavBar
+
+
+        /**
+        * Gets the border-radius style for the main content slot based on sidebar visibility.
+        * @param {boolean} hidden - The visibility state of the sidebar.
+        */
         getRadiusMain(hidden) {
             if (hidden == true) {
                 return 'border-radius: 0 0 30px 30px';
             }
-        }
+        } // end of getRadiusMain
     },
 };
 </script>

@@ -1,3 +1,12 @@
+/**
+* System Name: ISSP Integrated System
+* Module Name: SystemSideBar
+*
+* Purpose of this file:
+* This component renders the main navigation sidebar for the application. It includes the logo,
+* system name, year and agency filter components, navigation links, and help/FAQ links.
+* It is designed to be responsive, with a compact view for narrower widths.
+*/
 <template>
     <div
         v-if="!isHidden"
@@ -16,11 +25,14 @@
         </a>
         <div class="mt-8 flex flex-col">
             <label v-if="this.$page.props.auth.user.usr_level != 1" class="text-center text-white lbl_sidebar-agency mt-2">{{ agn_code }}</label>
-                <YearRange></YearRange>
+            
+            <YearRange></YearRange>
+
             <div v-if="this.$page.props.auth.user.usr_level === 0 || this.$page.props.auth.user.usr_level === 1">
                 <!-- MODIFICATION: Agency component remains, it will self-adjust -->
                 <Agency></Agency>
             </div>
+
             <ul class="text-sm text-white flex flex-col mx-8 gap-2 mt-6 cursor-pointer">
                 <template v-for="(item, index) in sidebarLinks" :key="index">
                     <li
@@ -74,6 +86,7 @@
                     </li>
                 </template>
             </ul>
+
             <div class="absolute bottom-14 flex justify-center ml-6 m4-6 items-center">
                  <!-- MODIFIED: Add a container for centering when compact -->
                 <div :class="['flex items-center', isCompact ? 'flex-col gap-2' : 'flex-row']">
@@ -92,6 +105,7 @@
                 </div>
             </div>
         </div>
+
         <div v-if="isLoading == true" class = "loading-screen">
             <div class="loadingio-spinner-ellipsis-2by998twmg8"><div class="ldio-yzaezf3dcmj">
                 <div></div><div></div><div></div><div></div><div></div>
@@ -103,13 +117,15 @@
 <script>
 import YearRange from "../YearRange.vue";
 import Agency from "../Agency.vue";
+
 export default {
     components: {
         YearRange,
         Agency,
     },
-    // MODIFIED: Added 'width' prop
+
     props: ["data", "errors", "title", "label", "isHidden", "width"],
+    
     data() {
         return {
             isdropdown: false,
@@ -141,13 +157,17 @@ export default {
             isLoading: false
         };
     },
-    // MODIFIED: Added computed property for responsive UI
+
     computed: {
+        /**
+        * Determines if the sidebar should be in a compact state based on its width.
+        */
         isCompact() {
             // Adjust this value as needed. When width is less than this, UI becomes compact.
             return this.width < 200; 
-        }
+        } // end of isCompact
     },
+
     created: function () {
         if (this.$page.props.auth.user.usr_level === 0 || this.$page.props.auth.user.usr_level === 1 || this.$page.props.auth.user.usr_level === 3) {
             this.sidebarLinks.push({
@@ -157,25 +177,53 @@ export default {
             });
         }
     },
+
     methods: {
+        /**
+        * Dynamically returns CSS classes for dropdown based on its hover state.
+        */
         dropdownClassHover() {
             if (this.isdropdown === true) {
                 return "text-white w-full px-3 py-4 flex flex-row gap-2 justify-between bg-gradient-menu rounded-lg";
             }
             return "hover:bg-white hover:rounded-lg hover:text-white w-full px-4 py-4 flex flex-row gap-2 justify-between ";
-        },
+        }, // end of dropdownClassHover
+
+
+        /**
+        * Returns CSS classes to highlight the currently active navigation link.
+        * @param {string} label - The label of the link being rendered.
+        * @param {string} activeLabel - The label of the currently active page.
+        */
         activeLink(label, activeLabel) {
             if (label !== activeLabel)
                 return "hover:bg-gradient-menu hover:rounded-2xl hover:text-white w-full flex justify-start items-center px-4 py-4 flex-row gap-2";
 
             return "bg-gradient-menu rounded-2xl text-beige w-full flex justify-start items-center px-4 py-4 flex-row gap-2";
-        },
+        }, // end of activeLink
+
+
+        /**
+        * Sets the state of the dropdown menu.
+        * @param {boolean} value - The new state for the dropdown (true for open, false for closed).
+        */
         setdropdown: function (value = false) {
             this.isdropdown = value;
-        },
+        }, // end of setdropdown
+
+        
+        /**
+        * Handles the emitted year range data from the child component.
+        * @param {object} yearRange - The selected year range object.
+        */
         handleCycleYear(yearRange) {
             console.log('Selected Year Range:', yearRange);
-        },
+        }, // end of handleCycleYear
+
+        
+        /**
+        * Asynchronously fetches the list of agencies from the server.
+        */
         async loadAgencies() {
             try {
                 const response = await fetch("/get-agencies");
@@ -187,12 +235,18 @@ export default {
             } catch (error) {
                 console.error(error);
             }
-        },
+        }, // end of loadAgencies
+
+        
+        /**
+        * Asynchronously fetches the agency code for the currently logged-in user.
+        */
         async getAgencyCode(){
             const response = await axios.get('/get-agn-code/' + this.$page.props.auth.user.usr_agn_id);
             this.agn_code = response.data.agn_code;
-        }
+        } // end of getAgencyCode
     },
+
     mounted(){
         setTimeout(() => {
             this.isLoading = false;

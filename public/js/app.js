@@ -242658,9 +242658,6 @@ function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t =
 function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
 function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
 function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
-// The script for Agency.vue does not need any changes for this fix.
-// It is included here for completeness.
-
 
 
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = ({
@@ -242687,33 +242684,56 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     document.addEventListener('click', this.handleClickOutside);
   },
   beforeDestroy: function beforeDestroy() {
-    document.addEventListener('click', this.handleClickOutside);
+    document.removeEventListener('click', this.handleClickOutside);
   },
   computed: _objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_1__.mapGetters)('agency', ['agencyID'])), {}, {
+    /**
+    * Filters the list of agencies to exclude the currently selected one from the dropdown.
+    */
     filteredAgencies: function filteredAgencies() {
       var _this = this;
       return this.agenciesOptions.filter(function (agency) {
         return agency.value != _this.selectedAgencyID;
       });
-    }
+    } // end of filteredAgencies
   }),
   methods: _objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_1__.mapActions)('agency', ['updateAgency'])), {}, {
+    /**
+    * Retrieves the CSRF token from the meta tag in the document.
+    */
     getCSRFToken: function getCSRFToken() {
       return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
     },
+    // end of getCSRFToken
+    /**
+    * Closes the dropdown if a click occurs outside of the component.
+    * @param {Event} event - The DOM click event.
+    */
     handleClickOutside: function handleClickOutside(event) {
-      if (!this.$refs.focusableDiv.contains(event.target)) {
-        if (this.isDropdownOpen == true) {
+      if (this.$refs.focusableDiv && !this.$refs.focusableDiv.contains(event.target)) {
+        if (this.isDropdownOpen) {
           this.hideDropdown();
         }
       }
     },
+    // end of handleClickOutside
+    /**
+    * Toggles the visibility of the agency dropdown.
+    */
     toggleDropdown: function toggleDropdown() {
       this.isDropdownOpen = !this.isDropdownOpen;
     },
+    // end of toggleDropdown
+    /**
+    * Explicitly closes the dropdown.
+    */
     hideDropdown: function hideDropdown() {
       this.isDropdownOpen = false;
     },
+    // end of hideDropdown
+    /**
+    * Asynchronously fetches the agency ID for the current user.
+    */
     fetchAgencyID: function fetchAgencyID() {
       var _this2 = this;
       return _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime().mark(function _callee() {
@@ -242739,6 +242759,10 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         }, _callee);
       }))();
     },
+    // end of fetchAgencyID
+    /**
+    * Asynchronously fetches the complete list of available agencies.
+    */
     fetchAgencies: function fetchAgencies() {
       var _this3 = this;
       return _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime().mark(function _callee2() {
@@ -242771,6 +242795,12 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         }, _callee2, null, [[0, 8]]);
       }))();
     },
+    // end of fetchAgencies
+    /**
+    * Sets the selected agency, updates state and local storage, then closes the dropdown.
+    * @param {number} id - The ID of the selected agency.
+    * @param {string} name - The name of the selected agency.
+    */
     filterAgency: function filterAgency(id, name) {
       this.selectedAgencyID = id;
       this.buttonText = name;
@@ -242779,26 +242809,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       this.updateAgency(id);
       localStorage.setItem("agencyID", id);
       localStorage.setItem("agencyName", name);
-    },
-    loadValues: function loadValues() {
-      this.buttonText = this.agencyName;
-    },
-    checkAgency: function checkAgency() {
-      if (this.agencyID && this.agencyName) {
-        this.loadValues();
-      }
-    }
-  }),
-  watch: _defineProperty({
-    agencyID: 'checkAgency',
-    agencyName: 'checkAgency'
-  }, "agencyID", function agencyID(newVal) {
-    var agency = this.agenciesOptions.find(function (agency) {
-      return agency.value === newVal;
-    });
-    if (agency) {
-      this.buttonText = agency.label;
-    }
+    } // end of filterAgency
   })
 });
 
@@ -245237,12 +245248,6 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       yearList.push(year);
     }
     return {
-      // dropdownVisible: false,
-      // startYear: '',
-      // endYear: '',
-      // years: this.getYearsRange(new Date().getFullYear() + 10, 2000),
-
-      //select year v2
       globalState: (0,vue__WEBPACK_IMPORTED_MODULE_0__.inject)('globalState'),
       yearList: yearList,
       selectedYears: [],
@@ -245263,7 +245268,6 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     var startYear = localStorage.getItem("startYear");
     var endYear = localStorage.getItem("endYear");
     if (startYear && endYear) {
-      // Use the retrieved value
       this.buttonText = "".concat(startYear, " - ").concat(endYear);
       this.globalState.globalStartCY = startYear;
       this.globalState.globalEndCY = endYear;
@@ -245271,58 +245275,49 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       this.selectedYears.push(parseInt(endYear));
       this.selectedRange.startYear = startYear;
       this.selectedRange.endYear = endYear;
-      // Perform actions based on the value
-    } else {
-      // LocalStorage doesn't have a value (handle this case)
     }
-    //hide dropdown on click outside of the year selection
+    // Add event listener to close dropdown on outside click
     document.addEventListener('click', this.handleClickOutside);
   },
   beforeDestroy: function beforeDestroy() {
-    document.addEventListener('click', this.handleClickOutside);
+    document.removeEventListener('click', this.handleClickOutside);
   },
   computed: {
-    // filteredYears() {
-    //   if (this.startYear) {
-    //     return this.years.filter(year => year >= this.startYear);
-    //   }
-    //   return this.years;
-    // },
-    //display selected year range as button text
+    /**
+    * Computes the display text for the dropdown button based on selected years.
+    */
     displayText: function displayText() {
       if (this.startYear && this.endYear) {
-        // return `CY ${this.startYear} - ${this.endYear}`;
         return "".concat(this.startYear, " - ").concat(this.endYear);
       }
-      // return 'Select Cycle Year';
       return 'Select Year';
     },
-    //set darker color for start and end year
+    // end of displayText
+    /**
+    * Returns a function to check if a year is a selected start/end year.
+    */
     isSelected: function isSelected() {
       var _this = this;
       return function (year) {
         return _this.selectedYears.includes(year);
       };
     },
-    //set lighter color for years between the start and end year
+    // end of isSelected
+    /**
+    * Returns a function to check if a year is within the selected range.
+    */
     isBetween: function isBetween() {
       return function (year, range) {
         if (!range || !range.startYear || !range.endYear) return false;
         return year > range.startYear && year < range.endYear;
       };
-    } // ...mapGetters(['year/updateYears']),
+    } // end of isBetween
   },
   methods: _objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_3__.mapActions)('year', ['updateYears'])), {}, {
-    // getYearsRange(start, end) {
-    //   const years = [];
-    //   for (let year = start; year >= end; year--) {
-    //     years.push(year);
-    //   }
-    //   return years;
-    // },
-    // toggleDropdown() {
-    //   this.dropdownVisible = !this.dropdownVisible;
-    // },
+    /**
+    * Handles clicks outside the component to close the dropdown.
+    * @param {Event} event - The click event.
+    */
     handleClickOutside: function handleClickOutside(event) {
       if (!this.$refs.focusableDiv.contains(event.target)) {
         if (this.isDropdownOpen == true) {
@@ -245330,55 +245325,51 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         }
       }
     },
+    // end of handleClickOutside
+    /**
+    * Closes the dropdown.
+    */
     hideDropdown: function hideDropdown() {
       this.isDropdownOpen = false;
     },
-    //set selected years to buttontext, global variable and localstorage
+    // end of hideDropdown
+    /**
+    * Applies the selected years, updates state and local storage, and closes the dropdown.
+    */
     applySelectedYears: function applySelectedYears() {
       if (this.selectedYears.length === 0) {
-        var buttonText = "Select Year";
-        this.buttonText = buttonText;
-        // return ;
+        this.buttonText = "Select Year";
       } else if (this.selectedYears.length === 1) {
         var year = this.selectedYears[0];
-        var _buttonText = "".concat(year, " - ").concat(year);
-        this.buttonText = _buttonText;
-
-        //update global variables to be use in get function upon clicking the tab in strat plan
+        this.buttonText = "".concat(year, " - ").concat(year);
         this.globalState.globalStartCY = year;
         this.globalState.globalEndCY = year;
-        //updating the selected year should trigger getICTProjcts() 
-        //in SP-ICTProjects.vue and dynamically update the displayed data in the table
         this.updateYears({
           startYear: year,
           endYear: year
         });
-        //store in local storage
         localStorage.setItem("startYear", year);
         localStorage.setItem("endYear", year);
-        this.toggleDropdown();
       } else {
         var sortedYears = _toConsumableArray(this.selectedYears).sort();
-        // return `${sortedYears[0]} - ${sortedYears[1]}`;
-        var _buttonText2 = "".concat(sortedYears[0], " - ").concat(sortedYears[1]);
-        this.buttonText = _buttonText2;
-
-        //update global variables to be use in get function upon clicking the tab in strat plan
-        this.globalState.globalStartCY = sortedYears[0];
-        this.globalState.globalEndCY = sortedYears[1];
-        //updating the selected year should trigger getICTProjcts() 
-        //in SP-ICTProjects.vue and dynamically update the displayed data in the table
+        var startYear = sortedYears[0];
+        var endYear = sortedYears[sortedYears.length - 1];
+        this.buttonText = "".concat(startYear, " - ").concat(endYear);
+        this.globalState.globalStartCY = startYear;
+        this.globalState.globalEndCY = endYear;
         this.updateYears({
-          startYear: sortedYears[0],
-          endYear: sortedYears[1]
+          startYear: startYear,
+          endYear: endYear
         });
-        //store in local storage
-        localStorage.setItem("startYear", sortedYears[0]);
-        localStorage.setItem("endYear", sortedYears[1]);
-        this.toggleDropdown();
+        localStorage.setItem("startYear", startYear);
+        localStorage.setItem("endYear", endYear);
       }
+      this.toggleDropdown();
     },
-    //clear selected years to buttontext, global variable and localstorage
+    // end of applySelectedYears
+    /**
+    * Clears all selected years, resets state and local storage, and closes the dropdown.
+    */
     clearSelectedYears: function clearSelectedYears() {
       this.selectedYears = [];
       this.previouslySelectedYear = null;
@@ -245390,95 +245381,64 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         startYear: currentYear,
         endYear: currentYear
       });
-      localStorage.clear();
+      localStorage.removeItem("startYear");
+      localStorage.removeItem("endYear");
       this.toggleDropdown();
     },
-    //handle selection of years
+    // end of clearSelectedYears
+    /**
+    * Legacy method to handle custom year range (not used by current UI).
+    */
     updateCustomYearRange: function updateCustomYearRange() {
       if (this.startYear && this.endYear) {
-        var customRange = "".concat(this.startYear, "-").concat(this.endYear);
-        this.$emit('input', customRange);
+        this.$emit('input', "".concat(this.startYear, "-").concat(this.endYear));
         this.dropdownVisible = false;
-
-        //update global variables to be use in get function upon clicking the tab in strat plan
         this.globalState.globalStartCY = this.startYear;
         this.globalState.globalEndCY = this.endYear;
-
-        //updating the selected year should trigger getICTProjcts() 
-        //in SP-ICTProjects.vue and dynamically update the displayed data in the table
         this.updateYears({
           startYear: this.startYear,
           endYear: this.endYear
         });
       }
     },
+    // end of updateCustomYearRange
+    /**
+    * Handles the logic for selecting and deselecting years to define a range.
+    * @param {number} selectedYear - The year that was clicked.
+    */
     handleCheckboxChange: function handleCheckboxChange(selectedYear) {
       var isSelected = this.selectedYears.includes(selectedYear);
-
-      // Update selection based on previously selected year and current selection state
       if (isSelected) {
-        // Selecting a year
-        if (!this.previouslySelectedYear || selectedYear < this.previouslySelectedYear) {
-          // Start of range or new starting point
+        if (!this.previouslySelectedYear || this.selectedYears.length > 2) {
           this.selectedYears = [selectedYear];
           this.selectedRange.startYear = selectedYear;
-          this.selectedRange.endYear = selectedYear;
-        } else if (selectedYear > this.previouslySelectedYear) {
-          // End of range or selecting within previously selected range
-          this.selectedRange.endYear = selectedYear;
-        }
-      } else {
-        // Deselecting a year
-        var index = this.selectedYears.indexOf(selectedYear);
-        if (index > -1) {
-          this.selectedYears.splice(index, 1);
-        }
-
-        // Update range if needed after deselection
-        if (this.selectedYears.length === 1) {
-          this.selectedRange.startYear = this.selectedYears[0];
-          this.selectedRange.endYear = this.selectedYears[0];
+          this.previouslySelectedYear = selectedYear;
         } else {
-          this.selectedRange.startYear = null;
-          this.selectedRange.endYear = null;
-        }
-      }
-
-      // Update previously selected year for future reference
-      this.previouslySelectedYear = isSelected ? selectedYear : null;
-    },
-    updateSelectionRange: function updateSelectionRange(selectedYear, isSelected) {
-      if (isSelected) {
-        // Selecting a year
-        if (!this.previouslySelectedYear || selectedYear < this.previouslySelectedYear) {
-          // Start of range or new starting point
-          this.selectedYears = [selectedYear];
-        } else if (selectedYear > this.previouslySelectedYear) {
-          // Selecting within previously selected range or new end year
-          var startIndex = Math.min(this.selectedYears.indexOf(this.previouslySelectedYear), this.selectedYears.indexOf(selectedYear));
-          var endIndex = Math.max(this.selectedYears.indexOf(this.previouslySelectedYear), this.selectedYears.indexOf(selectedYear)) + 1;
-          // Ensure starting point remains selected
-          this.selectedYears.splice(startIndex, 1, this.previouslySelectedYear);
-          // Clear existing selection (if any) within the range (excluding start and end)
-          this.selectedYears.splice(startIndex + 1, endIndex - startIndex - 2);
-          // Add all years between previously selected and current year (inclusive)
-          for (var year = this.previouslySelectedYear + 1; year < selectedYear; year++) {
-            this.selectedYears.push(year);
-          }
+          this.selectedYears.push(selectedYear);
+          var sortedYears = _toConsumableArray(this.selectedYears).sort(function (a, b) {
+            return a - b;
+          });
+          this.selectedRange.startYear = sortedYears[0];
+          this.selectedRange.endYear = sortedYears[sortedYears.length - 1];
         }
       } else {
-        // Deselecting a year
         var index = this.selectedYears.indexOf(selectedYear);
         if (index > -1) {
           this.selectedYears.splice(index, 1);
         }
+        if (this.selectedYears.length < 2) {
+          this.previouslySelectedYear = this.selectedYears[0] || null;
+        }
       }
     },
-    //show year selection dropdown
+    // end of handleCheckboxChange
+    /**
+    * Toggles the visibility of the year selection dropdown.
+    */
     toggleDropdown: function toggleDropdown() {
       var _this2 = this;
       this.isDropdownOpen = !this.isDropdownOpen;
-      if (this.isDropdownOpen == true) {
+      if (this.isDropdownOpen) {
         setTimeout(function () {
           _this2.$nextTick(function () {
             var targetDiv = _this2.$refs.targetDiv;
@@ -245493,9 +245453,10 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                 var label = _step.value;
                 if (label.textContent.trim() === targetYear) {
                   label.scrollIntoView({
-                    behavior: "instant"
+                    behavior: "instant",
+                    block: "nearest"
                   });
-                  return; // Exit the loop after finding the first match
+                  return;
                 }
               }
             } catch (err) {
@@ -245506,7 +245467,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
           });
         }, 100);
       }
-    }
+    } // end of toggleDropdown
   })
 });
 
@@ -245735,7 +245696,6 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     YearRange: _YearRange_vue__WEBPACK_IMPORTED_MODULE_0__["default"],
     Agency: _Agency_vue__WEBPACK_IMPORTED_MODULE_1__["default"]
   },
-  // MODIFIED: Added 'width' prop
   props: ["data", "errors", "title", "label", "isHidden", "width"],
   data: function data() {
     return {
@@ -245763,12 +245723,14 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
       isLoading: false
     };
   },
-  // MODIFIED: Added computed property for responsive UI
   computed: {
+    /**
+    * Determines if the sidebar should be in a compact state based on its width.
+    */
     isCompact: function isCompact() {
       // Adjust this value as needed. When width is less than this, UI becomes compact.
       return this.width < 200;
-    }
+    } // end of isCompact
   },
   created: function created() {
     if (this.$page.props.auth.user.usr_level === 0 || this.$page.props.auth.user.usr_level === 1 || this.$page.props.auth.user.usr_level === 3) {
@@ -245780,23 +245742,47 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     }
   },
   methods: {
+    /**
+    * Dynamically returns CSS classes for dropdown based on its hover state.
+    */
     dropdownClassHover: function dropdownClassHover() {
       if (this.isdropdown === true) {
         return "text-white w-full px-3 py-4 flex flex-row gap-2 justify-between bg-gradient-menu rounded-lg";
       }
       return "hover:bg-white hover:rounded-lg hover:text-white w-full px-4 py-4 flex flex-row gap-2 justify-between ";
     },
+    // end of dropdownClassHover
+    /**
+    * Returns CSS classes to highlight the currently active navigation link.
+    * @param {string} label - The label of the link being rendered.
+    * @param {string} activeLabel - The label of the currently active page.
+    */
     activeLink: function activeLink(label, activeLabel) {
       if (label !== activeLabel) return "hover:bg-gradient-menu hover:rounded-2xl hover:text-white w-full flex justify-start items-center px-4 py-4 flex-row gap-2";
       return "bg-gradient-menu rounded-2xl text-beige w-full flex justify-start items-center px-4 py-4 flex-row gap-2";
     },
+    // end of activeLink
+
+    /**
+    * Sets the state of the dropdown menu.
+    * @param {boolean} value - The new state for the dropdown (true for open, false for closed).
+    */
     setdropdown: function setdropdown() {
       var value = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : false;
       this.isdropdown = value;
     },
+    // end of setdropdown
+    /**
+    * Handles the emitted year range data from the child component.
+    * @param {object} yearRange - The selected year range object.
+    */
     handleCycleYear: function handleCycleYear(yearRange) {
       console.log('Selected Year Range:', yearRange);
     },
+    // end of handleCycleYear
+    /**
+    * Asynchronously fetches the list of agencies from the server.
+    */
     loadAgencies: function loadAgencies() {
       var _this = this;
       return _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime().mark(function _callee() {
@@ -245832,6 +245818,10 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         }, _callee, null, [[0, 10]]);
       }))();
     },
+    // end of loadAgencies
+    /**
+    * Asynchronously fetches the agency code for the currently logged-in user.
+    */
     getAgencyCode: function getAgencyCode() {
       var _this2 = this;
       return _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime().mark(function _callee2() {
@@ -245850,7 +245840,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
           }
         }, _callee2);
       }))();
-    }
+    } // end of getAgencyCode
   },
   mounted: function mounted() {
     var _this3 = this;
@@ -260768,66 +260758,95 @@ __webpack_require__.r(__webpack_exports__);
       startX: 0,
       startWidth: 0,
       minWidth: 50,
-      // MODIFIED: Added a max width to prevent sidebar from taking over the screen
       maxWidth: 600
     };
   },
   methods: {
+    /**
+    * Logs out the current user by posting to the logout route.
+    */
     logout: function logout() {
       _inertiajs_vue3__WEBPACK_IMPORTED_MODULE_0__.router.post(route("logout"));
     },
+    // end of logout
+
+    /**
+    * Toggles the visibility state of the sidebar.
+    */
     hideSidebar: function hideSidebar() {
       this.isHiddenSidebar = !this.isHiddenSidebar;
     },
+    // end of hideSidebar
+    /**
+    * Initializes the drag-to-resize functionality for the sidebar.
+    * @param {MouseEvent} event - The mousedown event.
+    */
     startDrag: function startDrag(event) {
-      // Prevent text selection while dragging
       event.preventDefault();
       this.startX = event.clientX;
       this.startWidth = this.sidebarWidth;
       document.addEventListener('mousemove', this.onDrag);
       document.addEventListener('mouseup', this.stopDrag);
     },
-    // MODIFIED: Improved onDrag logic
+    // end of startDrag
+    /**
+    * Handles the sidebar width update during a drag operation.
+    * @param {MouseEvent} event - The mousemove event.
+    */
     onDrag: function onDrag(event) {
       var newWidth = this.startWidth + (event.clientX - this.startX);
       if (newWidth <= this.minWidth) {
-        // Snap to hidden state if dragged too small
         this.sidebarWidth = this.minWidth;
         this.isHiddenSidebar = true;
       } else if (newWidth >= this.maxWidth) {
-        // Cap the width at the maximum
         this.sidebarWidth = this.maxWidth;
         this.isHiddenSidebar = false;
       } else {
-        // Update width and ensure sidebar is visible
         this.sidebarWidth = newWidth;
         this.isHiddenSidebar = false;
       }
     },
+    // end of onDrag
+    /**
+    * Cleans up event listeners after the drag operation is finished.
+    */
     stopDrag: function stopDrag() {
       document.removeEventListener('mousemove', this.onDrag);
       document.removeEventListener('mouseup', this.stopDrag);
-
-      // Optional: If the user stops dragging and the sidebar is very narrow, collapse it.
       if (this.sidebarWidth < 150) {
         this.isHiddenSidebar = true;
       }
     },
+    // end of stopDrag
+    /**
+    * Gets the style for the main content area based on sidebar visibility.
+    * @param {boolean} hidden - The visibility state of the sidebar.
+    */
     getStyle: function getStyle(hidden) {
       if (hidden == true) {
         return 'margin-left: 30px; border-radius: 30px 30px 30px 0; ';
       }
     },
+    // end of getStyle
+    /**
+    * Gets the border-radius style for the Navbar based on sidebar visibility.
+    * @param {boolean} hidden - The visibility state of the sidebar.
+    */
     getRadiusNavBar: function getRadiusNavBar(hidden) {
       if (hidden == true) {
         return 'border-radius: 30px 30px 0 0';
       }
     },
+    // end of getRadiusNavBar
+    /**
+    * Gets the border-radius style for the main content slot based on sidebar visibility.
+    * @param {boolean} hidden - The visibility state of the sidebar.
+    */
     getRadiusMain: function getRadiusMain(hidden) {
       if (hidden == true) {
         return 'border-radius: 0 0 30px 30px';
       }
-    }
+    } // end of getRadiusMain
   }
 });
 
@@ -264634,7 +264653,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var vue__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! vue */ "./node_modules/vue/dist/vue.esm-bundler.js");
 
 var _hoisted_1 = {
-  "class": "px-8"
+  "class": "px-8 relative"
 };
 var _hoisted_2 = {
   ref: "focusableDiv"
@@ -264648,7 +264667,7 @@ var _hoisted_5 = {
 };
 var _hoisted_6 = {
   key: 0,
-  "class": "absolute left-0 right-0 z-50 mt-2 min-w-80 w-90vw mx-8 origin-top-right rounded-md bg-white shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none",
+  "class": "absolute left-0 right-0 z-50 mt-2 w-full min-w-80 origin-top-right rounded-md bg-white shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none",
   role: "menu",
   "aria-orientation": "vertical",
   "aria-labelledby": "menu-button",
@@ -264671,7 +264690,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     }),
     "class": "block w-full mx-auto p-2 border-gray-300 wrap- shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] mt-3 strong rounded-full bg-gray-300 font-extrabold text-cyan-700",
     id: "menu-button"
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_3, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" MODIFIED: This is the key fix for the dynamic text. "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" These flex classes allow the text to expand and contract with the button size, truncating automatically. "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_3, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     title: $data.buttonText,
     "class": "flex-1 min-w-0 text-start overflow-hidden text-ellipsis whitespace-nowrap"
   }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.buttonText || 'Select Agency'), 9 /* TEXT, PROPS */, _hoisted_4), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_5, [!$data.isDropdownOpen ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)(_component_font_awesome_icon, {
@@ -266277,7 +266296,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
   })) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), $data.isDropdownOpen ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)(_component_font_awesome_icon, {
     key: 1,
     icon: "fa-solid fa-caret-up"
-  })) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])])]), $data.isDropdownOpen ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_6, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <div v-if=\"isDropdownOpen\" class=\"absolute left-0 mt-2 w-full min-w-72 z-50 origin-top-left rounded-xl bg-white shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none p-4\"></div> "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  })) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])])]), $data.isDropdownOpen ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_6, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(["h-20 mt-20", {
       'overflow-y-hidden': !$data.isHovered,
       'overflow-y-auto': $data.isHovered
@@ -266319,7 +266338,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return $options.applySelectedYears && $options.applySelectedYears.apply($options, arguments);
     }),
     "class": "text-white items-center w-full p-2 bg-cyan-700 rounded-lg font-semibold text-sm capitalize hover:bg-cyan-800 focus:bg-cyan-800 active:bg-cyan-800 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 transition ease-in-out duration-15"
-  }, "Apply")])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)], 512 /* NEED_PATCH */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <div>\n      <button\n        type=\"button\"\n        @click=\"toggleDropdown\"\n        class=\"block w-full mx-auto pl-3 pr-10 py-2 border-gray-300 shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] sel-cy mt-3 strong\"\n        id=\"yearRangeButton\"\n        aria-expanded=\"true\"\n        aria-haspopup=\"true\"\n      >\n        {{ displayText }}\n      </button>\n    </div>\n    <div\n      v-show=\"dropdownVisible\"\n      class=\"origin-top-right absolute left-0 mt-2 w-56 rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 focus:outline-none ml-10\"\n      role=\"menu\"\n      aria-orientation=\"vertical\"\n      aria-labelledby=\"yearRangeButton\"\n    >\n      <div class=\"py-1\">\n        <div class=\"px-4 py-3\">\n          <label for=\"startYear\" class=\"block text-sm font-medium text-gray-700\">Start Year</label>\n          <select\n            id=\"startYear\"\n            v-model=\"startYear\"\n            @change=\"updateCustomYearRange\"\n            class=\"mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md\"\n          >\n            <option value=\"\" disabled>Select Start Year</option>\n            <option v-for=\"year in years\" :key=\"year\" :value=\"year\">{{ year }}</option>\n          </select>\n        </div>\n        <div class=\"px-4 py-3\">\n          <label for=\"endYear\" class=\"block text-sm font-medium text-gray-700\">End Year</label>\n          <select\n            id=\"endYear\"\n            v-model=\"endYear\"\n            @change=\"updateCustomYearRange\"\n            :disabled=\"!startYear\"\n            class=\"mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md\"\n          >\n            <option value=\"\" disabled>Select End Year</option>\n            <option v-for=\"year in filteredYears\" :key=\"year\" :value=\"year\">{{ year }}</option>\n          </select>\n        </div>\n      </div>\n    </div> ")]);
+  }, "Apply")])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)], 512 /* NEED_PATCH */)]);
 }
 
 /***/ }),
@@ -282173,7 +282192,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
   var _component_font_awesome_icon = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("font-awesome-icon");
   return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_1, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_Head, {
     title: $props.title
-  }, null, 8 /* PROPS */, ["title"]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_2, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" MODIFIED: Pass sidebarWidth as a 'width' prop "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_SystemSideBar, {
+  }, null, 8 /* PROPS */, ["title"]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_2, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_SystemSideBar, {
     label: $props.label,
     isHidden: $data.isHiddenSidebar,
     style: (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeStyle)({
