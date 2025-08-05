@@ -18,13 +18,13 @@
             </div>
             <!-- MODIFIED: Hide text when sidebar is compact -->
             <div v-if="!isCompact" class="text-white text-sm my-4 text-center">
-                <label class="lbl_sidebar">D O S T</label>
+                <div class="lbl_sidebar">D O S T</div>
                 <br>
-                <label class="lbl_sidebar_mini">ISSP Integrated System</label>
+                <div class="lbl_sidebar_mini">ISSP Integrated System</div>
             </div>
         </a>
         <div class="mt-8 flex flex-col">
-            <label v-if="this.$page.props.auth.user.usr_level != 1" class="text-center text-white lbl_sidebar-agency mt-2">{{ agn_code }}</label>
+            <div v-if="this.$page.props.auth.user.usr_level != 1" class="text-center text-white lbl_sidebar-agency mt-2">{{ agn_code }}</div>
             
             <YearRange></YearRange>
 
