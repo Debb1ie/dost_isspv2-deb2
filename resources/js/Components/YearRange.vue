@@ -16,8 +16,8 @@
             </div>
         </div>
       </button>
-      <div v-if="isDropdownOpen" class="absolute left-0 right-0 top-0 h-60 w-60vw z-10 mx-5 px-5 text-center origin-top-right rounded-3xl bg-white shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none">
-        
+      <div v-if="isDropdownOpen" class="absolute left-0 right-0 top-0 h-60 w-60vw min-w-72 z-10 mx-5 px-5 text-center origin-top-right rounded-3xl bg-white shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none">
+      <!-- <div v-if="isDropdownOpen" class="absolute left-0 mt-2 w-full min-w-72 z-50 origin-top-left rounded-xl bg-white shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none p-4"></div> -->
 
         <div class="h-20 mt-20"  ref="targetDiv"
         :class="{ 'overflow-y-hidden': !isHovered, 'overflow-y-auto': isHovered }"

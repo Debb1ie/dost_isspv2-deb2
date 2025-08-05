@@ -1638,9 +1638,6 @@ select {
 .w-3\/6 {
   width: 50%;
 }
-.w-36 {
-  width: 9rem;
-}
 .w-4 {
   width: 1rem;
 }
@@ -1682,6 +1679,12 @@ select {
 }
 .min-w-0 {
   min-width: 0px;
+}
+.min-w-72 {
+  min-width: 18rem;
+}
+.min-w-80 {
+  min-width: 20rem;
 }
 .min-w-full {
   min-width: 100%;
@@ -1913,8 +1916,8 @@ select {
 .text-ellipsis {
   text-overflow: ellipsis;
 }
-.text-nowrap {
-  text-wrap: nowrap;
+.whitespace-nowrap {
+  white-space: nowrap;
 }
 .break-all {
   word-break: break-all;
@@ -2760,8 +2763,8 @@ select {
   transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
   transition-duration: 150ms;
 }
-.delay-300 {
-  transition-delay: 300ms;
+.transition-none {
+  transition-property: none;
 }
 .duration-1000 {
   transition-duration: 1000ms;
