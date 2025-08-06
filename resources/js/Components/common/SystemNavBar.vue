@@ -98,6 +98,7 @@ import { Head, router } from "@inertiajs/vue3";
 import Dropdown from "../Dropdown.vue";
 import { inject } from 'vue';
 import { mapGetters, mapActions } from 'vuex';
+import axios from 'axios';
 export default {
     components: {
         Head,
@@ -170,22 +171,50 @@ export default {
         //     //window.location.reload();
         // },
         logout() {
-            this.isLoading = true; // Show loading screen
-            router.post(route('logout'), {}, {
-                onSuccess: () => {
-                    // Set a delay before reloading the page
-                    setTimeout(() => {
+            this.isLoading = true;
+
+            // A special condition is required for the Dashboard page.
+            if (this.$page.component === 'Dashboard') {
+                
+                // The Dashboard's rapid API calls can invalidate the CSRF token
+                // before logout is clicked. This two-step process ensures a valid token.
+
+                // Force a session/token refresh by making a preliminary GET request.
+                axios.get(route('dashboard'))
+                    .then(response => {
+                        // Now that the token is fresh, send the actual logout request.
+                        return axios.post(route('logout'));
+                    })
+                    .then(() => {
+                        // A hard redirect is needed to cleanly exit the SPA state.
+                        window.location.href = '/';
+                    })
+                    .catch(error => {
+                        // As a last resort, force a page refresh to clear the broken state.
+                        console.error("Dashboard logout failed, forcing page reload:", error);
                         window.location.reload();
-                    }, 1000); // Adjust the delay (in milliseconds) as needed
-                },
-                onError: (error) => {
-                    console.error('Logout failed:', error);
-                    this.isLoading = false; // Hide loading screen if there's an error
-                },
-            }).finally(() => {
-                // Ensure loading screen is hidden only after logout completes
-                this.isLoading = false;
-            });
+                    });
+
+            } else {
+                
+                router.post(route('logout'), {}, {
+                    onSuccess: () => {
+                        // Set a delay before reloading the page
+                        setTimeout(() => {
+                            window.location.reload();
+                        }, 1000); // Adjust the delay (in milliseconds) as needed
+                    },
+                    onError: (error) => {
+                        console.error('Logout failed:', error);
+                        this.isLoading = false; // Hide loading screen if there's an error
+                    },
+                    onFinish: () => {
+                        // Ensure loading screen is hidden only after logout completes
+                        this.isLoading = false;
+                    }
+                });
+
+            }
         },
         setDropdown: function (value) {
             this.isOpen = value;
