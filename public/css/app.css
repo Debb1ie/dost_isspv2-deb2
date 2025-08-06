@@ -1587,6 +1587,9 @@ select {
 .max-h-64 {
   max-height: 16rem;
 }
+.max-h-72 {
+  max-height: 18rem;
+}
 .max-h-\[500px\] {
   max-height: 500px;
 }
@@ -1635,9 +1638,6 @@ select {
 .w-3\/6 {
   width: 50%;
 }
-.w-36 {
-  width: 9rem;
-}
 .w-4 {
   width: 1rem;
 }
@@ -1679,6 +1679,12 @@ select {
 }
 .min-w-0 {
   min-width: 0px;
+}
+.min-w-60 {
+  min-width: 15rem;
+}
+.min-w-72 {
+  min-width: 18rem;
 }
 .min-w-full {
   min-width: 100%;
@@ -1910,8 +1916,8 @@ select {
 .text-ellipsis {
   text-overflow: ellipsis;
 }
-.text-nowrap {
-  text-wrap: nowrap;
+.whitespace-nowrap {
+  white-space: nowrap;
 }
 .break-all {
   word-break: break-all;
@@ -2282,6 +2288,10 @@ select {
 .px-8 {
   padding-left: 2rem;
   padding-right: 2rem;
+}
+.py-0 {
+  padding-top: 0px;
+  padding-bottom: 0px;
 }
 .py-1 {
   padding-top: 0.25rem;
@@ -2753,8 +2763,8 @@ select {
   transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
   transition-duration: 150ms;
 }
-.delay-300 {
-  transition-delay: 300ms;
+.transition-none {
+  transition-property: none;
 }
 .duration-1000 {
   transition-duration: 1000ms;
@@ -3359,11 +3369,6 @@ select {
 
   .sm\:text-left {
     text-align: left;
-  }
-
-  .sm\:text-sm {
-    font-size: 0.875rem;
-    line-height: 1.25rem;
   }
 }
 @media (min-width: 768px) {

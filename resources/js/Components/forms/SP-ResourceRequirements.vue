@@ -441,17 +441,21 @@
                                     <td></td>
                                 </tr>
 
-                                <p class="text-gray-500 font-semibold text-sm mt-1">
-                                    <font-awesome-icon v-if="autosave_loading.existing"
-                                        color="blue"
-                                        icon="fa-solid fa-arrows-rotate"
-                                    /> {{ autosave_loading.existing }}
+                                <tr>
+                                    <td colspan="5" class="py-0 border-none text-left">
+                                        <p class="text-gray-500 font-semibold text-sm mt-1">
+                                            <font-awesome-icon v-if="autosave_loading.existing"
+                                                color="blue"
+                                                icon="fa-solid fa-arrows-rotate"
+                                            /> {{ autosave_loading.existing }}
 
-                                    <font-awesome-icon v-if="autosave.existing"
-                                        color="blue"
-                                        icon="fa-solid fa-floppy-disk"
-                                    /> {{ autosave.existing }}
-                                </p>
+                                            <font-awesome-icon v-if="autosave.existing"
+                                                color="blue"
+                                                icon="fa-solid fa-floppy-disk"
+                                            /> {{ autosave.existing }}
+                                        </p>
+                                    </td>
+                                </tr>
                                 <!-- <p v-if="autosave.autosave_msg_exist_cos" class="text-gray-500 text-sm italic ml-2 mt-1"><font-awesome-icon color="blue" icon="fa-solid fa-circle-info"/>{{ autosave.autosave_msg_exist_cos }}</p> -->
                             </tbody>
                         </table>
@@ -620,17 +624,21 @@
                                     <td></td>
                                 </tr>
 
-                                <p class="text-gray-500 font-semibold text-sm mt-1">
-                                    <font-awesome-icon v-if="autosave_loading.proposed"
-                                        color="blue"
-                                        icon="fa-solid fa-arrows-rotate"
-                                    /> {{ autosave_loading.proposed }}
+                                <tr>
+                                    <td colspan="5" class="py-0 border-none text-left">
+                                        <p class="text-gray-500 font-semibold text-sm mt-1">
+                                            <font-awesome-icon v-if="autosave_loading.proposed"
+                                                color="blue"
+                                                icon="fa-solid fa-arrows-rotate"
+                                            /> {{ autosave_loading.proposed }}
 
-                                    <font-awesome-icon v-if="autosave.proposed"
-                                        color="blue"
-                                        icon="fa-solid fa-floppy-disk"
-                                    /> {{ autosave.proposed }}
-                                </p>
+                                            <font-awesome-icon v-if="autosave.proposed"
+                                                color="blue"
+                                                icon="fa-solid fa-floppy-disk"
+                                            /> {{ autosave.proposed }}
+                                        </p>
+                                    </td>
+                                </tr>
                                 <!-- <p v-if="autosave.autosave_msg_prop_cos" class="text-gray-500 text-sm italic ml-2 mt-1"><font-awesome-icon color="blue" icon="fa-solid fa-circle-info"/>{{ autosave.autosave_msg_prop_cos }}</p> -->
                             </tbody>
                         </table>

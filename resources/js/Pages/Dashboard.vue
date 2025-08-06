@@ -515,7 +515,7 @@ export default {
                 this.fetchICTProjectsData(this.start, this.end, this.agency);
                 this.fetchAgencyProfiles(this.start, this.end, this.agency);
                 this.getAdminName('1');
-                console.log(this.agencies);
+                // console.log(this.agencies);
             }catch (error) {
                 console.error('There was a problem with the fetch operation:', error);
             }
