@@ -3751,12 +3751,13 @@ select {
     color: rgb(209 213 219 / var(--tw-text-opacity, 1));
   }
 
-  .ck.ck-editor__editable_inline {
-    padding: 0 1rem !important;
-  }
+.ck.ck-editor__editable_inline {
+  padding: 0 1rem !important;
+}
 
-  .ck.ck-editor__editable_inline ul,
-  .ck.ck-editor__editable_inline ol {
-    margin-left: 2rem;
-  }
+.ck.ck-editor__editable_inline ul,
+.ck.ck-editor__editable_inline ol {
+  margin-left: 2rem;
+}
+
 }

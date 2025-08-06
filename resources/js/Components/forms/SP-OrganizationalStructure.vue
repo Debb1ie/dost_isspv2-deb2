@@ -1,3 +1,16 @@
+<!--
+==============================================================================
+System Name   : ISSP - IS
+File Name     : SP-OrganizationalStructure (Components/forms/SP-OrganizationalStructure.vue)
+Purpose       : Manages the frontend UI and logic for the Strategic Plan - Organizational
+                Structure section, including handling data input, editing, deletion,
+                and dynamic interactions for ICT budgets, ICT uses, and strategic concerns.
+Programmer/s  : 
+Modified Date : July 2025
+Copyright     : © 2024 DOST. All rights reserved.
+==============================================================================
+-->
+
 <template>
     <div class="mx-5 p-5 text-gray-700 bg-content border-content" v-disable-all="isDisabled">
         <form @submit.prevent="submit">
@@ -1463,7 +1476,7 @@ export default {
             // If there are no errors, add a new row
             this.budget.push({ budget_fnd_time: "", budget_src_fund: "", budget_amount: "" });
         },
-        async removeRow: function (index, fnd_time, type) {
+        removeRow: function (index, fnd_time, type) {
             if (this.budget.length > 1) {
                 Swal.fire({
                     title: "Are you sure you want to delete this item?",
@@ -1483,8 +1496,7 @@ export default {
                             confirmButtonColor: '#0c6bcb',
                         }).then(() => {
                             if (fnd_time != null) {
-                                const deleted = await this.delStratConcern(fnd_time, type);
-                                if (!deleted) return;
+                                this.delStratConcern(fnd_time, type);
                             }
                             this.errors[`budget.${index}.budget_src_fund`] = [''];
                             this.errors[`budget.${index}.budget_amount`] = [''];
@@ -1494,7 +1506,7 @@ export default {
                 });
             }
         },
-        async removeICT_Use: function (index, id, type) {
+        removeICT_Use: function (index, id, type) {
             if (this.ict_use.length > 1) {
                 Swal.fire({
                     title: "Are you sure you want to delete this item?",
@@ -1514,8 +1526,7 @@ export default {
                             confirmButtonColor: '#0c6bcb',
                         }).then(() => {
                             if (id > 0) {
-                                const deleted = await this.delStratConcern(id, type);
-                                if (!deleted) return;
+                                this.delStratConcern(id, type);
                             }
                             this.errors_mod[`ict_use.${index}.problem`] = [''];
                             this.errors_mod[`ict_use.${index}.intended`] = [''];
@@ -1526,7 +1537,7 @@ export default {
             }
         },
         //Delete Strategic Concern for ICT Use record/ item
-        async delStratConcern(id, type) {
+        delStratConcern(id, type) {
             try {
                 axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
                 const response = axios.delete('/del-strat_concern/' + id + '/' + type);

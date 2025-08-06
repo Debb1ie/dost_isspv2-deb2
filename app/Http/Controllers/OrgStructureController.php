@@ -1,5 +1,18 @@
 <?php
 
+/**
+ * ==============================================================================
+ * System Name   : ISSP - IS
+ * File Name     : OrgStructureController (Controllers/OrgStructureController.php)
+ * Purpose       : Handles CRUD operations and logic for the Strategic Plan and Organizational 
+ *                 Structure module, including managing ICT budgets, ICT use cases, and 
+ *                 strategic MFO concerns.
+ * Programmer/s  : 
+ * Modified Date  : July 2025
+ * Copyright     : © 2024 DOST. All rights reserved.
+ * ==============================================================================
+ */
+
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
@@ -22,6 +35,7 @@ use App\Http\Controllers\UserLogsController;
 use App\Models\VisionMissionStatement;
 use App\Models\LibraryOffices;
 use App\Models\fundingSourceModel;
+
 
 class OrgStructureController extends Controller
 {
@@ -373,11 +387,11 @@ public function getAgencyOutcomes($agn_id)
             );
 
         if (!empty($searchString)) {
-            $query->where(function($q) use ($searchString) {
-                $q->where('mfo.mfo_desc', 'LIKE', "%{$searchString}%")
-                  ->orWhere('ops.ops_desc', 'LIKE', "%{$searchString}%")
-                  ->orWhere('con.con_desc', 'LIKE', "%{$searchString}%")
-                  ->orWhere('use.use_desc', 'LIKE', "%{$searchString}%");
+            $query  ->where(function($q) use ($searchString) {
+                $q  ->where('mfo.mfo_desc', 'LIKE', "%{$searchString}%")
+                    ->orWhere('ops.ops_desc', 'LIKE', "%{$searchString}%")
+                    ->orWhere('con.con_desc', 'LIKE', "%{$searchString}%")
+                    ->orWhere('use.use_desc', 'LIKE', "%{$searchString}%");
             });
         }
         if($cnt_rec){
