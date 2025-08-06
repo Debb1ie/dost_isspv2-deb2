@@ -261398,10 +261398,10 @@ __webpack_require__.r(__webpack_exports__);
 
 /***/ }),
 
-/***/ "./node_modules/babel-loader/lib/index.js??clonedRuleSet-5.use[0]!./node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./resources/js/Pages/Auth/Login.vue?vue&type=script&setup=true&lang=js":
-/*!**********************************************************************************************************************************************************************************************************!*\
-  !*** ./node_modules/babel-loader/lib/index.js??clonedRuleSet-5.use[0]!./node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./resources/js/Pages/Auth/Login.vue?vue&type=script&setup=true&lang=js ***!
-  \**********************************************************************************************************************************************************************************************************/
+/***/ "./node_modules/babel-loader/lib/index.js??clonedRuleSet-5.use[0]!./node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./resources/js/Pages/Auth/Login.vue?vue&type=script&lang=js":
+/*!***********************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/babel-loader/lib/index.js??clonedRuleSet-5.use[0]!./node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./resources/js/Pages/Auth/Login.vue?vue&type=script&lang=js ***!
+  \***********************************************************************************************************************************************************************************************/
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 "use strict";
@@ -261411,10 +261411,9 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ });
 /* harmony import */ var _inertiajs_vue3__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @inertiajs/vue3 */ "./node_modules/@inertiajs/vue3/dist/index.esm.js");
 /* harmony import */ var vue__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! vue */ "./node_modules/vue/dist/vue.esm-bundler.js");
-/* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! axios */ "./node_modules/axios/lib/axios.js");
+/* harmony import */ var vuex__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! vuex */ "./node_modules/vuex/dist/vuex.esm-bundler.js");
 /* harmony import */ var _Components_InputError_vue__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @/Components/InputError.vue */ "./resources/js/Components/InputError.vue");
 /* harmony import */ var _Components_InputLabel_vue__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @/Components/InputLabel.vue */ "./resources/js/Components/InputLabel.vue");
-/* harmony import */ var vuex__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! vuex */ "./node_modules/vuex/dist/vuex.esm-bundler.js");
 function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
 function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
 function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
@@ -261426,34 +261425,18 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
 
 
 
-
-var __default__ = {
-  methods: _objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_4__.mapActions)('year', ['updateYears'])), (0,vuex__WEBPACK_IMPORTED_MODULE_4__.mapActions)('agency', ['updateAgency'])),
-  mounted: function mounted() {
-    this.updateYears({
-      startYear: new Date().getFullYear(),
-      endYear: new Date().getFullYear()
-    });
-    //store in local storage
-    localStorage.setItem("startYear", new Date().getFullYear());
-    localStorage.setItem("endYear", new Date().getFullYear());
-    localStorage.setItem("agencyID", 0);
-    localStorage.setItem("agencyName", '');
-    this.updateAgency(0);
-    //localStorage.clear();
-  }
-};
-/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (/*@__PURE__*/Object.assign(__default__, {
-  __name: 'Login',
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = ((0,vue__WEBPACK_IMPORTED_MODULE_1__.defineComponent)({
+  components: {
+    Head: _inertiajs_vue3__WEBPACK_IMPORTED_MODULE_0__.Head,
+    Link: _inertiajs_vue3__WEBPACK_IMPORTED_MODULE_0__.Link,
+    InputError: _Components_InputError_vue__WEBPACK_IMPORTED_MODULE_2__["default"],
+    InputLabel: _Components_InputLabel_vue__WEBPACK_IMPORTED_MODULE_3__["default"]
+  },
   props: {
     canResetPassword: Boolean,
-    status: String,
-    label: String,
-    checked: Boolean
+    status: String
   },
-  setup: function setup(__props, _ref) {
-    var __expose = _ref.expose;
-    __expose();
+  setup: function setup() {
     var form = (0,_inertiajs_vue3__WEBPACK_IMPORTED_MODULE_0__.useForm)({
       email: "",
       password: "",
@@ -261461,162 +261444,33 @@ var __default__ = {
     });
     var showPassword = (0,vue__WEBPACK_IMPORTED_MODULE_1__.ref)(false);
     var submitForm = function submitForm() {
-      if (form.email && form.password && isValidEmail(form.email)) {
-        // const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
-        //     const formData = form.transform((data) => ({
-        //     ...data,
-        //     _token: csrfToken  // Include CSRF token if needed
-        // }));
-
-        // // Define the URL for the login route
-        // const loginUrl = '/login'; // Use the correct URL path for Fortify login
-
-        // // Perform the POST request
-        // fetch(loginUrl, {
-        //     method: 'POST',
-        //     headers: {
-        //         'X-CSRF-TOKEN': csrfToken, // Set CSRF token in headers
-        //         'Content-Type': 'application/json'
-        //     },
-        //     body: JSON.stringify(formData)
-        // })
-        // .then(response => {
-        //     if (response.status === 419) {
-        //         // Handle session expired
-        //         document.getElementById('error_pwd').innerText = "Session expired. Please log in again.";
-        //         window.location.href = '/login'; // Optionally redirect to login page
-        //     } else {
-        //         // Handle other responses
-        //         return response.json().then(data => {
-        //             if (!response.ok) {
-        //                 // Handle different types of errors
-        //                 if (response.status === 422) {
-        //                     // Validation errors (for example)
-        //                     document.getElementById('error_pwd').innerText = data.message || "Invalid Email Address / Password.";
-        //                 } else if (response.status === 401) {
-        //                     // Unauthorized (for example)
-        //                     document.getElementById('error_pwd').innerText = data.message || "Unauthorized. Please check your credentials.";
-        //                 } else {
-        //                     // Other server errors
-        //                     document.getElementById('error_pwd').innerText = data.message || "An unexpected error occurred.";
-        //                 }
-        //             } else {
-        //                 // Handle successful response
-        //                 form.reset("password");
-        //                 // Optionally redirect on successful login
-        //                 window.location.href = '/dashboard'; // Redirect to a different page on success
-        //             }
-        //         });
-        //     }
-        // })
-        // .catch(error => {
-        //     // Handle network or other errors
-        //     document.getElementById('error_pwd').innerText = "An unexpected error occurred.";
-        // });
-        // const formData = {
-        //     email: form.email,
-        //     password: form.password,
-        //     _token: csrfToken
-        // };
-
-        // fetch(route('login'), {
-        //     method: 'POST',
-        //     headers: {
-        //         'X-CSRF-TOKEN': csrfToken,
-        //         'Content-Type': 'application/json'
-        //     },
-        //     body: JSON.stringify(formData)
-        // })
-        // .then(response => {
-        //     console.log(response.status);
-        //     // if (response.status === 200) {
-        //     //     window.location.href = '/dashboard';
-        //     // }else if (response.status === 419) {
-        //     //     document.getElementById('error_pwd').innerText = "Session expired. Please log in again.";
-        //     //     window.location.href = '/login';
-        //     // }else {
-        //     //     document.getElementById('error_pwd').innerText = "Invalid Email Address / Password.";
-        //     // }
-        // })
-        // .catch(error => {
-        //     document.getElementById('error_pwd').innerText = "An unexpected error occurred.";
-        // });
-        form.transform(function (data) {
-          return _objectSpread({}, data);
-        }).post(route("login"), {
-          onFinish: function onFinish(response) {
-            if (response.status === 419) {
-              // Redirect to login page or handle as needed
-              document.getElementById('error_pwd').innerText = "Session expired. Please log in again.";
-              // Optionally redirect to login page
-              window.location.href = '/login';
-            } else if (response.onError) {
-              document.getElementById('error_pwd').innerText = "Invalid Email Address / Password.";
-            } else {
-              form.reset("password");
-              window.location.href = '/dashboard';
-            }
-          }
-        });
-      } else {
-        // Check validation for email and password fields
-        check_val('email');
-        check_val('password');
-      }
-    };
-    var check_val = function check_val(field) {
-      var err = field == 'email' ? "error_email" : "error_pwd";
-      if (!form[field]) {
-        document.getElementById(err).innerText = "This field is required.";
-      } else {
-        check_email();
-        document.getElementById(err).innerText = "";
-      }
-    };
-    var check_email = function check_email() {
-      if (form.email && !isValidEmail(form.email)) {
-        document.getElementById('error_email').innerText = "Please input a valid email address.";
-      }
-    };
-    var isValidEmail = function isValidEmail(email) {
-      var regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/; // Regular expression for basic email validation
-      return regex.test(email);
+      form.post(route("login"), {
+        onFinish: function onFinish() {
+          return form.reset("password");
+        }
+      });
     };
     var togglePasswordVisibility = function togglePasswordVisibility() {
       showPassword.value = !showPassword.value;
     };
-    var __returned__ = {
+    return {
       form: form,
       showPassword: showPassword,
       submitForm: submitForm,
-      check_val: check_val,
-      check_email: check_email,
-      isValidEmail: isValidEmail,
-      togglePasswordVisibility: togglePasswordVisibility,
-      get mapActions() {
-        return vuex__WEBPACK_IMPORTED_MODULE_4__.mapActions;
-      },
-      get Head() {
-        return _inertiajs_vue3__WEBPACK_IMPORTED_MODULE_0__.Head;
-      },
-      get Link() {
-        return _inertiajs_vue3__WEBPACK_IMPORTED_MODULE_0__.Link;
-      },
-      get useForm() {
-        return _inertiajs_vue3__WEBPACK_IMPORTED_MODULE_0__.useForm;
-      },
-      ref: vue__WEBPACK_IMPORTED_MODULE_1__.ref,
-      get axios() {
-        return axios__WEBPACK_IMPORTED_MODULE_5__["default"];
-      },
-      InputError: _Components_InputError_vue__WEBPACK_IMPORTED_MODULE_2__["default"],
-      InputLabel: _Components_InputLabel_vue__WEBPACK_IMPORTED_MODULE_3__["default"]
+      togglePasswordVisibility: togglePasswordVisibility
     };
-    Object.defineProperty(__returned__, '__isScriptSetup', {
-      enumerable: false,
-      value: true
+  },
+  methods: _objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_4__.mapActions)('year', ['updateYears'])), (0,vuex__WEBPACK_IMPORTED_MODULE_4__.mapActions)('agency', ['updateAgency'])),
+  mounted: function mounted() {
+    this.updateYears({
+      startYear: new Date().getFullYear(),
+      endYear: new Date().getFullYear()
     });
-    return __returned__;
+    localStorage.setItem("startYear", new Date().getFullYear());
+    localStorage.setItem("endYear", new Date().getFullYear());
+    localStorage.setItem("agencyID", 0);
+    localStorage.setItem("agencyName", '');
+    this.updateAgency(0);
   }
 }));
 
@@ -282850,77 +282704,73 @@ var _hoisted_13 = {
 var _hoisted_14 = {
   "class": "rmb_container w-full"
 };
-var _hoisted_15 = ["checked"];
-var _hoisted_16 = {
+var _hoisted_15 = {
   "class": "text-right w-full mt-1"
 };
-var _hoisted_17 = {
+var _hoisted_16 = {
   "class": "flex mt-10 text-center"
 };
-var _hoisted_18 = ["disabled"];
+var _hoisted_17 = ["disabled"];
 function render(_ctx, _cache, $props, $setup, $data, $options) {
+  var _component_Head = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("Head");
+  var _component_InputLabel = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("InputLabel");
   var _component_font_awesome_icon = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("font-awesome-icon");
-  return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)($setup["Head"], {
+  var _component_InputError = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("InputError");
+  var _component_Link = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("Link");
+  return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_Head, {
     title: "Log in"
-  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_1, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_2, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_3, [_cache[12] || (_cache[12] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createStaticVNode)("<div class=\"w-full sm:max-w-lg px-6 py-4 bg-white rounded-login-header flex items-center justify-between mt-16 shadow-lg custom-box-shadow\"><div class=\"flex items-center\"><img src=\"/storage/assets/dost_logo.png\" style=\"width:42px;height:42px;\" alt=\"Logo\"><div class=\"ml-2\"><p class=\"header_t1\">REPUBLIC OF THE PHILIPPINES</p><hr class=\"border-r-2 border-gray-300 w-full\"><p class=\"header_t2\">DEPARTMENT OF SCIENCE AND TECHNOLOGY</p></div></div><div><img src=\"/storage/assets/bagong_pilipinas.png\" style=\"width:43px;height:42px;\" alt=\"Logo\"></div></div><div class=\"mt-14\"></div><p class=\"sys_title\">ISSP Integrated System</p>", 3)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_4, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("form", {
-    novalidate: "",
-    onKeyup: (0,vue__WEBPACK_IMPORTED_MODULE_0__.withKeys)($setup.submitForm, ["enter"])
-  }, [_cache[11] || (_cache[11] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_1, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_2, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_3, [_cache[9] || (_cache[9] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createStaticVNode)("<div class=\"w-full sm:max-w-lg px-6 py-4 bg-white rounded-login-header flex items-center justify-between mt-16 shadow-lg custom-box-shadow\"><div class=\"flex items-center\"><img src=\"/storage/assets/dost_logo.png\" style=\"width:42px;height:42px;\" alt=\"Logo\"><div class=\"ml-2\"><p class=\"header_t1\">REPUBLIC OF THE PHILIPPINES</p><hr class=\"border-r-2 border-gray-300 w-full\"><p class=\"header_t2\">DEPARTMENT OF SCIENCE AND TECHNOLOGY</p></div></div><div><img src=\"/storage/assets/bagong_pilipinas.png\" style=\"width:43px;height:42px;\" alt=\"Logo\"></div></div><div class=\"mt-14\"></div><p class=\"sys_title\">ISSP Integrated System</p>", 3)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_4, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("form", {
+    onSubmit: _cache[4] || (_cache[4] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.withModifiers)(function () {
+      return _ctx.submitForm && _ctx.submitForm.apply(_ctx, arguments);
+    }, ["prevent"]))
+  }, [_cache[8] || (_cache[8] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "text-2xl font-bold text-center"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
     "class": "mt-4 login-lbl"
   }, "Sign In"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "class": "mt-6 lbl_login ml-2 opacity-50"
-  }, "Enter your email address and password to sign in")], -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_5, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)($setup["InputLabel"], {
+  }, "Enter your email address and password to sign in")], -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_5, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_InputLabel, {
     "for": "email",
     "class": "font-bold lbl_login",
     value: "Email Address"
-  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_6, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_7, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Your additional icon "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_6, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_7, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
     icon: "fa-solid fa-envelope",
     color: "#d1d5db"
   })]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
-    ref: "emailInput",
     id: "email",
     "onUpdate:modelValue": _cache[0] || (_cache[0] = function ($event) {
-      return $setup.form.email = $event;
+      return _ctx.form.email = $event;
     }),
     type: "email",
     "class": "mt-2 block w-full rounded-xl pl-10",
-    maxlength: "255",
     required: "",
     autofocus: "",
-    autocomplete: "username",
-    onInput: _cache[1] || (_cache[1] = function ($event) {
-      return $setup.check_val('email');
-    }),
-    onBlur: $setup.check_email
-  }, null, 544 /* NEED_HYDRATION, NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $setup.form.email]])]), _cache[6] || (_cache[6] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
-    id: "error_email",
-    "class": "mt-1 text-red-500 text-sm text-error"
-  }, null, -1 /* HOISTED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_8, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)($setup["InputLabel"], {
+    autocomplete: "username"
+  }, null, 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, _ctx.form.email]])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_InputError, {
+    "class": "mt-2",
+    message: _ctx.form.errors.email
+  }, null, 8 /* PROPS */, ["message"])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_8, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_InputLabel, {
     "for": "password",
     "class": "font-bold lbl_login",
     value: "Password"
-  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_9, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Font Awesome icon at the beginning "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_10, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Your additional icon "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_9, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_10, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
     icon: "fa-solid fa-lock",
     color: "#d1d5db"
   })]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     id: "password",
-    "onUpdate:modelValue": _cache[2] || (_cache[2] = function ($event) {
-      return $setup.form.password = $event;
+    "onUpdate:modelValue": _cache[1] || (_cache[1] = function ($event) {
+      return _ctx.form.password = $event;
     }),
-    type: $setup.showPassword ? 'text' : 'password',
+    type: _ctx.showPassword ? 'text' : 'password',
     "class": "mt-2 block w-full rounded-xl pr-10 pl-10",
-    maxlength: "50",
     required: "",
-    autocomplete: "current-password",
-    onInput: _cache[3] || (_cache[3] = function ($event) {
-      return $setup.check_val('password');
-    })
-  }, null, 40 /* PROPS, NEED_HYDRATION */, _hoisted_11), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelDynamic, $setup.form.password]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Font Awesome icon with absolute positioning "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
-    onClick: $setup.togglePasswordVisibility,
-    "class": "absolute inset-y-0 right-0 flex items-center pr-4"
-  }, [$setup.showPassword ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)(_component_font_awesome_icon, {
+    autocomplete: "current-password"
+  }, null, 8 /* PROPS */, _hoisted_11), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelDynamic, _ctx.form.password]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+    onClick: _cache[2] || (_cache[2] = function () {
+      return _ctx.togglePasswordVisibility && _ctx.togglePasswordVisibility.apply(_ctx, arguments);
+    }),
+    "class": "absolute inset-y-0 right-0 flex items-center pr-4 cursor-pointer"
+  }, [_ctx.showPassword ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)(_component_font_awesome_icon, {
     key: 0,
     icon: "fa-solid fa-eye-slash",
     color: "#278FA6"
@@ -282928,48 +282778,40 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     key: 1,
     icon: "fa-solid fa-eye",
     color: "#278FA6"
-  }))])]), _cache[7] || (_cache[7] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
-    id: "error_pwd",
-    "class": "mt-1 text-red-500 text-sm text-error"
-  }, null, -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)($setup["InputError"], {
+  }))])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_InputError, {
     "class": "mt-2",
-    message: $setup.form.errors.password
-  }, null, 8 /* PROPS */, ["message"])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_12, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_13, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", _hoisted_14, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", (0,vue__WEBPACK_IMPORTED_MODULE_0__.mergeProps)(_ctx.$attrs, {
-    "class": "input",
+    message: _ctx.form.errors.password
+  }, null, 8 /* PROPS */, ["message"])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_12, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_13, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", _hoisted_14, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     type: "checkbox",
-    checked: $props.checked,
-    "onUpdate:modelValue": _cache[4] || (_cache[4] = function ($event) {
-      return $setup.form.remember = $event;
+    "class": "input",
+    "onUpdate:modelValue": _cache[3] || (_cache[3] = function ($event) {
+      return _ctx.form.remember = $event;
     }),
-    name: "remember",
-    onChange: _cache[5] || (_cache[5] = function ($event) {
-      return _ctx.$emit('update:checked', $event.target.checked);
-    })
-  }), null, 16 /* FULL_PROPS */, _hoisted_15), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelCheckbox, $setup.form.remember]]), _cache[8] || (_cache[8] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+    name: "remember"
+  }, null, 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelCheckbox, _ctx.form.remember]]), _cache[5] || (_cache[5] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
     "class": "switch"
-  }, null, -1 /* HOISTED */)), _cache[9] || (_cache[9] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+  }, null, -1 /* HOISTED */)), _cache[6] || (_cache[6] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
     "class": "lbl_login mt-1 ml-1"
-  }, "Remember me", -1 /* HOISTED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_16, [$props.canResetPassword ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)($setup["Link"], {
+  }, "Remember me", -1 /* HOISTED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_15, [_ctx.canResetPassword ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)(_component_Link, {
     key: 0,
     href: _ctx.route('password.request'),
     "class": "underline text-base txt-login lbl_login hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
   }, {
     "default": (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(function () {
-      return _cache[10] || (_cache[10] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Forgot Password? ")]);
+      return _cache[7] || (_cache[7] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Forgot Password? ")]);
     }),
     _: 1 /* STABLE */
-  }, 8 /* PROPS */, ["href"])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_17, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
-    type: "button",
+  }, 8 /* PROPS */, ["href"])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_16, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+    type: "submit",
     "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(["w-full px-7 py-2 lbl_login bg-login mb-6 border border-transparent rounded-lg font-semibold text-white hover:bg-gray-700 focus:bg-gray-700 active:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150 text-center", {
-      'opacity-25': $setup.form.processing
+      'opacity-25': _ctx.form.processing
     }]),
-    disabled: $setup.form.processing,
-    onClick: $setup.submitForm
-  }, " Sign in ", 10 /* CLASS, PROPS */, _hoisted_18)])], 32 /* NEED_HYDRATION */)])]), _cache[13] || (_cache[13] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+    disabled: _ctx.form.processing
+  }, " Sign in ", 10 /* CLASS, PROPS */, _hoisted_17)])], 32 /* NEED_HYDRATION */)])]), _cache[10] || (_cache[10] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "absolute note-footer bottom-2 ml-10"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
     "class": ""
-  }, "Copyright 2024 DOST. All rights reserved.")], -1 /* HOISTED */))]), _cache[14] || (_cache[14] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createStaticVNode)("<div class=\"md:block w-60 bg-gradient-right relative\"><div class=\"w-full h-full\"><div class=\"absolute top-0 left-0 w-full flex items-start justify-start mt-12\"><img src=\"/storage/assets/spiral_bg.png\" class=\"h-full\" style=\"max-width:100%;object-fit:cover;\" alt=\"Overlay Image\"></div><div class=\"absolute bottom-0 left-0 w-full flex items-end justify-start mb-12\"><img src=\"/storage/assets/spiral_bg.png\" class=\"h-full\" style=\"max-width:100%;object-fit:cover;transform:rotate(180deg);\" alt=\"Overlay Image\"></div><div class=\"absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2\"><img src=\"/storage/assets/dost_dx.png\" style=\"max-width:none !important;object-fit:cover;width:445px;height:445px;\" alt=\"Middle Image\"></div></div></div>", 1))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("  ")], 64 /* STABLE_FRAGMENT */);
+  }, "Copyright 2024 DOST. All rights reserved.")], -1 /* HOISTED */))]), _cache[11] || (_cache[11] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createStaticVNode)("<div class=\"md:block w-60 bg-gradient-right relative\"><div class=\"w-full h-full\"><div class=\"absolute top-0 left-0 w-full flex items-start justify-start mt-12\"><img src=\"/storage/assets/spiral_bg.png\" class=\"h-full\" style=\"max-width:100%;object-fit:cover;\" alt=\"Overlay Image\"></div><div class=\"absolute bottom-0 left-0 w-full flex items-end justify-start mb-12\"><img src=\"/storage/assets/spiral_bg.png\" class=\"h-full\" style=\"max-width:100%;object-fit:cover;transform:rotate(180deg);\" alt=\"Overlay Image\"></div><div class=\"absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2\"><img src=\"/storage/assets/dost_dx.png\" style=\"max-width:none !important;object-fit:cover;width:445px;height:445px;\" alt=\"Middle Image\"></div></div></div>", 1))])], 64 /* STABLE_FRAGMENT */);
 }
 
 /***/ }),
@@ -366303,14 +366145,14 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
 /* harmony export */ });
 /* harmony import */ var _Login_vue_vue_type_template_id_a2ac2cea__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./Login.vue?vue&type=template&id=a2ac2cea */ "./resources/js/Pages/Auth/Login.vue?vue&type=template&id=a2ac2cea");
-/* harmony import */ var _Login_vue_vue_type_script_setup_true_lang_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./Login.vue?vue&type=script&setup=true&lang=js */ "./resources/js/Pages/Auth/Login.vue?vue&type=script&setup=true&lang=js");
+/* harmony import */ var _Login_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./Login.vue?vue&type=script&lang=js */ "./resources/js/Pages/Auth/Login.vue?vue&type=script&lang=js");
 /* harmony import */ var _node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../../node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
 
 
 
 
 ;
-const __exports__ = /*#__PURE__*/(0,_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__["default"])(_Login_vue_vue_type_script_setup_true_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_Login_vue_vue_type_template_id_a2ac2cea__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"resources/js/Pages/Auth/Login.vue"]])
+const __exports__ = /*#__PURE__*/(0,_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__["default"])(_Login_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_Login_vue_vue_type_template_id_a2ac2cea__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"resources/js/Pages/Auth/Login.vue"]])
 /* hot reload */
 if (false) {}
 
@@ -366319,18 +366161,18 @@ if (false) {}
 
 /***/ }),
 
-/***/ "./resources/js/Pages/Auth/Login.vue?vue&type=script&setup=true&lang=js":
-/*!******************************************************************************!*\
-  !*** ./resources/js/Pages/Auth/Login.vue?vue&type=script&setup=true&lang=js ***!
-  \******************************************************************************/
+/***/ "./resources/js/Pages/Auth/Login.vue?vue&type=script&lang=js":
+/*!*******************************************************************!*\
+  !*** ./resources/js/Pages/Auth/Login.vue?vue&type=script&lang=js ***!
+  \*******************************************************************/
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 "use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   "default": () => (/* reexport safe */ _node_modules_babel_loader_lib_index_js_clonedRuleSet_5_use_0_node_modules_vue_loader_dist_index_js_ruleSet_0_use_0_Login_vue_vue_type_script_setup_true_lang_js__WEBPACK_IMPORTED_MODULE_0__["default"])
+/* harmony export */   "default": () => (/* reexport safe */ _node_modules_babel_loader_lib_index_js_clonedRuleSet_5_use_0_node_modules_vue_loader_dist_index_js_ruleSet_0_use_0_Login_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_0__["default"])
 /* harmony export */ });
-/* harmony import */ var _node_modules_babel_loader_lib_index_js_clonedRuleSet_5_use_0_node_modules_vue_loader_dist_index_js_ruleSet_0_use_0_Login_vue_vue_type_script_setup_true_lang_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../node_modules/babel-loader/lib/index.js??clonedRuleSet-5.use[0]!../../../../node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./Login.vue?vue&type=script&setup=true&lang=js */ "./node_modules/babel-loader/lib/index.js??clonedRuleSet-5.use[0]!./node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./resources/js/Pages/Auth/Login.vue?vue&type=script&setup=true&lang=js");
+/* harmony import */ var _node_modules_babel_loader_lib_index_js_clonedRuleSet_5_use_0_node_modules_vue_loader_dist_index_js_ruleSet_0_use_0_Login_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../node_modules/babel-loader/lib/index.js??clonedRuleSet-5.use[0]!../../../../node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./Login.vue?vue&type=script&lang=js */ "./node_modules/babel-loader/lib/index.js??clonedRuleSet-5.use[0]!./node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./resources/js/Pages/Auth/Login.vue?vue&type=script&lang=js");
  
 
 /***/ }),
