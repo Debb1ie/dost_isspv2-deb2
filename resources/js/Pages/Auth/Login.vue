@@ -29,7 +29,12 @@ export default defineComponent({
 
         const submitForm = () => {
             form.post(route("login"), {
-                onFinish: () => form.reset("password"),
+                onSuccess: () => {
+                    window.location.href = '/dashboard';
+                },
+                onFinish: () => {
+                    form.reset("password")
+                },
             });
         };
 

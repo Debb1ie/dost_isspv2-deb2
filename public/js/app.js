@@ -245507,14 +245507,12 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _Dropdown_vue__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../Dropdown.vue */ "./resources/js/Components/Dropdown.vue");
 /* harmony import */ var vue__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! vue */ "./node_modules/vue/dist/vue.esm-bundler.js");
 /* harmony import */ var vuex__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! vuex */ "./node_modules/vuex/dist/vuex.esm-bundler.js");
-/* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! axios */ "./node_modules/axios/lib/axios.js");
 function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
 function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
 function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
 function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
 function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
 function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
-
 
 
 
@@ -245588,43 +245586,26 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     // },
     logout: function logout() {
       var _this2 = this;
-      this.isLoading = true;
-
-      // A special condition is required for the Dashboard page.
-      if (this.$page.component === 'Dashboard') {
-        // The Dashboard's rapid API calls can invalidate the CSRF token
-        // before logout is clicked. This two-step process ensures a valid token.
-
-        // Force a session/token refresh by making a preliminary GET request.
-        axios__WEBPACK_IMPORTED_MODULE_4__["default"].get(route('dashboard')).then(function (response) {
-          // Now that the token is fresh, send the actual logout request.
-          return axios__WEBPACK_IMPORTED_MODULE_4__["default"].post(route('logout'));
-        }).then(function () {
-          // A hard redirect is needed to cleanly exit the SPA state.
-          window.location.href = '/';
-        })["catch"](function (error) {
-          // As a last resort, force a page refresh to clear the broken state.
-          console.error("Dashboard logout failed, forcing page reload:", error);
-          window.location.reload();
-        });
-      } else {
-        _inertiajs_vue3__WEBPACK_IMPORTED_MODULE_0__.router.post(route('logout'), {}, {
-          onSuccess: function onSuccess() {
-            // Set a delay before reloading the page
-            setTimeout(function () {
-              window.location.reload();
-            }, 1000); // Adjust the delay (in milliseconds) as needed
-          },
-          onError: function onError(error) {
-            console.error('Logout failed:', error);
-            _this2.isLoading = false; // Hide loading screen if there's an error
-          },
-          onFinish: function onFinish() {
-            // Ensure loading screen is hidden only after logout completes
-            _this2.isLoading = false;
-          }
-        });
-      }
+      this.isLoading = true; // Show loading screen
+      _inertiajs_vue3__WEBPACK_IMPORTED_MODULE_0__.router.post(route('logout'), {}, {
+        onSuccess: function onSuccess() {
+          // Set a delay before reloading the page
+          setTimeout(function () {
+            window.location.reload();
+          }, 1000); // Adjust the delay (in milliseconds) as needed
+        },
+        onError: function onError(error) {
+          console.error('Logout failed:', error);
+          _this2.isLoading = false; // Hide loading screen if there's an error
+        },
+        // }).finally(() => {
+        //     // Ensure loading screen is hidden only after logout completes
+        //     this.isLoading = false;
+        onFinish: function onFinish() {
+          // Ensure loading screen is hidden only after logout completes
+          _this2.isLoading = false;
+        }
+      });
     }
   }, "setDropdown", function setDropdown(value) {
     this.isOpen = value;
@@ -245645,7 +245626,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     return new Date().toLocaleDateString("en-US", _defineProperty({}, type, valueType));
   }), "fetchStatus", function fetchStatus(start, end, agency) {
     var _this3 = this;
-    axios__WEBPACK_IMPORTED_MODULE_4__["default"].get("/get-status/" + start + "/" + end + "/" + agency).then(function (response) {
+    axios.get("/get-status/" + start + "/" + end + "/" + agency).then(function (response) {
       // console.log("🚀 ~ fetchStatus ~ response:", response)
 
       if (response.data.get_status) {
@@ -245674,7 +245655,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
   }), "getAdminName", function getAdminName() {
     var _this4 = this;
     var usr_lvl = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : 1;
-    axios__WEBPACK_IMPORTED_MODULE_4__["default"].get("/get-admin/" + usr_lvl).then(function (response) {
+    axios.get("/get-admin/" + usr_lvl).then(function (response) {
       _this4.admin = response.data[0].usr_fname + ' ' + response.data[0].usr_mname + ' ' + response.data[0].usr_lname;
     })["catch"](function (error) {
       console.error('Error fetching agency profiles:', error);
@@ -261468,8 +261449,11 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     var showPassword = (0,vue__WEBPACK_IMPORTED_MODULE_1__.ref)(false);
     var submitForm = function submitForm() {
       form.post(route("login"), {
+        onSuccess: function onSuccess() {
+          window.location.href = '/dashboard';
+        },
         onFinish: function onFinish() {
-          return form.reset("password");
+          form.reset("password");
         }
       });
     };
