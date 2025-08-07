@@ -242657,58 +242657,82 @@ function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" 
 function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
 
 
+
+// Constants defined as per standards to avoid "magic numbers" and hardcoded strings.
+var DEFAULT_BUTTON_TEXT = 'Select Agency';
+var LOCAL_STORAGE_KEY_AGENCY_ID = 'agencyID';
+var LOCAL_STORAGE_KEY_AGENCY_NAME = 'agencyName';
+var API_URL_GET_USER_AGENCY_ID = '/get-agency-id/';
+var API_URL_GET_AGENCIES = '/get-agencies';
+var CSRF_TOKEN_META_NAME = 'csrf-token';
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = ({
   data: function data() {
     return {
-      isDropdownOpen: false,
-      selectedAgencyID: 0,
-      buttonText: 'Select Agency',
-      agenciesOptions: [],
-      globalStateAgency: (0,vue__WEBPACK_IMPORTED_MODULE_0__.inject)('globalStateAgency')
+      blnIsDropdownOpen: false,
+      intSelectedAgencyID: 0,
+      strButtonText: DEFAULT_BUTTON_TEXT,
+      arrAgenciesOptions: [],
+      objGlobalStateAgency: (0,vue__WEBPACK_IMPORTED_MODULE_0__.inject)('globalStateAgency')
     };
   },
   mounted: function mounted() {
     this.fetchAgencies();
-    var agencyID = localStorage.getItem("agencyID");
-    var agencyName = localStorage.getItem("agencyName");
-    if (agencyID) {
-      this.buttonText = agencyName;
-      this.globalStateAgency.globalAgencyID = agencyID;
-      this.selectedAgencyID = agencyID;
-    } else {
-      this.fetchAgencyID();
+    try {
+      var strAgencyID = localStorage.getItem(LOCAL_STORAGE_KEY_AGENCY_ID);
+      var strAgencyName = localStorage.getItem(LOCAL_STORAGE_KEY_AGENCY_NAME);
+      if (strAgencyID) {
+        this.strButtonText = strAgencyName;
+        this.objGlobalStateAgency.globalAgencyID = strAgencyID;
+        this.intSelectedAgencyID = strAgencyID;
+      } else {
+        this.fetchAgencyID();
+      }
+    } catch (objError) {
+      console.error("Could not access local storage:", objError);
+      this.fetchAgencyID(); // Fallback to fetching default agency
     }
     document.addEventListener('click', this.handleClickOutside);
   },
-  beforeDestroy: function beforeDestroy() {
+  beforeUnmount: function beforeUnmount()
+  // Vue 3 uses beforeUnmount
+  {
     document.removeEventListener('click', this.handleClickOutside);
   },
   computed: _objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_1__.mapGetters)('agency', ['agencyID'])), {}, {
     /**
     * Filters the list of agencies to exclude the currently selected one from the dropdown.
+    * @returns {array} - The filtered array of agency objects.
     */
     filteredAgencies: function filteredAgencies() {
       var _this = this;
-      return this.agenciesOptions.filter(function (agency) {
-        return agency.value != _this.selectedAgencyID;
+      return this.arrAgenciesOptions.filter(function (objAgency) {
+        return objAgency.value != _this.intSelectedAgencyID;
       });
     } // end of filteredAgencies
   }),
   methods: _objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_1__.mapActions)('agency', ['updateAgency'])), {}, {
     /**
     * Retrieves the CSRF token from the meta tag in the document.
+    * Includes error handling for cases where the meta tag is missing.
+    * @returns {string|null} - The CSRF token string or null if not found.
     */
     getCSRFToken: function getCSRFToken() {
-      return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
+      try {
+        return document.querySelector("meta[name=\"".concat(CSRF_TOKEN_META_NAME, "\"]")).getAttribute("content");
+      } catch (objError) {
+        console.error("CSRF meta tag not found:", objError);
+        return null;
+      }
     },
     // end of getCSRFToken
     /**
     * Closes the dropdown if a click occurs outside of the component.
-    * @param {Event} event - The DOM click event.
+    * @param {object} objEvent - The DOM click event object.
     */
-    handleClickOutside: function handleClickOutside(event) {
-      if (this.$refs.focusableDiv && !this.$refs.focusableDiv.contains(event.target)) {
-        if (this.isDropdownOpen) {
+    handleClickOutside: function handleClickOutside(objEvent) {
+      var blnClickIsOutside = this.$refs.focusableDiv && this.$refs.focusableDiv.contains(objEvent.target) === false;
+      if (blnClickIsOutside) {
+        if (this.blnIsDropdownOpen) {
           this.hideDropdown();
         }
       }
@@ -242718,18 +242742,18 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     * Toggles the visibility of the agency dropdown.
     */
     toggleDropdown: function toggleDropdown() {
-      this.isDropdownOpen = !this.isDropdownOpen;
+      this.blnIsDropdownOpen = !this.blnIsDropdownOpen;
     },
     // end of toggleDropdown
     /**
     * Explicitly closes the dropdown.
     */
     hideDropdown: function hideDropdown() {
-      this.isDropdownOpen = false;
+      this.blnIsDropdownOpen = false;
     },
     // end of hideDropdown
     /**
-    * Asynchronously fetches the agency ID for the current user.
+    * Asynchronously fetches the agency ID and name for the current user.
     */
     fetchAgencyID: function fetchAgencyID() {
       var _this2 = this;
@@ -242739,15 +242763,15 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
             case 0:
               axios.defaults.headers.common['X-CSRF-TOKEN'] = _this2.getCSRFToken();
               _context.next = 3;
-              return axios.get("/get-agency-id/").then(function (res) {
-                var output = res.data;
-                output.forEach(function (row) {
-                  _this2.buttonText = row.agn_name;
-                  _this2.globalStateAgency.globalAgencyID = row.agn_id;
-                  _this2.selectedAgencyID = row.agn_id;
+              return axios.get(API_URL_GET_USER_AGENCY_ID).then(function (objResponse) {
+                var arrOutput = objResponse.data;
+                arrOutput.forEach(function (objRow) {
+                  _this2.strButtonText = objRow.agn_name;
+                  _this2.objGlobalStateAgency.globalAgencyID = objRow.agn_id;
+                  _this2.intSelectedAgencyID = objRow.agn_id;
                 });
-              })["catch"](function (error) {
-                console.error('Error fetching IS data:', error);
+              })["catch"](function (objError) {
+                console.error('Error fetching agency ID:', objError);
               });
             case 3:
             case "end":
@@ -242758,25 +242782,25 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     },
     // end of fetchAgencyID
     /**
-    * Asynchronously fetches the complete list of available agencies.
+    * Asynchronously fetches the complete list of available agencies from the API.
     */
     fetchAgencies: function fetchAgencies() {
       var _this3 = this;
       return _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime().mark(function _callee2() {
-        var response;
+        var objResponse;
         return _regeneratorRuntime().wrap(function _callee2$(_context2) {
           while (1) switch (_context2.prev = _context2.next) {
             case 0:
               _context2.prev = 0;
               axios.defaults.headers.common['X-CSRF-TOKEN'] = _this3.getCSRFToken();
               _context2.next = 4;
-              return axios.get('/get-agencies');
+              return axios.get(API_URL_GET_AGENCIES);
             case 4:
-              response = _context2.sent;
-              _this3.agenciesOptions = response.data.map(function (item) {
+              objResponse = _context2.sent;
+              _this3.arrAgenciesOptions = objResponse.data.map(function (objItem) {
                 return {
-                  value: item.agn_id,
-                  label: item.agn_name
+                  value: objItem.agn_id,
+                  label: objItem.agn_name
                 };
               });
               _context2.next = 11;
@@ -242784,7 +242808,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
             case 8:
               _context2.prev = 8;
               _context2.t0 = _context2["catch"](0);
-              console.error('Error fetching data:', _context2.t0);
+              console.error('Error fetching agencies list:', _context2.t0);
             case 11:
             case "end":
               return _context2.stop();
@@ -242795,17 +242819,21 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     // end of fetchAgencies
     /**
     * Sets the selected agency, updates state and local storage, then closes the dropdown.
-    * @param {number} id - The ID of the selected agency.
-    * @param {string} name - The name of the selected agency.
+    * @param {number} intId - The ID of the selected agency.
+    * @param {string} strName - The name of the selected agency.
     */
-    filterAgency: function filterAgency(id, name) {
-      this.selectedAgencyID = id;
-      this.buttonText = name;
+    filterAgency: function filterAgency(intId, strName) {
+      this.intSelectedAgencyID = intId;
+      this.strButtonText = strName;
       this.hideDropdown();
-      this.globalStateAgency.globalAgencyID = id;
-      this.updateAgency(id);
-      localStorage.setItem("agencyID", id);
-      localStorage.setItem("agencyName", name);
+      this.objGlobalStateAgency.globalAgencyID = intId;
+      this.updateAgency(intId);
+      try {
+        localStorage.setItem(LOCAL_STORAGE_KEY_AGENCY_ID, intId);
+        localStorage.setItem(LOCAL_STORAGE_KEY_AGENCY_NAME, strName);
+      } catch (objError) {
+        console.error("Could not set item in local storage:", objError);
+      }
     } // end of filterAgency
   })
 });
@@ -245233,223 +245261,230 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
 
 
 
+
+// Constants defined as per standards to avoid "magic numbers" and hardcoded strings.
+var INITIAL_YEAR = 2000;
+var FUTURE_YEAR_OFFSET = 14;
+var SCROLL_TIMEOUT_MS = 100;
+var LOCAL_STORAGE_KEY_START_YR = "startYear";
+var LOCAL_STORAGE_KEY_END_YR = "endYear";
+var DEFAULT_BUTTON_TEXT = 'Select Year';
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = ({
   components: {
     VueDatePicker: _vuepic_vue_datepicker__WEBPACK_IMPORTED_MODULE_1__["default"]
   },
   data: function data() {
-    var currentYear = new Date().getFullYear() + 14;
-    var initialYear = 2000;
-    var yearList = [];
-    for (var year = initialYear; year <= currentYear; year++) {
-      yearList.push(year);
+    var intCurrentYear = new Date().getFullYear() + FUTURE_YEAR_OFFSET;
+    var arrYearList = [];
+    for (var intYear = INITIAL_YEAR; intYear <= intCurrentYear; intYear++) {
+      arrYearList.push(intYear);
     }
     return {
-      globalState: (0,vue__WEBPACK_IMPORTED_MODULE_0__.inject)('globalState'),
-      yearList: yearList,
-      selectedYears: [],
-      // Array to store selected years
-      previouslySelectedYear: null,
-      // Track previously selected year
-      selectedRange: {
+      objGlobalState: (0,vue__WEBPACK_IMPORTED_MODULE_0__.inject)('globalState'),
+      arrYearList: arrYearList,
+      arrSelectedYears: [],
+      intPreviouslySelectedYr: null,
+      objSelectedRange: {
         startYear: null,
         endYear: null
       },
-      isDropdownOpen: false,
-      selectedYear: null,
-      buttonText: 'Select Year',
-      isHovered: false
+      blnIsDropdownOpen: false,
+      intSelectedYear: null,
+      strButtonText: DEFAULT_BUTTON_TEXT,
+      blnIsHovered: false
     };
   },
+  // end of data
   mounted: function mounted() {
-    var startYear = localStorage.getItem("startYear");
-    var endYear = localStorage.getItem("endYear");
-    if (startYear && endYear) {
-      this.buttonText = "".concat(startYear, " - ").concat(endYear);
-      this.globalState.globalStartCY = startYear;
-      this.globalState.globalEndCY = endYear;
-      this.selectedYears.push(parseInt(startYear));
-      this.selectedYears.push(parseInt(endYear));
-      this.selectedRange.startYear = startYear;
-      this.selectedRange.endYear = endYear;
+    try {
+      var strStartYear = localStorage.getItem(LOCAL_STORAGE_KEY_START_YR);
+      var strEndYear = localStorage.getItem(LOCAL_STORAGE_KEY_END_YR);
+      if (strStartYear && strEndYear) {
+        this.strButtonText = "".concat(strStartYear, " - ").concat(strEndYear);
+        this.objGlobalState.globalStartCY = strStartYear;
+        this.objGlobalState.globalEndCY = strEndYear;
+        this.arrSelectedYears.push(parseInt(strStartYear));
+        this.arrSelectedYears.push(parseInt(strEndYear));
+        this.objSelectedRange.startYear = strStartYear;
+        this.objSelectedRange.endYear = strEndYear;
+      }
+    } catch (objError) {
+      console.error("Could not access local storage to get years:", objError);
     }
+
     // Add event listener to close dropdown on outside click
     document.addEventListener('click', this.handleClickOutside);
   },
-  beforeDestroy: function beforeDestroy() {
+  // end of mounted
+  beforeUnmount: function beforeUnmount()
+  // Use beforeUnmount for Vue 3
+  {
     document.removeEventListener('click', this.handleClickOutside);
   },
+  // end of beforeUnmount
+
   computed: {
     /**
-    * Computes the display text for the dropdown button based on selected years.
-    */
-    displayText: function displayText() {
-      if (this.startYear && this.endYear) {
-        return "".concat(this.startYear, " - ").concat(this.endYear);
-      }
-      return 'Select Year';
-    },
-    // end of displayText
-    /**
     * Returns a function to check if a year is a selected start/end year.
+    * @returns {function} A function that accepts a year and returns a boolean.
     */
     isSelected: function isSelected() {
       var _this = this;
-      return function (year) {
-        return _this.selectedYears.includes(year);
+      return function (intYear) {
+        return _this.arrSelectedYears.includes(intYear);
       };
     },
     // end of isSelected
     /**
-    * Returns a function to check if a year is within the selected range.
+    * Returns a function to check if a year is within the selected range (exclusive).
+    * @returns {function} A function that accepts a year and a range object and returns a boolean.
     */
     isBetween: function isBetween() {
-      return function (year, range) {
-        if (!range || !range.startYear || !range.endYear) return false;
-        return year > range.startYear && year < range.endYear;
+      return function (intYear, objRange) {
+        if (!objRange || !objRange.startYear || !objRange.endYear) return false;
+        return intYear > objRange.startYear && intYear < objRange.endYear;
       };
     } // end of isBetween
   },
+  // end of computed
+
   methods: _objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_3__.mapActions)('year', ['updateYears'])), {}, {
     /**
     * Handles clicks outside the component to close the dropdown.
-    * @param {Event} event - The click event.
+    * @param {object} objEvent - The click event object.
     */
-    handleClickOutside: function handleClickOutside(event) {
-      if (!this.$refs.focusableDiv.contains(event.target)) {
-        if (this.isDropdownOpen == true) {
+    handleClickOutside: function handleClickOutside(objEvent) {
+      var blnIsOutside = this.$refs.focusableDiv.contains(objEvent.target) === false;
+      if (blnIsOutside) {
+        if (this.blnIsDropdownOpen === true) {
           this.hideDropdown();
         }
       }
     },
     // end of handleClickOutside
     /**
-    * Closes the dropdown.
+    * Closes the dropdown menu.
     */
     hideDropdown: function hideDropdown() {
-      this.isDropdownOpen = false;
+      this.blnIsDropdownOpen = false;
     },
     // end of hideDropdown
     /**
-    * Applies the selected years, updates state and local storage, and closes the dropdown.
+    * Applies the selected years, updates state and local storage, then closes the dropdown.
     */
     applySelectedYears: function applySelectedYears() {
-      if (this.selectedYears.length === 0) {
-        this.buttonText = "Select Year";
-      } else if (this.selectedYears.length === 1) {
-        var year = this.selectedYears[0];
-        this.buttonText = "".concat(year, " - ").concat(year);
-        this.globalState.globalStartCY = year;
-        this.globalState.globalEndCY = year;
-        this.updateYears({
-          startYear: year,
-          endYear: year
-        });
-        localStorage.setItem("startYear", year);
-        localStorage.setItem("endYear", year);
-      } else {
-        var sortedYears = _toConsumableArray(this.selectedYears).sort();
-        var startYear = sortedYears[0];
-        var endYear = sortedYears[sortedYears.length - 1];
-        this.buttonText = "".concat(startYear, " - ").concat(endYear);
-        this.globalState.globalStartCY = startYear;
-        this.globalState.globalEndCY = endYear;
-        this.updateYears({
-          startYear: startYear,
-          endYear: endYear
-        });
-        localStorage.setItem("startYear", startYear);
-        localStorage.setItem("endYear", endYear);
+      try {
+        var blnNoYearsSelected = this.arrSelectedYears.length === 0;
+        var blnOneYearSelected = this.arrSelectedYears.length === 1;
+        if (blnNoYearsSelected) {
+          this.strButtonText = DEFAULT_BUTTON_TEXT;
+        } else if (blnOneYearSelected) {
+          var intYear = this.arrSelectedYears[0];
+          this.strButtonText = "".concat(intYear, " - ").concat(intYear);
+          this.objGlobalState.globalStartCY = intYear;
+          this.objGlobalState.globalEndCY = intYear;
+          this.updateYears({
+            startYear: intYear,
+            endYear: intYear
+          });
+          localStorage.setItem(LOCAL_STORAGE_KEY_START_YR, intYear);
+          localStorage.setItem(LOCAL_STORAGE_KEY_END_YR, intYear);
+        } else {
+          var arrSortedYears = _toConsumableArray(this.arrSelectedYears).sort();
+          var intStartYear = arrSortedYears[0];
+          var intEndYear = arrSortedYears[arrSortedYears.length - 1];
+          this.strButtonText = "".concat(intStartYear, " - ").concat(intEndYear);
+          this.objGlobalState.globalStartCY = intStartYear;
+          this.objGlobalState.globalEndCY = intEndYear;
+          this.updateYears({
+            startYear: intStartYear,
+            endYear: intEndYear
+          });
+          localStorage.setItem(LOCAL_STORAGE_KEY_START_YR, intStartYear);
+          localStorage.setItem(LOCAL_STORAGE_KEY_END_YR, intEndYear);
+        }
+      } catch (objError) {
+        console.error("Could not access local storage to apply years:", objError);
       }
       this.toggleDropdown();
     },
     // end of applySelectedYears
     /**
-    * Clears all selected years, resets state and local storage, and closes the dropdown.
+    * Clears all selected years, resets state and local storage, then closes the dropdown.
     */
     clearSelectedYears: function clearSelectedYears() {
-      this.selectedYears = [];
-      this.previouslySelectedYear = null;
-      this.selectedRange.startYear = null;
-      this.selectedRange.endYear = null;
-      this.buttonText = "Select Year";
-      var currentYear = new Date().getFullYear();
-      this.updateYears({
-        startYear: currentYear,
-        endYear: currentYear
-      });
-      localStorage.removeItem("startYear");
-      localStorage.removeItem("endYear");
+      this.arrSelectedYears = [];
+      this.intPreviouslySelectedYr = null;
+      this.objSelectedRange.startYear = null;
+      this.objSelectedRange.endYear = null;
+      this.strButtonText = DEFAULT_BUTTON_TEXT;
+      try {
+        var intCurrentYear = new Date().getFullYear();
+        this.updateYears({
+          startYear: intCurrentYear,
+          endYear: intCurrentYear
+        });
+        localStorage.removeItem(LOCAL_STORAGE_KEY_START_YR);
+        localStorage.removeItem(LOCAL_STORAGE_KEY_END_YR);
+      } catch (objError) {
+        console.error("Could not access local storage to clear years:", objError);
+      }
       this.toggleDropdown();
     },
     // end of clearSelectedYears
     /**
-    * Legacy method to handle custom year range (not used by current UI).
-    */
-    updateCustomYearRange: function updateCustomYearRange() {
-      if (this.startYear && this.endYear) {
-        this.$emit('input', "".concat(this.startYear, "-").concat(this.endYear));
-        this.dropdownVisible = false;
-        this.globalState.globalStartCY = this.startYear;
-        this.globalState.globalEndCY = this.endYear;
-        this.updateYears({
-          startYear: this.startYear,
-          endYear: this.endYear
-        });
-      }
-    },
-    // end of updateCustomYearRange
-    /**
     * Handles the logic for selecting and deselecting years to define a range.
-    * @param {number} selectedYear - The year that was clicked.
+    * @param {number} intSelectedYear - The year that was clicked.
     */
-    handleCheckboxChange: function handleCheckboxChange(selectedYear) {
-      var isSelected = this.selectedYears.includes(selectedYear);
-      if (isSelected) {
-        if (!this.previouslySelectedYear || this.selectedYears.length > 2) {
-          this.selectedYears = [selectedYear];
-          this.selectedRange.startYear = selectedYear;
-          this.previouslySelectedYear = selectedYear;
+    handleCheckboxChange: function handleCheckboxChange(intSelectedYear) {
+      var blnIsAlreadySelected = this.arrSelectedYears.includes(intSelectedYear);
+      if (blnIsAlreadySelected) {
+        var blnIsNewSelection = !this.intPreviouslySelectedYr || this.arrSelectedYears.length > 2;
+        if (blnIsNewSelection) {
+          this.arrSelectedYears = [intSelectedYear];
+          this.objSelectedRange.startYear = intSelectedYear;
+          this.intPreviouslySelectedYr = intSelectedYear;
         } else {
-          this.selectedYears.push(selectedYear);
-          var sortedYears = _toConsumableArray(this.selectedYears).sort(function (a, b) {
+          this.arrSelectedYears.push(intSelectedYear);
+          var arrSortedYears = _toConsumableArray(this.arrSelectedYears).sort(function (a, b) {
             return a - b;
           });
-          this.selectedRange.startYear = sortedYears[0];
-          this.selectedRange.endYear = sortedYears[sortedYears.length - 1];
+          this.objSelectedRange.startYear = arrSortedYears[0];
+          this.objSelectedRange.endYear = arrSortedYears[arrSortedYears.length - 1];
         }
       } else {
-        var index = this.selectedYears.indexOf(selectedYear);
-        if (index > -1) {
-          this.selectedYears.splice(index, 1);
+        var intIndex = this.arrSelectedYears.indexOf(intSelectedYear);
+        if (intIndex > -1) {
+          this.arrSelectedYears.splice(intIndex, 1);
         }
-        if (this.selectedYears.length < 2) {
-          this.previouslySelectedYear = this.selectedYears[0] || null;
+        if (this.arrSelectedYears.length < 2) {
+          this.intPreviouslySelectedYr = this.arrSelectedYears[0] || null;
         }
       }
     },
     // end of handleCheckboxChange
     /**
-    * Toggles the visibility of the year selection dropdown.
+    * Toggles the visibility of the year selection dropdown and scrolls to the selected year.
     */
     toggleDropdown: function toggleDropdown() {
       var _this2 = this;
-      this.isDropdownOpen = !this.isDropdownOpen;
-      if (this.isDropdownOpen) {
+      this.blnIsDropdownOpen = !this.blnIsDropdownOpen;
+      if (this.blnIsDropdownOpen) {
         setTimeout(function () {
           _this2.$nextTick(function () {
-            var targetDiv = _this2.$refs.targetDiv;
-            var labels = targetDiv.querySelectorAll('label');
-            var currentYear = new Date().getFullYear();
-            var startYear = _this2.selectedRange.startYear;
-            var targetYear = startYear ? startYear.toString() : currentYear.toString();
-            var _iterator = _createForOfIteratorHelper(labels),
+            var elTargetDiv = _this2.$refs.targetDiv;
+            if (!elTargetDiv) return; // Guard against element not being ready
+
+            var arrLabels = elTargetDiv.querySelectorAll('label');
+            var strCurrentYear = new Date().getFullYear().toString();
+            var strTargetYear = _this2.objSelectedRange.startYear ? _this2.objSelectedRange.startYear.toString() : strCurrentYear;
+            var _iterator = _createForOfIteratorHelper(arrLabels),
               _step;
             try {
               for (_iterator.s(); !(_step = _iterator.n()).done;) {
-                var label = _step.value;
-                if (label.textContent.trim() === targetYear) {
-                  label.scrollIntoView({
+                var elLabel = _step.value;
+                if (elLabel.textContent.trim() === strTargetYear) {
+                  elLabel.scrollIntoView({
                     behavior: "instant",
                     block: "nearest"
                   });
@@ -245462,10 +245497,10 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               _iterator.f();
             }
           });
-        }, 100);
+        }, SCROLL_TIMEOUT_MS);
       }
     } // end of toggleDropdown
-  })
+  }) // end of methods
 });
 
 /***/ }),
@@ -245517,6 +245552,12 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
 
 
 
+
+// Constants defined as per the standards to avoid "magic numbers".
+var ADMIN_USER_LEVEL = 1;
+var REQUIRED_STATUS_STAGE = 3;
+var REMARKS_MAX_LENGTH = 126;
+var LOGOUT_DELAY_MS = 1000;
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = ({
   components: {
     Head: _inertiajs_vue3__WEBPACK_IMPORTED_MODULE_0__.Head,
@@ -245525,142 +245566,247 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
   props: ["data", "errors", "title", "hideSidebar", "usrPhoto", "isHide"],
   data: function data() {
     return {
-      isOpen: false,
-      timestamp: "",
-      isLoading: false,
-      image_user: this.$page.props.auth.user.usr_photo !== null && this.$page.props.auth.user.usr_photo !== '' ? '/storage/user_photos/' + this.$page.props.auth.user.usr_photo : '/storage/user_photos/default-avatar.png',
-      agency: '',
-      startCY: null,
-      endCY: null,
-      stat_stage: 0,
-      stat_remarks: '',
-      notifications: [],
-      isDropDownNotification: false,
-      admin: ''
+      blnIsOpen: false,
+      blnIsDropDownNotification: false,
+      blnIsLoading: false,
+      blnIsExpand: false,
+      strTimestamp: "",
+      strAgency: '',
+      strStatusRemarks: '',
+      strAdminName: '',
+      intStartCY: null,
+      intEndCY: null,
+      intStatusStage: 0,
+      arrNotifications: [],
+      strImageUser: this.$page.props.auth.user.usr_photo !== null && this.$page.props.auth.user.usr_photo !== '' ? '/storage/user_photos/' + this.$page.props.auth.user.usr_photo : '/storage/user_photos/default-avatar.png'
     };
   },
+  // end of data
+
   created: function created() {
     var _this = this;
+    // This sets up an interval to update the displayed time every second.
     setInterval(function () {
       _this.getTimeNow();
     }, 1000);
   },
-  computed: _objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_3__.mapGetters)('year', ['startYear', 'endYear'])),
+  // end of created
+
+  computed: _objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_3__.mapGetters)('year', ['startYear', 'endYear'])), {}, {
+    /**
+    * Determines if the notification bell should be displayed based on multiple conditions.
+    * This improves readability in the template by avoiding complex conditional expressions.
+    * @returns {boolean} - TRUE if notifications should be shown, otherwise FALSE.
+    */
+    showNotificationBell: function showNotificationBell() {
+      var blnHasNotifications = this.arrNotifications.length > 0;
+      var blnIsAdmin = this.$page.props.auth.user.usr_level === ADMIN_USER_LEVEL;
+      var blnIsRequiredStage = this.intStatusStage === REQUIRED_STATUS_STAGE;
+      return blnHasNotifications && !blnIsAdmin && blnIsRequiredStage;
+    } // end of showNotificationBell
+  }),
+  // end of computed
   mounted: function mounted() {
     this.getSelCY();
     this.loadValues();
   },
-  methods: _objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_3__.mapActions)("revision_data", ["storeIsspStatus"])), {}, _defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty({
+  // end of mounted
+
+  methods: _objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_3__.mapActions)("revision_data", ["storeIsspStatus"])), {}, {
+    /**
+    * Injects and retrieves the globally selected Calendar Year from the application state.
+    */
     getSelCY: function getSelCY() {
       var globalState = (0,vue__WEBPACK_IMPORTED_MODULE_2__.inject)('globalState');
-      this.startCY = globalState.globalStartCY;
-      this.endCY = globalState.globalEndCY;
+      this.intStartCY = globalState.globalStartCY;
+      this.intEndCY = globalState.globalEndCY;
     },
+    // end of getSelCY
+    /**
+    * Loads initial values required for the component, such as the user's agency,
+    * status notifications, and the admin user's name.
+    */
     loadValues: function loadValues() {
-      if (this.$page.props.auth.user.usr_level !== 1) {
-        this.agency = this.$page.props.auth.user.usr_agn_id;
+      if (this.$page.props.auth.user.usr_level !== ADMIN_USER_LEVEL) {
+        this.strAgency = this.$page.props.auth.user.usr_agn_id;
       } else {
-        this.agency = '';
+        this.strAgency = '';
       }
-      this.fetchStatus(this.startCY, this.endCY, this.agency);
-      this.getAdminName(1);
-      // console.log(this.agency, this.startCY, this.endCY);
+      this.fetchStatus(this.intStartCY, this.intEndCY, this.strAgency);
+      this.getAdminName(ADMIN_USER_LEVEL);
     },
-    setDropdown: function setDropdown(value) {
-      this.isDropDown = value;
+    // end of loadValues
+    /**
+    * Sets the state for the user profile dropdown menu.
+    * @param {boolean} blnValue - The new state for the dropdown (true for open, false for closed).
+    */
+    setDropdown: function setDropdown(blnValue) {
+      this.blnIsOpen = blnValue;
     },
-    setDropdownNotification: function setDropdownNotification(value) {
-      this.isDropDownNotification = value;
+    // end of setDropdown
+    /**
+    * Sets the state for the notifications dropdown menu.
+    * @param {boolean} blnValue - The new state for the dropdown (true for open, false for closed).
+    */
+    setDropdownNotification: function setDropdownNotification(blnValue) {
+      this.blnIsDropDownNotification = blnValue;
     },
-    // Tailwind class logic
+    // end of setDropdownNotification
+    /**
+    * Returns the appropriate Tailwind CSS classes for the user profile dropdown trigger
+    * based on whether it is currently open or closed.
+    * @returns {string} - The CSS class string.
+    */
     dropdownClassHover: function dropdownClassHover() {
-      if (this.isOpen === true) {
+      if (this.blnIsOpen === true) {
         return "px-3 py-1 bg-white rounded text-white cursor-pointer duration-200";
       }
       return "px-3 py-1 hover:bg-white rounded text-white cursor-pointer duration-200";
     },
-    // Events
-    // logout() {
-    //     router.post(route('logout'));
-    //     //window.location.reload();
-    // },
+    // end of dropdownClassHover
+    /**
+    * Logs the user out of the system.
+    * It shows a loading screen during the router POST request and reloads the page on success.
+    */
     logout: function logout() {
       var _this2 = this;
-      this.isLoading = true; // Show loading screen
+      this.blnIsLoading = true; // Show loading screen
+
       _inertiajs_vue3__WEBPACK_IMPORTED_MODULE_0__.router.post(route('logout'), {}, {
         onSuccess: function onSuccess() {
-          // Set a delay before reloading the page
+          // A delay is added to ensure the session is fully processed on the server before reload.
           setTimeout(function () {
             window.location.reload();
-          }, 1000); // Adjust the delay (in milliseconds) as needed
+          }, LOGOUT_DELAY_MS);
         },
-        onError: function onError(error) {
-          console.error('Logout failed:', error);
-          _this2.isLoading = false; // Hide loading screen if there's an error
+        onError: function onError(objError) {
+          console.error('Logout failed:', objError);
+          _this2.blnIsLoading = false; // Hide loading screen on error
         },
-        // }).finally(() => {
-        //     // Ensure loading screen is hidden only after logout completes
-        //     this.isLoading = false;
         onFinish: function onFinish() {
-          // Ensure loading screen is hidden only after logout completes
-          _this2.isLoading = false;
+          // Ensures the loading screen is hidden after the operation completes,
+          // aligning with the original code's behavior.
+          _this2.blnIsLoading = false;
         }
       });
-    }
-  }, "setDropdown", function setDropdown(value) {
-    this.isOpen = value;
-  }), "hiddenSidebar", function hiddenSidebar() {
-    this.hideSidebar();
-  }), "getTimeNow", function getTimeNow() {
-    var today = this.getDateLocale("weekday", "long") + " " + this.getDateLocale("day", "numeric") + " " + this.getDateLocale("month", "long") + " " + this.getDateLocale("year", "numeric") + " | " + this.getDateLocale(null, null, {
-      hour: "numeric",
-      minute: "numeric",
-      second: "numeric",
-      hour12: true
-    });
-
-    // const dateTime = date + " " + time;
-    this.timestamp = today;
-  }), "getDateLocale", function getDateLocale(type, valueType, setTypes) {
-    if (setTypes) return new Date().toLocaleString("en-US", setTypes);
-    return new Date().toLocaleDateString("en-US", _defineProperty({}, type, valueType));
-  }), "fetchStatus", function fetchStatus(start, end, agency) {
-    var _this3 = this;
-    axios.get("/get-status/" + start + "/" + end + "/" + agency).then(function (response) {
-      // console.log("🚀 ~ fetchStatus ~ response:", response)
-
-      if (response.data.get_status) {
-        //get issp status details
-        _this3.stat_remarks = response.data.get_status.sts_remarks ? response.data.get_status.sts_remarks : null;
-        _this3.stat_stage = response.data.get_status.sts_stage > 0 ? response.data.get_status.sts_stage : 0;
-        //get notifications
-        _this3.notifications = response.data.result;
-        _this3.storeIsspStatus(_this3.stat_stage);
+    },
+    // end of logout
+    /**
+    * Emits an event to the parent component to hide the main sidebar.
+    */
+    hiddenSidebar: function hiddenSidebar() {
+      this.hideSidebar();
+    },
+    // end of hiddenSidebar
+    /**
+    * Updates the timestamp with the current formatted date and time.
+    */
+    getTimeNow: function getTimeNow() {
+      var strWeekDay = this.getDateLocale("weekday", "long");
+      var strDay = this.getDateLocale("day", "numeric");
+      var strMonth = this.getDateLocale("month", "long");
+      var strYear = this.getDateLocale("year", "numeric");
+      var strTime = this.getDateLocale(null, null, {
+        hour: "numeric",
+        minute: "numeric",
+        second: "numeric",
+        hour12: true
+      });
+      this.strTimestamp = strWeekDay + " " + strDay + " " + strMonth + " " + strYear + " | " + strTime;
+    },
+    // end of getTimeNow
+    /**
+    * A reusable function to get parts of a localized date string.
+    * @param {string|null} strType - The type of date part (e.g., "weekday", "month").
+    * @param {string|null} strValueType - The format of the date part (e.g., "long", "numeric").
+    * @param {object|null} objSetTypes - A full options object for `toLocaleString`.
+    * @returns {string} - The formatted date/time string part.
+    */
+    getDateLocale: function getDateLocale(strType, strValueType, objSetTypes) {
+      if (objSetTypes) {
+        return new Date().toLocaleString("en-US", objSetTypes);
       }
-    })["catch"](function (error) {
-      console.error('Error fetching agency profiles:', error);
-    });
-  }), "isShowMore", function isShowMore(remarks) {
-    return remarks.length > 126 ? 'Click to show more...' : '';
-  }), "getStyle", function getStyle(remarks) {
-    if (remarks.length > 126) {
-      return this.isExpand ? '' : ' max-height: 100px; overflow: hidden; text-overflow: ellipsis;';
-    }
-    return 'display: inline-block; max-width: 150px;';
-  }), "ellipse", function ellipse(remarks) {
-    if (remarks.length > 126 && !this.isExpand) {
-      return remarks.substring(0, 126) + '...';
-    }
-    return remarks;
-  }), "getAdminName", function getAdminName() {
-    var _this4 = this;
-    var usr_lvl = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : 1;
-    axios.get("/get-admin/" + usr_lvl).then(function (response) {
-      _this4.admin = response.data[0].usr_fname + ' ' + response.data[0].usr_mname + ' ' + response.data[0].usr_lname;
-    })["catch"](function (error) {
-      console.error('Error fetching agency profiles:', error);
-    });
-  }))
+      return new Date().toLocaleDateString("en-US", _defineProperty({}, strType, strValueType));
+    },
+    // end of getDateLocale
+    /**
+    * Fetches the ISSP status and notifications for the specified period and agency.
+    * @param {number} intStart - The starting calendar year.
+    * @param {number} intEnd - The ending calendar year.
+    * @param {string} strAgency - The agency ID.
+    */
+    fetchStatus: function fetchStatus(intStart, intEnd, strAgency) {
+      var _this3 = this;
+      // The try-catch block for promises is handled by .then() and .catch().
+      axios.get("/get-status/" + intStart + "/" + intEnd + "/" + strAgency).then(function (objResponse) {
+        if (objResponse.data.get_status) {
+          // Set the ISSP status details from the response.
+          _this3.strStatusRemarks = objResponse.data.get_status.sts_remarks ? objResponse.data.get_status.sts_remarks : null;
+          _this3.intStatusStage = objResponse.data.get_status.sts_stage > 0 ? objResponse.data.get_status.sts_stage : 0;
+
+          // Set notifications and update the central store (Vuex).
+          _this3.arrNotifications = objResponse.data.result;
+          _this3.storeIsspStatus(_this3.intStatusStage);
+        }
+      })["catch"](function (objError) {
+        console.error('Error fetching status and notifications:', objError);
+      });
+    },
+    // end of fetchStatus
+    /**
+    * Returns a title hint if the remark text is long.
+    * @param {string} strRemarks - The remark text.
+    * @returns {string} - A "click to show" message or an empty string.
+    */
+    isShowMore: function isShowMore(strRemarks) {
+      return strRemarks.length > REMARKS_MAX_LENGTH ? 'Click to show more...' : '';
+    },
+    // end of isShowMore
+    /**
+    * Gets the inline style for a remark, applying text-overflow if it is long and not expanded.
+    * @param {string} strRemarks - The remark text.
+    * @returns {string} - The CSS style string.
+    */
+    getStyle: function getStyle(strRemarks) {
+      if (strRemarks.length > REMARKS_MAX_LENGTH) {
+        return this.blnIsExpand ? '' : ' max-height: 100px; overflow: hidden; text-overflow: ellipsis;';
+      }
+      return 'display: inline-block; max-width: 150px;';
+    },
+    // end of getStyle
+    /**
+    * Truncates long remark text if it is not expanded.
+    * @param {string} strRemarks - The remark text.
+    * @returns {string} - The original or truncated remark.
+    */
+    ellipse: function ellipse(strRemarks) {
+      if (strRemarks.length > REMARKS_MAX_LENGTH && this.blnIsExpand === false) {
+        return strRemarks.substring(0, REMARKS_MAX_LENGTH) + '...';
+      }
+      return strRemarks;
+    },
+    // end of ellipse
+    /**
+    * Toggles the expand state for long notification remarks.
+    */
+    expand: function expand() {
+      this.blnIsExpand = !this.blnIsExpand;
+    },
+    // end of expand
+    /**
+    * Fetches the full name of the administrator.
+    * @param {number} intUserLevel - The user level for an admin (default is 1).
+    */
+    getAdminName: function getAdminName() {
+      var _this4 = this;
+      var intUserLevel = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : ADMIN_USER_LEVEL;
+      axios.get("/get-admin/" + intUserLevel).then(function (objResponse) {
+        _this4.strAdminName = objResponse.data[0].usr_fname + ' ' + objResponse.data[0].usr_mname + ' ' + objResponse.data[0].usr_lname;
+      })["catch"](function (objError) {
+        console.error('Error fetching admin name:', objError);
+      });
+    } // end of getAdminName
+  }) // end of methods
 });
 
 /***/ }),
@@ -245692,6 +245838,15 @@ function asyncGeneratorStep(n, t, e, r, o, a, c) { try { var i = n[a](c), u = i.
 function _asyncToGenerator(n) { return function () { var t = this, e = arguments; return new Promise(function (r, o) { var a = n.apply(t, e); function _next(n) { asyncGeneratorStep(a, r, o, _next, _throw, "next", n); } function _throw(n) { asyncGeneratorStep(a, r, o, _next, _throw, "throw", n); } _next(void 0); }); }; }
 
 
+
+// Constants defined as per standards to avoid "magic numbers".
+var USER_LEVEL_AGENCY = 0;
+var USER_LEVEL_ADMIN = 1;
+var USER_LEVEL_SUPER_ADMIN = 3; // Assumed level from logic
+var COMPACT_WIDTH_THRESHOLD = 200;
+var LOADING_SCREEN_DELAY_MS = 2000;
+var API_URL_GET_AGENCIES = "/get-agencies";
+var API_URL_GET_AGN_CODE = "/get-agn-code/";
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = ({
   components: {
     YearRange: _YearRange_vue__WEBPACK_IMPORTED_MODULE_0__["default"],
@@ -245700,9 +245855,12 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
   props: ["data", "errors", "title", "label", "isHidden", "width"],
   data: function data() {
     return {
-      isdropdown: false,
-      agn_code: '',
-      sidebarLinks: [{
+      blnIsDropdown: false,
+      blnIsLoading: false,
+      strAgencyCode: '',
+      strFilterAgency: 'all',
+      arrAgencyList: [],
+      arrSidebarLinks: [{
         label: "Dashboard",
         icon: "fa-solid fa-chart-line",
         link: "/dashboard"
@@ -245718,36 +245876,55 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         label: "Report",
         icon: "fa-solid fa-file-lines",
         link: "/report"
-      }],
-      filterAgency: 'all',
-      agencyList: [],
-      isLoading: false
+      }]
     };
   },
+  // end of data
+
   computed: {
     /**
     * Determines if the sidebar should be in a compact state based on its width.
+    * This uses a temporary boolean variable for clarity.
+    * @returns {boolean} - TRUE if the sidebar width is below the threshold, otherwise FALSE.
     */
-    isCompact: function isCompact() {
-      // Adjust this value as needed. When width is less than this, UI becomes compact.
-      return this.width < 200;
+    blnIsCompact: function blnIsCompact() {
+      var blnIsBelowThreshold = this.width < COMPACT_WIDTH_THRESHOLD;
+      return blnIsBelowThreshold;
     } // end of isCompact
   },
+  // end of computed
   created: function created() {
-    if (this.$page.props.auth.user.usr_level === 0 || this.$page.props.auth.user.usr_level === 1 || this.$page.props.auth.user.usr_level === 3) {
-      this.sidebarLinks.push({
+    // Add "Library" link for users with appropriate access levels.
+    var intUserLevel = this.$page.props.auth.user.usr_level;
+    var blnIsAgencyUser = intUserLevel === USER_LEVEL_AGENCY;
+    var blnIsAdminUser = intUserLevel === USER_LEVEL_ADMIN;
+    var blnIsSuperAdminUser = intUserLevel === USER_LEVEL_SUPER_ADMIN;
+    if (blnIsAgencyUser || blnIsAdminUser || blnIsSuperAdminUser) {
+      this.arrSidebarLinks.push({
         label: "Library",
         icon: "fa-solid fa-book",
         link: "/library"
       });
     }
   },
+  // end of created
+  mounted: function mounted() {
+    var _this = this;
+    setTimeout(function () {
+      _this.blnIsLoading = false;
+    }, LOADING_SCREEN_DELAY_MS);
+    this.getAgencyCode();
+    this.loadAgencies();
+  },
+  // end of mounted
+
   methods: {
     /**
-    * Dynamically returns CSS classes for dropdown based on its hover state.
+    * Dynamically returns CSS classes for a dropdown item based on its hover state.
+    * @returns {string} - The string of CSS classes.
     */
     dropdownClassHover: function dropdownClassHover() {
-      if (this.isdropdown === true) {
+      if (this.blnIsDropdown === true) {
         return "text-white w-full px-3 py-4 flex flex-row gap-2 justify-between bg-gradient-menu rounded-lg";
       }
       return "hover:bg-white hover:rounded-lg hover:text-white w-full px-4 py-4 flex flex-row gap-2 justify-between ";
@@ -245755,55 +245932,59 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     // end of dropdownClassHover
     /**
     * Returns CSS classes to highlight the currently active navigation link.
-    * @param {string} label - The label of the link being rendered.
-    * @param {string} activeLabel - The label of the currently active page.
+    * @param {string} strLabel - The label of the link being rendered.
+    * @param {string} strActiveLabel - The label of the currently active page.
+    * @returns {string} - The string of CSS classes.
     */
-    activeLink: function activeLink(label, activeLabel) {
-      if (label !== activeLabel) return "hover:bg-gradient-menu hover:rounded-2xl hover:text-white w-full flex justify-start items-center px-4 py-4 flex-row gap-2";
+    activeLink: function activeLink(strLabel, strActiveLabel) {
+      var blnIsActive = strLabel === strActiveLabel;
+      if (blnIsActive === false) {
+        return "hover:bg-gradient-menu hover:rounded-2xl hover:text-white w-full flex justify-start items-center px-4 py-4 flex-row gap-2";
+      }
       return "bg-gradient-menu rounded-2xl text-beige w-full flex justify-start items-center px-4 py-4 flex-row gap-2";
     },
     // end of activeLink
-
     /**
     * Sets the state of the dropdown menu.
-    * @param {boolean} value - The new state for the dropdown (true for open, false for closed).
+    * @param {boolean} blnValue - The new state for the dropdown (true for open, false for closed).
     */
-    setdropdown: function setdropdown() {
-      var value = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : false;
-      this.isdropdown = value;
+    setDropdown: function setDropdown() {
+      var blnValue = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : false;
+      this.blnIsDropdown = blnValue;
     },
-    // end of setdropdown
+    // end of setDropdown
     /**
     * Handles the emitted year range data from the child component.
-    * @param {object} yearRange - The selected year range object.
+    * @param {object} objYearRange - The selected year range object.
     */
-    handleCycleYear: function handleCycleYear(yearRange) {
-      console.log('Selected Year Range:', yearRange);
+    handleCycleYear: function handleCycleYear(objYearRange) {
+      console.log('Selected Year Range:', objYearRange);
     },
     // end of handleCycleYear
     /**
     * Asynchronously fetches the list of agencies from the server.
+    * This uses a try-catch block for robust error handling.
     */
     loadAgencies: function loadAgencies() {
-      var _this = this;
+      var _this2 = this;
       return _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime().mark(function _callee() {
-        var response, agnList;
+        var objResponse, arrAgnList;
         return _regeneratorRuntime().wrap(function _callee$(_context) {
           while (1) switch (_context.prev = _context.next) {
             case 0:
               _context.prev = 0;
               _context.next = 3;
-              return fetch("/get-agencies");
+              return fetch(API_URL_GET_AGENCIES);
             case 3:
-              response = _context.sent;
+              objResponse = _context.sent;
               _context.next = 6;
-              return response.json();
+              return objResponse.json();
             case 6:
-              agnList = _context.sent;
-              _this.agencyList = agnList.map(function (item) {
+              arrAgnList = _context.sent;
+              _this2.arrAgencyList = arrAgnList.map(function (objItem) {
                 return {
-                  agn_id: item.agn_id,
-                  agn_name: item.agn_name
+                  agn_id: objItem.agn_id,
+                  agn_name: objItem.agn_name
                 };
               });
               _context.next = 13;
@@ -245811,7 +245992,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
             case 10:
               _context.prev = 10;
               _context.t0 = _context["catch"](0);
-              console.error(_context.t0);
+              console.error("Failed to load agencies:", _context.t0);
             case 13:
             case "end":
               return _context.stop();
@@ -245822,35 +246003,36 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     // end of loadAgencies
     /**
     * Asynchronously fetches the agency code for the currently logged-in user.
+    * This uses a try-catch block for robust error handling.
     */
     getAgencyCode: function getAgencyCode() {
-      var _this2 = this;
+      var _this3 = this;
       return _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime().mark(function _callee2() {
-        var response;
+        var strUrl, objResponse;
         return _regeneratorRuntime().wrap(function _callee2$(_context2) {
           while (1) switch (_context2.prev = _context2.next) {
             case 0:
-              _context2.next = 2;
-              return axios.get('/get-agn-code/' + _this2.$page.props.auth.user.usr_agn_id);
-            case 2:
-              response = _context2.sent;
-              _this2.agn_code = response.data.agn_code;
+              _context2.prev = 0;
+              strUrl = API_URL_GET_AGN_CODE + _this3.$page.props.auth.user.usr_agn_id;
+              _context2.next = 4;
+              return axios.get(strUrl);
             case 4:
+              objResponse = _context2.sent;
+              _this3.strAgencyCode = objResponse.data.agn_code;
+              _context2.next = 11;
+              break;
+            case 8:
+              _context2.prev = 8;
+              _context2.t0 = _context2["catch"](0);
+              console.error("Failed to get agency code:", _context2.t0);
+            case 11:
             case "end":
               return _context2.stop();
           }
-        }, _callee2);
+        }, _callee2, null, [[0, 8]]);
       }))();
     } // end of getAgencyCode
-  },
-  mounted: function mounted() {
-    var _this3 = this;
-    setTimeout(function () {
-      _this3.isLoading = false;
-    }, 2000);
-    this.getAgencyCode();
-    this.loadAgencies();
-  }
+  } // end of methods
 });
 
 /***/ }),
@@ -260745,6 +260927,14 @@ __webpack_require__.r(__webpack_exports__);
 
 
 
+
+// Constants are used to avoid "magic numbers" in the code, as per standards.
+var SIDEBAR_DEFAULT_WIDTH = 400;
+var SIDEBAR_MIN_WIDTH = 50;
+var SIDEBAR_MAX_WIDTH = 600;
+var SIDEBAR_COLLAPSE_THRESHOLD = 150;
+var CONTAINER_BORDER_RADIUS_PX = 30;
+var SWIPE_BUTTON_MARGIN_PX = 30;
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = ({
   components: {
     Head: _inertiajs_vue3__WEBPACK_IMPORTED_MODULE_0__.Head,
@@ -260754,12 +260944,12 @@ __webpack_require__.r(__webpack_exports__);
   props: ["data", "errors", "title", "label"],
   data: function data() {
     return {
-      isHiddenSidebar: false,
-      sidebarWidth: 400,
-      startX: 0,
-      startWidth: 0,
-      minWidth: 50,
-      maxWidth: 600
+      blnIsHiddenSidebar: false,
+      intSidebarWidth: SIDEBAR_DEFAULT_WIDTH,
+      intStartX: 0,
+      intStartWidth: 0,
+      intMinWidth: SIDEBAR_MIN_WIDTH,
+      intMaxWidth: SIDEBAR_MAX_WIDTH
     };
   },
   methods: {
@@ -260770,82 +260960,90 @@ __webpack_require__.r(__webpack_exports__);
       _inertiajs_vue3__WEBPACK_IMPORTED_MODULE_0__.router.post(route("logout"));
     },
     // end of logout
-
     /**
     * Toggles the visibility state of the sidebar.
     */
     hideSidebar: function hideSidebar() {
-      this.isHiddenSidebar = !this.isHiddenSidebar;
+      this.blnIsHiddenSidebar = !this.blnIsHiddenSidebar;
     },
     // end of hideSidebar
     /**
     * Initializes the drag-to-resize functionality for the sidebar.
-    * @param {MouseEvent} event - The mousedown event.
+    * @param {object} objEvent - The mousedown MouseEvent object.
     */
-    startDrag: function startDrag(event) {
-      event.preventDefault();
-      this.startX = event.clientX;
-      this.startWidth = this.sidebarWidth;
+    startDrag: function startDrag(objEvent) {
+      objEvent.preventDefault();
+      this.intStartX = objEvent.clientX;
+      this.intStartWidth = this.intSidebarWidth;
       document.addEventListener('mousemove', this.onDrag);
       document.addEventListener('mouseup', this.stopDrag);
     },
     // end of startDrag
     /**
     * Handles the sidebar width update during a drag operation.
-    * @param {MouseEvent} event - The mousemove event.
+    * It also controls the hidden state based on width thresholds.
+    * @param {object} objEvent - The mousemove MouseEvent object.
     */
-    onDrag: function onDrag(event) {
-      var newWidth = this.startWidth + (event.clientX - this.startX);
-      if (newWidth <= this.minWidth) {
-        this.sidebarWidth = this.minWidth;
-        this.isHiddenSidebar = true;
-      } else if (newWidth >= this.maxWidth) {
-        this.sidebarWidth = this.maxWidth;
-        this.isHiddenSidebar = false;
+    onDrag: function onDrag(objEvent) {
+      var intNewWidth = this.intStartWidth + (objEvent.clientX - this.intStartX);
+      if (intNewWidth <= this.intMinWidth) {
+        this.intSidebarWidth = this.intMinWidth;
+        this.blnIsHiddenSidebar = true;
+      } else if (intNewWidth >= this.intMaxWidth) {
+        this.intSidebarWidth = this.intMaxWidth;
+        this.blnIsHiddenSidebar = false;
       } else {
-        this.sidebarWidth = newWidth;
-        this.isHiddenSidebar = false;
+        this.intSidebarWidth = intNewWidth;
+        this.blnIsHiddenSidebar = false;
       }
     },
     // end of onDrag
     /**
-    * Cleans up event listeners after the drag operation is finished.
+    * Cleans up event listeners after the drag operation is finished and checks
+    * if the sidebar should be collapsed based on its final width.
     */
     stopDrag: function stopDrag() {
       document.removeEventListener('mousemove', this.onDrag);
       document.removeEventListener('mouseup', this.stopDrag);
-      if (this.sidebarWidth < 150) {
-        this.isHiddenSidebar = true;
+      if (this.intSidebarWidth < SIDEBAR_COLLAPSE_THRESHOLD) {
+        this.blnIsHiddenSidebar = true;
       }
     },
     // end of stopDrag
     /**
     * Gets the style for the main content area based on sidebar visibility.
-    * @param {boolean} hidden - The visibility state of the sidebar.
+    * Uses temporary boolean variables for clarity as per standards.
+    * @param {boolean} blnIsHidden - The visibility state of the sidebar.
+    * @returns {string} - The CSS style string.
     */
-    getStyle: function getStyle(hidden) {
-      if (hidden == true) {
-        return 'margin-left: 30px; border-radius: 30px 30px 30px 0; ';
+    getStyle: function getStyle(blnIsHidden) {
+      var blnIsSidebarHidden = blnIsHidden === true;
+      if (blnIsSidebarHidden) {
+        return "margin-left: ".concat(SWIPE_BUTTON_MARGIN_PX, "px; border-radius: ").concat(CONTAINER_BORDER_RADIUS_PX, "px ").concat(CONTAINER_BORDER_RADIUS_PX, "px ").concat(CONTAINER_BORDER_RADIUS_PX, "px 0;");
       }
     },
     // end of getStyle
     /**
     * Gets the border-radius style for the Navbar based on sidebar visibility.
-    * @param {boolean} hidden - The visibility state of the sidebar.
+    * @param {boolean} blnIsHidden - The visibility state of the sidebar.
+    * @returns {string|undefined} - The CSS style string or undefined.
     */
-    getRadiusNavBar: function getRadiusNavBar(hidden) {
-      if (hidden == true) {
-        return 'border-radius: 30px 30px 0 0';
+    getRadiusNavBar: function getRadiusNavBar(blnIsHidden) {
+      var blnIsSidebarHidden = blnIsHidden === true;
+      if (blnIsSidebarHidden) {
+        return "border-radius: ".concat(CONTAINER_BORDER_RADIUS_PX, "px ").concat(CONTAINER_BORDER_RADIUS_PX, "px 0 0");
       }
     },
     // end of getRadiusNavBar
     /**
     * Gets the border-radius style for the main content slot based on sidebar visibility.
-    * @param {boolean} hidden - The visibility state of the sidebar.
+    * @param {boolean} blnIsHidden - The visibility state of the sidebar.
+    * @returns {string|undefined} - The CSS style string or undefined.
     */
-    getRadiusMain: function getRadiusMain(hidden) {
-      if (hidden == true) {
-        return 'border-radius: 0 0 30px 30px';
+    getRadiusMain: function getRadiusMain(blnIsHidden) {
+      var blnIsSidebarHidden = blnIsHidden === true;
+      if (blnIsSidebarHidden) {
+        return "border-radius: 0 0 ".concat(CONTAINER_BORDER_RADIUS_PX, "px ").concat(CONTAINER_BORDER_RADIUS_PX, "px");
       }
     } // end of getRadiusMain
   }
@@ -261418,17 +261616,29 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var vuex__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! vuex */ "./node_modules/vuex/dist/vuex.esm-bundler.js");
 /* harmony import */ var _Components_InputError_vue__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @/Components/InputError.vue */ "./resources/js/Components/InputError.vue");
 /* harmony import */ var _Components_InputLabel_vue__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @/Components/InputLabel.vue */ "./resources/js/Components/InputLabel.vue");
-function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
-function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
-function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
-function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
-function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
-function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
+/**
+* System Name: ISSP Integrated System
+* Module Name: User Login
+*
+* Purpose of this file:
+* This component handles user authentication. It provides a sign-in form for users
+* to enter their email and password. Upon successful login, it clears any previously
+* stored filters (year, agency) from local storage and redirects to the dashboard.
+*/
 
 
 
 
 
+
+// Constants defined as per standards to avoid "magic numbers" and hardcoded strings.
+var LOCAL_STORAGE_KEY_START_YR = "startYear";
+var LOCAL_STORAGE_KEY_END_YR = "endYear";
+var LOCAL_STORAGE_KEY_AGENCY_ID = "agencyID";
+var LOCAL_STORAGE_KEY_AGENCY_NAME = "agencyName";
+var DEFAULT_AGENCY_ID = 0;
+var DEFAULT_AGENCY_NAME = '';
+var REDIRECT_URL_ON_SUCCESS = '/dashboard';
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = ((0,vue__WEBPACK_IMPORTED_MODULE_1__.defineComponent)({
   components: {
     Head: _inertiajs_vue3__WEBPACK_IMPORTED_MODULE_0__.Head,
@@ -261441,44 +261651,71 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     status: String
   },
   setup: function setup() {
-    var form = (0,_inertiajs_vue3__WEBPACK_IMPORTED_MODULE_0__.useForm)({
+    // --- State Management ---
+    var objStore = (0,vuex__WEBPACK_IMPORTED_MODULE_4__.useStore)();
+    var objForm = (0,_inertiajs_vue3__WEBPACK_IMPORTED_MODULE_0__.useForm)({
       email: "",
       password: "",
       remember: false
     });
-    var showPassword = (0,vue__WEBPACK_IMPORTED_MODULE_1__.ref)(false);
-    var submitForm = function submitForm() {
-      form.post(route("login"), {
+    var blnShowPassword = (0,vue__WEBPACK_IMPORTED_MODULE_1__.ref)(false);
+
+    /**
+    * This hook runs when the component is mounted. It resets global state and local
+    * storage to ensure a clean slate when a user lands on the login page.
+    * Error handling is included for browser storage access.
+    */
+    (0,vue__WEBPACK_IMPORTED_MODULE_1__.onMounted)(function () {
+      try {
+        var intCurrentYear = new Date().getFullYear();
+
+        // Reset Vuex store state for year and agency filters
+        objStore.dispatch('year/updateYears', {
+          startYear: intCurrentYear,
+          endYear: intCurrentYear
+        });
+        objStore.dispatch('agency/updateAgency', DEFAULT_AGENCY_ID);
+
+        // Reset local storage to default values
+        localStorage.setItem(LOCAL_STORAGE_KEY_START_YR, intCurrentYear);
+        localStorage.setItem(LOCAL_STORAGE_KEY_END_YR, intCurrentYear);
+        localStorage.setItem(LOCAL_STORAGE_KEY_AGENCY_ID, DEFAULT_AGENCY_ID);
+        localStorage.setItem(LOCAL_STORAGE_KEY_AGENCY_NAME, DEFAULT_AGENCY_NAME);
+      } catch (objError) {
+        console.error("Could not access or write to local storage:", objError);
+      }
+    }); // end onMounted
+
+    /**
+    * Handles the login form submission by posting form data to the login route.
+    * It redirects to the dashboard on successful authentication.
+    */
+    var submitLoginForm = function submitLoginForm() {
+      objForm.post(route("login"), {
         onSuccess: function onSuccess() {
-          window.location.href = '/dashboard';
+          window.location.href = REDIRECT_URL_ON_SUCCESS;
         },
         onFinish: function onFinish() {
-          form.reset("password");
+          objForm.reset("password");
         }
       });
-    };
+    }; // end submitLoginForm
+
+    /**
+    * Toggles the visibility of the password input field between 'text' and 'password'.
+    */
     var togglePasswordVisibility = function togglePasswordVisibility() {
-      showPassword.value = !showPassword.value;
-    };
+      blnShowPassword.value = !blnShowPassword.value;
+    }; // end togglePasswordVisibility
+
+    // Expose reactive state and methods to the template
     return {
-      form: form,
-      showPassword: showPassword,
-      submitForm: submitForm,
+      objForm: objForm,
+      blnShowPassword: blnShowPassword,
+      submitLoginForm: submitLoginForm,
       togglePasswordVisibility: togglePasswordVisibility
     };
-  },
-  methods: _objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_4__.mapActions)('year', ['updateYears'])), (0,vuex__WEBPACK_IMPORTED_MODULE_4__.mapActions)('agency', ['updateAgency'])),
-  mounted: function mounted() {
-    this.updateYears({
-      startYear: new Date().getFullYear(),
-      endYear: new Date().getFullYear()
-    });
-    localStorage.setItem("startYear", new Date().getFullYear());
-    localStorage.setItem("endYear", new Date().getFullYear());
-    localStorage.setItem("agencyID", 0);
-    localStorage.setItem("agencyName", '');
-    this.updateAgency(0);
-  }
+  } // end setup
 }));
 
 /***/ }),
@@ -264549,24 +264786,24 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     "class": "block w-full mx-auto p-2 border-gray-300 wrap- shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] mt-3 strong rounded-full bg-gray-300 font-extrabold text-cyan-700",
     id: "menu-button"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_3, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
-    title: $data.buttonText,
+    title: $data.strButtonText,
     "class": "flex-1 min-w-0 text-start overflow-hidden text-ellipsis whitespace-nowrap"
-  }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.buttonText || 'Select Agency'), 9 /* TEXT, PROPS */, _hoisted_4), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_5, [!$data.isDropdownOpen ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)(_component_font_awesome_icon, {
+  }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.strButtonText || 'Select Agency'), 9 /* TEXT, PROPS */, _hoisted_4), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_5, [!$data.blnIsDropdownOpen ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)(_component_font_awesome_icon, {
     key: 0,
     icon: "fa-solid fa-caret-down"
-  })) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), $data.isDropdownOpen ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)(_component_font_awesome_icon, {
+  })) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), $data.blnIsDropdownOpen ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)(_component_font_awesome_icon, {
     key: 1,
     icon: "fa-solid fa-caret-up"
-  })) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])])]), $data.isDropdownOpen ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_6, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_7, [$options.filteredAgencies.length > 0 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
+  })) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])])]), $data.blnIsDropdownOpen ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_6, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_7, [$options.filteredAgencies.length > 0 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
     key: 0
-  }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($options.filteredAgencies, function (agency) {
+  }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($options.filteredAgencies, function (objAgency) {
     return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("a", {
-      key: agency.value,
+      key: objAgency.value,
       "class": "block px-4 py-2 text-sm text-cyan-700 hover:bg-gray-200 cursor-pointer",
       onClick: function onClick($event) {
-        return $options.filterAgency(agency.value, agency.label);
+        return $options.filterAgency(objAgency.value, objAgency.label);
       }
-    }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(agency.label), 9 /* TEXT, PROPS */, _hoisted_8);
+    }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(objAgency.label), 9 /* TEXT, PROPS */, _hoisted_8);
   }), 128 /* KEYED_FRAGMENT */)) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_9, " No other agencies available "))])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)], 512 /* NEED_PATCH */)]);
 }
 
@@ -266148,44 +266385,44 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return $options.toggleDropdown && $options.toggleDropdown.apply($options, arguments);
     }),
     "class": "block w-full mx-auto p-2 z-50 relative border-gray-300 shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] mt-3 strong rounded-full bg-gray-300 font-bold text-cyan-700"
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_3, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_4, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.buttonText), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_5, [!$data.isDropdownOpen ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)(_component_font_awesome_icon, {
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_3, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_4, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.strButtonText), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_5, [!$data.blnIsDropdownOpen ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)(_component_font_awesome_icon, {
     key: 0,
     icon: "fa-solid fa-caret-down"
-  })) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), $data.isDropdownOpen ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)(_component_font_awesome_icon, {
+  })) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), $data.blnIsDropdownOpen ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)(_component_font_awesome_icon, {
     key: 1,
     icon: "fa-solid fa-caret-up"
-  })) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])])]), $data.isDropdownOpen ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_6, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  })) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])])]), $data.blnIsDropdownOpen ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_6, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(["h-20 mt-20", {
-      'overflow-y-hidden': !$data.isHovered,
-      'overflow-y-auto': $data.isHovered
+      'overflow-y-hidden': !$data.blnIsHovered,
+      'overflow-y-auto': $data.blnIsHovered
     }]),
     ref: "targetDiv",
     onMouseover: _cache[2] || (_cache[2] = function ($event) {
-      return $data.isHovered = true;
+      return $data.blnIsHovered = true;
     }),
     onMouseleave: _cache[3] || (_cache[3] = function ($event) {
-      return $data.isHovered = false;
+      return $data.blnIsHovered = false;
     })
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_7, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($data.yearList, function (year) {
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_7, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($data.arrYearList, function (intYear) {
     return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("label", {
-      key: year,
+      key: intYear,
       "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)([{
-        'bg-white': !$options.isSelected(year) && !$options.isBetween(year, $data.selectedRange),
-        'bg-blue-300': $options.isSelected(year),
-        'bg-gray-300': $options.isBetween(year, $data.selectedRange)
+        'bg-white': !$options.isSelected(intYear) && !$options.isBetween(intYear, $data.objSelectedRange),
+        'bg-blue-300': $options.isSelected(intYear),
+        'bg-gray-300': $options.isBetween(intYear, $data.objSelectedRange)
       }, "p-2 cursor-pointer text-cyan-800 font-bold"])
     }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
       "class": "hidden",
       type: "checkbox",
-      id: "year-".concat(year),
+      id: "year-".concat(intYear),
       "onUpdate:modelValue": _cache[1] || (_cache[1] = function ($event) {
-        return $data.selectedYears = $event;
+        return $data.arrSelectedYears = $event;
       }),
-      value: year,
+      value: intYear,
       onChange: function onChange($event) {
-        return $options.handleCheckboxChange(year);
+        return $options.handleCheckboxChange(intYear);
       }
-    }, null, 40 /* PROPS, NEED_HYDRATION */, _hoisted_8), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelCheckbox, $data.selectedYears]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(year), 1 /* TEXT */)], 2 /* CLASS */);
+    }, null, 40 /* PROPS, NEED_HYDRATION */, _hoisted_8), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelCheckbox, $data.arrSelectedYears]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(intYear), 1 /* TEXT */)], 2 /* CLASS */);
   }), 128 /* KEYED_FRAGMENT */))])], 34 /* CLASS, NEED_HYDRATION */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_9, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
     onClick: _cache[4] || (_cache[4] = function () {
       return $options.clearSelectedYears && $options.clearSelectedYears.apply($options, arguments);
@@ -266360,7 +266597,7 @@ var _hoisted_23 = {
 function render(_ctx, _cache, $props, $setup, $data, $options) {
   var _this = this;
   var _component_font_awesome_icon = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("font-awesome-icon");
-  return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_1, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("<div @click=\"logout\">Logout</div>"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_2, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_3, [!$props.isHide ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", {
+  return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_1, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_2, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_3, [_ctx.blnIsHide === false ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", {
     key: 0,
     onClick: _cache[0] || (_cache[0] = function () {
       return $options.hiddenSidebar && $options.hiddenSidebar.apply($options, arguments);
@@ -266371,42 +266608,42 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
   }), _cache[6] || (_cache[6] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)("  "))])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "class": "date-time border-gray-300 bg-white shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]",
     onClick: _cache[1] || (_cache[1] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.withModifiers)(function () {}, ["stop"]))
-  }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.timestamp), 1 /* TEXT */)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_4, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_5, [this.notifications.length > 0 && this.$page.props.auth.user.usr_level !== 1 && $data.stat_stage == 3 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("button", {
+  }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.strTimestamp), 1 /* TEXT */)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_4, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_5, [$options.showNotificationBell === true ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("button", {
     key: 0,
     onClick: _cache[2] || (_cache[2] = function ($event) {
-      return $options.setDropdownNotification(!$data.isDropDownNotification);
+      return $options.setDropdownNotification(!$data.blnIsDropDownNotification);
     }),
     "class": "p-2 rounded-lg hover:scale-105 relative"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
     "class": "w-6 h-6",
     icon: "fa-solid fa-inbox",
     color: "black"
-  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_6, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_7, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(this.notifications.length), 1 /* TEXT */)])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), $data.isDropDownNotification && $data.stat_stage == 3 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_8, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_9, [_cache[11] || (_cache[11] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("h2", {
+  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_6, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_7, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(this.arrNotifications.length), 1 /* TEXT */)])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), $data.blnIsDropDownNotification === true && $data.intStatusStage === 3 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_8, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_9, [_cache[11] || (_cache[11] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("h2", {
     "class": "border-b border-gray-400",
     style: {
       "color": "#0C6787",
       "font-weight": "bolder"
     }
-  }, "Notifications", -1 /* HOISTED */)), ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($data.notifications, function (notif) {
+  }, "Notifications", -1 /* HOISTED */)), ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($data.arrNotifications, function (objNotification) {
     return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("ul", _hoisted_10, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", _hoisted_11, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
       icon: "fa-circle-user"
-    }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_12, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(' ' + _this.admin), 1 /* TEXT */), _cache[7] || (_cache[7] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)()), _cache[8] || (_cache[8] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("br", null, null, -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
-      title: $options.isShowMore(notif.sts_remarks),
-      style: (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeStyle)([$options.getStyle(notif.sts_remarks), {
+    }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_12, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(' ' + _this.strAdminName), 1 /* TEXT */), _cache[7] || (_cache[7] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)()), _cache[8] || (_cache[8] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("br", null, null, -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+      title: $options.isShowMore(objNotification.sts_remarks),
+      style: (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeStyle)([$options.getStyle(objNotification.sts_remarks), {
         "padding-left": "20px",
         "display": "inline-block",
         "max-width": "100%",
         "word-break": "break-word"
       }]),
       onClick: _cache[3] || (_cache[3] = function () {
-        return _ctx.expand && _ctx.expand.apply(_ctx, arguments);
+        return $options.expand && $options.expand.apply($options, arguments);
       })
-    }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.ellipse(notif.sts_remarks)), 13 /* TEXT, STYLE, PROPS */, _hoisted_13), _cache[9] || (_cache[9] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("br", null, null, -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+    }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.ellipse(objNotification.sts_remarks)), 13 /* TEXT, STYLE, PROPS */, _hoisted_13), _cache[9] || (_cache[9] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("br", null, null, -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
       icon: "fa-calendar-days"
-    }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_14, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(' ' + notif.formatted_date), 1 /* TEXT */), _cache[10] || (_cache[10] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("br", null, null, -1 /* HOISTED */))])]);
+    }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_14, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(' ' + objNotification.formatted_date), 1 /* TEXT */), _cache[10] || (_cache[10] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("br", null, null, -1 /* HOISTED */))])]);
   }), 256 /* UNKEYED_FRAGMENT */))])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_15, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     onClick: _cache[4] || (_cache[4] = function ($event) {
-      return $options.setDropdown(!$data.isOpen);
+      return $options.setDropdown(!$data.blnIsOpen);
     }),
     "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)($options.dropdownClassHover())
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_16, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", (0,vue__WEBPACK_IMPORTED_MODULE_0__.mergeProps)({
@@ -266425,7 +266662,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       "width": "60%"
     }
   }, null, -1 /* HOISTED */))], 16 /* FULL_PROPS */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("img", {
-    src: $data.image_user,
+    src: $data.strImageUser,
     alt: "Profile Image",
     "class": "rounded-full",
     style: {
@@ -266435,10 +266672,10 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
   }, null, 8 /* PROPS */, _hoisted_18), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_19, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
     icon: "fa-solid fa-caret-down",
     color: "black"
-  })])])], 2 /* CLASS */), $data.isOpen ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_20, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("ul", _hoisted_21, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", _hoisted_22, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+  })])])], 2 /* CLASS */), $data.blnIsOpen === true ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_20, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("ul", _hoisted_21, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", _hoisted_22, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
     icon: "fa-solid fa-circle-info",
     color: "#1FF3E2"
-  }), _cache[15] || (_cache[15] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Profile "))]), _cache[17] || (_cache[17] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("hr", null, null, -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <li class=\"cursor-pointer hover:bg-container hover:text-white\">\n                                <font-awesome-icon icon=\"fa-solid fa-calendar-days\" /> Calendar\n                            </li>\n                            <li class=\"cursor-pointer hover:bg-container hover:text-white\">\n                                <font-awesome-icon icon=\"fa-solid fa-circle-question\" /> FAQ\n                            </li>\n                            <li class=\"cursor-pointer hover:bg-container hover:text-white\">\n                                <font-awesome-icon icon=\"fa-solid fa-circle-info\" /> Online Help\n                            </li> "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", {
+  }), _cache[15] || (_cache[15] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Profile "))]), _cache[17] || (_cache[17] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("hr", null, null, -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", {
     onClick: _cache[5] || (_cache[5] = function ($event) {
       return $options.logout();
     }),
@@ -266446,7 +266683,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
     icon: "fa-solid fa-right-from-bracket",
     color: "#1FF3E2"
-  }), _cache[16] || (_cache[16] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Log Out "))])])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" loading screen "), $data.isLoading == true ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_23, _cache[18] || (_cache[18] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }), _cache[16] || (_cache[16] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Log Out "))])])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" loading screen "), $data.blnIsLoading === true ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_23, _cache[18] || (_cache[18] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "loadingio-spinner-ellipsis-2by998twmg8"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "ldio-yzaezf3dcmj"
@@ -266550,38 +266787,38 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
   var _component_YearRange = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("YearRange");
   var _component_Agency = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("Agency");
   var _component_font_awesome_icon = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("font-awesome-icon");
-  return !$props.isHidden ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_1, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("a", _hoisted_2, [_cache[1] || (_cache[1] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  return _ctx.blnIsHidden === false ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_1, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("a", _hoisted_2, [_cache[1] || (_cache[1] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "mx-6 mt-10 w-70 text-center"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("img", {
     src: "/storage/assets/dost_logo.png",
     "class": "sidebar_logo",
     alt: "Logo"
-  })], -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" MODIFIED: Hide text when sidebar is compact "), !$options.isCompact ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_3, _cache[0] || (_cache[0] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  })], -1 /* HOISTED */)), $options.blnIsCompact === false ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_3, _cache[0] || (_cache[0] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "lbl_sidebar"
   }, "D O S T", -1 /* HOISTED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("br", null, null, -1 /* HOISTED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "lbl_sidebar_mini"
-  }, "ISSP Integrated System", -1 /* HOISTED */)]))) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_4, [this.$page.props.auth.user.usr_level != 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_5, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.agn_code), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_YearRange), this.$page.props.auth.user.usr_level === 0 || this.$page.props.auth.user.usr_level === 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_6, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" MODIFICATION: Agency component remains, it will self-adjust "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_Agency)])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("ul", _hoisted_7, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($data.sidebarLinks, function (item, index) {
+  }, "ISSP Integrated System", -1 /* HOISTED */)]))) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_4, [this.$page.props.auth.user.usr_level != 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_5, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.strAgencyCode), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_YearRange), this.$page.props.auth.user.usr_level === 0 || this.$page.props.auth.user.usr_level === 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_6, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_Agency)])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("ul", _hoisted_7, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($data.arrSidebarLinks, function (objItem, intIndex) {
     return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
-      key: index
-    }, [item.hasOwnProperty('more') === false ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("li", {
+      key: intIndex
+    }, [objItem.hasOwnProperty('more') === false ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("li", {
       key: 0,
-      "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(item.hasOwnProperty('more') ? 'flex flex-col' : '')
-    }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" MODIFIED: Center the link content when compact "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("a", {
-      href: item.link,
-      "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)([$options.activeLink(item.label, $props.label), $options.isCompact ? 'justify-center' : '']),
-      title: $options.isCompact ? item.label : null
+      "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(objItem.hasOwnProperty('more') ? 'flex flex-col' : '')
+    }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("a", {
+      href: objItem.link,
+      "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)([$options.activeLink(objItem.label, $props.label), $options.blnIsCompact ? 'justify-center' : '']),
+      title: $options.blnIsCompact ? objItem.label : null
     }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
-      icon: item.icon,
+      icon: objItem.icon,
       color: "#1FF3E2",
       "class": "text-xl"
-    }, null, 8 /* PROPS */, ["icon"]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" MODIFIED: Hide label when compact "), !$options.isCompact ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_9, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(item.label), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)], 10 /* CLASS, PROPS */, _hoisted_8)], 2 /* CLASS */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), item.hasOwnProperty('more') === true ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("li", _hoisted_10, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_11, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+    }, null, 8 /* PROPS */, ["icon"]), $options.blnIsCompact === false ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_9, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(objItem.label), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)], 10 /* CLASS, PROPS */, _hoisted_8)], 2 /* CLASS */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), objItem.hasOwnProperty('more') === true ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("li", _hoisted_10, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_11, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
       "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)($options.dropdownClassHover())
     }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_12, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
       icon: "fa-solid fa-book",
       "class": "text-xl"
-    }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" MODIFIED: Hide label when compact "), !$options.isCompact ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("span", _hoisted_13, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(item.label), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+    }), $options.blnIsCompact === false ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("span", _hoisted_13, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(objItem.label), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
       icon: "fa-solid fa-caret-down"
-    })], 2 /* CLASS */), $data.isdropdown ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_14, _toConsumableArray(_cache[2] || (_cache[2] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("ul", {
+    })], 2 /* CLASS */), $data.blnIsDropdown === true ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_14, _toConsumableArray(_cache[2] || (_cache[2] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("ul", {
       "class": "w-full flex px-3 py-2 flex-col bg-gray-200 text-black rounded-b-lg"
     }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", {
       "class": "p-1"
@@ -266590,25 +266827,25 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     }, "test2"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", {
       "class": "p-1"
     }, "test2")], -1 /* HOISTED */)])))) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)], 64 /* STABLE_FRAGMENT */);
-  }), 128 /* KEYED_FRAGMENT */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_15, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" MODIFIED: Add a container for centering when compact "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
-    "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(['flex items-center', $options.isCompact ? 'flex-col gap-2' : 'flex-row'])
+  }), 128 /* KEYED_FRAGMENT */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_15, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+    "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(['flex items-center', $options.blnIsCompact ? 'flex-col gap-2' : 'flex-row'])
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("a", {
     href: "/",
     "class": "flex items-center gap-1 hover:bg-gradient-menu hover:rounded-2xl hover:text-beige hover:p-3",
-    title: $options.isCompact ? 'Online Help' : null
+    title: $options.blnIsCompact ? 'Online Help' : null
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
     icon: "fa-solid fa-circle-question",
     color: "#1FF3E2",
     "class": "text-xl"
-  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" MODIFIED: Hide text when compact "), !$options.isCompact ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_17, "Online Help")) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)], 8 /* PROPS */, _hoisted_16), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" MODIFIED: Hide divider when compact "), !$options.isCompact ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_18, "|")) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("a", {
+  }), $options.blnIsCompact === false ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_17, "Online Help")) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)], 8 /* PROPS */, _hoisted_16), $options.blnIsCompact === false ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_18, "|")) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("a", {
     href: "/",
     "class": "flex items-center gap-1 hover:bg-gradient-menu hover:rounded-2xl hover:text-beige hover:p-3",
-    title: $options.isCompact ? 'FAQs' : null
+    title: $options.blnIsCompact ? 'FAQs' : null
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
     icon: "fa-solid fa-book-bookmark",
     color: "#1FF3E2",
     "class": "text-xl"
-  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" MODIFIED: Hide text when compact "), !$options.isCompact ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_20, "FAQs")) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)], 8 /* PROPS */, _hoisted_19)], 2 /* CLASS */)])]), $data.isLoading == true ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_21, _cache[3] || (_cache[3] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }), $options.blnIsCompact === false ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_20, "FAQs")) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)], 8 /* PROPS */, _hoisted_19)], 2 /* CLASS */)])]), $data.blnIsLoading === true ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_21, _cache[3] || (_cache[3] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "loadingio-spinner-ellipsis-2by998twmg8"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "ldio-yzaezf3dcmj"
@@ -282055,18 +282292,18 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     title: $props.title
   }, null, 8 /* PROPS */, ["title"]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_2, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_SystemSideBar, {
     label: $props.label,
-    isHidden: $data.isHiddenSidebar,
+    isHidden: $data.blnIsHiddenSidebar,
     style: (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeStyle)({
-      width: $data.sidebarWidth + 'px'
+      width: $data.intSidebarWidth + 'px'
     }),
-    width: $data.sidebarWidth
+    width: $data.intSidebarWidth
   }, null, 8 /* PROPS */, ["label", "isHidden", "style", "width"]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
-    style: (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeStyle)($options.getStyle($data.isHiddenSidebar)),
+    style: (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeStyle)($options.getStyle($data.blnIsHiddenSidebar)),
     "class": "w-full h-full overflow-y-hidden flex flex-col"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_SystemNavBar, {
-    isHide: !$data.isHiddenSidebar,
+    isHide: !$data.blnIsHiddenSidebar,
     "hide-sidebar": $options.hideSidebar,
-    style: (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeStyle)($options.getRadiusNavBar($data.isHiddenSidebar))
+    style: (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeStyle)($options.getRadiusNavBar($data.blnIsHiddenSidebar))
   }, null, 8 /* PROPS */, ["isHide", "hide-sidebar", "style"]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "swipe-button",
     onMousedown: _cache[0] || (_cache[0] = function () {
@@ -282075,7 +282312,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     onClick: _cache[1] || (_cache[1] = function () {
       return $options.hideSidebar && $options.hideSidebar.apply($options, arguments);
     })
-  }, [$data.isHiddenSidebar ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)(_component_font_awesome_icon, {
+  }, [$data.blnIsHiddenSidebar === true ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)(_component_font_awesome_icon, {
     key: 0,
     icon: "fa-solid fa-arrow-right-long",
     color: "#1FF3E2",
@@ -282087,7 +282324,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     "class": "text-xl"
   }))], 32 /* NEED_HYDRATION */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "scroll-adjust",
-    style: (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeStyle)($options.getRadiusMain($data.isHiddenSidebar))
+    style: (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeStyle)($options.getRadiusMain($data.blnIsHiddenSidebar))
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("main", _hoisted_3, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.renderSlot)(_ctx.$slots, "default")])], 4 /* STYLE */)], 4 /* STYLE */), _cache[2] || (_cache[2] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "absolute note-footer bottom-2 ml-10"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
@@ -282728,7 +282965,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     title: "Log in"
   }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_1, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_2, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_3, [_cache[9] || (_cache[9] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createStaticVNode)("<div class=\"w-full sm:max-w-lg px-6 py-4 bg-white rounded-login-header flex items-center justify-between mt-16 shadow-lg custom-box-shadow\"><div class=\"flex items-center\"><img src=\"/storage/assets/dost_logo.png\" style=\"width:42px;height:42px;\" alt=\"Logo\"><div class=\"ml-2\"><p class=\"header_t1\">REPUBLIC OF THE PHILIPPINES</p><hr class=\"border-r-2 border-gray-300 w-full\"><p class=\"header_t2\">DEPARTMENT OF SCIENCE AND TECHNOLOGY</p></div></div><div><img src=\"/storage/assets/bagong_pilipinas.png\" style=\"width:43px;height:42px;\" alt=\"Logo\"></div></div><div class=\"mt-14\"></div><p class=\"sys_title\">ISSP Integrated System</p>", 3)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_4, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("form", {
     onSubmit: _cache[4] || (_cache[4] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.withModifiers)(function () {
-      return _ctx.submitForm && _ctx.submitForm.apply(_ctx, arguments);
+      return _ctx.submitLoginForm && _ctx.submitLoginForm.apply(_ctx, arguments);
     }, ["prevent"]))
   }, [_cache[8] || (_cache[8] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "text-2xl font-bold text-center"
@@ -282746,16 +282983,16 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
   })]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     id: "email",
     "onUpdate:modelValue": _cache[0] || (_cache[0] = function ($event) {
-      return _ctx.form.email = $event;
+      return _ctx.objForm.email = $event;
     }),
     type: "email",
     "class": "mt-2 block w-full rounded-xl pl-10",
     required: "",
     autofocus: "",
     autocomplete: "username"
-  }, null, 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, _ctx.form.email]])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_InputError, {
+  }, null, 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, _ctx.objForm.email]])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_InputError, {
     "class": "mt-2",
-    message: _ctx.form.errors.email
+    message: _ctx.objForm.errors.email
   }, null, 8 /* PROPS */, ["message"])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_8, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_InputLabel, {
     "for": "password",
     "class": "font-bold lbl_login",
@@ -282766,18 +283003,18 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
   })]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     id: "password",
     "onUpdate:modelValue": _cache[1] || (_cache[1] = function ($event) {
-      return _ctx.form.password = $event;
+      return _ctx.objForm.password = $event;
     }),
-    type: _ctx.showPassword ? 'text' : 'password',
+    type: _ctx.blnShowPassword ? 'text' : 'password',
     "class": "mt-2 block w-full rounded-xl pr-10 pl-10",
     required: "",
     autocomplete: "current-password"
-  }, null, 8 /* PROPS */, _hoisted_11), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelDynamic, _ctx.form.password]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+  }, null, 8 /* PROPS */, _hoisted_11), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelDynamic, _ctx.objForm.password]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
     onClick: _cache[2] || (_cache[2] = function () {
       return _ctx.togglePasswordVisibility && _ctx.togglePasswordVisibility.apply(_ctx, arguments);
     }),
     "class": "absolute inset-y-0 right-0 flex items-center pr-4 cursor-pointer"
-  }, [_ctx.showPassword ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)(_component_font_awesome_icon, {
+  }, [_ctx.blnShowPassword ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)(_component_font_awesome_icon, {
     key: 0,
     icon: "fa-solid fa-eye-slash",
     color: "#278FA6"
@@ -282787,15 +283024,15 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     color: "#278FA6"
   }))])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_InputError, {
     "class": "mt-2",
-    message: _ctx.form.errors.password
+    message: _ctx.objForm.errors.password
   }, null, 8 /* PROPS */, ["message"])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_12, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_13, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", _hoisted_14, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     type: "checkbox",
     "class": "input",
     "onUpdate:modelValue": _cache[3] || (_cache[3] = function ($event) {
-      return _ctx.form.remember = $event;
+      return _ctx.objForm.remember = $event;
     }),
     name: "remember"
-  }, null, 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelCheckbox, _ctx.form.remember]]), _cache[5] || (_cache[5] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+  }, null, 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelCheckbox, _ctx.objForm.remember]]), _cache[5] || (_cache[5] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
     "class": "switch"
   }, null, -1 /* HOISTED */)), _cache[6] || (_cache[6] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
     "class": "lbl_login mt-1 ml-1"
@@ -282811,9 +283048,9 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
   }, 8 /* PROPS */, ["href"])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_16, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
     type: "submit",
     "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(["w-full px-7 py-2 lbl_login bg-login mb-6 border border-transparent rounded-lg font-semibold text-white hover:bg-gray-700 focus:bg-gray-700 active:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150 text-center", {
-      'opacity-25': _ctx.form.processing
+      'opacity-25': _ctx.objForm.processing
     }]),
-    disabled: _ctx.form.processing
+    disabled: _ctx.objForm.processing
   }, " Sign in ", 10 /* CLASS, PROPS */, _hoisted_17)])], 32 /* NEED_HYDRATION */)])]), _cache[10] || (_cache[10] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "absolute note-footer bottom-2 ml-10"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {

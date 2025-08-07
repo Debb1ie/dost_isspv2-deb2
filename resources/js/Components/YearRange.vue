@@ -1,53 +1,53 @@
 /**
 * System Name: ISSP Integrated System
-* Module Name: YearRange
+* Module Name: Year Range Selector
 *
 * Purpose of this file:
 * This component provides a dropdown for selecting a range of years. It allows users
 * to select a start and end year, apply the selection, and clear it. The selected range
-* is persisted in local storage and shared via a global state.
+* is persisted in local storage and shared with other components via a global state provider.
 */
 <template>
   <div class="relative px-8">
     <div ref="focusableDiv">
       <button @click="toggleDropdown"  class="block w-full mx-auto p-2 z-50 relative border-gray-300 shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] mt-3 strong rounded-full bg-gray-300 font-bold text-cyan-700">
         <div class="flex justify-between items-center px-3">
-            <div class="text-start">{{ buttonText }}</div>
+            <div class="text-start">{{ strButtonText }}</div>
               <div class="text-end">
                 <font-awesome-icon
-                  v-if="!isDropdownOpen"
+                  v-if="!blnIsDropdownOpen"
                   icon="fa-solid fa-caret-down"
                 />
                 <font-awesome-icon
-                  v-if="isDropdownOpen"
+                  v-if="blnIsDropdownOpen"
                   icon="fa-solid fa-caret-up"
                 />
             </div>
         </div>
       </button>
 
-      <div v-if="isDropdownOpen" class="absolute left-0 right-0 top-0 h-60 w-60vw min-w-72 z-10 mx-5 px-5 text-center origin-top-right rounded-3xl bg-white shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none">
+      <div v-if="blnIsDropdownOpen" class="absolute left-0 right-0 top-0 h-60 w-60vw min-w-72 z-10 mx-5 px-5 text-center origin-top-right rounded-3xl bg-white shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none">
         <div class="h-20 mt-20"  ref="targetDiv"
-          :class="{ 'overflow-y-hidden': !isHovered, 'overflow-y-auto': isHovered }"
-          @mouseover="isHovered = true"
-          @mouseleave="isHovered = false">
+          :class="{ 'overflow-y-hidden': !blnIsHovered, 'overflow-y-auto': blnIsHovered }"
+          @mouseover="blnIsHovered = true"
+          @mouseleave="blnIsHovered = false">
           <div class="grid grid-cols-3 gap-0">
-            <label v-for="year in yearList" :key="year"  
+            <label v-for="intYear in arrYearList" :key="intYear"  
               :class="{
-                'bg-white': !isSelected(year) && !isBetween(year, selectedRange),
-                'bg-blue-300': isSelected(year),
-                'bg-gray-300': isBetween(year, selectedRange)
+                'bg-white': !isSelected(intYear) && !isBetween(intYear, objSelectedRange),
+                'bg-blue-300': isSelected(intYear),
+                'bg-gray-300': isBetween(intYear, objSelectedRange)
               }"
               class="p-2 cursor-pointer text-cyan-800 font-bold">
               <input
               class="hidden"
               type="checkbox"
-              :id="`year-${year}`"
-              v-model="selectedYears"
-              :value="year"
-              @change="handleCheckboxChange(year)"
+              :id="`year-${intYear}`"
+              v-model="arrSelectedYears"
+              :value="intYear"
+              @change="handleCheckboxChange(intYear)"
               >
-              <span>{{ year }}</span>
+              <span>{{ intYear }}</span>
             </label>
           </div>
         </div>
@@ -67,85 +67,102 @@ import { mapActions } from 'vuex';
 import VueDatePicker from '@vuepic/vue-datepicker';
 import '@vuepic/vue-datepicker/dist/main.css';
 
+// Constants defined as per standards to avoid "magic numbers" and hardcoded strings.
+const INITIAL_YEAR               = 2000;
+const FUTURE_YEAR_OFFSET         = 14;
+const SCROLL_TIMEOUT_MS          = 100;
+const LOCAL_STORAGE_KEY_START_YR = "startYear";
+const LOCAL_STORAGE_KEY_END_YR   = "endYear";
+const DEFAULT_BUTTON_TEXT        = 'Select Year';
+
 export default {
   components: {
     VueDatePicker
   },
 
-  data() {
-    const currentYear = new Date().getFullYear() + 14;
-    const initialYear = 2000;
-    const yearList = [];
-    for (let year = initialYear; year <= currentYear; year++) {
-      yearList.push(year);
+
+  data()
+  {
+    const intCurrentYear = new Date().getFullYear() + FUTURE_YEAR_OFFSET;
+    const arrYearList = [];
+    for (let intYear = INITIAL_YEAR; intYear <= intCurrentYear; intYear++) {
+      arrYearList.push(intYear);
     }
 
     return {
-      globalState: inject('globalState'),
-      yearList,
-      selectedYears: [], // Array to store selected years
-      previouslySelectedYear: null, // Track previously selected year
-      selectedRange: {
+      objGlobalState          : inject('globalState'),
+      arrYearList,
+      arrSelectedYears        : [],
+      intPreviouslySelectedYr : null,
+      objSelectedRange        : {
         startYear: null,
         endYear: null,
       },
-      isDropdownOpen: false,
-      selectedYear: null,
-      buttonText: 'Select Year',
-      isHovered: false
+      blnIsDropdownOpen       : false,
+      intSelectedYear         : null,
+      strButtonText           : DEFAULT_BUTTON_TEXT,
+      blnIsHovered            : false,
     };
-  },
+  }, // end of data
 
-  mounted() {
-    const startYear = localStorage.getItem("startYear");
-    const endYear = localStorage.getItem("endYear");
-    if (startYear && endYear) {
-      this.buttonText = `${startYear} - ${endYear}`;
-      this.globalState.globalStartCY = startYear;
-      this.globalState.globalEndCY = endYear;
-      this.selectedYears.push(parseInt(startYear));
-      this.selectedYears.push(parseInt(endYear));
-      this.selectedRange.startYear = startYear;
-      this.selectedRange.endYear = endYear;
+
+  mounted()
+  {
+    try 
+    {
+      const strStartYear = localStorage.getItem(LOCAL_STORAGE_KEY_START_YR);
+      const strEndYear = localStorage.getItem(LOCAL_STORAGE_KEY_END_YR);
+
+      if (strStartYear && strEndYear) 
+      {
+        this.strButtonText = `${strStartYear} - ${strEndYear}`;
+        this.objGlobalState.globalStartCY = strStartYear;
+        this.objGlobalState.globalEndCY = strEndYear;
+        this.arrSelectedYears.push(parseInt(strStartYear));
+        this.arrSelectedYears.push(parseInt(strEndYear));
+        this.objSelectedRange.startYear = strStartYear;
+        this.objSelectedRange.endYear = strEndYear;
+      }
+    } 
+    catch (objError) 
+    {
+      console.error("Could not access local storage to get years:", objError);
     }
+
     // Add event listener to close dropdown on outside click
     document.addEventListener('click', this.handleClickOutside);
-  },
+  }, // end of mounted
 
-  beforeDestroy() {
+
+  beforeUnmount() // Use beforeUnmount for Vue 3
+  {
     document.removeEventListener('click', this.handleClickOutside);
-  },
+  }, // end of beforeUnmount
+
 
   computed: {
     /**
-    * Computes the display text for the dropdown button based on selected years.
-    */
-    displayText() {
-      if (this.startYear && this.endYear) {
-        return `${this.startYear} - ${this.endYear}`;
-      }
-      return 'Select Year';
-    }, // end of displayText
-
-
-    /**
     * Returns a function to check if a year is a selected start/end year.
+    * @returns {function} A function that accepts a year and returns a boolean.
     */
     isSelected() {
-      return (year) => this.selectedYears.includes(year);
+      return (intYear) => this.arrSelectedYears.includes(intYear);
     }, // end of isSelected
 
 
     /**
-    * Returns a function to check if a year is within the selected range.
+    * Returns a function to check if a year is within the selected range (exclusive).
+    * @returns {function} A function that accepts a year and a range object and returns a boolean.
     */
     isBetween() {
-      return (year, range) => {
-        if (!range || !range.startYear || !range.endYear) return false;
-        return year > range.startYear && year < range.endYear;
+      return (intYear, objRange) => {
+        if (!objRange || !objRange.startYear || !objRange.endYear) return false;
+        
+        return intYear > objRange.startYear && intYear < objRange.endYear;
       };
     }, // end of isBetween
-  },
+  }, // end of computed
+
 
   methods: {
     ...mapActions('year', ['updateYears']),
@@ -153,11 +170,14 @@ export default {
 
     /**
     * Handles clicks outside the component to close the dropdown.
-    * @param {Event} event - The click event.
+    * @param {object} objEvent - The click event object.
     */
-    handleClickOutside(event) {
-      if (!this.$refs.focusableDiv.contains(event.target)) {
-        if(this.isDropdownOpen == true){
+    handleClickOutside(objEvent) {
+      const blnIsOutside = (this.$refs.focusableDiv.contains(objEvent.target) === false);
+      if (blnIsOutside) 
+      {
+        if(this.blnIsDropdownOpen === true)
+        {
           this.hideDropdown();
         }
       }
@@ -165,128 +185,156 @@ export default {
 
 
     /**
-    * Closes the dropdown.
+    * Closes the dropdown menu.
     */
     hideDropdown() {
-        this.isDropdownOpen = false
+        this.blnIsDropdownOpen = false
     }, // end of hideDropdown
 
 
     /**
-    * Applies the selected years, updates state and local storage, and closes the dropdown.
+    * Applies the selected years, updates state and local storage, then closes the dropdown.
     */
-    applySelectedYears(){
-      if (this.selectedYears.length === 0) {
-        this.buttonText = "Select Year";
-      } else if (this.selectedYears.length === 1) {
-        const year = this.selectedYears[0];
-        this.buttonText = `${year} - ${year}`;
-        this.globalState.globalStartCY = year;
-        this.globalState.globalEndCY = year;
-        this.updateYears({ startYear: year, endYear: year });
-        localStorage.setItem("startYear", year);
-        localStorage.setItem("endYear", year);
-      } else {
-        const sortedYears = [...this.selectedYears].sort();
-        const startYear = sortedYears[0];
-        const endYear = sortedYears[sortedYears.length - 1];
-        this.buttonText = `${startYear} - ${endYear}`;
-        this.globalState.globalStartCY = startYear;
-        this.globalState.globalEndCY = endYear;
-        this.updateYears({ startYear: startYear, endYear: endYear });
-        localStorage.setItem("startYear", startYear);
-        localStorage.setItem("endYear", endYear);
+    applySelectedYears()
+    {
+      try 
+      {
+        const blnNoYearsSelected = (this.arrSelectedYears.length === 0);
+        const blnOneYearSelected = (this.arrSelectedYears.length === 1);
+
+        if (blnNoYearsSelected) 
+        {
+          this.strButtonText = DEFAULT_BUTTON_TEXT;
+        }
+        else if (blnOneYearSelected)
+        {
+          const intYear = this.arrSelectedYears[0];
+          this.strButtonText = `${intYear} - ${intYear}`;
+          this.objGlobalState.globalStartCY = intYear;
+          this.objGlobalState.globalEndCY = intYear;
+          this.updateYears({ startYear: intYear, endYear: intYear });
+          localStorage.setItem(LOCAL_STORAGE_KEY_START_YR, intYear);
+          localStorage.setItem(LOCAL_STORAGE_KEY_END_YR, intYear);
+        }
+        else 
+        {
+          const arrSortedYears = [...this.arrSelectedYears].sort();
+          const intStartYear = arrSortedYears[0];
+          const intEndYear = arrSortedYears[arrSortedYears.length - 1];
+          this.strButtonText = `${intStartYear} - ${intEndYear}`;
+          this.objGlobalState.globalStartCY = intStartYear;
+          this.objGlobalState.globalEndCY = intEndYear;
+          this.updateYears({ startYear: intStartYear, endYear: intEndYear });
+          localStorage.setItem(LOCAL_STORAGE_KEY_START_YR, intStartYear);
+          localStorage.setItem(LOCAL_STORAGE_KEY_END_YR, intEndYear);
+        }
+      }
+      catch (objError)
+      {
+        console.error("Could not access local storage to apply years:", objError);
       }
       this.toggleDropdown();
     }, // end of applySelectedYears
 
     
     /**
-    * Clears all selected years, resets state and local storage, and closes the dropdown.
+    * Clears all selected years, resets state and local storage, then closes the dropdown.
     */
-    clearSelectedYears(){
-      this.selectedYears = [];
-      this.previouslySelectedYear  = null;
-      this.selectedRange.startYear  = null;
-      this.selectedRange.endYear  = null;
-      this.buttonText = "Select Year";
-      const currentYear = new Date().getFullYear();
-      this.updateYears({ startYear: currentYear, endYear: currentYear });
-      localStorage.removeItem("startYear");
-      localStorage.removeItem("endYear");
+    clearSelectedYears()
+    {
+      this.arrSelectedYears = [];
+      this.intPreviouslySelectedYr  = null;
+      this.objSelectedRange.startYear  = null;
+      this.objSelectedRange.endYear  = null;
+      this.strButtonText = DEFAULT_BUTTON_TEXT;
+      
+      try
+      {
+        const intCurrentYear = new Date().getFullYear();
+        this.updateYears({ startYear: intCurrentYear, endYear: intCurrentYear });
+        localStorage.removeItem(LOCAL_STORAGE_KEY_START_YR);
+        localStorage.removeItem(LOCAL_STORAGE_KEY_END_YR);
+      }
+      catch (objError)
+      {
+        console.error("Could not access local storage to clear years:", objError);
+      }
       this.toggleDropdown();
     }, // end of clearSelectedYears
 
 
     /**
-    * Legacy method to handle custom year range (not used by current UI).
-    */
-    updateCustomYearRange() {
-      if (this.startYear && this.endYear) {
-        this.$emit('input', `${this.startYear}-${this.endYear}`);
-        this.dropdownVisible = false;
-        this.globalState.globalStartCY = this.startYear;
-        this.globalState.globalEndCY = this.endYear;
-        this.updateYears({ startYear: this.startYear, endYear: this.endYear });
-      }
-    }, // end of updateCustomYearRange
-
-
-    /**
     * Handles the logic for selecting and deselecting years to define a range.
-    * @param {number} selectedYear - The year that was clicked.
+    * @param {number} intSelectedYear - The year that was clicked.
     */
-    handleCheckboxChange(selectedYear) {
-      const isSelected = this.selectedYears.includes(selectedYear);
+    handleCheckboxChange(intSelectedYear)
+    {
+      const blnIsAlreadySelected = this.arrSelectedYears.includes(intSelectedYear);
 
-      if (isSelected) {
-        if (!this.previouslySelectedYear || this.selectedYears.length > 2) {
-          this.selectedYears = [selectedYear];
-          this.selectedRange.startYear = selectedYear;
-          this.previouslySelectedYear = selectedYear;
-        } else {
-          this.selectedYears.push(selectedYear);
-          const sortedYears = [...this.selectedYears].sort((a,b) => a - b);
-          this.selectedRange.startYear = sortedYears[0];
-          this.selectedRange.endYear = sortedYears[sortedYears.length - 1];
+      if (blnIsAlreadySelected) 
+      {
+        const blnIsNewSelection = (!this.intPreviouslySelectedYr || (this.arrSelectedYears.length > 2));
+        if (blnIsNewSelection) 
+        {
+          this.arrSelectedYears = [intSelectedYear];
+          this.objSelectedRange.startYear = intSelectedYear;
+          this.intPreviouslySelectedYr = intSelectedYear;
+        } 
+        else
+        {
+          this.arrSelectedYears.push(intSelectedYear);
+          const arrSortedYears = [...this.arrSelectedYears].sort((a,b) => a - b);
+          this.objSelectedRange.startYear = arrSortedYears[0];
+          this.objSelectedRange.endYear = arrSortedYears[arrSortedYears.length - 1];
         }
-      } else {
-        const index = this.selectedYears.indexOf(selectedYear);
-        if (index > -1) {
-          this.selectedYears.splice(index, 1);
+      } 
+      else 
+      {
+        const intIndex = this.arrSelectedYears.indexOf(intSelectedYear);
+        if (intIndex > -1) 
+        {
+          this.arrSelectedYears.splice(intIndex, 1);
         }
-        if (this.selectedYears.length < 2) {
-            this.previouslySelectedYear = this.selectedYears[0] || null;
+        if (this.arrSelectedYears.length < 2) 
+        {
+            this.intPreviouslySelectedYr = this.arrSelectedYears[0] || null;
         }
       }
     }, // end of handleCheckboxChange
 
     
     /**
-    * Toggles the visibility of the year selection dropdown.
+    * Toggles the visibility of the year selection dropdown and scrolls to the selected year.
     */
-    toggleDropdown() {
-      this.isDropdownOpen = !this.isDropdownOpen;
+    toggleDropdown() 
+    {
+      this.blnIsDropdownOpen = !this.blnIsDropdownOpen;
 
-      if(this.isDropdownOpen){
+      if(this.blnIsDropdownOpen)
+      {
         setTimeout(() => {
           this.$nextTick(() => {
-            const targetDiv = this.$refs.targetDiv;
-            const labels = targetDiv.querySelectorAll('label');
-            const currentYear = new Date().getFullYear();
-            const startYear = this.selectedRange.startYear;
-            const targetYear = (startYear) ? startYear.toString() : currentYear.toString();
+            const elTargetDiv = this.$refs.targetDiv;
+            if (!elTargetDiv) return; // Guard against element not being ready
             
-            for (const label of labels) {
-              if (label.textContent.trim() === targetYear) {
-                label.scrollIntoView({ behavior: "instant", block: "nearest" });
+            const arrLabels = elTargetDiv.querySelectorAll('label');
+            const strCurrentYear = new Date().getFullYear().toString();
+            const strTargetYear = (this.objSelectedRange.startYear) 
+                                ? this.objSelectedRange.startYear.toString() 
+                                : strCurrentYear;
+            
+            for (const elLabel of arrLabels) 
+            {
+              if (elLabel.textContent.trim() === strTargetYear)
+              {
+                elLabel.scrollIntoView({ behavior: "instant", block: "nearest" });
                 return;
               }
             }
           });
-        }, 100);
+        }, SCROLL_TIMEOUT_MS);
       }
     } // end of toggleDropdown
-  }
+  }, // end of methods
 };
 </script>
