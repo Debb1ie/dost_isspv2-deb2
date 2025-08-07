@@ -9,7 +9,7 @@
 */
 <template>
     <div
-        v-if="blnIsHidden === false"
+        v-if="isHidden === false"
         class="hidden md:block bg-sidebar sb transition-none duration-300 ease-in-out border-sidebar relative"
     >
         <a href="/dashboard">
