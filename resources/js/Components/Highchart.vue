@@ -101,12 +101,16 @@ export default {
           type: 'pie',
           backgroundColor: null,
           events: {
-            drillup: this.resetPosition
+            drillup: this.resetPosition,
+            load: this.centerText,
+            redraw: this.centerText
           },
-          spacingTop: 20,
-          spacingBottom: 20,
-          spacingLeft: 20,
-          spacingRight: 20
+          spacingTop: 10,
+          spacingBottom: 10,
+          spacingLeft: 10,
+          spacingRight: 10,
+          width: null, // Let it auto-size
+          height: 250 // Fixed height for consistency
         },
         legend: {
           enabled: true,
@@ -133,6 +137,8 @@ export default {
           pie: {
             innerSize: '60%',
             showInLegend: true,
+            size: '120%', // Fixed size percentage for consistency
+            center: ['50%', '50%'] // Center the pie chart
           },
           series: {
             borderRadius: 1,
@@ -273,6 +279,9 @@ export default {
     resetPosition() {
       this.isClicked = false;
       this.totalDisplay = this.chartData.total.toLocaleString();
+      this.$nextTick(() => {
+        this.centerText();
+      });
     },
     totalValue(value) {
       if(value.subtotal != undefined) {
@@ -287,6 +296,31 @@ export default {
         this.totalDisplay = this.subtotal.toLocaleString();
       }
     },
+    centerText() {
+      this.$nextTick(() => {
+        const chart = this.chart;
+        const textElement = this.$el.querySelector('.totalVal');
+        
+        if (chart && chart.series[0] && textElement) {
+          const series = chart.series[0];
+          const center = series.center;
+          const centerX = center[0];
+          const centerY = center[1];
+          
+          // Convert chart coordinates to pixel coordinates relative to the chart container
+          const chartLeft = chart.plotLeft;
+          const chartTop = chart.plotTop;
+          
+          const pixelX = centerX + chartLeft;
+          const pixelY = centerY + chartTop;
+          
+          // Position the text element at the exact center of the pie chart
+          textElement.style.left = `${pixelX}px`;
+          textElement.style.top = `${pixelY}px`;
+          textElement.style.transform = this.isClicked ? 'translate(-50%, -47%)' : 'translate(-50%, -50%)';
+        }
+      });
+    }
   }
 };
 </script>

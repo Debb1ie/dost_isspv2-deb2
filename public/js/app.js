@@ -243762,12 +243762,17 @@ highcharts_modules_drilldown__WEBPACK_IMPORTED_MODULE_1___default()((highcharts_
           type: 'pie',
           backgroundColor: null,
           events: {
-            drillup: this.resetPosition
+            drillup: this.resetPosition,
+            load: this.centerText,
+            redraw: this.centerText
           },
-          spacingTop: 20,
-          spacingBottom: 20,
-          spacingLeft: 20,
-          spacingRight: 20
+          spacingTop: 10,
+          spacingBottom: 10,
+          spacingLeft: 10,
+          spacingRight: 10,
+          width: null,
+          // Let it auto-size
+          height: 250 // Fixed height for consistency
         },
         legend: {
           enabled: true,
@@ -243794,7 +243799,10 @@ highcharts_modules_drilldown__WEBPACK_IMPORTED_MODULE_1___default()((highcharts_
         plotOptions: {
           pie: {
             innerSize: '60%',
-            showInLegend: true
+            showInLegend: true,
+            size: '120%',
+            // Fixed size percentage for consistency
+            center: ['50%', '50%'] // Center the pie chart
           },
           series: {
             borderRadius: 1,
@@ -243866,8 +243874,6 @@ highcharts_modules_drilldown__WEBPACK_IMPORTED_MODULE_1___default()((highcharts_
             var plotHeight = chart.plotHeight;
             var x = point.plotX + plotLeft - labelWidth / 2;
             var y = point.plotY + plotTop - labelHeight - 10;
-
-            // Adjust if tooltip goes outside chart area
             if (x < 0) {
               x = 10;
             } else if (x + labelWidth > chart.chartWidth) {
@@ -243894,7 +243900,23 @@ highcharts_modules_drilldown__WEBPACK_IMPORTED_MODULE_1___default()((highcharts_
               fill: '#f7f7f7',
               padding: 8
             },
-            showFullPath: true
+            showFullPath: true,
+            // ---- START: REVISED CODE ----
+            useHTML: true,
+            // Allow HTML/SVG to be rendered in breadcrumbs
+            formatter: function formatter() {
+              var text = this.name;
+              // Adjust this length as needed for your design
+              var maxLength = 15;
+              if (text && text.length > maxLength) {
+                // If text is too long, truncate it and add a tooltip with the full text
+                // The <tspan> is an SVG element that Highcharts uses for text.
+                return "<tspan title=\"".concat(text, "\" style=\"text-decoration: underline dotted; cursor: help;\">") + "".concat(text.substring(0, maxLength), "...") + "</tspan>";
+              }
+              // If text is short enough, display it as is
+              return text;
+            }
+            // ---- END: REVISED CODE ----
           }
         }
       });
@@ -243926,8 +243948,12 @@ highcharts_modules_drilldown__WEBPACK_IMPORTED_MODULE_1___default()((highcharts_
       }
     },
     resetPosition: function resetPosition() {
+      var _this2 = this;
       this.isClicked = false;
       this.totalDisplay = this.chartData.total.toLocaleString();
+      this.$nextTick(function () {
+        _this2.centerText();
+      });
     },
     totalValue: function totalValue(value) {
       if (value.subtotal != undefined) {
@@ -243939,6 +243965,30 @@ highcharts_modules_drilldown__WEBPACK_IMPORTED_MODULE_1___default()((highcharts_
       } else {
         this.totalDisplay = this.subtotal.toLocaleString();
       }
+    },
+    centerText: function centerText() {
+      var _this3 = this;
+      this.$nextTick(function () {
+        var chart = _this3.chart;
+        var textElement = _this3.$el.querySelector('.totalVal');
+        if (chart && chart.series[0] && textElement) {
+          var series = chart.series[0];
+          var center = series.center;
+          var centerX = center[0];
+          var centerY = center[1];
+
+          // Convert chart coordinates to pixel coordinates relative to the chart container
+          var chartLeft = chart.plotLeft;
+          var chartTop = chart.plotTop;
+          var pixelX = centerX + chartLeft;
+          var pixelY = centerY + chartTop;
+
+          // Position the text element at the exact center of the pie chart
+          textElement.style.left = "".concat(pixelX, "px");
+          textElement.style.top = "".concat(pixelY, "px");
+          textElement.style.transform = _this3.isClicked ? 'translate(-50%, -47%)' : 'translate(-50%, -50%)';
+        }
+      });
     }
   }
 });
