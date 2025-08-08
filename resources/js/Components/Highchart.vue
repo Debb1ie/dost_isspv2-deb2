@@ -12,37 +12,42 @@
   position: relative;
   width: 100%;
   height: 250px;
+  overflow: visible; /* Allow content to overflow for tooltips */
 }
-
 .chart-overlay {
-  position: absolute;
-  top: 95%;
-  left: 50%;
-  transform: translate(-50%, -90%);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  text-align: center;
-  min-width: 100%;
-  max-width: 140px;
-  height: 290px;
-  pointer-events: auto;
+position: absolute;
+top: 95%;
+left: 50%;
+transform: translate(-50%, -90%);
+display: flex;
+justify-content: center;
+align-items: center;
+text-align: center;
+min-width: 100%;
+max-width: 140px;
+height: 290px;
+pointer-events: auto;
+overflow: visible; /* Allow tooltips to show outside */
 }
-
 .totalVal {
-  position: absolute;
-  top: 40%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  font-size: large;
-  color: white;
-  z-index: 10;
-  align-items: baseline;
-  transition: transform 0.3s ease;
+position: absolute;
+top: 40%;
+left: 50%;
+transform: translate(-50%, -50%);
+font-size: large;
+color: white;
+z-index: 10;
+align-items: baseline;
+transition: transform 0.3s ease;
+}
+.totalVal.lowered {
+transform: translate(-50%, 3%);
 }
 
-.totalVal.lowered {
-  transform: translate(-50%, 3%);
+/* Custom tooltip styles */
+:global(.highcharts-tooltip) {
+  z-index: 9999 !important;
+  pointer-events: none !important;
 }
 </style>
 <script>
@@ -97,20 +102,27 @@ export default {
           backgroundColor: null,
           events: {
             drillup: this.resetPosition
-          }
+          },
+          spacingTop: 20,
+          spacingBottom: 20,
+          spacingLeft: 20,
+          spacingRight: 20
         },
         legend: {
           enabled: true,
           itemStyle: {
               color: this.chartData.legendColor
           },
-          // layout: 'vertical',
-          // align: 'right',
-          // verticalAlign: 'bottom middle',
-          // floating: true,
-          // maxHeight: 200, // Set a maximum height for the legend
           scrollable: true, // Enable scrolling
-          useHTML: true
+          useHTML: true,
+          labelFormatter: function() {
+            const maxLength = 20; // Maximum characters to show
+            const name = this.name;
+            if (name.length > maxLength) {
+              return `<span title="${name}">${name.substring(0, maxLength)}...</span>`;
+            }
+            return `<span title="${name}">${name}</span>`;
+          }
         },
         colors: this.chartData.backgroundColor,
         credits: {
@@ -170,8 +182,47 @@ export default {
           data: this.chartData.mainData,
         }],
         tooltip: {
-          headerFormat: '<span style="font-size:11px">{series.name}</span><br>',
-          pointFormat: '<span style="color:{point.color}">{point.name}</span>: ' + '<b>{point.value}</b> of total<br/>'
+          useHTML: true,
+          headerFormat: '<div style="font-size:11px; margin-bottom: 5px;">{series.name}</div>',
+          pointFormat: '<div style="color:{point.color}; font-weight: bold; margin-bottom: 3px;">{point.name}</div>' + 
+                      '<div><b>{point.value}</b> of total</div>',
+          backgroundColor: 'rgba(255, 255, 255, 0.95)',
+          borderColor: '#ccc',
+          borderRadius: 8,
+          borderWidth: 1,
+          shadow: true,
+          style: {
+            padding: '10px',
+            fontSize: '12px',
+            maxWidth: '300px',
+            wordWrap: 'break-word'
+          },
+          positioner: function (labelWidth, labelHeight, point) {
+            const chart = this.chart;
+            const plotLeft = chart.plotLeft;
+            const plotTop = chart.plotTop;
+            const plotWidth = chart.plotWidth;
+            const plotHeight = chart.plotHeight;
+            
+            let x = point.plotX + plotLeft - labelWidth / 2;
+            let y = point.plotY + plotTop - labelHeight - 10;
+            
+            // Adjust if tooltip goes outside chart area
+            if (x < 0) {
+              x = 10;
+            } else if (x + labelWidth > chart.chartWidth) {
+              x = chart.chartWidth - labelWidth - 10;
+            }
+            
+            if (y < 0) {
+              y = point.plotY + plotTop + 10;
+            }
+            
+            return {
+              x: x,
+              y: y
+            };
+          }
         },
         drilldown: {
           series: this.chartData.drilldownData,

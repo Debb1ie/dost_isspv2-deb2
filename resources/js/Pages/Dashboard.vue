@@ -1,55 +1,52 @@
 <template>
     <SystemLayout title="Dashboard" label="Dashboard">
+        <!-- Main container with responsive padding -->
         <div class="pb-10 bg-container border-container h-tab">
-            <div class="mx-5 flex justify-between">
+            <!-- Header section with responsive layout and text size -->
+            <div class="mx-4 md:mx-5 flex flex-wrap justify-between items-center">
                 <label class="mt-4">
                     <b>
-                        <p class="page-title">Dashboard</p>
+                        <!-- Responsive page title size -->
+                        <p class="page-title text-2xl lg:text-3xl">Dashboard</p>
                     </b>
                 </label>
-                <div class="mt-6 relative inline-flex items-center justify-center">
-                    <!-- <div v-if="this.notifications.length > 0 && this.$page.props.auth.user.usr_level !== 1" 
-                            class="inline-block bg-red-500 rounded-full w-6 h-6 absolute top-0 right-3 flex justify-center cursor-pointer hover:text-red-500" 
-                            @click="setDropdown(!isDropDown)" 
-                            :class="dropdownClassHover()"
-                        >
-                            <span class="text-xs" style="font-weight: bold;">{{ this.notifications.length }}</span>
-                        </div> -->
-                    <!-- ISSP Submission of Agency Focal Person when record is in preparation -->
-                    <button v-if="this.$page.props.auth.user.usr_level == 3 && (stat_stage === 0 || stat_stage === 1 || stat_stage === 3)" type="button" class="mx-2 btn-submit square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" @click="updateRecord('2')">
+                <!-- Right-aligned buttons/status area -->
+                <div class="mt-4 md:mt-6 relative inline-flex items-center justify-center">
+                    <!-- Note: The v-if logic for different user roles is kept as is -->
+                    <button v-if="$page.props.auth.user.usr_level == 3 && (stat_stage === 0 || stat_stage === 1 || stat_stage === 3)" type="button" class="mx-2 btn-submit square-md shadow-lg" @click="updateRecord('2')">
                         <span>For Approval</span>
                     </button>
-                    <h1 v-else-if="this.$page.props.auth.user.usr_level == 3 && stat_stage === 2" class="chart-title text-right ml-4 mr-6 px-3 py-3.5" style="color:black; font-size: medium;">
+                    <h1 v-else-if="$page.props.auth.user.usr_level == 3 && stat_stage === 2" class="chart-title text-right px-3 py-3.5 text-sm md:text-base font-semibold">
                         For Review/Approval
                     </h1>
-                    <div v-else-if="this.$page.props.auth.user.usr_level == 3 && stat_stage > 3" class="chart-title text-right ml-4 mr-6 px-3 py-3.5" style="color:black; font-size: medium;">
-                            <span>Submitted</span>
+                    <div v-else-if="$page.props.auth.user.usr_level == 3 && stat_stage > 3" class="chart-title text-right px-3 py-3.5 text-sm md:text-base font-semibold">
+                        <span>Submitted</span>
                     </div>
-                    <!-- ISSP Review/Approval of ISP Planner when record is for review/approval -->
-                    <h1 v-if="this.$page.props.auth.user.usr_level == 2 && (stat_stage === 0 || stat_stage === 1)" class="chart-title text-right ml-4 mr-6 px-3 py-3.5" style="color:black; font-size: medium;">
+
+                    <h1 v-if="$page.props.auth.user.usr_level == 2 && (stat_stage === 0 || stat_stage === 1)" class="chart-title text-right px-3 py-3.5 text-sm md:text-base font-semibold">
                         <span>For Review/Approval</span>
                     </h1>
-                    <h1 v-else-if="this.$page.props.auth.user.usr_level == 2 && stat_stage === 3" class="chart-title text-right ml-4 mr-6 px-3 py-3.5" style="color:black; font-size: medium;">
+                    <h1 v-else-if="$page.props.auth.user.usr_level == 2 && stat_stage === 3" class="chart-title text-right px-3 py-3.5 text-sm md:text-base font-semibold">
                         <span>For Revision</span>
                     </h1>
-                    <button v-else-if="this.$page.props.auth.user.usr_level == 2 && stat_stage === 2" type="button" class="mx-2 btn-submit square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]" @click="updateRecord('5')">
+                    <button v-else-if="$page.props.auth.user.usr_level == 2 && stat_stage === 2" type="button" class="mx-2 btn-submit square-md shadow-lg" @click="updateRecord('5')">
                         <span>Submit</span>
                     </button>
-                    <h1 v-else-if="this.$page.props.auth.user.usr_level == 2 && stat_stage > 3" class="chart-title text-right ml-4 mr-6 px-3 py-3.5" style="color:black; font-size: medium;">
+                    <h1 v-else-if="$page.props.auth.user.usr_level == 2 && stat_stage > 3" class="chart-title text-right px-3 py-3.5 text-sm md:text-base font-semibold">
                         <span>Submitted</span>
                     </h1>
-                    <div v-if="isDropDown && stat_stage > 0" class="absolute bg-white text-gray-800 rounded p-3 shadow-lg notif-drp-dwn" style="width: 300px; max-width: none; margin: auto;">
-                        <div class="overflow-auto max-h-64" style="max-height: 16rem; padding-right: 10px;">
-                            <h2 class="border-b border-gray-400" style="color: #0C6787; font-weight: bolder;">Notifications</h2>
-                            <ul v-for="notif in notifications" class="text-left flex flex-col gap-2 text-sm" style="display: flex; flex-wrap:wrap">
-                                <li class="block px-4 py-2 text-sm text-gray-700 border-b border-gray-300" role="menuitem">
+                    
+                    <!-- Notification dropdown positioning remains the same, which is generally fine -->
+                    <div v-if="isDropDown && stat_stage > 0" class="absolute right-0 top-full mt-2 bg-white text-gray-800 rounded-lg p-3 shadow-lg z-10 notif-drp-dwn" style="width: 300px;">
+                        <div class="overflow-auto max-h-64 pr-2">
+                            <h2 class="border-b border-gray-400 text-[#0C6787] font-extrabold pb-1 mb-2">Notifications</h2>
+                            <ul class="flex flex-col gap-2 text-sm">
+                                <li v-for="notif in notifications" :key="notif.id" class="block px-2 py-2 text-gray-700 border-b border-gray-300" role="menuitem">
                                     <font-awesome-icon icon="fa-circle-user"/>
-                                    <span class="text-black" style="font-weight:bolder; font-size: 16px;">{{ ' ' + this.admin }}</span> <br>
-                                    <span :title="isShowMore(notif.sts_remarks)"
-                                        :style="getStyle(notif.sts_remarks)" 
-                                        style="padding-left: 20px; display: inline-block; max-width: 100%; word-break: break-word;"
-                                        @click="expand"
-                                    >{{ ellipse(notif.sts_remarks) }}</span><br>
+                                    <span class="text-black font-bold text-base">{{ ' ' + admin }}</span> <br>
+                                    <span :title="isShowMore(notif.sts_remarks)" :style="getStyle(notif.sts_remarks)" class="pl-5 inline-block max-w-full break-words" @click="expand">
+                                        {{ ellipse(notif.sts_remarks) }}
+                                    </span><br>
                                     <font-awesome-icon icon="fa-calendar-days"/>
                                     <span class="text-blue-500">{{ ' ' + notif.formatted_date }}</span><br>
                                 </li>
@@ -58,263 +55,225 @@
                     </div>
                 </div>
             </div>
-            <div class="mx-10 mt-2 grid grid-cols-4 gap-5">
-                <div class="my-6 rounded-2xl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-gradient-chart">
-                    <div class="mb-6 rounded-2xl pb-3 overflow-hidden">
-                        <h1 class="chart-title text-center px-7 py-7">Budget</h1>
-                        <Highchart ref="highchartsRef1" :chartData="totalBudgetChartData" @point-click="fetchDrilldownDataBudget">
-                        </Highchart>
-                    </div>
-                </div>
-                <div class="my-6 rounded-2xl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-gradient-chart2">
-                    <div class="mb-6 rounded-2xl pb-3 overflow-hidden" style="position: relative;">
-                        <h1 class="chart-title text-center px-7 py-7" style="color:white">Human Resources</h1>
-                        <Highchart ref="highchartsRef2" :chartData="totalHumanResourcesChartData" @point-click="fetchDrilldownData">
-                        </Highchart>
-                    </div>
-                </div>
-                <div class="my-6 rounded-2xl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-gradient-chart">
-                    <div class="mb-6 rounded-2xl pb-3 overflow-hidden">
-                        <h1 class="chart-title text-center px-7 py-7">Information Systems</h1>
-                        <Highchart ref="highchartsRef3" :chartData="totalInformationSystemsChartData">
-                        </Highchart>
-                    </div>
-                </div>
-                <div class="my-6 rounded-2xl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-gradient-chart2">
-                    <div class="mb-6 rounded-2xl pb-3 overflow-hidden">
-                        <h1 class="chart-title text-center text-white px-7 py-7" style="color:white !important">ICT Projects</h1>
-                        <Highchart ref="highchartsRef4" :chartData="totalICTProjectsChartData">
-                        </Highchart>
-                    </div>
-                </div>
-            </div>
-            <div class="mx-5" v-if="this.$page.props.auth.user.usr_level === 0 || this.$page.props.auth.user.usr_level == 1">
-                <div class="my-2 mx-5 rounded-2xl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-sidebar">
-                    <div class="mb-6 rounded-2xl pb-3 overflow-hidden">
-                        <div class="flex justify-content items-center">
-                            <h1 class="font-bold text-2xl text-white px-7 py-7" v-if="this.$page.props.auth.user.usr_level === 0 || this.$page.props.auth.user.usr_level == 1">ISSP Submission Status</h1>
-                            <h1 class="font-bold text-2xl text-white px-7 py-7" v-if="this.$page.props.auth.user.usr_level != 1">Resource Requirements Submission Status</h1>
-                            <button class="sel-rmrk mr-6" @click="notifyAll">
-                                <font-awesome-icon icon="fa-solid fa-bell"/><b> Notification</b>
-                            </button>
-                        </div>
-                        <!-- table -->
-                        <div v-infinite-scroll="loadMore" infinite-scroll-disabled="loading" class = "scroll-table">
-                        <table class="mx-2 w-full border-0 border-collapse">
-                            <thead class="border-0 mx-5 text-white bg-sidebar">
-                                <!-- columns (head) -->
-                                <tr class="border-0 mx-5 p-3 text-white">
-                                    <td rowspan="2" scope="col" class="mx-5 pl-5 text-white">
-                                        <div class="flex items-center">
-                                            <div class="flex flex-col gap-0 mr-1" style="cursor:default" @click="sortColumn('agn_name')">
-                                                <!-- Render both up and down arrows -->
-                                                <span style="margin-bottom: -4.9px;" class="hover:text-gray-500 text-xs">▲</span>
-                                                <span class="hover:text-gray-500 text-xs">▼</span>
-                                            </div>
-                                            <div class="text-left"><b>Organizational Unit</b></div>
-                                        </div>
-                                    </td>
-                                    <td rowspan="2" scope="col" class="mx-5 pl-5 text-white">
-                                        <b>Focal Person </b>
-                                    </td>
-                                    <td rowspan="2" scope="col" class="mx-5 pl-5 text-white">
-                                        <b>Contact Details </b>
-                                    </td>
-                                    <td rowspan="2" scope="col" class="mx-5 pl-5 text-white">
-                                        <div class="flex items-center">
-                                            <div class="flex flex-col gap-0 mr-1" style="cursor:default" @click="sortColumn('sts_stage')">
-                                                <!-- Render both up and down arrows -->
-                                                <span style="margin-bottom: -4.9px;" class="hover:text-gray-500 text-xs">▲</span>
-                                                <span class="hover:text-gray-500 text-xs">▼</span>
-                                            </div>
-                                            <div class="text-left"><b>Submission Status</b></div>
-                                        </div>
-                                    </td>
-                                    <td rowspan="2" scope="col" class="mx-5 pl-5 text-white">
-                                        <b>Last Update </b>
-                                    </td>
-                                </tr>
-                            </thead>
-                            <tbody class="text-gray-300 bg-sidebar">
-                            <template v-if="displayedAgencies.length > 0">
-                                <tr v-for="agency in displayedAgencies" :key="agency.agn_id" class="hover:bg-gray-300 hover:text-gray-700" @click="chooseAgency(agency.agn_id, agency.agn_name, agency.sts_ssp_id)">
-                                    <td class="pt-2 px-5 text-left align-middle">{{ agency.agn_name }}</td>
-                                    <td class="pt-2 px-5 text-left align-middle">
-                                    {{ agency.agn_cntct_fname }} {{ agency.agn_cntct_mi }} {{ agency.agn_cntct_lname }} {{ agency.agn_cntct_sfx }}
-                                    </td>
-                                    <td class="pt-2 px-5 text-left align-middle text-sm">{{ agency.agn_cntct_email }}<br>{{ agency.agn_cntct_num }}</td>
-                                    <td class="pt-2 px-5 text-left align-middle" @click.stop>
-                                    <span class="inline-block">
-                                        {{ agency.sts_stage_desc }} 
 
-                                        <span v-if="agency.sts_stage == 5">{{ getRevision(agency.ssp_revision) }}</span>
-                                    </span>
-                                    <label v-if = "agency.sts_stage === '5'" class="inline-block ml-2 btm-5">
-                                        <input
-                                        class="input"
-                                        type="checkbox"
-                                        :checked="isChecked"
-                                        :value = "[agency.agn_id, agency.sts_ssp_id]"
-                                        v-model="checked[agency.agn_id]"
-                                        @change="toggleSwitch(agency.sts_agn_id, agency.sts_ssp_id)"
-                                        />
-                                        <span class="switch-admin" data-tooltip ="For Revision" title = "For revision"></span>
-                                    </label>
-                                    <label v-else></label>
-                                    </td>
-                                    <td v-if = "agency.sts_stage > '3'" class="pt-2 px-5 text-left align-middle">{{ agency.formatted_date }}</td>
-                                    <td v-else class="pt-2 px-5 text-left align-middle">-</td>
-                                </tr>
-                            </template>
-                            <template v-else-if="checker == false">
-                                <tr>
-                                    <td colspan="4"
-                                        class="py-3 px-5 text-center align-text-top border-gray-300" style="padding-left: 20%;">
-                                        Loading data...</td>
-                                </tr>
-                            </template>
-                            <template  v-else-if="checker == true && displayedAgencies.length == 0">
-                                <tr>
-                                    <td colspan="5"
-                                        class="py-3 px-5 text-center align-text-top border-gray-300">
-                                        No data to display.</td>
-                                </tr>
-                            </template>
-                            </tbody>
-                        </table>
+            <!-- CHANGE: Responsive grid for the four main stat cards. 
+                 - 1 column on small screens (default)
+                 - 2 columns on medium screens (md:)
+                 - 4 columns on extra-large screens (xl:)
+            -->
+            <div class="mx-4 lg:mx-10 mt-2 grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-4 gap-6">
+                <!-- Budget Card -->
+                <div class="my-4 rounded-2xl shadow-lg bg-gradient-chart">
+                    <div class="rounded-2xl pb-3 overflow-hidden">
+                        <h1 class="chart-title text-center p-5 md:p-7">Budget</h1>
+                        <Highchart ref="highchartsRef1" :chartData="totalBudgetChartData" @point-click="fetchDrilldownDataBudget"></Highchart>
                     </div>
-                        <RemarksModal :show="isRemarks" @close="closeModal" @confirm = "submitRemarks">
-                            <template #title>
-                                Remarks
-                            </template>
-                        </RemarksModal>
-                        <RemarksModal :show="isNotify" @close="closeModalNotify" @confirm = "submitNotif">
-                            <template #title>
-                                Remarks
-                            </template>
-                        </RemarksModal>
-                        
+                </div>
+                <!-- Human Resources Card -->
+                <div class="my-4 rounded-2xl shadow-lg bg-gradient-chart2">
+                    <div class="rounded-2xl pb-3 overflow-hidden relative">
+                        <h1 class="chart-title text-center text-white p-5 md:p-7 !text-white">Human Resources</h1>
+                        <Highchart ref="highchartsRef2" :chartData="totalHumanResourcesChartData" @point-click="fetchDrilldownData"></Highchart>
+                    </div>
+                </div>
+                <!-- Information Systems Card -->
+                <div class="my-4 rounded-2xl shadow-lg bg-gradient-chart">
+                    <div class="rounded-2xl pb-3 overflow-hidden">
+                        <h1 class="chart-title text-center p-5 md:p-7">Information Systems</h1>
+                        <Highchart ref="highchartsRef3" :chartData="totalInformationSystemsChartData"></Highchart>
+                    </div>
+                </div>
+                <!-- ICT Projects Card -->
+                <div class="my-4 rounded-2xl shadow-lg bg-gradient-chart2">
+                    <div class="rounded-2xl pb-3 overflow-hidden">
+                        <h1 class="chart-title text-center text-white p-5 md:p-7 !text-white">ICT Projects</h1>
+                        <Highchart ref="highchartsRef4" :chartData="totalICTProjectsChartData"></Highchart>
                     </div>
                 </div>
             </div>
-            <div v-if="isLoading == true || checker == false" class = "loading-screen">
+
+            <!-- Submission Status Section -->
+            <div class="mx-4 md:mx-5" v-if="$page.props.auth.user.usr_level === 0 || $page.props.auth.user.usr_level == 1">
+                <div class="my-2 mx-auto max-w-full rounded-2xl shadow-lg bg-sidebar overflow-hidden">
+                    <div class="p-5 md:p-7">
+                        <!-- CHANGE: Header inside the status section now stacks on mobile and is side-by-side on larger screens -->
+                        <div class="flex flex-col md:flex-row justify-between items-center mb-4">
+                            <h1 class="font-bold text-xl md:text-2xl text-white text-center md:text-left">
+                                <span v-if="$page.props.auth.user.usr_level === 0 || $page.props.auth.user.usr_level == 1">ISSP Submission Status</span>
+                                <span v-if="$page.props.auth.user.usr_level != 1">Resource Requirements Submission Status</span>
+                            </h1>
+<button
+    class="min-w-[90px] sel-rmrk mt-4 md:mt-0 flex items-center justify-center transition-all rounded-lg p-2 md:py-2 md:px-3"
+    @click="notifyAll"
+>
+    <!-- Icon is always visible -->
+    <font-awesome-icon icon="fa-solid fa-bell"/>
+
+    <!-- 
+        The text "Notification" is now in a span with more specific responsive classes.
+        - hidden: Hidden by default (mobile view).
+        - md:inline: Becomes visible on medium screens and up.
+        - md:ml-2: Gets a margin from the icon only when visible.
+        - md:text-xs lg:text-sm: This is the key change.
+            - `md:text-xs`: On medium screens, the font size is extra-small.
+            - `lg:text-sm`: On large screens, it increases to the "small" size.
+    -->
+    <b class="inline text-xs font-semibold whitespace-nowrap">
+        Notification
+    </b>
+</button>
+                        </div>
+                        
+                        <!-- CHANGE: The div wrapping the table now enables horizontal scrolling on small viewports. -->
+                        <div v-infinite-scroll="loadMore" infinite-scroll-disabled="loading" class="overflow-x-auto">
+                            <!-- A min-width on the table prevents content from squishing before scrolling begins. -->
+                            <table class="w-full border-0 border-collapse" style="min-width: 800px;">
+                                <thead class="border-0 text-white bg-sidebar">
+                                    <tr class="border-0">
+                                        <!-- CHANGE: Added whitespace-nowrap to prevent header text from wrapping awkwardly -->
+                                        <td rowspan="2" scope="col" class="pl-5 py-3 text-white whitespace-nowrap">
+                                            <div class="flex items-center">
+                                                <div class="flex flex-col gap-0 mr-1 cursor-pointer" @click="sortColumn('agn_name')">
+                                                    <span style="margin-bottom: -4.9px;" class="hover:text-gray-400 text-xs">▲</span>
+                                                    <span class="hover:text-gray-400 text-xs">▼</span>
+                                                </div>
+                                                <div class="text-left"><b>Organizational Unit</b></div>
+                                            </div>
+                                        </td>
+                                        <td rowspan="2" scope="col" class="pl-5 py-3 text-white whitespace-nowrap"><b>Focal Person</b></td>
+                                        <td rowspan="2" scope="col" class="pl-5 py-3 text-white whitespace-nowrap"><b>Contact Details</b></td>
+                                        <td rowspan="2" scope="col" class="pl-5 py-3 text-white whitespace-nowrap">
+                                            <div class="flex items-center">
+                                                <div class="flex flex-col gap-0 mr-1 cursor-pointer" @click="sortColumn('sts_stage')">
+                                                    <span style="margin-bottom: -4.9px;" class="hover:text-gray-400 text-xs">▲</span>
+                                                    <span class="hover:text-gray-400 text-xs">▼</span>
+                                                </div>
+                                                <div class="text-left"><b>Submission Status</b></div>
+                                            </div>
+                                        </td>
+                                        <td rowspan="2" scope="col" class="pl-5 py-3 text-white whitespace-nowrap"><b>Last Update</b></td>
+                                    </tr>
+                                </thead>
+                                <tbody class="text-gray-300 bg-sidebar">
+                                    <template v-if="displayedAgencies.length > 0">
+                                        <tr v-for="agency in displayedAgencies" :key="agency.agn_id" class="hover:bg-gray-300/10" @click="chooseAgency(agency.agn_id, agency.agn_name, agency.sts_ssp_id)">
+                                            <!-- CHANGE: whitespace-nowrap keeps content on one line for better horizontal scrolling. -->
+                                            <td class="pt-2 px-5 text-left align-middle whitespace-nowrap">{{ agency.agn_name }}</td>
+                                            <td class="pt-2 px-5 text-left align-middle whitespace-nowrap">{{ agency.agn_cntct_fname }} {{ agency.agn_cntct_mi }} {{ agency.agn_cntct_lname }} {{ agency.agn_cntct_sfx }}</td>
+                                            <td class="pt-2 px-5 text-left align-middle text-sm whitespace-nowrap">{{ agency.agn_cntct_email }}<br>{{ agency.agn_cntct_num }}</td>
+                                            <td class="pt-2 px-5 text-left align-middle whitespace-nowrap" @click.stop>
+                                                <span class="inline-block">
+                                                    {{ agency.sts_stage_desc }} 
+                                                    <span v-if="agency.sts_stage == 5">{{ getRevision(agency.ssp_revision) }}</span>
+                                                </span>
+                                                <label v-if="agency.sts_stage === '5'" class="inline-block ml-2 btm-5">
+                                                    <input class="input" type="checkbox" :checked="isChecked" :value="[agency.agn_id, agency.sts_ssp_id]" v-model="checked[agency.agn_id]" @change="toggleSwitch(agency.sts_agn_id, agency.sts_ssp_id)" />
+                                                    <span class="switch-admin" data-tooltip="For Revision" title="For revision"></span>
+                                                </label>
+                                            </td>
+                                            <td v-if="agency.sts_stage > '3'" class="pt-2 px-5 text-left align-middle whitespace-nowrap">{{ agency.formatted_date }}</td>
+                                            <td v-else class="pt-2 px-5 text-left align-middle">-</td>
+                                        </tr>
+                                    </template>
+                                    <template v-else-if="!checker">
+                                        <tr>
+                                            <td colspan="5" class="py-3 px-5 text-center">Loading data...</td>
+                                        </tr>
+                                    </template>
+                                    <template v-else-if="checker && displayedAgencies.length == 0">
+                                        <tr>
+                                            <td colspan="5" class="py-3 px-5 text-center">No data to display.</td>
+                                        </tr>
+                                    </template>
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <RemarksModal :show="isRemarks" @close="closeModal" @confirm="submitRemarks">
+                            <template #title>Remarks</template>
+                        </RemarksModal>
+                        <RemarksModal :show="isNotify" @close="closeModalNotify" @confirm="submitNotif">
+                            <template #title>Remarks</template>
+                        </RemarksModal>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Loading Spinner - No changes needed -->
+            <div v-if="isLoading || !checker" class="loading-screen">
                 <div class="loadingio-spinner-ellipsis-2by998twmg8"><div class="ldio-yzaezf3dcmj">
                     <div></div><div></div><div></div><div></div><div></div>
                 </div></div>
             </div>
         </div>
+
+        <!-- Revision History Modal - Minor responsive tweaks -->
         <Modal :show="isOpen_Revision">
-            <div class="rounded-pnl sm\:max-w-4xl">
+            <div class="rounded-pnl sm:max-w-4xl w-full"> <!-- Ensure modal is not overly wide on small screens -->
                 <div>
-                    <div>
-                        <p class="font-bold rounded-t-md modal-title px-5 pt-5 pb-3 flex justify-between">
-                            Revision History
-                            <button @click="closeRevModal()" class="never-disable">
-                                <div>
-                                    <font-awesome-icon icon="fa-solid fa-xmark" class="text-xl rounded-full"
-                                        style="color: #000" />
-                                </div>
-                            </button>
-                        </p>
-                    </div>
+                    <p class="font-bold rounded-t-md modal-title px-5 pt-5 pb-3 flex justify-between items-center">
+                        Revision History
+                        <button @click="closeRevModal()" class="never-disable">
+                            <font-awesome-icon icon="fa-solid fa-xmark" class="text-xl rounded-full text-black" />
+                        </button>
+                    </p>
                 </div>
-                <!-- form -->
+                
                 <div class="m-3 text-gray-700">
                     <div class="border-b border-gray-400"></div>
-                    <p class="note-lbl mt-3">
-                        The revision history is listed as individual items, starting with the most recent. 
-                    </p>
-                    <!-- Display revisions grouped by log_module and log_usr_id -->
+                    <p class="note-lbl mt-3">The revision history is listed as individual items, starting with the most recent.</p>
+                    
                     <div v-for="(dateGroups, revNo) in isspRevisions" :key="revNo" class="mb-6">
-                        <!-- Collapsible Panel for Revision Number -->
                         <div class="mb-2">
-                            <!-- Collapsible Panel Header (Revision Number) -->
-                            <div @click="toggleCollapse(revNo)" class="flex items-center cursor-pointer p-2 bg-blue-600 text-white rounded-lg">
-                                <!-- Revision Number -->
+                            <div @click="toggleCollapse(revNo)" class="flex items-center cursor-pointer p-3 bg-blue-600 text-white rounded-lg">
                                 <h4 class="font-semibold text-base"><font-awesome-icon icon="fa-solid fa-clock-rotate-left" color="white"/> Revision {{ revNo }}.0</h4>
-                                <!-- Toggle Icon -->
-                                <svg v-if="isCollapsed(revNo)" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" class="w-5 h-5 ml-auto">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-                                </svg>
-                                <svg v-else xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" class="w-5 h-5 ml-auto">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"></path>
-                                </svg>
+                                <svg v-if="isCollapsed(revNo)" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" class="w-5 h-5 ml-auto transition-transform"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                                <svg v-else xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" class="w-5 h-5 ml-auto transition-transform"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"></path></svg>
                             </div>
-
-                            <!-- Collapsible Content (Date Groups) -->
-                            <div v-show="!collapsed[revNo]" class="bg-gray-100 p-4 rounded-lg">
-                                <!-- Iterate through date groups under each revision number -->
+                            
+                            <div v-show="!collapsed[revNo]" class="bg-gray-100 p-2 md:p-4 rounded-b-lg">
                                 <div v-for="(logModules, date) in dateGroups" :key="date" class="mb-4">
-                                    <!-- Date Header -->
-                                    <div class="flex items-center justify-center mt-2 mb-2">
-                                        <!-- Left Line -->
-                                        <div class="flex-grow border-t border-gray-300 mr-2"></div>
-                                        
-                                        <!-- Date -->
-                                        <h5 class="font-semibold text-sm">{{ formatDate(date) }}</h5>
-                                        
-                                        <!-- Right Line -->
-                                        <div class="flex-grow border-t border-gray-300 ml-2"></div>
-                                    </div>
-
-                                    <!-- Iterate through log modules under each date -->
-                                    <div v-for="(dateGroup, logModule) in logModules" :key="logModule" class="mb-2 mt-1 mx-4 overflow-auto scrlbr-size rounded-lg">
-                                        <!-- Module Name -->
+                                    <div class="flex items-center justify-center my-2"><div class="flex-grow border-t border-gray-300"></div><h5 class="font-semibold text-sm mx-4">{{ formatDate(date) }}</h5><div class="flex-grow border-t border-gray-300"></div></div>
+                                    <div v-for="(dateGroup, logModule) in logModules" :key="logModule" class="mb-2 mt-1 mx-0 md:mx-4 overflow-auto scrlbr-size rounded-lg">
                                         <h3 class="revision-lbl text-md mt-2">{{ logModule }}</h3>
-                                        
-                                        <!-- Iterate through users under each module -->
-                                        <div v-for="(userGroup, userId) in dateGroup" :key="userId" class="flex ml-2 mb-2 mt-2">
-                                            <!-- User Profile -->
-                                            <div class="flex items-center space-x-4">
-                                                <div class="flex flex-col items-center">
-                                                    <img :src="showImage(userGroup.usr_photo)" alt="User Image" class="w-10 h-10 rounded-full" />
-                                                    <span class="text-xs font-semibold">{{ userGroup.usr_fname }}</span>
+                                        <!-- CHANGE: Stacks user info and log table on mobile for better readability -->
+                                        <div v-for="(userGroup, userId) in dateGroup" :key="userId" class="flex flex-col sm:flex-row ml-2 mb-2 mt-2 gap-4">
+                                            <div class="flex items-center sm:flex-col sm:items-center space-x-4 sm:space-x-0">
+                                                <div class="flex-shrink-0 flex flex-col items-center text-center">
+                                                    <img :src="showImage(userGroup.usr_photo)" alt="User" class="w-10 h-10 rounded-full" />
+                                                    <span class="text-xs font-semibold mt-1">{{ userGroup.usr_fname }}</span>
                                                 </div>
                                             </div>
-
-                                            <!-- User Logs -->
-                                            <div>
-                                                <ul class="list-disc pl-4 ml-2">
-                                                    <li>
-                                                        <span class="text-sm">Added/Updated details on the following data as shown below:</span>
-                                                    </li>
-                                                </ul>
-                                                <table class="w-full ml-4">
-                                                    <thead>
-                                                        <tr class="bg-gray-200 text-sm">
-                                                            <th class="border px-2 py-2">Time</th>
-                                                            <th class="border px-2 py-2">Activity</th>
-                                                            <th class="border px-2 py-2">New Value</th>
-                                                            <th class="border px-2 py-2">Old Value</th>
-                                                        </tr>
-                                                    </thead>
-                                                    <tbody>
-                                                        <tr v-for="(log, index) in userGroup.logs" :key="index" class="text-sm">
-                                                            <td class="text-xs border px-2 py-2">{{ formatTime(log.log_date) }}</td>
-                                                            <template v-if="log.log_action == 'Update'">
-                                                                <td class="border px-2 py-2">Updated field: {{ log.log_mod_field }}</td>
-                                                                <template v-if="isSpecialModule(log.log_module)">
-                                                                    <td class="border px-2 py-2">
-                                                                        <img :src="showUploadedImage(log.log_new_value)" alt="New Image" class="w-20 h-16 rounded-md" />
-                                                                    </td>
-                                                                    <td class="border px-2 py-2">
-                                                                        <img :src="showUploadedImage(log.log_old_value)" alt="Old Image" class="w-20 h-16 rounded-md" />
-                                                                    </td>
-                                                                </template>
-                                                                <template v-else>
-                                                                    <td class="border px-2 py-2" v-html="log.log_new_value"></td>
-                                                                    <td class="border px-2 py-2" v-html="log.log_old_value"></td>
-                                                                </template>
-                                                            </template>
-                                                            <template v-else>
-                                                                <td class="border px-2 py-2" colspan="3" v-html="log.log_action"></td>
-                                                            </template>
-                                                        </tr>
-                                                    </tbody>
-                                                </table>
+                                            <div class="w-full">
+                                                <ul class="list-disc pl-4 ml-2"><li class="text-sm">Added/Updated details on the following data as shown below:</li></ul>
+                                                <!-- CHANGE: Made inner table scrollable too -->
+                                                <div class="overflow-x-auto">
+                                                  <table class="w-full mt-2" style="min-width: 450px;">
+                                                      <thead class="bg-gray-200 text-sm">
+                                                          <tr>
+                                                              <th class="border px-2 py-2 whitespace-nowrap">Time</th>
+                                                              <th class="border px-2 py-2 whitespace-nowrap">Activity</th>
+                                                              <th class="border px-2 py-2 whitespace-nowrap">New Value</th>
+                                                              <th class="border px-2 py-2 whitespace-nowrap">Old Value</th>
+                                                          </tr>
+                                                      </thead>
+                                                      <tbody>
+                                                          <tr v-for="(log, index) in userGroup.logs" :key="index" class="text-sm">
+                                                              <td class="text-xs border px-2 py-2 whitespace-nowrap">{{ formatTime(log.log_date) }}</td>
+                                                              <template v-if="log.log_action == 'Update'">
+                                                                  <td class="border px-2 py-2">Updated: {{ log.log_mod_field }}</td>
+                                                                  <td class="border px-2 py-2"><img v-if="isSpecialModule(log.log_module)" :src="showUploadedImage(log.log_new_value)" alt="New" class="w-20 h-16 rounded-md" /><span v-else v-html="log.log_new_value"></span></td>
+                                                                  <td class="border px-2 py-2"><img v-if="isSpecialModule(log.log_module)" :src="showUploadedImage(log.log_old_value)" alt="Old" class="w-20 h-16 rounded-md" /><span v-else v-html="log.log_old_value"></span></td>
+                                                              </template>
+                                                              <template v-else>
+                                                                  <td class="border px-2 py-2" colspan="3" v-html="log.log_action"></td>
+                                                              </template>
+                                                          </tr>
+                                                      </tbody>
+                                                  </table>
+                                                </div>
                                             </div>
                                         </div>
-                                        <!-- Line Break -->
                                         <hr class="my-4" />
                                     </div>
                                 </div>
