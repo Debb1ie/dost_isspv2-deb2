@@ -133,6 +133,20 @@ export default {
           enabled: false
         },
         title: 'none',
+legend: {
+  events: {
+    itemClick: function (e) {
+      // 'this' = Series in legend context
+      const inDrilldown = this.chart.drilldownLevels && this.chart.drilldownLevels.length > 0;
+
+      if (inDrilldown) {
+        e.preventDefault();
+        return false; // Disable legend in drilldown
+      }
+      // Otherwise, allow normal click in top level
+    }
+  }
+},
         plotOptions: {
           pie: {
             innerSize: '60%',

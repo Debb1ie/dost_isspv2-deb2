@@ -243712,6 +243712,10 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var highcharts__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(highcharts__WEBPACK_IMPORTED_MODULE_0__);
 /* harmony import */ var highcharts_modules_drilldown__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! highcharts/modules/drilldown */ "./node_modules/highcharts/modules/drilldown.js");
 /* harmony import */ var highcharts_modules_drilldown__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(highcharts_modules_drilldown__WEBPACK_IMPORTED_MODULE_1__);
+function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
+function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
+function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
+function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
 
 
 highcharts_modules_drilldown__WEBPACK_IMPORTED_MODULE_1___default()((highcharts__WEBPACK_IMPORTED_MODULE_0___default()));
@@ -243757,7 +243761,7 @@ highcharts_modules_drilldown__WEBPACK_IMPORTED_MODULE_1___default()((highcharts_
   },
   methods: {
     renderChart: function renderChart() {
-      this.chart = highcharts__WEBPACK_IMPORTED_MODULE_0___default().chart(this.$refs.highchartsRef, {
+      this.chart = highcharts__WEBPACK_IMPORTED_MODULE_0___default().chart(this.$refs.highchartsRef, _defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty({
         chart: {
           type: 'pie',
           backgroundColor: null,
@@ -243795,131 +243799,124 @@ highcharts_modules_drilldown__WEBPACK_IMPORTED_MODULE_1___default()((highcharts_
         credits: {
           enabled: false
         },
-        title: 'none',
-        plotOptions: {
-          pie: {
-            innerSize: '60%',
-            showInLegend: true,
-            size: '120%',
-            // Fixed size percentage for consistency
-            center: ['50%', '50%'] // Center the pie chart
-          },
-          series: {
-            borderRadius: 1,
-            borderColor: 'none',
-            shadow: 100,
-            dataLabels: [{
-              enabled: true,
-              distance: 'none',
-              format: ''
-            }, {
-              enabled: true,
-              distance: '-5%',
-              softConnector: true,
-              borderRadius: 15,
-              backgroundColor: 'auto',
-              color: this.chartData.numColor,
-              shadow: '0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)',
-              filter: {
-                property: 'percentage',
-                operator: '>',
-                value: 1
-              },
-              format: '{point.y}%',
-              style: {
-                fontSize: '0.9em',
-                textOutline: 'none',
-                color: 'black'
-              }
-            }],
-            cursor: 'pointer',
-            point: {
-              events: {
-                click: this.handlePointClick,
-                legendItemClick: function legendItemClick(e) {
-                  e.preventDefault();
-                }
-              }
+        title: 'none'
+      }, "legend", {
+        events: {
+          itemClick: function itemClick(e) {
+            // 'this' = Series in legend context
+            var inDrilldown = this.chart.drilldownLevels && this.chart.drilldownLevels.length > 0;
+            if (inDrilldown) {
+              e.preventDefault();
+              return false; // Disable legend in drilldown
             }
-          }
-        },
-        accessibility: {
-          enabled: false
-        },
-        series: [{
-          name: this.chartData.title,
-          colorByPoint: true,
-          data: this.chartData.mainData
-        }],
-        tooltip: {
-          useHTML: true,
-          headerFormat: '<div style="font-size:11px; margin-bottom: 5px;">{series.name}</div>',
-          pointFormat: '<div style="color:{point.color}; font-weight: bold; margin-bottom: 3px;">{point.name}</div>' + '<div><b>{point.value}</b> of total</div>',
-          backgroundColor: 'rgba(255, 255, 255, 0.95)',
-          borderColor: '#ccc',
-          borderRadius: 8,
-          borderWidth: 1,
-          shadow: true,
-          style: {
-            padding: '10px',
-            fontSize: '12px',
-            maxWidth: '300px',
-            wordWrap: 'break-word'
-          },
-          positioner: function positioner(labelWidth, labelHeight, point) {
-            var chart = this.chart;
-            var plotLeft = chart.plotLeft;
-            var plotTop = chart.plotTop;
-            var plotWidth = chart.plotWidth;
-            var plotHeight = chart.plotHeight;
-            var x = point.plotX + plotLeft - labelWidth / 2;
-            var y = point.plotY + plotTop - labelHeight - 10;
-            if (x < 0) {
-              x = 10;
-            } else if (x + labelWidth > chart.chartWidth) {
-              x = chart.chartWidth - labelWidth - 10;
-            }
-            if (y < 0) {
-              y = point.plotY + plotTop + 10;
-            }
-            return {
-              x: x,
-              y: y
-            };
-          }
-        },
-        drilldown: {
-          series: this.chartData.drilldownData,
-          breadcrumbs: {
-            position: {
-              align: 'center',
-              verticalAlign: 'top',
-              y: -40
-            },
-            buttonTheme: {
-              fill: '#f7f7f7',
-              padding: 8
-            },
-            showFullPath: true,
-            // ---- START: REVISED CODE ----
-            useHTML: true,
-            // Allow HTML/SVG to be rendered in breadcrumbs
-            formatter: function formatter() {
-              var text = this.name;
-              // Adjust this length as needed for your design
-              var maxLength = 15;
-              if (text && text.length > maxLength) {
-                // If text is too long, truncate it and add a tooltip with the full text
-                // The <tspan> is an SVG element that Highcharts uses for text.
-                return "<tspan title=\"".concat(text, "\" style=\"text-decoration: underline dotted; cursor: help;\">") + "".concat(text.substring(0, maxLength), "...") + "</tspan>";
-              }
-              // If text is short enough, display it as is
-              return text;
-            }
-            // ---- END: REVISED CODE ----
+            // Otherwise, allow normal click in top level
           }
         }
-      });
+      }), "plotOptions", {
+        pie: {
+          innerSize: '60%',
+          showInLegend: true,
+          size: '120%',
+          // Fixed size percentage for consistency
+          center: ['50%', '50%'] // Center the pie chart
+        },
+        series: {
+          borderRadius: 1,
+          borderColor: 'none',
+          shadow: 100,
+          dataLabels: [{
+            enabled: true,
+            distance: 'none',
+            format: ''
+          }, {
+            enabled: true,
+            distance: '-5%',
+            softConnector: true,
+            borderRadius: 15,
+            backgroundColor: 'auto',
+            color: this.chartData.numColor,
+            shadow: '0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)',
+            filter: {
+              property: 'percentage',
+              operator: '>',
+              value: 1
+            },
+            format: '{point.y}%',
+            style: {
+              fontSize: '0.9em',
+              textOutline: 'none',
+              color: 'black'
+            }
+          }],
+          cursor: 'pointer',
+          point: {
+            events: {
+              click: this.handlePointClick,
+              legendItemClick: function legendItemClick(e) {
+                e.preventDefault();
+              }
+            }
+          }
+        }
+      }), "accessibility", {
+        enabled: false
+      }), "series", [{
+        name: this.chartData.title,
+        colorByPoint: true,
+        data: this.chartData.mainData
+      }]), "tooltip", {
+        useHTML: true,
+        headerFormat: '<div style="font-size:11px; margin-bottom: 5px;">{series.name}</div>',
+        pointFormat: '<div style="color:{point.color}; font-weight: bold; margin-bottom: 3px;">{point.name}</div>' + '<div><b>{point.value}</b> of total</div>',
+        backgroundColor: 'rgba(255, 255, 255, 0.95)',
+        borderColor: '#ccc',
+        borderRadius: 8,
+        borderWidth: 1,
+        shadow: true,
+        style: {
+          padding: '10px',
+          fontSize: '12px',
+          maxWidth: '300px',
+          wordWrap: 'break-word'
+        },
+        positioner: function positioner(labelWidth, labelHeight, point) {
+          var chart = this.chart;
+          var plotLeft = chart.plotLeft;
+          var plotTop = chart.plotTop;
+          var plotWidth = chart.plotWidth;
+          var plotHeight = chart.plotHeight;
+          var x = point.plotX + plotLeft - labelWidth / 2;
+          var y = point.plotY + plotTop - labelHeight - 10;
+
+          // Adjust if tooltip goes outside chart area
+          if (x < 0) {
+            x = 10;
+          } else if (x + labelWidth > chart.chartWidth) {
+            x = chart.chartWidth - labelWidth - 10;
+          }
+          if (y < 0) {
+            y = point.plotY + plotTop + 10;
+          }
+          return {
+            x: x,
+            y: y
+          };
+        }
+      }), "drilldown", {
+        series: this.chartData.drilldownData,
+        breadcrumbs: {
+          position: {
+            align: 'center',
+            verticalAlign: 'top',
+            y: -40
+          },
+          buttonTheme: {
+            fill: '#f7f7f7',
+            padding: 8
+          },
+          showFullPath: true
+        }
+      }));
     },
     updateChartData: function updateChartData() {
       var mainSeries = this.chart.series[0];
@@ -266689,7 +266686,7 @@ var _hoisted_23 = {
 function render(_ctx, _cache, $props, $setup, $data, $options) {
   var _this = this;
   var _component_font_awesome_icon = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("font-awesome-icon");
-  return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_1, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_2, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_3, [_ctx.blnIsHide === false ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", {
+  return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_1, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_2, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_3, [$props.isHide === false ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", {
     key: 0,
     onClick: _cache[0] || (_cache[0] = function () {
       return $options.hiddenSidebar && $options.hiddenSidebar.apply($options, arguments);
