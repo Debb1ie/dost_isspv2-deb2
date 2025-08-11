@@ -1522,7 +1522,7 @@ export default {
                     if (result.isConfirmed == true) {
                         Swal.fire({
                             icon: 'success',
-                            title: 'Problem and Intended Use of ICT deleted successfully.',
+                            title: 'Successfully deleted ICT Use item.',
                             confirmButtonColor: '#0c6bcb',
                         }).then(() => {
                             if (id > 0) {

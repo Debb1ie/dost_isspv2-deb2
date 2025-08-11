@@ -256989,7 +256989,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
           if (result.isConfirmed == true) {
             sweetalert2__WEBPACK_IMPORTED_MODULE_9___default().fire({
               icon: 'success',
-              title: 'Problem and Intended Use of ICT deleted successfully.',
+              title: 'Successfully deleted ICT Use item.',
               confirmButtonColor: '#0c6bcb'
             }).then(function () {
               if (id > 0) {
