@@ -265467,13 +265467,16 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     disabled: $props.disabled,
     required: ""
   }, null, 40 /* PROPS, NEED_HYDRATION */, _hoisted_2), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
-    "class": "drop-zone rounded-lg",
+    "class": "drop-zone rounded-lg cursor-pointer",
     onDragover: _cache[3] || (_cache[3] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.withModifiers)(function () {
       return $options.handleDragOver && $options.handleDragOver.apply($options, arguments);
     }, ["prevent"])),
     onDrop: _cache[4] || (_cache[4] = function () {
       return $options.handleDrop && $options.handleDrop.apply($options, arguments);
-    })
+    }),
+    onClick: _cache[5] || (_cache[5] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.withModifiers)(function () {
+      return $options.openFileInput && $options.openFileInput.apply($options, arguments);
+    }, ["self"]))
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_center, null, {
     "default": (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(function () {
       return [$data.imageUrl && $data.fileName ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_3, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
@@ -265497,7 +265500,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
           fontSize: $props.textSize,
           marginTop: $props.fileNameMarginTop
         })
-      }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.fileName), 5 /* TEXT, STYLE */), _cache[5] || (_cache[5] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("hr", {
+      }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.fileName), 5 /* TEXT, STYLE */), _cache[6] || (_cache[6] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("hr", {
         "class": "mt-3 img-hr"
       }, null, -1 /* HOISTED */))])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)];
     }),

@@ -2,8 +2,8 @@
     <div class="image-upload rounded-lg"> 
         <input type="file" ref="fileInput" :name="modelName" @change="handleFileInputChange" accept="image/jpeg, image/png"
             style="display: none;" :disabled="disabled" required />
-        <div class="drop-zone rounded-lg"
-            @dragover.prevent="handleDragOver" @drop="handleDrop">
+        <div class="drop-zone rounded-lg cursor-pointer"
+            @dragover.prevent="handleDragOver" @drop="handleDrop" @click.self="openFileInput">
             <center><div v-if="imageUrl && fileName" class="image-preview"> 
                 <span title="Delete uploaded image" class="delete-icon disabled:cursor-not-allowed" @click="deleteImage" color="red" :disabled="disabled" :style="{ fontSize: deleteIconSize, marginTop: deleteIconMarginTop }">&#10006;</span>
                 <img :src="imageUrl" alt="Uploaded Image" />
