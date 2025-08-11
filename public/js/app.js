@@ -243770,6 +243770,19 @@ highcharts_modules_drilldown__WEBPACK_IMPORTED_MODULE_1___default()((highcharts_
   },
   methods: {
     renderChart: function renderChart() {
+      var labelFormatter; // Create a variable for our function
+
+      if (this.chartData.useSmartDecimals) {
+        // This is the formatter ONLY for the Budget chart
+        labelFormatter = function labelFormatter() {
+          return this.percentage.toFixed(2) + '%';
+        };
+      } else {
+        // This is the formatter for ALL OTHER charts
+        labelFormatter = function labelFormatter() {
+          return this.y + '%';
+        };
+      }
       this.chart = highcharts__WEBPACK_IMPORTED_MODULE_0___default().chart(this.$refs.highchartsRef, _defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty({
         chart: {
           type: 'pie',
@@ -243833,6 +243846,7 @@ highcharts_modules_drilldown__WEBPACK_IMPORTED_MODULE_1___default()((highcharts_
           borderRadius: 1,
           borderColor: 'none',
           shadow: 100,
+          // In Highchart.vue
           dataLabels: [{
             enabled: true,
             distance: 'none',
@@ -243845,11 +243859,13 @@ highcharts_modules_drilldown__WEBPACK_IMPORTED_MODULE_1___default()((highcharts_
             backgroundColor: 'auto',
             color: this.chartData.numColor,
             shadow: '0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)',
+            // This filter correctly hides 0s but shows 1% and up.
             filter: {
-              property: 'percentage',
+              property: 'y',
               operator: '>',
-              value: 1
+              value: 0
             },
+            // This uses the rounded whole number you are sending from Dashboard.vue
             format: '{point.y}%',
             style: {
               fontSize: '0.9em',
@@ -243860,10 +243876,7 @@ highcharts_modules_drilldown__WEBPACK_IMPORTED_MODULE_1___default()((highcharts_
           cursor: 'pointer',
           point: {
             events: {
-              click: this.handlePointClick,
-              legendItemClick: function legendItemClick(e) {
-                e.preventDefault();
-              }
+              click: this.handlePointClick
             }
           }
         }
@@ -262553,6 +262566,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         numColor: '#003548',
         legendColor: '#003446',
         title: 'Budget',
+        useSmartDecimals: true,
         legend: ['CO', 'MOOE'],
         mainData: [],
         drilldownData: [],
@@ -262708,21 +262722,41 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       var _this2 = this;
       axios__WEBPACK_IMPORTED_MODULE_10__["default"].get("/api/total-budget-data/" + start + "/" + end + "/" + agency).then(function (response) {
         var totalBudgetData = response.data;
+        var total = totalBudgetData.totalAmount;
+        var coPercent = total > 0 ? Number(totalBudgetData.co) / total * 100 : 0;
+        var mooePercent = total > 0 ? Number(totalBudgetData.mooe) / total * 100 : 0;
+        var finalCoPercent, finalMooePercent;
+
+        // --- The Smart Rounding Logic ---
+        if (coPercent > mooePercent) {
+          // If CO is bigger, round it down and give the remainder to MOOE
+          finalCoPercent = Math.floor(coPercent);
+          finalMooePercent = Math.ceil(mooePercent);
+        } else {
+          // If MOOE is bigger, round it down and give the remainder to CO
+          finalMooePercent = Math.floor(mooePercent);
+          finalCoPercent = Math.ceil(coPercent);
+        }
+        // This ensures a value like 0.497 becomes 1, and 99.5 becomes 99.
+        // --- End of Logic ---
+
         _this2.totalBudgetChartData.mainData = [{
           name: 'CO',
-          y: totalBudgetData.totalAmount > 0 ? Math.round(Number(totalBudgetData.co) / totalBudgetData.totalAmount * 100) : 0,
-          value: '₱' + totalBudgetData.co.toLocaleString(),
+          y: finalCoPercent,
+          // Use the new, robust percentage
+          value: '₱' + Number(totalBudgetData.co).toLocaleString(),
           drilldown: 'CO',
           subtotal: Number(totalBudgetData.co)
         }, {
           name: 'MOOE',
-          y: totalBudgetData.totalAmount > 0 ? Math.round(Number(totalBudgetData.mooe) / totalBudgetData.totalAmount * 100) : 0,
-          value: '₱' + totalBudgetData.mooe.toLocaleString(),
+          y: finalMooePercent,
+          // Use the new, robust percentage
+          value: '₱' + Number(totalBudgetData.mooe).toLocaleString(),
           drilldown: 'MOOE',
           subtotal: Number(totalBudgetData.mooe)
         }];
-        _this2.totalBudgetChartData.total = totalBudgetData.totalAmount;
-        _this2.budgetTotal = totalBudgetData.totalAmount;
+        _this2.totalBudgetChartData.total = total;
+        _this2.budgetTotal = total;
       })["catch"](function (error) {
         console.error('Error fetching total budget data:', error);
       });
@@ -262731,27 +262765,33 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       var _this3 = this;
       axios__WEBPACK_IMPORTED_MODULE_10__["default"].get("/api/hr-data/" + start + "/" + end + "/" + agency).then(function (response) {
         var hrData = response.data;
+        var total = hrData.totalHR;
+
+        // This calculates the three percentages
+        var plantillaPercent = total > 0 ? Number(hrData.plantilla) / total * 100 : 0;
+        var cosPercent = total > 0 ? Number(hrData.contractOfService) / total * 100 : 0;
+        var nonPermPercent = total > 0 ? Number(hrData.nonPermanent) / total * 100 : 0;
         _this3.totalHumanResourcesChartData.mainData = [{
           name: 'Plantilla',
-          y: hrData.totalHR > 0 ? Math.round(Number(hrData.plantilla) / hrData.totalHR * 100) : 0,
+          y: Math.round(plantillaPercent),
           value: hrData.plantilla.toLocaleString(),
           drilldown: 'Plantilla',
           subtotal: Number(hrData.plantilla)
         }, {
           name: 'COS',
-          y: hrData.totalHR > 0 ? Math.round(Number(hrData.contractOfService) / hrData.totalHR * 100) : 0,
+          y: Math.round(cosPercent),
           value: hrData.contractOfService.toLocaleString(),
           drilldown: 'COS',
           subtotal: Number(hrData.contractOfService)
         }, {
           name: 'Non-Permanent',
-          y: hrData.totalHR > 0 ? Math.round(Number(hrData.nonPermanent) / hrData.totalHR * 100) : 0,
+          y: Math.round(nonPermPercent),
           value: hrData.nonPermanent.toLocaleString(),
           drilldown: 'Non-Permanent',
           subtotal: Number(hrData.nonPermanent)
         }];
-        _this3.totalHumanResourcesChartData.total = hrData.totalHR;
-        _this3.totalHR = hrData.totalHR;
+        _this3.totalHumanResourcesChartData.total = total;
+        _this3.totalHR = total;
       })["catch"](function (error) {
         console.error('Error fetching HR chart data:', error);
       });
@@ -284231,7 +284271,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         })
       }, _cache[12] || (_cache[12] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, "Submit", -1 /* HOISTED */)]))) : _ctx.$page.props.auth.user.usr_level == 2 && $data.stat_stage > 3 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("h1", _hoisted_8, _cache[13] || (_cache[13] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, "Submitted", -1 /* HOISTED */)]))) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Notification dropdown positioning remains the same, which is generally fine "), $data.isDropDown && $data.stat_stage > 0 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_9, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_10, [_cache[18] || (_cache[18] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("h2", {
         "class": "border-b border-gray-400 text-[#0C6787] font-extrabold pb-1 mb-2"
-      }, "Notifications", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("ul", _hoisted_11, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($data.notifications, function (notif) {
+      }, "Notifications ", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("ul", _hoisted_11, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($data.notifications, function (notif) {
         return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("li", {
           key: notif.id,
           "class": "block px-2 py-2 text-gray-700 border-b border-gray-300",
@@ -284391,7 +284431,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
             "class": "border-b border-gray-400"
           }, null, -1 /* HOISTED */)), _cache[48] || (_cache[48] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
             "class": "note-lbl mt-3"
-          }, "The revision history is listed as individual items, starting with the most recent.", -1 /* HOISTED */)), ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($data.isspRevisions, function (dateGroups, revNo) {
+          }, "The revision history is listed as individual items, starting with the most recent. ", -1 /* HOISTED */)), ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($data.isspRevisions, function (dateGroups, revNo) {
             return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", {
               key: revNo,
               "class": "mb-6"
@@ -284403,7 +284443,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
             }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("h4", _hoisted_58, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
               icon: "fa-solid fa-clock-rotate-left",
               color: "white"
-            }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Revision " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(revNo) + ".0", 1 /* TEXT */)]), $options.isCollapsed(revNo) ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("svg", _hoisted_59, _toConsumableArray(_cache[40] || (_cache[40] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("path", {
+            }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Revision " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(revNo) + ".0 ", 1 /* TEXT */)]), $options.isCollapsed(revNo) ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("svg", _hoisted_59, _toConsumableArray(_cache[40] || (_cache[40] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("path", {
               "stroke-linecap": "round",
               "stroke-linejoin": "round",
               "stroke-width": "2",
@@ -284443,11 +284483,11 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
                     "class": "border px-2 py-2 whitespace-nowrap"
                   }, "Time"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("th", {
                     "class": "border px-2 py-2 whitespace-nowrap"
-                  }, "Activity"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("th", {
+                  }, "Activity "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("th", {
                     "class": "border px-2 py-2 whitespace-nowrap"
-                  }, "New Value"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("th", {
+                  }, "New Value "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("th", {
                     "class": "border px-2 py-2 whitespace-nowrap"
-                  }, "Old Value")])], -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tbody", null, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)(userGroup.logs, function (log, index) {
+                  }, "Old Value ")])], -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tbody", null, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)(userGroup.logs, function (log, index) {
                     return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("tr", {
                       key: index,
                       "class": "text-sm"
@@ -305122,7 +305162,7 @@ __webpack_require__.r(__webpack_exports__);
 
 var ___CSS_LOADER_EXPORT___ = _node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_0___default()(function(i){return i[1]});
 // Module
-___CSS_LOADER_EXPORT___.push([module.id, "\n.chart-container[data-v-3ebadfc1] {\n  position: relative;\n  width: 100%;\n  height: 250px;\n  overflow: visible; /* Allow content to overflow for tooltips */\n}\n.chart-overlay[data-v-3ebadfc1] {\nposition: absolute;\ntop: 95%;\nleft: 50%;\ntransform: translate(-50%, -90%);\ndisplay: flex;\njustify-content: center;\nalign-items: center;\ntext-align: center;\nmin-width: 100%;\nmax-width: 140px;\nheight: 290px;\npointer-events: auto;\noverflow: visible; /* Allow tooltips to show outside */\n}\n.totalVal[data-v-3ebadfc1] {\nposition: absolute;\ntop: 40%;\nleft: 50%;\ntransform: translate(-50%, -50%);\nfont-size: large;\ncolor: white;\nz-index: 10;\nalign-items: baseline;\ntransition: transform 0.3s ease;\n}\n.totalVal.lowered[data-v-3ebadfc1] {\ntransform: translate(-50%, 3%);\n}\n\n/* Custom tooltip styles */\n.highcharts-tooltip {\n  z-index: 9999 !important;\n  pointer-events: none !important;\n}\n", ""]);
+___CSS_LOADER_EXPORT___.push([module.id, "\n.chart-container[data-v-3ebadfc1] {\n  position: relative;\n  width: 100%;\n  height: 250px;\n  overflow: visible;\n  /* Allow content to overflow for tooltips */\n}\n.chart-overlay[data-v-3ebadfc1] {\n  position: absolute;\n  top: 95%;\n  left: 50%;\n  transform: translate(-50%, -90%);\n  display: flex;\n  justify-content: center;\n  align-items: center;\n  text-align: center;\n  min-width: 100%;\n  max-width: 140px;\n  height: 290px;\n  pointer-events: auto;\n  overflow: visible;\n  /* Allow tooltips to show outside */\n}\n.totalVal[data-v-3ebadfc1] {\n  position: absolute;\n  top: 40%;\n  left: 50%;\n  transform: translate(-50%, -50%);\n  font-size: large;\n  color: white;\n  z-index: 10;\n  align-items: baseline;\n  transition: transform 0.3s ease;\n}\n.totalVal.lowered[data-v-3ebadfc1] {\n  transform: translate(-50%, 3%);\n}\n\n/* Custom tooltip styles */\n.highcharts-tooltip {\n  z-index: 9999 !important;\n  pointer-events: none !important;\n}\n", ""]);
 // Exports
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (___CSS_LOADER_EXPORT___);
 

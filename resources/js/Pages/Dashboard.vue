@@ -13,41 +13,54 @@
                 <!-- Right-aligned buttons/status area -->
                 <div class="mt-4 md:mt-6 relative inline-flex items-center justify-center">
                     <!-- Note: The v-if logic for different user roles is kept as is -->
-                    <button v-if="$page.props.auth.user.usr_level == 3 && (stat_stage === 0 || stat_stage === 1 || stat_stage === 3)" type="button" class="mx-2 btn-submit square-md shadow-lg" @click="updateRecord('2')">
+                    <button
+                        v-if="$page.props.auth.user.usr_level == 3 && (stat_stage === 0 || stat_stage === 1 || stat_stage === 3)"
+                        type="button" class="mx-2 btn-submit square-md shadow-lg" @click="updateRecord('2')">
                         <span>For Approval</span>
                     </button>
-                    <h1 v-else-if="$page.props.auth.user.usr_level == 3 && stat_stage === 2" class="chart-title text-right px-3 py-3.5 text-sm md:text-base font-semibold">
+                    <h1 v-else-if="$page.props.auth.user.usr_level == 3 && stat_stage === 2"
+                        class="chart-title text-right px-3 py-3.5 text-sm md:text-base font-semibold">
                         For Review/Approval
                     </h1>
-                    <div v-else-if="$page.props.auth.user.usr_level == 3 && stat_stage > 3" class="chart-title text-right px-3 py-3.5 text-sm md:text-base font-semibold">
+                    <div v-else-if="$page.props.auth.user.usr_level == 3 && stat_stage > 3"
+                        class="chart-title text-right px-3 py-3.5 text-sm md:text-base font-semibold">
                         <span>Submitted</span>
                     </div>
 
-                    <h1 v-if="$page.props.auth.user.usr_level == 2 && (stat_stage === 0 || stat_stage === 1)" class="chart-title text-right px-3 py-3.5 text-sm md:text-base font-semibold">
+                    <h1 v-if="$page.props.auth.user.usr_level == 2 && (stat_stage === 0 || stat_stage === 1)"
+                        class="chart-title text-right px-3 py-3.5 text-sm md:text-base font-semibold">
                         <span>For Review/Approval</span>
                     </h1>
-                    <h1 v-else-if="$page.props.auth.user.usr_level == 2 && stat_stage === 3" class="chart-title text-right px-3 py-3.5 text-sm md:text-base font-semibold">
+                    <h1 v-else-if="$page.props.auth.user.usr_level == 2 && stat_stage === 3"
+                        class="chart-title text-right px-3 py-3.5 text-sm md:text-base font-semibold">
                         <span>For Revision</span>
                     </h1>
-                    <button v-else-if="$page.props.auth.user.usr_level == 2 && stat_stage === 2" type="button" class="mx-2 btn-submit square-md shadow-lg" @click="updateRecord('5')">
+                    <button v-else-if="$page.props.auth.user.usr_level == 2 && stat_stage === 2" type="button"
+                        class="mx-2 btn-submit square-md shadow-lg" @click="updateRecord('5')">
                         <span>Submit</span>
                     </button>
-                    <h1 v-else-if="$page.props.auth.user.usr_level == 2 && stat_stage > 3" class="chart-title text-right px-3 py-3.5 text-sm md:text-base font-semibold">
+                    <h1 v-else-if="$page.props.auth.user.usr_level == 2 && stat_stage > 3"
+                        class="chart-title text-right px-3 py-3.5 text-sm md:text-base font-semibold">
                         <span>Submitted</span>
                     </h1>
-                    
+
                     <!-- Notification dropdown positioning remains the same, which is generally fine -->
-                    <div v-if="isDropDown && stat_stage > 0" class="absolute right-0 top-full mt-2 bg-white text-gray-800 rounded-lg p-3 shadow-lg z-10 notif-drp-dwn" style="width: 300px;">
+                    <div v-if="isDropDown && stat_stage > 0"
+                        class="absolute right-0 top-full mt-2 bg-white text-gray-800 rounded-lg p-3 shadow-lg z-10 notif-drp-dwn"
+                        style="width: 300px;">
                         <div class="overflow-auto max-h-64 pr-2">
-                            <h2 class="border-b border-gray-400 text-[#0C6787] font-extrabold pb-1 mb-2">Notifications</h2>
+                            <h2 class="border-b border-gray-400 text-[#0C6787] font-extrabold pb-1 mb-2">Notifications
+                            </h2>
                             <ul class="flex flex-col gap-2 text-sm">
-                                <li v-for="notif in notifications" :key="notif.id" class="block px-2 py-2 text-gray-700 border-b border-gray-300" role="menuitem">
-                                    <font-awesome-icon icon="fa-circle-user"/>
+                                <li v-for="notif in notifications" :key="notif.id"
+                                    class="block px-2 py-2 text-gray-700 border-b border-gray-300" role="menuitem">
+                                    <font-awesome-icon icon="fa-circle-user" />
                                     <span class="text-black font-bold text-base">{{ ' ' + admin }}</span> <br>
-                                    <span :title="isShowMore(notif.sts_remarks)" :style="getStyle(notif.sts_remarks)" class="pl-5 inline-block max-w-full break-words" @click="expand">
+                                    <span :title="isShowMore(notif.sts_remarks)" :style="getStyle(notif.sts_remarks)"
+                                        class="pl-5 inline-block max-w-full break-words" @click="expand">
                                         {{ ellipse(notif.sts_remarks) }}
                                     </span><br>
-                                    <font-awesome-icon icon="fa-calendar-days"/>
+                                    <font-awesome-icon icon="fa-calendar-days" />
                                     <span class="text-blue-500">{{ ' ' + notif.formatted_date }}</span><br>
                                 </li>
                             </ul>
@@ -66,14 +79,16 @@
                 <div class="my-4 rounded-2xl shadow-lg bg-gradient-chart">
                     <div class="rounded-2xl pb-3 overflow-hidden">
                         <h1 class="chart-title text-center p-5 md:p-7">Budget</h1>
-                        <Highchart ref="highchartsRef1" :chartData="totalBudgetChartData" @point-click="fetchDrilldownDataBudget"></Highchart>
+                        <Highchart ref="highchartsRef1" :chartData="totalBudgetChartData"
+                            @point-click="fetchDrilldownDataBudget"></Highchart>
                     </div>
                 </div>
                 <!-- Human Resources Card -->
                 <div class="my-4 rounded-2xl shadow-lg bg-gradient-chart2">
                     <div class="rounded-2xl pb-3 overflow-hidden relative">
                         <h1 class="chart-title text-center text-white p-5 md:p-7 !text-white">Human Resources</h1>
-                        <Highchart ref="highchartsRef2" :chartData="totalHumanResourcesChartData" @point-click="fetchDrilldownData"></Highchart>
+                        <Highchart ref="highchartsRef2" :chartData="totalHumanResourcesChartData"
+                            @point-click="fetchDrilldownData"></Highchart>
                     </div>
                 </div>
                 <!-- Information Systems Card -->
@@ -93,23 +108,26 @@
             </div>
 
             <!-- Submission Status Section -->
-            <div class="mx-4 md:mx-5" v-if="$page.props.auth.user.usr_level === 0 || $page.props.auth.user.usr_level == 1">
+            <div class="mx-4 md:mx-5"
+                v-if="$page.props.auth.user.usr_level === 0 || $page.props.auth.user.usr_level == 1">
                 <div class="my-2 mx-auto max-w-full rounded-2xl shadow-lg bg-sidebar overflow-hidden">
                     <div class="p-5 md:p-7">
                         <!-- CHANGE: Header inside the status section now stacks on mobile and is side-by-side on larger screens -->
                         <div class="flex flex-col md:flex-row justify-between items-center mb-4">
                             <h1 class="font-bold text-xl md:text-2xl text-white text-center md:text-left">
-                                <span v-if="$page.props.auth.user.usr_level === 0 || $page.props.auth.user.usr_level == 1">ISSP Submission Status</span>
-                                <span v-if="$page.props.auth.user.usr_level != 1">Resource Requirements Submission Status</span>
+                                <span
+                                    v-if="$page.props.auth.user.usr_level === 0 || $page.props.auth.user.usr_level == 1">ISSP
+                                    Submission Status</span>
+                                <span v-if="$page.props.auth.user.usr_level != 1">Resource Requirements Submission
+                                    Status</span>
                             </h1>
-<button
-    class="min-w-[90px] sel-rmrk mt-4 md:mt-0 flex items-center justify-center transition-all rounded-lg p-2 md:py-2 md:px-3"
-    @click="notifyAll"
->
-    <!-- Icon is always visible -->
-    <font-awesome-icon icon="fa-solid fa-bell"/>
+                            <button
+                                class="min-w-[90px] sel-rmrk mt-4 md:mt-0 flex items-center justify-center transition-all rounded-lg p-2 md:py-2 md:px-3"
+                                @click="notifyAll">
+                                <!-- Icon is always visible -->
+                                <font-awesome-icon icon="fa-solid fa-bell" />
 
-    <!-- 
+                                <!-- 
         The text "Notification" is now in a span with more specific responsive classes.
         - hidden: Hidden by default (mobile view).
         - md:inline: Becomes visible on medium screens and up.
@@ -118,12 +136,12 @@
             - `md:text-xs`: On medium screens, the font size is extra-small.
             - `lg:text-sm`: On large screens, it increases to the "small" size.
     -->
-    <b class="inline text-xs font-semibold whitespace-nowrap">
-        Notification
-    </b>
-</button>
+                                <b class="inline text-xs font-semibold whitespace-nowrap">
+                                    Notification
+                                </b>
+                            </button>
                         </div>
-                        
+
                         <!-- CHANGE: The div wrapping the table now enables horizontal scrolling on small viewports. -->
                         <div v-infinite-scroll="loadMore" infinite-scroll-disabled="loading" class="overflow-x-auto">
                             <!-- A min-width on the table prevents content from squishing before scrolling begins. -->
@@ -133,45 +151,68 @@
                                         <!-- CHANGE: Added whitespace-nowrap to prevent header text from wrapping awkwardly -->
                                         <td rowspan="2" scope="col" class="pl-5 py-3 text-white whitespace-nowrap">
                                             <div class="flex items-center">
-                                                <div class="flex flex-col gap-0 mr-1 cursor-pointer" @click="sortColumn('agn_name')">
-                                                    <span style="margin-bottom: -4.9px;" class="hover:text-gray-400 text-xs">▲</span>
+                                                <div class="flex flex-col gap-0 mr-1 cursor-pointer"
+                                                    @click="sortColumn('agn_name')">
+                                                    <span style="margin-bottom: -4.9px;"
+                                                        class="hover:text-gray-400 text-xs">▲</span>
                                                     <span class="hover:text-gray-400 text-xs">▼</span>
                                                 </div>
                                                 <div class="text-left"><b>Organizational Unit</b></div>
                                             </div>
                                         </td>
-                                        <td rowspan="2" scope="col" class="pl-5 py-3 text-white whitespace-nowrap"><b>Focal Person</b></td>
-                                        <td rowspan="2" scope="col" class="pl-5 py-3 text-white whitespace-nowrap"><b>Contact Details</b></td>
+                                        <td rowspan="2" scope="col" class="pl-5 py-3 text-white whitespace-nowrap">
+                                            <b>Focal Person</b>
+                                        </td>
+                                        <td rowspan="2" scope="col" class="pl-5 py-3 text-white whitespace-nowrap">
+                                            <b>Contact Details</b>
+                                        </td>
                                         <td rowspan="2" scope="col" class="pl-5 py-3 text-white whitespace-nowrap">
                                             <div class="flex items-center">
-                                                <div class="flex flex-col gap-0 mr-1 cursor-pointer" @click="sortColumn('sts_stage')">
-                                                    <span style="margin-bottom: -4.9px;" class="hover:text-gray-400 text-xs">▲</span>
+                                                <div class="flex flex-col gap-0 mr-1 cursor-pointer"
+                                                    @click="sortColumn('sts_stage')">
+                                                    <span style="margin-bottom: -4.9px;"
+                                                        class="hover:text-gray-400 text-xs">▲</span>
                                                     <span class="hover:text-gray-400 text-xs">▼</span>
                                                 </div>
                                                 <div class="text-left"><b>Submission Status</b></div>
                                             </div>
                                         </td>
-                                        <td rowspan="2" scope="col" class="pl-5 py-3 text-white whitespace-nowrap"><b>Last Update</b></td>
+                                        <td rowspan="2" scope="col" class="pl-5 py-3 text-white whitespace-nowrap">
+                                            <b>Last Update</b>
+                                        </td>
                                     </tr>
                                 </thead>
                                 <tbody class="text-gray-300 bg-sidebar">
                                     <template v-if="displayedAgencies.length > 0">
-                                        <tr v-for="agency in displayedAgencies" :key="agency.agn_id" class="hover:bg-gray-300/10" @click="chooseAgency(agency.agn_id, agency.agn_name, agency.sts_ssp_id)">
+                                        <tr v-for="agency in displayedAgencies" :key="agency.agn_id"
+                                            class="hover:bg-gray-300/10"
+                                            @click="chooseAgency(agency.agn_id, agency.agn_name, agency.sts_ssp_id)">
                                             <!-- CHANGE: whitespace-nowrap keeps content on one line for better horizontal scrolling. -->
-                                            <td class="pt-2 px-5 text-left align-middle whitespace-nowrap">{{ agency.agn_name }}</td>
-                                            <td class="pt-2 px-5 text-left align-middle whitespace-nowrap">{{ agency.agn_cntct_fname }} {{ agency.agn_cntct_mi }} {{ agency.agn_cntct_lname }} {{ agency.agn_cntct_sfx }}</td>
-                                            <td class="pt-2 px-5 text-left align-middle text-sm whitespace-nowrap">{{ agency.agn_cntct_email }}<br>{{ agency.agn_cntct_num }}</td>
+                                            <td class="pt-2 px-5 text-left align-middle whitespace-nowrap">{{
+                                                agency.agn_name }}</td>
+                                            <td class="pt-2 px-5 text-left align-middle whitespace-nowrap">{{
+                                                agency.agn_cntct_fname }} {{ agency.agn_cntct_mi }} {{
+                                                    agency.agn_cntct_lname }} {{ agency.agn_cntct_sfx }}</td>
+                                            <td class="pt-2 px-5 text-left align-middle text-sm whitespace-nowrap">{{
+                                                agency.agn_cntct_email }}<br>{{ agency.agn_cntct_num }}</td>
                                             <td class="pt-2 px-5 text-left align-middle whitespace-nowrap" @click.stop>
                                                 <span class="inline-block">
-                                                    {{ agency.sts_stage_desc }} 
-                                                    <span v-if="agency.sts_stage == 5">{{ getRevision(agency.ssp_revision) }}</span>
+                                                    {{ agency.sts_stage_desc }}
+                                                    <span v-if="agency.sts_stage == 5">{{
+                                                        getRevision(agency.ssp_revision) }}</span>
                                                 </span>
                                                 <label v-if="agency.sts_stage === '5'" class="inline-block ml-2 btm-5">
-                                                    <input class="input" type="checkbox" :checked="isChecked" :value="[agency.agn_id, agency.sts_ssp_id]" v-model="checked[agency.agn_id]" @change="toggleSwitch(agency.sts_agn_id, agency.sts_ssp_id)" />
-                                                    <span class="switch-admin" data-tooltip="For Revision" title="For revision"></span>
+                                                    <input class="input" type="checkbox" :checked="isChecked"
+                                                        :value="[agency.agn_id, agency.sts_ssp_id]"
+                                                        v-model="checked[agency.agn_id]"
+                                                        @change="toggleSwitch(agency.sts_agn_id, agency.sts_ssp_id)" />
+                                                    <span class="switch-admin" data-tooltip="For Revision"
+                                                        title="For revision"></span>
                                                 </label>
                                             </td>
-                                            <td v-if="agency.sts_stage > '3'" class="pt-2 px-5 text-left align-middle whitespace-nowrap">{{ agency.formatted_date }}</td>
+                                            <td v-if="agency.sts_stage > '3'"
+                                                class="pt-2 px-5 text-left align-middle whitespace-nowrap">{{
+                                                    agency.formatted_date }}</td>
                                             <td v-else class="pt-2 px-5 text-left align-middle">-</td>
                                         </tr>
                                     </template>
@@ -188,7 +229,7 @@
                                 </tbody>
                             </table>
                         </div>
-                        
+
                         <RemarksModal :show="isRemarks" @close="closeModal" @confirm="submitRemarks">
                             <template #title>Remarks</template>
                         </RemarksModal>
@@ -201,9 +242,15 @@
 
             <!-- Loading Spinner - No changes needed -->
             <div v-if="isLoading || !checker" class="loading-screen">
-                <div class="loadingio-spinner-ellipsis-2by998twmg8"><div class="ldio-yzaezf3dcmj">
-                    <div></div><div></div><div></div><div></div><div></div>
-                </div></div>
+                <div class="loadingio-spinner-ellipsis-2by998twmg8">
+                    <div class="ldio-yzaezf3dcmj">
+                        <div></div>
+                        <div></div>
+                        <div></div>
+                        <div></div>
+                        <div></div>
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -218,59 +265,106 @@
                         </button>
                     </p>
                 </div>
-                
+
                 <div class="m-3 text-gray-700">
                     <div class="border-b border-gray-400"></div>
-                    <p class="note-lbl mt-3">The revision history is listed as individual items, starting with the most recent.</p>
-                    
+                    <p class="note-lbl mt-3">The revision history is listed as individual items, starting with the most
+                        recent.
+                    </p>
+
                     <div v-for="(dateGroups, revNo) in isspRevisions" :key="revNo" class="mb-6">
                         <div class="mb-2">
-                            <div @click="toggleCollapse(revNo)" class="flex items-center cursor-pointer p-3 bg-blue-600 text-white rounded-lg">
-                                <h4 class="font-semibold text-base"><font-awesome-icon icon="fa-solid fa-clock-rotate-left" color="white"/> Revision {{ revNo }}.0</h4>
-                                <svg v-if="isCollapsed(revNo)" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" class="w-5 h-5 ml-auto transition-transform"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
-                                <svg v-else xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" class="w-5 h-5 ml-auto transition-transform"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"></path></svg>
+                            <div @click="toggleCollapse(revNo)"
+                                class="flex items-center cursor-pointer p-3 bg-blue-600 text-white rounded-lg">
+                                <h4 class="font-semibold text-base"><font-awesome-icon
+                                        icon="fa-solid fa-clock-rotate-left" color="white" /> Revision {{ revNo }}.0
+                                </h4>
+                                <svg v-if="isCollapsed(revNo)" xmlns="http://www.w3.org/2000/svg" fill="none"
+                                    viewBox="0 0 24 24" stroke="currentColor"
+                                    class="w-5 h-5 ml-auto transition-transform">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M19 9l-7 7-7-7">
+                                    </path>
+                                </svg>
+                                <svg v-else xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                    stroke="currentColor" class="w-5 h-5 ml-auto transition-transform">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M5 15l7-7 7 7">
+                                    </path>
+                                </svg>
                             </div>
-                            
+
                             <div v-show="!collapsed[revNo]" class="bg-gray-100 p-2 md:p-4 rounded-b-lg">
                                 <div v-for="(logModules, date) in dateGroups" :key="date" class="mb-4">
-                                    <div class="flex items-center justify-center my-2"><div class="flex-grow border-t border-gray-300"></div><h5 class="font-semibold text-sm mx-4">{{ formatDate(date) }}</h5><div class="flex-grow border-t border-gray-300"></div></div>
-                                    <div v-for="(dateGroup, logModule) in logModules" :key="logModule" class="mb-2 mt-1 mx-0 md:mx-4 overflow-auto scrlbr-size rounded-lg">
+                                    <div class="flex items-center justify-center my-2">
+                                        <div class="flex-grow border-t border-gray-300"></div>
+                                        <h5 class="font-semibold text-sm mx-4">{{ formatDate(date) }}</h5>
+                                        <div class="flex-grow border-t border-gray-300"></div>
+                                    </div>
+                                    <div v-for="(dateGroup, logModule) in logModules" :key="logModule"
+                                        class="mb-2 mt-1 mx-0 md:mx-4 overflow-auto scrlbr-size rounded-lg">
                                         <h3 class="revision-lbl text-md mt-2">{{ logModule }}</h3>
                                         <!-- CHANGE: Stacks user info and log table on mobile for better readability -->
-                                        <div v-for="(userGroup, userId) in dateGroup" :key="userId" class="flex flex-col sm:flex-row ml-2 mb-2 mt-2 gap-4">
-                                            <div class="flex items-center sm:flex-col sm:items-center space-x-4 sm:space-x-0">
+                                        <div v-for="(userGroup, userId) in dateGroup" :key="userId"
+                                            class="flex flex-col sm:flex-row ml-2 mb-2 mt-2 gap-4">
+                                            <div
+                                                class="flex items-center sm:flex-col sm:items-center space-x-4 sm:space-x-0">
                                                 <div class="flex-shrink-0 flex flex-col items-center text-center">
-                                                    <img :src="showImage(userGroup.usr_photo)" alt="User" class="w-10 h-10 rounded-full" />
-                                                    <span class="text-xs font-semibold mt-1">{{ userGroup.usr_fname }}</span>
+                                                    <img :src="showImage(userGroup.usr_photo)" alt="User"
+                                                        class="w-10 h-10 rounded-full" />
+                                                    <span class="text-xs font-semibold mt-1">{{ userGroup.usr_fname
+                                                        }}</span>
                                                 </div>
                                             </div>
                                             <div class="w-full">
-                                                <ul class="list-disc pl-4 ml-2"><li class="text-sm">Added/Updated details on the following data as shown below:</li></ul>
+                                                <ul class="list-disc pl-4 ml-2">
+                                                    <li class="text-sm">Added/Updated details on the following data as
+                                                        shown
+                                                        below:</li>
+                                                </ul>
                                                 <!-- CHANGE: Made inner table scrollable too -->
                                                 <div class="overflow-x-auto">
-                                                  <table class="w-full mt-2" style="min-width: 450px;">
-                                                      <thead class="bg-gray-200 text-sm">
-                                                          <tr>
-                                                              <th class="border px-2 py-2 whitespace-nowrap">Time</th>
-                                                              <th class="border px-2 py-2 whitespace-nowrap">Activity</th>
-                                                              <th class="border px-2 py-2 whitespace-nowrap">New Value</th>
-                                                              <th class="border px-2 py-2 whitespace-nowrap">Old Value</th>
-                                                          </tr>
-                                                      </thead>
-                                                      <tbody>
-                                                          <tr v-for="(log, index) in userGroup.logs" :key="index" class="text-sm">
-                                                              <td class="text-xs border px-2 py-2 whitespace-nowrap">{{ formatTime(log.log_date) }}</td>
-                                                              <template v-if="log.log_action == 'Update'">
-                                                                  <td class="border px-2 py-2">Updated: {{ log.log_mod_field }}</td>
-                                                                  <td class="border px-2 py-2"><img v-if="isSpecialModule(log.log_module)" :src="showUploadedImage(log.log_new_value)" alt="New" class="w-20 h-16 rounded-md" /><span v-else v-html="log.log_new_value"></span></td>
-                                                                  <td class="border px-2 py-2"><img v-if="isSpecialModule(log.log_module)" :src="showUploadedImage(log.log_old_value)" alt="Old" class="w-20 h-16 rounded-md" /><span v-else v-html="log.log_old_value"></span></td>
-                                                              </template>
-                                                              <template v-else>
-                                                                  <td class="border px-2 py-2" colspan="3" v-html="log.log_action"></td>
-                                                              </template>
-                                                          </tr>
-                                                      </tbody>
-                                                  </table>
+                                                    <table class="w-full mt-2" style="min-width: 450px;">
+                                                        <thead class="bg-gray-200 text-sm">
+                                                            <tr>
+                                                                <th class="border px-2 py-2 whitespace-nowrap">Time</th>
+                                                                <th class="border px-2 py-2 whitespace-nowrap">Activity
+                                                                </th>
+                                                                <th class="border px-2 py-2 whitespace-nowrap">New Value
+                                                                </th>
+                                                                <th class="border px-2 py-2 whitespace-nowrap">Old Value
+                                                                </th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            <tr v-for="(log, index) in userGroup.logs" :key="index"
+                                                                class="text-sm">
+                                                                <td class="text-xs border px-2 py-2 whitespace-nowrap">
+                                                                    {{
+                                                                        formatTime(log.log_date) }}</td>
+                                                                <template v-if="log.log_action == 'Update'">
+                                                                    <td class="border px-2 py-2">Updated: {{
+                                                                        log.log_mod_field }}</td>
+                                                                    <td class="border px-2 py-2"><img
+                                                                            v-if="isSpecialModule(log.log_module)"
+                                                                            :src="showUploadedImage(log.log_new_value)"
+                                                                            alt="New"
+                                                                            class="w-20 h-16 rounded-md" /><span v-else
+                                                                            v-html="log.log_new_value"></span></td>
+                                                                    <td class="border px-2 py-2"><img
+                                                                            v-if="isSpecialModule(log.log_module)"
+                                                                            :src="showUploadedImage(log.log_old_value)"
+                                                                            alt="Old"
+                                                                            class="w-20 h-16 rounded-md" /><span v-else
+                                                                            v-html="log.log_old_value"></span></td>
+                                                                </template>
+                                                                <template v-else>
+                                                                    <td class="border px-2 py-2" colspan="3"
+                                                                        v-html="log.log_action"></td>
+                                                                </template>
+                                                            </tr>
+                                                        </tbody>
+                                                    </table>
                                                 </div>
                                             </div>
                                         </div>
@@ -321,13 +415,14 @@ export default {
                 numColor: '#003548',
                 legendColor: '#003446',
                 title: 'Budget',
+                useSmartDecimals: true,
                 legend: ['CO', 'MOOE'],
                 mainData: [],
                 drilldownData: [],
                 backgroundColor: [
-                        '#1FF3E2',
-                        '#A9F8A3'
-                    ],
+                    '#1FF3E2',
+                    '#A9F8A3'
+                ],
                 total: 0,
                 isDrilldown: 0 // change to 0 when drilldown is applicable
             },
@@ -340,10 +435,10 @@ export default {
                 mainData: [],
                 drilldownData: [],
                 backgroundColor: [
-                        '#3a9142',
-                        '#F68988',
-                        '#249BE8'
-                    ],
+                    '#3a9142',
+                    '#F68988',
+                    '#249BE8'
+                ],
                 total: 0,
                 isDrilldown: 0
             },
@@ -356,10 +451,10 @@ export default {
                 mainData: [],
                 drilldownData: [],
                 backgroundColor: [
-                        '#1FF3E2',
-                        '#A9F8A3',
-                        '#9AE8FA'
-                    ],
+                    '#1FF3E2',
+                    '#A9F8A3',
+                    '#9AE8FA'
+                ],
                 total: 0,
                 isDrilldown: 1
             },
@@ -372,10 +467,10 @@ export default {
                 mainData: [],
                 drilldownData: [],
                 backgroundColor: [
-                        '#3a9142',
-                        '#F68988',
-                        '#249BE8'
-                    ],
+                    '#3a9142',
+                    '#F68988',
+                    '#249BE8'
+                ],
                 total: 0,
                 isDrilldown: 1
             },
@@ -400,10 +495,10 @@ export default {
             id: 0,
             status: 0,
             checked: {},
-            sortBy: '', 
+            sortBy: '',
             sortDir: 'asc',
-            start:'',
-            end:'',
+            start: '',
+            end: '',
             agency: '',
             isChecked: false,
             //selected agency for admin account
@@ -438,7 +533,7 @@ export default {
             return this.getUniqueColorGenerator(this.colors);
         }
     },
-    mounted(){
+    mounted() {
         this.getSelAgency();
         this.getSelCY();
         this.loadValues();
@@ -448,20 +543,20 @@ export default {
     // created: function () {},
     methods: {
         ...mapActions('agency', ['updateAgency']),
-        loadValues(){
-            try{
-                if(this.startYear > 0 && this.endYear > 0){ //dynamic year value
+        loadValues() {
+            try {
+                if (this.startYear > 0 && this.endYear > 0) { //dynamic year value
                     this.start = this.startYear;
                     this.end = this.endYear;
-                }else if(this.startCY > 0 && this.endCY > 0){ // initial year value if any
+                } else if (this.startCY > 0 && this.endCY > 0) { // initial year value if any
                     this.start = this.startCY;
                     this.end = this.endCY;
-                }else{
+                } else {
                     this.start = new Date().getFullYear();
                     this.end = new Date().getFullYear();
                 }
                 //check if initial or dynamic agency id variables has value
-                if(this.$page.props.auth.user.usr_level !== 1) {
+                if (this.$page.props.auth.user.usr_level !== 1) {
                     this.agency = this.$page.props.auth.user.usr_agn_id;
                 }
                 else {
@@ -475,14 +570,14 @@ export default {
                 this.fetchAgencyProfiles(this.start, this.end, this.agency);
                 this.getAdminName('1');
                 // console.log(this.agencies);
-            }catch (error) {
+            } catch (error) {
                 console.error('There was a problem with the fetch operation:', error);
             }
             finally {
                 this.isLoading = false;
             }
         },
-         getCSRFToken() {
+        getCSRFToken() {
             return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
         },
         fetchAgencyProfiles(start, end, agency) {
@@ -502,24 +597,44 @@ export default {
             axios.get("/api/total-budget-data/" + start + "/" + end + "/" + agency)
                 .then(response => {
                     const totalBudgetData = response.data;
+                    const total = totalBudgetData.totalAmount;
+
+                    let coPercent = total > 0 ? (Number(totalBudgetData.co) / total) * 100 : 0;
+                    let mooePercent = total > 0 ? (Number(totalBudgetData.mooe) / total) * 100 : 0;
+
+                    let finalCoPercent, finalMooePercent;
+
+                    // --- The Smart Rounding Logic ---
+                    if (coPercent > mooePercent) {
+                        // If CO is bigger, round it down and give the remainder to MOOE
+                        finalCoPercent = Math.floor(coPercent);
+                        finalMooePercent = Math.ceil(mooePercent);
+                    } else {
+                        // If MOOE is bigger, round it down and give the remainder to CO
+                        finalMooePercent = Math.floor(mooePercent);
+                        finalCoPercent = Math.ceil(coPercent);
+                    }
+                    // This ensures a value like 0.497 becomes 1, and 99.5 becomes 99.
+                    // --- End of Logic ---
+
                     this.totalBudgetChartData.mainData = [
                         {
                             name: 'CO',
-                            y: totalBudgetData.totalAmount > 0 ? Math.round((Number(totalBudgetData.co)/totalBudgetData.totalAmount) * 100) : 0,
-                            value: '₱' + totalBudgetData.co.toLocaleString(),
+                            y: finalCoPercent, // Use the new, robust percentage
+                            value: '₱' + Number(totalBudgetData.co).toLocaleString(),
                             drilldown: 'CO',
                             subtotal: Number(totalBudgetData.co)
                         },
                         {
                             name: 'MOOE',
-                            y: totalBudgetData.totalAmount > 0 ? Math.round((Number(totalBudgetData.mooe)/totalBudgetData.totalAmount) * 100) : 0,
-                            value: '₱' + totalBudgetData.mooe.toLocaleString(),
+                            y: finalMooePercent, // Use the new, robust percentage
+                            value: '₱' + Number(totalBudgetData.mooe).toLocaleString(),
                             drilldown: 'MOOE',
                             subtotal: Number(totalBudgetData.mooe)
                         }
                     ];
-                    this.totalBudgetChartData.total = totalBudgetData.totalAmount;
-                    this.budgetTotal = totalBudgetData.totalAmount;
+                    this.totalBudgetChartData.total = total;
+                    this.budgetTotal = total;
                 })
                 .catch(error => {
                     console.error('Error fetching total budget data:', error);
@@ -527,40 +642,47 @@ export default {
         },
         fetchHRChartData(start, end, agency) {
             axios.get("/api/hr-data/" + start + "/" + end + "/" + agency)
-            .then(response => {
-                const hrData = response.data;
-                this.totalHumanResourcesChartData.mainData = [
-                    {
-                        name: 'Plantilla',
-                        y: hrData.totalHR > 0 ? Math.round((Number(hrData.plantilla)/hrData.totalHR) * 100) : 0,
-                        value: hrData.plantilla.toLocaleString(),
-                        drilldown: 'Plantilla',
-                        subtotal: Number(hrData.plantilla)
-                    },
-                    {
-                        name: 'COS',
-                        y: hrData.totalHR > 0 ? Math.round((Number(hrData.contractOfService)/hrData.totalHR) * 100) : 0,
-                        value: hrData.contractOfService.toLocaleString(),
-                        drilldown: 'COS',
-                        subtotal: Number(hrData.contractOfService)
-                    },
-                    {
-                        name: 'Non-Permanent',
-                        y: hrData.totalHR > 0 ? Math.round((Number(hrData.nonPermanent)/hrData.totalHR) * 100) : 0,
-                        value: hrData.nonPermanent.toLocaleString(),
-                        drilldown: 'Non-Permanent',
-                        subtotal: Number(hrData.nonPermanent)
-                    }
-                ];
-                this.totalHumanResourcesChartData.total = hrData.totalHR;
-                this.totalHR = hrData.totalHR;
-            })
+                .then(response => {
+                    const hrData = response.data;
+                    const total = hrData.totalHR;
+
+                    // This calculates the three percentages
+                    let plantillaPercent = total > 0 ? (Number(hrData.plantilla) / total) * 100 : 0;
+                    let cosPercent = total > 0 ? (Number(hrData.contractOfService) / total) * 100 : 0;
+                    let nonPermPercent = total > 0 ? (Number(hrData.nonPermanent) / total) * 100 : 0;
+
+                    this.totalHumanResourcesChartData.mainData = [
+                        {
+                            name: 'Plantilla',
+                            y: Math.round(plantillaPercent),
+                            value: hrData.plantilla.toLocaleString(),
+                            drilldown: 'Plantilla',
+                            subtotal: Number(hrData.plantilla)
+                        },
+                        {
+                            name: 'COS',
+                            y: Math.round(cosPercent),
+                            value: hrData.contractOfService.toLocaleString(),
+                            drilldown: 'COS',
+                            subtotal: Number(hrData.contractOfService)
+                        },
+                        {
+                            name: 'Non-Permanent',
+                            y: Math.round(nonPermPercent),
+                            value: hrData.nonPermanent.toLocaleString(),
+                            drilldown: 'Non-Permanent',
+                            subtotal: Number(hrData.nonPermanent)
+                        }
+                    ];
+                    this.totalHumanResourcesChartData.total = total;
+                    this.totalHR = total;
+                })
                 .catch(error => {
-                console.error('Error fetching HR chart data:', error);
-            });
+                    console.error('Error fetching HR chart data:', error);
+                });
         },
         fetchDrilldownData(category) {
-            if(this.isClick) return;
+            if (this.isClick) return;
 
             this.isClick = true;
             axios.get("/api/hr-drilldown/" + category + "/" + this.start + "/" + this.end + "/" + this.agency)
@@ -570,22 +692,22 @@ export default {
                         y: Number(item[1]), // Assuming item[1] is the percentage
                         value: Number(item[2]).toLocaleString(), // Assuming item[2] is the value
                     }));
-                    
+
                     const totalVal = drilldownData.reduce((acc, item) => acc + item.y, 0); // Calculate total percentage
-                    
+
                     this.totalHumanResourcesChartData.drilldownData = [
                         {
-                        name: category,
-                        id: category,
-                        data: drilldownData,
-                        total: totalVal,
-                        tooltip: {
-                            headerFormat: '<span style="font-size:11px">{series.name}</span><br>',
-                            pointFormat: '<span style="color:{point.color}">{point.name}</span>: ' +
-                            '({point.y}%)&nbsp;<b>{point.value}</b> of total<br/>'
+                            name: category,
+                            id: category,
+                            data: drilldownData,
+                            total: totalVal,
+                            tooltip: {
+                                headerFormat: '<span style="font-size:11px">{series.name}</span><br>',
+                                pointFormat: '<span style="color:{point.color}">{point.name}</span>: ' +
+                                    '({point.y}%)&nbsp;<b>{point.value}</b> of total<br/>'
+                            }
                         }
-                        }
-                    ];  
+                    ];
 
                     if (this.$refs.highchartsRef2) {
                         this.$refs.highchartsRef2.updateChartData();
@@ -593,11 +715,11 @@ export default {
                     }
                 })
                 .catch(error => {
-                console.error('Error fetching drilldown data:', error);
-            });
+                    console.error('Error fetching drilldown data:', error);
+                });
         },
         fetchDrilldownDataBudget(category) {
-            if(this.isClick) return;
+            if (this.isClick) return;
 
             this.isClick = true;
             axios.get("/api/budget-drilldown/" + category + "/" + this.start + "/" + this.end + "/" + this.agency)
@@ -607,32 +729,32 @@ export default {
                         y: Number(item[1]), // Assuming item[1] is the percentage
                         value: '₱' + Number(item[2]).toLocaleString(), // Assuming item[2] is the value
                     }));
-                    
+
                     const totalVal = drilldownData.reduce((acc, item) => acc + item.y, 0); // Calculate total percentage
-                    
+
                     this.totalBudgetChartData.drilldownData = [
                         {
-                        name: category,
-                        id: category,
-                        data: drilldownData,
-                        total: totalVal,
-                        tooltip: {
-                            headerFormat: '<span style="font-size:11px">{series.name}</span><br>',
-                            pointFormat: '<span style="color:{point.color}">{point.name}</span>: ' +
-                            '({point.y}%)&nbsp;<b>{point.value}</b> of total<br/>'
+                            name: category,
+                            id: category,
+                            data: drilldownData,
+                            total: totalVal,
+                            tooltip: {
+                                headerFormat: '<span style="font-size:11px">{series.name}</span><br>',
+                                pointFormat: '<span style="color:{point.color}">{point.name}</span>: ' +
+                                    '({point.y}%)&nbsp;<b>{point.value}</b> of total<br/>'
                             },
-                        colors: this.colors.map(() => this.getUniqueColor())
+                            colors: this.colors.map(() => this.getUniqueColor())
                         }
-                    ];  
+                    ];
 
-                if (this.$refs.highchartsRef1) {
-                    this.$refs.highchartsRef1.updateChartData();
-                    this.isClick = false;
-                }
+                    if (this.$refs.highchartsRef1) {
+                        this.$refs.highchartsRef1.updateChartData();
+                        this.isClick = false;
+                    }
                 })
                 .catch(error => {
-                console.error('Error fetching drilldown data:', error);
-            });
+                    console.error('Error fetching drilldown data:', error);
+                });
         },
         fetchInfoSystemsData(start, end, agency) {
             axios.get("/api/info-systems-data/" + start + "/" + end + "/" + agency)
@@ -641,12 +763,12 @@ export default {
                     this.totalInformationSystemsChartData.mainData = [
                         {
                             name: 'For Development',
-                            y: infoSystemsData.totalIS > 0 ? Math.round((Number(infoSystemsData.forDevelopment)/infoSystemsData.totalIS) * 100) : 0,
+                            y: infoSystemsData.totalIS > 0 ? Math.round((Number(infoSystemsData.forDevelopment) / infoSystemsData.totalIS) * 100) : 0,
                             value: infoSystemsData.forDevelopment,
                         },
                         {
                             name: 'For Enhancement',
-                            y: infoSystemsData.totalIS > 0 ? Math.round((Number(infoSystemsData.forEnhancement)/infoSystemsData.totalIS) * 100) : 0,
+                            y: infoSystemsData.totalIS > 0 ? Math.round((Number(infoSystemsData.forEnhancement) / infoSystemsData.totalIS) * 100) : 0,
                             value: infoSystemsData.forEnhancement,
                         }
                     ];
@@ -664,17 +786,17 @@ export default {
                     this.totalICTProjectsChartData.mainData = [
                         {
                             name: 'GAA',
-                            y: ICTProjectsData.totalICTProjects > 0 ? Math.round((Number(ICTProjectsData.gaa)/ICTProjectsData.totalICTProjects) * 100) : 0,
+                            y: ICTProjectsData.totalICTProjects > 0 ? Math.round((Number(ICTProjectsData.gaa) / ICTProjectsData.totalICTProjects) * 100) : 0,
                             value: ICTProjectsData.gaa,
                         },
                         {
                             name: 'GIA',
-                            y: ICTProjectsData.totalICTProjects > 0 ? Math.round((Number(ICTProjectsData.gia)/ICTProjectsData.totalICTProjects) * 100) : 0,
+                            y: ICTProjectsData.totalICTProjects > 0 ? Math.round((Number(ICTProjectsData.gia) / ICTProjectsData.totalICTProjects) * 100) : 0,
                             value: ICTProjectsData.gia,
                         },
                         {
                             name: 'CA',
-                            y: ICTProjectsData.totalICTProjects > 0 ? Math.round((Number(ICTProjectsData.ca)/ICTProjectsData.totalICTProjects) * 100) : 0,
+                            y: ICTProjectsData.totalICTProjects > 0 ? Math.round((Number(ICTProjectsData.ca) / ICTProjectsData.totalICTProjects) * 100) : 0,
                             value: ICTProjectsData.ca,
                         }
                     ];
@@ -691,21 +813,21 @@ export default {
                     // let data =  response.data
                     // console.log(data);
                     // if(data.result.length > 0){
-                        //get issp status details
-                        this.stat_remarks = response.data.get_status.sts_remarks ? response.data.get_status.sts_remarks : null;
-                        this.stat_stage = response.data.get_status.sts_stage > 0 ? response.data.get_status.sts_stage : 0;
-                        //get notifications
-                        this.notifications = response.data.result;
+                    //get issp status details
+                    this.stat_remarks = response.data.get_status.sts_remarks ? response.data.get_status.sts_remarks : null;
+                    this.stat_stage = response.data.get_status.sts_stage > 0 ? response.data.get_status.sts_stage : 0;
+                    //get notifications
+                    this.notifications = response.data.result;
                     // }
                 })
                 .catch(error => {
                     console.error('Error fetching agency profiles:', error);
                 });
         },
-        async updateRecord(status){
+        async updateRecord(status) {
             this.isLoading = true;
             try {
-                const response  = await axios.post('/update-status/' + status + "/" + this.start + "/" + this.end, 
+                const response = await axios.post('/update-status/' + status + "/" + this.start + "/" + this.end,
                     // {}, // Empty object if no body payload is needed
                     {
                         headers: {
@@ -722,7 +844,7 @@ export default {
                         html: 'Please review the form/s and ensure that all required fields are provided before submitting.'
                         //html: 'Please review the form and ensure that all required fields are provided before submitting.<br><hr><br>The following fields are required: ' + response.data.errors.map(error => `<div class="mb-1">${error}</div>`).join(''), // Format errors with line breaks
                     });
-                } else{
+                } else {
                     Swal.fire({
                         icon: 'success',
                         title: "ISSP submitted successfully.",
@@ -747,7 +869,7 @@ export default {
                 this.isLoading = false;
             }
         },
-        async loadData(){
+        async loadData() {
             this.isLoading = true;
             // Define the minimum loading time
             const minLoadingTime = 1500; // 1.5 seconds
@@ -759,7 +881,7 @@ export default {
             const hideLoading = () => {
                 const elapsedTime = Date.now() - startTime;
                 const delay = Math.max(0, minLoadingTime - elapsedTime);
-                
+
                 // Ensure that `this.isLoading` is set to false after the minimum time
                 setTimeout(() => {
                     this.isLoading = false;
@@ -768,7 +890,7 @@ export default {
             try {
                 // Introduce a delay for minimum loading time
                 await new Promise(resolve => setTimeout(resolve, minLoadingTime));
-         
+
                 await this.loadValues();
                 this.$refs.highchartsRef1.renderChart();
                 this.$refs.highchartsRef2.renderChart();
@@ -806,7 +928,7 @@ export default {
                         "Content-Type": "application/json",
                         "X-CSRF-TOKEN": this.getCSRFToken(),
                     },
-            })
+                })
                 // Handle success
             } catch (error) {
                 console.error('There was a problem with the fetch operation:', error);
@@ -821,9 +943,9 @@ export default {
         async submitNotif(updatedRemarks) {
             this.remarks = updatedRemarks;
             this.isLoading = true;
-            
+
             const promises = this.agencies.map(agn => {
-                if(agn.sts_stage < 9 && agn.sts_stage > 0) {
+                if (agn.sts_stage < 9 && agn.sts_stage > 0) {
                     return this.updateRecordFromAdmin(agn.sts_stage, agn.agn_id, agn.sts_ssp_id, this.remarks);
                 }
             })
@@ -901,10 +1023,10 @@ export default {
         notifyAll() {
             this.openModalNotify();
         },
-        checkSts(){
+        checkSts() {
             let submitted = false;
             this.agencies.forEach(agency => {
-                if(agency.sts_stage === '5'){
+                if (agency.sts_stage === '5') {
                     submitted = true;
                     return submitted;
                 }
@@ -944,7 +1066,7 @@ export default {
                 // Handle success
             } catch (error) {
                 console.error('There was a problem with the fetch operation:', error);
-            }finally {
+            } finally {
                 this.isLoading = false;
             }
         },
@@ -957,21 +1079,21 @@ export default {
             }
             return "px-3 py-1 hover:bg-white rounded text-white cursor-pointer duration-200";
         },
-        expand(){
+        expand() {
             this.isExpand = !this.isExpand;
         },
         getStyle(remarks) {
-        if (remarks.length > 126) {
-            return this.isExpand
-            ? ''
-            : ' max-height: 100px; overflow: hidden; text-overflow: ellipsis;';
-        }
+            if (remarks.length > 126) {
+                return this.isExpand
+                    ? ''
+                    : ' max-height: 100px; overflow: hidden; text-overflow: ellipsis;';
+            }
             return 'display: inline-block; max-width: 150px;';
         },
         ellipse(remarks) {
-        if (remarks.length > 126 && !this.isExpand) {
-            return remarks.substring(0, 126) + '...';
-        }
+            if (remarks.length > 126 && !this.isExpand) {
+                return remarks.substring(0, 126) + '...';
+            }
             return remarks;
         },
         isShowMore(remarks) {
@@ -1009,10 +1131,10 @@ export default {
 
             return getRandomColor;
         },
-        closeRevModal(){
+        closeRevModal() {
             this.isOpen_Revision = false;
         },
-        showImage(image){
+        showImage(image) {
             return image ? '/storage/user_photos/' + image : '/storage/user_photos/default-avatar.png';
         },
         // Function to toggle the collapse state of a revision number
@@ -1024,7 +1146,7 @@ export default {
         isCollapsed(revNo) {
             return this.collapsed[revNo] || false;  // Default to false if not defined
         },
-        showUploadedImage(image){
+        showUploadedImage(image) {
             return image ? '/storage/file_uploads/' + image : 'https://www.flaticon.com/free-icons/image-comics';
         },
         isSpecialModule(logModule) {
@@ -1038,24 +1160,24 @@ export default {
             return specialModules.includes(logModule);
         },
         getRevision(revision) {
-            if(revision){
+            if (revision) {
                 return "(Revision " + revision.split("-")[0] + ")";// Splits at "-" and takes the first part
-            }else{
+            } else {
                 return "(Revision 1)";// Splits at "-" and takes the first part
             }
         },
-        async fetchRevisions(agencyID, sspID){
+        async fetchRevisions(agencyID, sspID) {
             this.isOpen_Revision = true;
             this.isLoading = true;
             this.isspRevisions = [];
-            try{
+            try {
                 const startYear = 0;
                 const endYear = 0;
                 const selectedTab = 'all';
                 axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
                 const response = await axios.get('/get-revisions/' + agencyID + '/' + startYear + '/' + endYear + '/' + selectedTab + '/' + sspID);
                 console.log("🚀 ~ fetchRevisions ~ response:", response)
-           
+
                 //check array result
                 if (response.data && typeof response.data === 'object' && Object.keys(response.data).length > 0) {
                     this.isspRevisions = response.data;
@@ -1065,26 +1187,26 @@ export default {
                 }
                 //console.log(this.isspRevisions);
                 //this.hasRevision = this.isspRevisions.length > 0 ? true : false;
-            }catch (error) {
+            } catch (error) {
                 console.error('Error fetching data:', error);
-            }finally {
+            } finally {
                 // Ensure the loading indicator is hidden after the minimum display time
                 await new Promise(resolve => setTimeout(resolve, 1000));
                 this.isLoading = false;
-        }
+            }
         },
         formatDate(date) {
             const optionsDate = { year: 'numeric', month: 'short', day: 'numeric' };
 
             const formattedDate = new Date(date).toLocaleDateString('en-US', optionsDate);
-            
+
             return `${formattedDate}`;
         },
         formatTime(date) {
             const optionsTime = { hour: 'numeric', minute: 'numeric', hour12: true };
 
             const formattedTime = new Date(date).toLocaleTimeString('en-US', optionsTime);
-            
+
             return `${formattedTime}`;
         },
     },

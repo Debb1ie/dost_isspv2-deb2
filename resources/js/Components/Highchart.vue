@@ -3,7 +3,8 @@
     <div class="chart-container">
       <div class="chart-overlay" ref="highchartsRef"></div>
       <slot></slot>
-        <p class="totalVal" :class="{ lowered : isClicked }" :style="{ color: this.chartData.numColor }">{{ this.chartData.prefix + totalDisplay }}</p>
+      <p class="totalVal" :class="{ lowered: isClicked }" :style="{ color: this.chartData.numColor }">{{
+        this.chartData.prefix + totalDisplay }}</p>
     </div>
   </div>
 </template>
@@ -12,36 +13,41 @@
   position: relative;
   width: 100%;
   height: 250px;
-  overflow: visible; /* Allow content to overflow for tooltips */
+  overflow: visible;
+  /* Allow content to overflow for tooltips */
 }
+
 .chart-overlay {
-position: absolute;
-top: 95%;
-left: 50%;
-transform: translate(-50%, -90%);
-display: flex;
-justify-content: center;
-align-items: center;
-text-align: center;
-min-width: 100%;
-max-width: 140px;
-height: 290px;
-pointer-events: auto;
-overflow: visible; /* Allow tooltips to show outside */
+  position: absolute;
+  top: 95%;
+  left: 50%;
+  transform: translate(-50%, -90%);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  min-width: 100%;
+  max-width: 140px;
+  height: 290px;
+  pointer-events: auto;
+  overflow: visible;
+  /* Allow tooltips to show outside */
 }
+
 .totalVal {
-position: absolute;
-top: 40%;
-left: 50%;
-transform: translate(-50%, -50%);
-font-size: large;
-color: white;
-z-index: 10;
-align-items: baseline;
-transition: transform 0.3s ease;
+  position: absolute;
+  top: 40%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: large;
+  color: white;
+  z-index: 10;
+  align-items: baseline;
+  transition: transform 0.3s ease;
 }
+
 .totalVal.lowered {
-transform: translate(-50%, 3%);
+  transform: translate(-50%, 3%);
 }
 
 /* Custom tooltip styles */
@@ -96,6 +102,19 @@ export default {
   },
   methods: {
     renderChart() {
+      let labelFormatter; // Create a variable for our function
+
+      if (this.chartData.useSmartDecimals) {
+        // This is the formatter ONLY for the Budget chart
+        labelFormatter = function () {
+          return this.percentage.toFixed(2) + '%';
+        };
+      } else {
+        // This is the formatter for ALL OTHER charts
+        labelFormatter = function () {
+          return this.y + '%';
+        };
+      }
       this.chart = Highcharts.chart(this.$refs.highchartsRef, {
         chart: {
           type: 'pie',
@@ -115,11 +134,11 @@ export default {
         legend: {
           enabled: true,
           itemStyle: {
-              color: this.chartData.legendColor
+            color: this.chartData.legendColor
           },
           scrollable: true, // Enable scrolling
           useHTML: true,
-          labelFormatter: function() {
+          labelFormatter: function () {
             const maxLength = 20; // Maximum characters to show
             const name = this.name;
             if (name.length > maxLength) {
@@ -133,20 +152,20 @@ export default {
           enabled: false
         },
         title: 'none',
-legend: {
-  events: {
-    itemClick: function (e) {
-      // 'this' = Series in legend context
-      const inDrilldown = this.chart.drilldownLevels && this.chart.drilldownLevels.length > 0;
+        legend: {
+          events: {
+            itemClick: function (e) {
+              // 'this' = Series in legend context
+              const inDrilldown = this.chart.drilldownLevels && this.chart.drilldownLevels.length > 0;
 
-      if (inDrilldown) {
-        e.preventDefault();
-        return false; // Disable legend in drilldown
-      }
-      // Otherwise, allow normal click in top level
-    }
-  }
-},
+              if (inDrilldown) {
+                e.preventDefault();
+                return false; // Disable legend in drilldown
+              }
+              // Otherwise, allow normal click in top level
+            }
+          }
+        },
         plotOptions: {
           pie: {
             innerSize: '60%',
@@ -158,6 +177,7 @@ legend: {
             borderRadius: 1,
             borderColor: 'none',
             shadow: 100,
+            // In Highchart.vue
             dataLabels: [{
               enabled: true,
               distance: 'none',
@@ -170,12 +190,17 @@ legend: {
               backgroundColor: 'auto',
               color: this.chartData.numColor,
               shadow: '0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)',
+
+              // This filter correctly hides 0s but shows 1% and up.
               filter: {
-                property: 'percentage',
+                property: 'y',
                 operator: '>',
-                value: 1
+                value: 0
               },
+
+              // This uses the rounded whole number you are sending from Dashboard.vue
               format: '{point.y}%',
+
               style: {
                 fontSize: '0.9em',
                 textOutline: 'none',
@@ -185,10 +210,7 @@ legend: {
             cursor: 'pointer',
             point: {
               events: {
-                click: this.handlePointClick,
-                legendItemClick: function(e){
-                    e.preventDefault();
-                }
+                click: this.handlePointClick
               }
             }
           },
@@ -204,8 +226,8 @@ legend: {
         tooltip: {
           useHTML: true,
           headerFormat: '<div style="font-size:11px; margin-bottom: 5px;">{series.name}</div>',
-          pointFormat: '<div style="color:{point.color}; font-weight: bold; margin-bottom: 3px;">{point.name}</div>' + 
-                      '<div><b>{point.value}</b> of total</div>',
+          pointFormat: '<div style="color:{point.color}; font-weight: bold; margin-bottom: 3px;">{point.name}</div>' +
+            '<div><b>{point.value}</b> of total</div>',
           backgroundColor: 'rgba(255, 255, 255, 0.95)',
           borderColor: '#ccc',
           borderRadius: 8,
@@ -223,21 +245,21 @@ legend: {
             const plotTop = chart.plotTop;
             const plotWidth = chart.plotWidth;
             const plotHeight = chart.plotHeight;
-            
+
             let x = point.plotX + plotLeft - labelWidth / 2;
             let y = point.plotY + plotTop - labelHeight - 10;
-            
+
             // Adjust if tooltip goes outside chart area
             if (x < 0) {
               x = 10;
             } else if (x + labelWidth > chart.chartWidth) {
               x = chart.chartWidth - labelWidth - 10;
             }
-            
+
             if (y < 0) {
               y = point.plotY + plotTop + 10;
             }
-            
+
             return {
               x: x,
               y: y
@@ -274,13 +296,13 @@ legend: {
       mainSeries.setData(this.chartData.mainData, false);
       this.chart.options.drilldown.series = this.chartData.drilldownData;
       this.chart.redraw();
-      if(this.subtotal == 0) {
+      if (this.subtotal == 0) {
         this.totalDisplay = this.chartData.total.toLocaleString();
       }
     },
     handlePointClick(event) {
       console.log('clicked');
-      if(this.chartData.isDrilldown == 0) {
+      if (this.chartData.isDrilldown == 0) {
         this.isClicked = true;
         this.totalValue(event.point);
       }
@@ -298,7 +320,7 @@ legend: {
       });
     },
     totalValue(value) {
-      if(value.subtotal != undefined) {
+      if (value.subtotal != undefined) {
         this.subtotal = value.subtotal;
         this.totalDisplay = this.subtotal.toLocaleString();
         this.name = value.name;
@@ -314,20 +336,20 @@ legend: {
       this.$nextTick(() => {
         const chart = this.chart;
         const textElement = this.$el.querySelector('.totalVal');
-        
+
         if (chart && chart.series[0] && textElement) {
           const series = chart.series[0];
           const center = series.center;
           const centerX = center[0];
           const centerY = center[1];
-          
+
           // Convert chart coordinates to pixel coordinates relative to the chart container
           const chartLeft = chart.plotLeft;
           const chartTop = chart.plotTop;
-          
+
           const pixelX = centerX + chartLeft;
           const pixelY = centerY + chartTop;
-          
+
           // Position the text element at the exact center of the pie chart
           textElement.style.left = `${pixelX}px`;
           textElement.style.top = `${pixelY}px`;
