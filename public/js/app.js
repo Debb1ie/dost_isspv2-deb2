@@ -260804,7 +260804,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       // this.autosave = false;
       _this6.autosave = _objectSpread(_objectSpread({}, _this6.autosave), {}, _defineProperty({}, field, ''));
     }, 7000);
-  }), _defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_methods, "getVisionMission", function getVisionMission() {
+  }), _defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_methods, "getVisionMission", function getVisionMission() {
     var _this7 = this;
     return _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime().mark(function _callee4() {
       var agency, response;
@@ -260857,6 +260857,21 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       agn_vision: this.$page.props.agency_profile2 && this.$page.props.agency_profile2.agn_vision ? this.$page.props.agency_profile2.agn_vision : "",
       agn_mission: this.$page.props.agency_profile2 && this.$page.props.agency_profile2.agn_mission ? this.$page.props.agency_profile2.agn_mission : ""
     };
+  }), "stripHtml", function stripHtml(html) {
+    if (!html) return '';
+
+    // Step 1: Replace <br> and closing paragraph/div tags with a space.
+    // This preserves the separation between blocks of text.
+    var text = html.replace(/<br\s*\/?>/gi, ' ');
+    text = text.replace(/<\/p>|<\/div>/gi, ' ');
+
+    // Step 2: Now, remove all remaining HTML tags.
+    text = text.replace(/<[^>]+>/g, '');
+
+    // Step 3: Replace non-breaking spaces with regular spaces and clean up multiple spaces.
+    text = text.replace(/&nbsp;/gi, ' ');
+    text = text.replace(/\s+/g, ' ').trim();
+    return text;
   }), "updateForm", function updateForm() {
     // Update form and file_func_chart with the new data
     this.form = this.initializeForm();
@@ -282253,7 +282268,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         return $options.editOrgOutcome(row.org_outcome_id, row.outcome_title, row.outcome_body);
       },
       "class": "border mx-5 text-left odd:white even:bg-gray-100 hover:bg-gray-200 italic"
-    }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_33, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)((_row$ofc_name = row.ofc_name) !== null && _row$ofc_name !== void 0 ? _row$ofc_name : '—'), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_34, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(row.outcome_title || '[No Title]'), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_35, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(row.outcome_body || '[No Body]'), 1 /* TEXT */)], 8 /* PROPS */, _hoisted_32);
+    }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_33, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)((_row$ofc_name = row.ofc_name) !== null && _row$ofc_name !== void 0 ? _row$ofc_name : '—'), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_34, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(row.outcome_title || '[No Title]'), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_35, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.stripHtml(row.outcome_body) || '[No Body]'), 1 /* TEXT */)], 8 /* PROPS */, _hoisted_32);
   }), 128 /* KEYED_FRAGMENT */))])) : $data.orgOutcomeTable.checker.value == true && $data.orgOutcomeTable.loading_stat.value != '' ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
     key: 1
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Loading "), _cache[48] || (_cache[48] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tr", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
