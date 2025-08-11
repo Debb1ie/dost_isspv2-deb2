@@ -243531,9 +243531,7 @@ __webpack_require__.r(__webpack_exports__);
   data: function data() {
     return {
       imageUrl: null,
-      fileName: '',
-      // Initialize with empty string
-      errorMessage: null
+      fileName: '' // Initialize with empty string
     };
   },
   mounted: function mounted() {
@@ -243585,18 +243583,29 @@ __webpack_require__.r(__webpack_exports__);
     validateAndDisplayImage: function validateAndDisplayImage(file) {
       var _this = this;
       if (!file) return;
+
+      // --- CHANGE THIS BLOCK ---
       if (!['image/jpeg', 'image/png'].includes(file.type)) {
         this.errorMessage = 'Please upload a file in JPEG and PNG format only.';
         this.fileName = "";
+        this.$refs.fileInput.value = ''; // Clear the input
+        this.$emit('error-message', this.errorMessage); // <-- EMIT THE ACTUAL MESSAGE
         return;
       }
+
+      // --- AND CHANGE THIS BLOCK ---
       if (file.size > 20 * 1024 * 1024) {
         this.errorMessage = 'The file you are trying to upload is too large. Please ensure it is 20MB or less.';
         this.fileName = "";
-        this.$emit('error-message', false);
+        this.$refs.fileInput.value = ''; // Clear the input
+        this.$emit('error-message', this.errorMessage); // <-- EMIT THE ACTUAL MESSAGE
         return;
       }
+
+      // --- When validation is successful ---
       this.errorMessage = null;
+      this.$emit('clear-error'); // You already have this, which is good
+
       var reader = new FileReader();
       reader.onload = function (e) {
         _this.imageUrl = e.target.result;
@@ -243632,7 +243641,7 @@ __webpack_require__.r(__webpack_exports__);
             _this2.imageUrl = null;
             _this2.fileName = "";
             _this2.$refs.fileInput.value = '';
-            _this2.$emit('error-message', true);
+            _this2.$emit('error-message', 'This field is required.');
             //this.errorMessage = 'This field is required.';
             _this2.$emit('file-selected', '', _this2.modelName);
           });
@@ -246563,17 +246572,15 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         this.errors[field] = ["This field is required."];
       }
     },
-    error_msg: function error_msg(value) {
-      if (value == true) {
-        this.errors.file_org_chart = ["This field is required."];
-      } else {
-        this.errors.file_org_chart = [""];
+    error_msg: function error_msg(message) {
+      if (message) {
+        this.errors.file_org_chart = [message];
       }
     },
     clearErrorChart: function clearErrorChart() {
       if (this.file_oc instanceof File && this.file_oc.type.startsWith("image/")) {
         // Valid image file
-        this.errors.file_org_chart = [""];
+        this.errors.file_org_chart = [];
       } else {
         // Not a valid image file
         this.error_msg();
@@ -246676,6 +246683,10 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     },
     //call autosave data per field
     checkAndSaveDraft: function checkAndSaveDraft(module, field) {
+      var _this$errors$file_org;
+      if (field === 'file_org_chart' && (_this$errors$file_org = this.errors.file_org_chart) !== null && _this$errors$file_org !== void 0 && _this$errors$file_org[0]) {
+        return;
+      }
       if (this.statusStage == 2 || this.statusStage == 5) {
         return;
       }
@@ -260624,6 +260635,11 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       console.log('Editor value updated:', newValue);
     }
   }, _defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_methods, "checkAndSaveDraft", function checkAndSaveDraft(module, field, value) {
+    var _this$errors$file_org;
+    if (field === 'file_org_chart' && (_this$errors$file_org = this.errors.file_org_chart) !== null && _this$errors$file_org !== void 0 && _this$errors$file_org[0]) {
+      return;
+    }
+
     // Logic for auto-saving the draft, or perform actions when the user leaves the editor
     console.log('Checking and saving draft:', module, field, value);
   }), "openOrgOutcomeModal", function openOrgOutcomeModal(isOpen) {
@@ -265446,10 +265462,6 @@ var _hoisted_3 = {
 var _hoisted_4 = ["disabled"];
 var _hoisted_5 = ["src"];
 var _hoisted_6 = ["disabled"];
-var _hoisted_7 = {
-  key: 0,
-  "class": "text-red-500 text-sm mt-1 text-start"
-};
 function render(_ctx, _cache, $props, $setup, $data, $options) {
   var _component_center = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("center");
   var _component_font_awesome_icon = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("font-awesome-icon");
@@ -265543,7 +265555,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       fontSize: $props.textSize,
       marginTop: $props.fileSizeMarginTop
     })
-  }, "Maximum file size: 20 MB", 4 /* STYLE */)], 32 /* NEED_HYDRATION */), $data.errorMessage ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_7, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errorMessage), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]);
+  }, "Maximum file size: 20 MB", 4 /* STYLE */)], 32 /* NEED_HYDRATION */)]);
 }
 
 /***/ }),

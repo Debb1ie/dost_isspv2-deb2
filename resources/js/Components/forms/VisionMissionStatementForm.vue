@@ -605,6 +605,11 @@ export default {
         },
 
         checkAndSaveDraft(module, field, value) {
+        if (field === 'file_org_chart' && this.errors.file_org_chart?.[0]) {
+            return;
+        }
+
+
             // Logic for auto-saving the draft, or perform actions when the user leaves the editor
             console.log('Checking and saving draft:', module, field, value);
         },

@@ -668,12 +668,10 @@ export default {
                 this.errors[field] = ["This field is required."];
             }
         },
-        error_msg(value) {
-            if (value == true) {
-                this.errors.file_org_chart = ["This field is required."];
-            } else {
-                this.errors.file_org_chart = [""];
-            }
+        error_msg(message) {
+        if (message) {
+            this.errors.file_org_chart = [message];
+        }
         },
         clearErrorChart() {
             if (
@@ -681,7 +679,7 @@ export default {
                 this.file_oc.type.startsWith("image/")
             ) {
                 // Valid image file
-                this.errors.file_org_chart = [""];
+                this.errors.file_org_chart = [];
             } else {
                 // Not a valid image file
                 this.error_msg();
@@ -790,6 +788,11 @@ export default {
         },
         //call autosave data per field
         checkAndSaveDraft(module, field) {
+
+        if (field === 'file_org_chart' && this.errors.file_org_chart?.[0]) {
+            return;
+        }
+
 
             if(this.statusStage == 2 || this.statusStage == 5){
                 return;
