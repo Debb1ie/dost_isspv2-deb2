@@ -437,10 +437,10 @@
                             "
                         />
                         <p
-                            v-if="errors.existing_ntwrk_layout"
+                            v-if="errors.existing_ntwrk_layout_chart"
                             class="text-red-500 text-sm mt-1 text-error"
                         >
-                            {{ errors.existing_ntwrk_layout[0] }}
+                            {{ errors.existing_ntwrk_layout_chart[0] }}
                         </p>
                     </div>
                 
