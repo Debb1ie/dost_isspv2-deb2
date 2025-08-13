@@ -277621,7 +277621,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     "class": "title-hr ml-5"
   }, null, -1 /* HOISTED */)), _cache[68] || (_cache[68] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
     "class": "note-lbl mt-5 ml-5"
-  }, " Present the general design of all ISs showing subsystems, linkages, source of data or information and databases. Use red symbols for ISs that are for development, blue symbols for ISs that are for enhancement, black symbols for ISs that are operational and green symbols for ISs/applications that will be availed from iGovPhil Program and other cross-agency ICT projects. ", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_3, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_FileUpload, {
+  }, " Present the general design of all ISs showing subsystems, linkages, source of data or information and databases. Use red symbols for ISs that are for development, blue symbols for ISs that are for enhancement, black symbols for ISs that are operational and continuing and green symbols for ISs/applications that will be availed from iGovPhil Program and other cross-agency ICT projects. ", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_3, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_FileUpload, {
     disabled: _ctx.isDisabled,
     ref: "img_file1",
     "class": "bg-transparent overflow-hidden",

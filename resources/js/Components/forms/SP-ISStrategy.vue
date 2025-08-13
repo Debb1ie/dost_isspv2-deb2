@@ -17,7 +17,7 @@
                     linkages, source of data or information and databases. Use
                     red symbols for ISs that are for development, blue symbols
                     for ISs that are for enhancement, black symbols for ISs that
-                    are operational and green symbols for ISs/applications that
+                    are operational and continuing and green symbols for ISs/applications that
                     will be availed from iGovPhil Program and other cross-agency
                     ICT projects.
                 </p>
