@@ -420,26 +420,27 @@ class ResourceRequirementsController extends Controller
         }
 
         // get current status for revision
-        $get_status = ISPStatusModel::orderBy('sts_time', 'DESC')
-        ->where('sts_agn_id', $agencyID)
-        ->where('sts_ssp_id', $sspID)
-        ->whereBetween('sts_time', [$startYear.'-01-01', $endYear.'-12-31'])
-        ->select('sts_stage')->first();
+// Try to find existing record by full primary key
+$status = ISPStatusModel::where('sts_agn_id', $agencyID)
+    ->where('sts_ssp_id', $sspID)
+    ->orderBy('sts_time', 'desc') // if multiple records, get latest
+    ->first();
 
-        $sts_stat = $get_status ? $get_status->sts_stage : null;
-
-        //Save or update status of submission
-        ISPStatusModel::updateOrCreate(
-            [
-                'sts_agn_id' => $agencyID,
-                'sts_ssp_id' => $sspID
-            ],
-            [
-                'sts_time' => date('Y-m-d H:i:s'),
-                'sts_stage' =>  $sts_stat ?? 1,
-                'sts_remarks' => '',
-            ]
-        );
+if ($status) {
+    // Update without changing sts_time
+    $status->sts_stage = $sts_stat ?? 1;
+    $status->sts_remarks = '';
+    $status->save();
+} else {
+    // Create new record with current timestamp
+    ISPStatusModel::create([
+        'sts_agn_id' => $agencyID,
+        'sts_ssp_id' => $sspID,
+        'sts_time' => date('Y-m-d H:i:s'),
+        'sts_stage' => $sts_stat ?? 1,
+        'sts_remarks' => '',
+    ]);
+}
 
     }
     private function checkAndLogChanges($id, $newPosition, $newSG, $newPersonnel, $oldData, $moduleName, $sspID, $sspRevision, $lastStatus)
