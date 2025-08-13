@@ -134,7 +134,8 @@ export default {
         legend: {
           enabled: true,
           itemStyle: {
-            color: this.chartData.legendColor
+            color: this.chartData.legendColor,
+            cursor: this.chartData.isClickable ? 'pointer' : 'default'
           },
           scrollable: true, // Enable scrolling
           useHTML: true,
@@ -211,7 +212,7 @@ export default {
             }]
 
             ,
-            cursor: 'pointer',
+            cursor: this.chartData.isClickable ? 'pointer' : 'default',
             point: {
               events: {
                 click: this.handlePointClick

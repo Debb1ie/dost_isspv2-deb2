@@ -243803,7 +243803,8 @@ highcharts_modules_drilldown__WEBPACK_IMPORTED_MODULE_1___default()((highcharts_
         legend: {
           enabled: true,
           itemStyle: {
-            color: this.chartData.legendColor
+            color: this.chartData.legendColor,
+            cursor: this.chartData.isClickable ? 'pointer' : 'default'
           },
           scrollable: true,
           // Enable scrolling
@@ -243876,7 +243877,7 @@ highcharts_modules_drilldown__WEBPACK_IMPORTED_MODULE_1___default()((highcharts_
               color: 'black'
             }
           }],
-          cursor: 'pointer',
+          cursor: this.chartData.isClickable ? 'pointer' : 'default',
           point: {
             events: {
               click: this.handlePointClick
