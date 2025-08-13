@@ -1,5 +1,11 @@
-@import './ckeditor.css';
+.ck.ck-editor__editable_inline {
+    padding: 0 1rem !important;
+}
 
+.ck.ck-editor__editable_inline ul,
+.ck.ck-editor__editable_inline ol {
+    margin-left: 2rem;
+}
 *, ::before, ::after {
   --tw-border-spacing-x: 0;
   --tw-border-spacing-y: 0;
@@ -3752,6 +3758,5 @@ select {
     --tw-text-opacity: 1;
     color: rgb(209 213 219 / var(--tw-text-opacity, 1));
   }
-
 }
 
