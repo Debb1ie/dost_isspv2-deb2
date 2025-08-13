@@ -19,7 +19,7 @@
     </div>
 @else
     <div class="header-container-cover t-c">
-        @include('pdf.cover-logo')
+        
     </div>
 @endif
 
@@ -33,11 +33,15 @@
     <div class="message-body">
         <div>
             <div>
-                <h4>B. ICT ORGANIZATIONAL STRUCTURE</h4>
+                <div class="subtitle-container">
+                    <h4>B. ICT ORGANIZATIONAL STRUCTURE</h4>
+                </div>
 
                 {{-- Existing ICT Organizational Structure --}}
                 @if ($part4b['agency_profile'] && $part4b['agency_profile']->agn_ict_orgchart)
-                    <h4>B.1 EXISTING ICT ORGANIZATIONAL STRUCTURE</h4>
+                    <div class="subtitle-container">
+                        <h4>B.1 EXISTING ICT ORGANIZATIONAL STRUCTURE</h4>
+                    </div>
                     <div style="text-align: center;margin-top:15px; page-break-inside:avoid;">
                         <img style="max-width:720px;height:420px"
                             src="{{ public_path('storage/file_uploads/' . $part4b['agency_profile']->agn_ict_orgchart) }}"
@@ -46,7 +50,9 @@
 
                     <div class="page-break"></div>
 
-                    <h4>B.1 EXISTING ICT ORGANIZATIONAL STRUCTURE</h4>
+                    <div class="subtitle-container">
+                        <h4>B.1 EXISTING ICT ORGANIZATIONAL STRUCTURE</h4>
+                    </div>
                     <table class="table-plain">
                         <thead class="text-uppercase" style="background-color:#89c0de; text-transform:uppercase">
                             <th>Permanent Positions</th>
@@ -102,7 +108,9 @@
 
             {{-- Div Proposed Organizational Structure --}}
             <div>
-                <h4>B.2. PROPOSED ICT ORGANIZATIONAL STRUCTURE</h4>
+                <div class="subtitle-container">
+                    <h4>B.2. PROPOSED ICT ORGANIZATIONAL STRUCTURE</h4>
+                </div>
                 {{-- Proposed ICT Organizational Structure --}}
                 @if ($part4b['diagrams'] && $part4b['diagrams']->ssp_ict_orgchart)
                     <div style="text-align: center;margin-top:15px">
@@ -112,8 +120,9 @@
                     </div>
 
                     <div class="page-break"></div>
-
+                <div class="subtitle-container">
                     <h4>B.2. PROPOSED ICT ORGANIZATIONAL STRUCTURE</h4>
+                </div>
                     <table class="table-plain">
                         <thead class="text-uppercase" style="background-color:#89c0de; text-transform:uppercase">
                             <th>Permanent Positions</th>
@@ -169,8 +178,10 @@
 
             {{-- Div Placement in Agency Organizational Chart --}}
             <div>
-                <h4>B.3. PLACEMENT OF THE PROPOSED ICT ORGANIZATIONAL STRUCTURE IN THE
+                <div class="subtitle-container">
+                    <h4>B.3. PLACEMENT OF THE PROPOSED ICT ORGANIZATIONAL STRUCTURE IN THE
                     AGENCY ORGANIZATIONAL CHART</h4>
+                </div>
                 {{-- Placement in Agency Organizational Chart --}}
                 @if ($part4b['diagrams'] && $part4b['diagrams']->ssp_ict_orgplcmnt)
                     <div style="text-align: center;margin-top:15px">

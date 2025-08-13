@@ -10,8 +10,8 @@
         table.table-cost {
             width: 99.9%;
             border-collapse: collapse;
-            margin-top: 15px;
-            margin-left: 1px;
+            margin-left: 30px;
+            margin-right: 30px;
             table-layout:auto;
         }
         table.table-cost, table.table-cost th, table.table-cost td {
@@ -39,7 +39,7 @@
         </div>
     @else
         <div class="header-container-cover t-c">
-            @include('pdf.cover-logo')
+            
         </div>
     @endif
     {{-- Body --}}
@@ -248,7 +248,7 @@
                 <!-- CONTINUING COSTS -->
                 @if($part5c['totalCostCC'] > 0)
                 
-                <div style="page-break-before: always;"></div>
+        
                     @php $part5cData = $part5c['continuingCost']; @endphp
                     @php
                             // Get the first item (key-value pair)

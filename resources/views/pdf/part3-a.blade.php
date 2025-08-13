@@ -18,12 +18,12 @@
 </div>
 @else
 <div class="header-container-cover t-c">
-    @include('pdf.cover-logo')
+    
 </div>
 @endif
 
 {{-- Body --}}
-<div class="container">
+<div class="container" id="part3To5">
     {{-- Subtitle --}}
     <div class="subtitle-container">
         <h4>PART III. DETAILED DESCRIPTION OF ICT PROJECTS</h4>
