@@ -161,8 +161,11 @@
                                                             </tr>
                                                 <!-- </div> -->
                                             <!-- </div> -->
-                                            <!-- Line Break -->
-                                            <hr class="my-4" />
+                                            <tr>
+                                                <td colspan="4" class="py-0 border-0">
+                                                    <hr class="my-4" />
+                                                </td>
+                                            </tr>
                                         <!-- </tr> -->
                                     </tbody>
                                 </table>

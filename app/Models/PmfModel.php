@@ -5,7 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-class PMFModel extends Model
+class PmfModel extends Model
 {
     use HasFactory;
     protected $table = 'tblict_project_measurements';

@@ -20,7 +20,7 @@ const props = defineProps({
     },
 });
 
-const emit = defineEmits(['close']);
+const emit = defineEmits(['close', 'open']);
 
 watch(() => props.show, () => {
     if (props.show) {

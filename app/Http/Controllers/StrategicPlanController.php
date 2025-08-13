@@ -18,7 +18,7 @@ use App\Http\Controllers\AgencyProfileController;
 
 class StrategicPlanController extends Controller
 {
-    //Get ORganizational Structure data of agency based on selected year/s
+    //Get Organizational Structure data of agency based on selected year/s
     public function index()
     {
         $get_strat = DB::table('tblissps AS isp')
@@ -40,6 +40,7 @@ class StrategicPlanController extends Controller
         $agencyID = $agencyID > 0 ? $agencyID : auth()->user()->usr_agn_id;
         $get_issp = HumanResourceModel::orderBy('ssp_date', 'DESC')->where('ssp_agn_id', $agencyID)->whereBetween('ssp_date', [$start.'-01-01', $end.'-12-31'])->select('ssp_id','ssp_revision')->first();
         $get_all_versions = [];
+        
         if($get_issp && $get_issp->ssp_revision != null){
             //get last status, make sure it's not in preparation or for revision
             $check_status = new AgencyProfileController();
