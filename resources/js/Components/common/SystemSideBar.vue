@@ -1,6 +1,6 @@
 /**
 * System Name: ISSP Integrated System
-* Module Name: SystemSideBar
+* Module Name: System Side Bar
 *
 * Purpose of this file:
 * This component renders the main navigation sidebar for the application. It includes the logo,
@@ -9,55 +9,51 @@
 */
 <template>
     <div
-        v-if="!isHidden"
+        v-if="isHidden === false"
         class="hidden md:block bg-sidebar sb transition-none duration-300 ease-in-out border-sidebar relative"
     >
         <a href="/dashboard">
             <div class="mx-6 mt-10 w-70 text-center">
                 <img src="/storage/assets/dost_logo.png" class="sidebar_logo" alt="Logo">
             </div>
-            <!-- MODIFIED: Hide text when sidebar is compact -->
-            <div v-if="!isCompact" class="text-white text-sm my-4 text-center">
+            <div v-if="blnIsCompact === false" class="text-white text-sm my-4 text-center">
                 <div class="lbl_sidebar">D O S T</div>
                 <br>
                 <div class="lbl_sidebar_mini">ISSP Integrated System</div>
             </div>
         </a>
         <div class="mt-8 flex flex-col">
-            <div v-if="this.$page.props.auth.user.usr_level != 1" class="text-center text-white lbl_sidebar-agency mt-2">{{ agn_code }}</div>
+            <div v-if="this.$page.props.auth.user.usr_level != 1" class="text-center text-white lbl_sidebar-agency mt-2">{{ strAgencyCode }}</div>
             
             <YearRange></YearRange>
 
             <div v-if="this.$page.props.auth.user.usr_level === 0 || this.$page.props.auth.user.usr_level === 1">
-                <!-- MODIFICATION: Agency component remains, it will self-adjust -->
                 <Agency></Agency>
             </div>
 
             <ul class="text-sm text-white flex flex-col mx-8 gap-2 mt-6 cursor-pointer">
-                <template v-for="(item, index) in sidebarLinks" :key="index">
+                <template v-for="(objItem, intIndex) in arrSidebarLinks" :key="intIndex">
                     <li
                         :class="
-                            item.hasOwnProperty('more') ? 'flex flex-col' : ''
+                            objItem.hasOwnProperty('more') ? 'flex flex-col' : ''
                         "
-                        v-if="item.hasOwnProperty('more') === false"
+                        v-if="objItem.hasOwnProperty('more') === false"
                     >
-                        <!-- MODIFIED: Center the link content when compact -->
                         <a
-                            :href="item.link"
-                            :class="[activeLink(item.label, label), isCompact ? 'justify-center' : '']"
-                            :title="isCompact ? item.label : null"
+                            :href="objItem.link"
+                            :class="[activeLink(objItem.label, label), blnIsCompact ? 'justify-center' : '']"
+                            :title="blnIsCompact ? objItem.label : null"
                         >
                             <font-awesome-icon
-                                :icon="item.icon"
+                                :icon="objItem.icon"
                                 color="#1FF3E2"
                                 class="text-xl"
                             />
-                            <!-- MODIFIED: Hide label when compact -->
-                            <p v-if="!isCompact" :class="{ 'sidebar-font': true }">{{ item.label }}</p>
+                            <p v-if="blnIsCompact === false" :class="{ 'sidebar-font': true }">{{ objItem.label }}</p>
                         </a>
                     </li>
                     <li
-                        v-if="item.hasOwnProperty('more') === true"
+                        v-if="objItem.hasOwnProperty('more') === true"
                         class="flex flex-col"
                     >
                         <div class="flex flex-col">
@@ -67,14 +63,13 @@
                                         icon="fa-solid fa-book"
                                         class="text-xl"
                                     />
-                                    <!-- MODIFIED: Hide label when compact -->
-                                    <span v-if="!isCompact">{{ item.label }}</span>
+                                    <span v-if="blnIsCompact === false">{{ objItem.label }}</span>
                                 </div>
                                 <font-awesome-icon
                                     icon="fa-solid fa-caret-down"
                                 />
                             </div>
-                            <div v-if="isdropdown">
+                            <div v-if="blnIsDropdown === true">
                                 <ul
                                     class="w-full flex px-3 py-2 flex-col bg-gray-200 text-black rounded-b-lg"
                                 >
@@ -89,25 +84,21 @@
             </ul>
 
             <div class="absolute bottom-14 flex justify-center ml-6 m4-6 items-center">
-                 <!-- MODIFIED: Add a container for centering when compact -->
-                <div :class="['flex items-center', isCompact ? 'flex-col gap-2' : 'flex-row']">
-                    <a href="/" class="flex items-center gap-1 hover:bg-gradient-menu hover:rounded-2xl hover:text-beige hover:p-3" :title="isCompact ? 'Online Help' : null">
+                <div :class="['flex items-center', blnIsCompact ? 'flex-col gap-2' : 'flex-row']">
+                    <a href="/" class="flex items-center gap-1 hover:bg-gradient-menu hover:rounded-2xl hover:text-beige hover:p-3" :title="blnIsCompact ? 'Online Help' : null">
                         <font-awesome-icon icon="fa-solid fa-circle-question" color="#1FF3E2" class="text-xl"></font-awesome-icon>
-                        <!-- MODIFIED: Hide text when compact -->
-                        <p v-if="!isCompact" class="text-white text-xs">Online Help</p>
+                        <p v-if="blnIsCompact === false" class="text-white text-xs">Online Help</p>
                     </a>
-                    <!-- MODIFIED: Hide divider when compact -->
-                    <p v-if="!isCompact" class="text-white text-xl ml-4 mr-4">|</p> 
-                    <a href="/" class="flex items-center gap-1 hover:bg-gradient-menu hover:rounded-2xl hover:text-beige hover:p-3" :title="isCompact ? 'FAQs' : null">
+                    <p v-if="blnIsCompact === false" class="text-white text-xl ml-4 mr-4">|</p> 
+                    <a href="/" class="flex items-center gap-1 hover:bg-gradient-menu hover:rounded-2xl hover:text-beige hover:p-3" :title="blnIsCompact ? 'FAQs' : null">
                         <font-awesome-icon icon="fa-solid fa-book-bookmark" color="#1FF3E2" class="text-xl"></font-awesome-icon>
-                        <!-- MODIFIED: Hide text when compact -->
-                        <p v-if="!isCompact" class="text-white text-xs">FAQs</p>
+                        <p v-if="blnIsCompact === false" class="text-white text-xs">FAQs</p>
                     </a>
                 </div>
             </div>
         </div>
 
-        <div v-if="isLoading == true" class = "loading-screen">
+        <div v-if="blnIsLoading === true" class = "loading-screen">
             <div class="loadingio-spinner-ellipsis-2by998twmg8"><div class="ldio-yzaezf3dcmj">
                 <div></div><div></div><div></div><div></div><div></div>
             </div></div>
@@ -119,19 +110,34 @@
 import YearRange from "../YearRange.vue";
 import Agency from "../Agency.vue";
 
+// Constants defined as per standards to avoid "magic numbers".
+const USER_LEVEL_AGENCY       = 0;
+const USER_LEVEL_ADMIN        = 1;
+const USER_LEVEL_SUPER_ADMIN  = 3; // Assumed level from logic
+const COMPACT_WIDTH_THRESHOLD = 200;
+const LOADING_SCREEN_DELAY_MS = 2000;
+const API_URL_GET_AGENCIES    = "/get-agencies";
+const API_URL_GET_AGN_CODE    = "/get-agn-code/";
+
 export default {
     components: {
         YearRange,
         Agency,
     },
 
+
     props: ["data", "errors", "title", "label", "isHidden", "width"],
     
-    data() {
+
+    data()
+    {
         return {
-            isdropdown: false,
-            agn_code: '',
-            sidebarLinks: [
+            blnIsDropdown   : false,
+            blnIsLoading    : false,
+            strAgencyCode   : '',
+            strFilterAgency : 'all',
+            arrAgencyList   : [],
+            arrSidebarLinks : [
                 {
                     label: "Dashboard",
                     icon: "fa-solid fa-chart-line",
@@ -153,38 +159,62 @@ export default {
                     link: "/report",
                 },
             ],
-            filterAgency: 'all',
-            agencyList: [],
-            isLoading: false
         };
-    },
+    }, // end of data
+
 
     computed: {
         /**
         * Determines if the sidebar should be in a compact state based on its width.
+        * This uses a temporary boolean variable for clarity.
+        * @returns {boolean} - TRUE if the sidebar width is below the threshold, otherwise FALSE.
         */
-        isCompact() {
-            // Adjust this value as needed. When width is less than this, UI becomes compact.
-            return this.width < 200; 
+        blnIsCompact()
+        {
+            const blnIsBelowThreshold = (this.width < COMPACT_WIDTH_THRESHOLD);
+            return blnIsBelowThreshold;
         } // end of isCompact
-    },
+    }, // end of computed
 
-    created: function () {
-        if (this.$page.props.auth.user.usr_level === 0 || this.$page.props.auth.user.usr_level === 1 || this.$page.props.auth.user.usr_level === 3) {
-            this.sidebarLinks.push({
+
+    created()
+    {
+        // Add "Library" link for users with appropriate access levels.
+        const intUserLevel = this.$page.props.auth.user.usr_level;
+        const blnIsAgencyUser = (intUserLevel === USER_LEVEL_AGENCY);
+        const blnIsAdminUser = (intUserLevel === USER_LEVEL_ADMIN);
+        const blnIsSuperAdminUser = (intUserLevel === USER_LEVEL_SUPER_ADMIN);
+
+        if (blnIsAgencyUser || blnIsAdminUser || blnIsSuperAdminUser)
+        {
+            this.arrSidebarLinks.push({
                 label: "Library",
                 icon: "fa-solid fa-book",
                 link: "/library",
             });
         }
-    },
+    }, // end of created
+
+
+    mounted()
+    {
+        setTimeout(() => {
+            this.blnIsLoading = false;
+        }, LOADING_SCREEN_DELAY_MS);
+        this.getAgencyCode();
+        this.loadAgencies();
+    }, // end of mounted
+
 
     methods: {
         /**
-        * Dynamically returns CSS classes for dropdown based on its hover state.
+        * Dynamically returns CSS classes for a dropdown item based on its hover state.
+        * @returns {string} - The string of CSS classes.
         */
-        dropdownClassHover() {
-            if (this.isdropdown === true) {
+        dropdownClassHover()
+        {
+            if (this.blnIsDropdown === true)
+            {
                 return "text-white w-full px-3 py-4 flex flex-row gap-2 justify-between bg-gradient-menu rounded-lg";
             }
             return "hover:bg-white hover:rounded-lg hover:text-white w-full px-4 py-4 flex flex-row gap-2 justify-between ";
@@ -193,12 +223,18 @@ export default {
 
         /**
         * Returns CSS classes to highlight the currently active navigation link.
-        * @param {string} label - The label of the link being rendered.
-        * @param {string} activeLabel - The label of the currently active page.
+        * @param {string} strLabel - The label of the link being rendered.
+        * @param {string} strActiveLabel - The label of the currently active page.
+        * @returns {string} - The string of CSS classes.
         */
-        activeLink(label, activeLabel) {
-            if (label !== activeLabel)
+        activeLink(strLabel, strActiveLabel)
+        {
+            const blnIsActive = (strLabel === strActiveLabel);
+            
+            if (blnIsActive === false)
+            {
                 return "hover:bg-gradient-menu hover:rounded-2xl hover:text-white w-full flex justify-start items-center px-4 py-4 flex-row gap-2";
+            }
 
             return "bg-gradient-menu rounded-2xl text-beige w-full flex justify-start items-center px-4 py-4 flex-row gap-2";
         }, // end of activeLink
@@ -206,54 +242,63 @@ export default {
 
         /**
         * Sets the state of the dropdown menu.
-        * @param {boolean} value - The new state for the dropdown (true for open, false for closed).
+        * @param {boolean} blnValue - The new state for the dropdown (true for open, false for closed).
         */
-        setdropdown: function (value = false) {
-            this.isdropdown = value;
-        }, // end of setdropdown
+        setDropdown(blnValue = false)
+        {
+            this.blnIsDropdown = blnValue;
+        }, // end of setDropdown
 
         
         /**
         * Handles the emitted year range data from the child component.
-        * @param {object} yearRange - The selected year range object.
+        * @param {object} objYearRange - The selected year range object.
         */
-        handleCycleYear(yearRange) {
-            console.log('Selected Year Range:', yearRange);
+        handleCycleYear(objYearRange)
+        {
+            console.log('Selected Year Range:', objYearRange);
         }, // end of handleCycleYear
 
         
         /**
         * Asynchronously fetches the list of agencies from the server.
+        * This uses a try-catch block for robust error handling.
         */
-        async loadAgencies() {
-            try {
-                const response = await fetch("/get-agencies");
-                const agnList = await response.json();
-                this.agencyList = agnList.map(item => ({
-                    agn_id: item.agn_id,
-                    agn_name: item.agn_name
+        async loadAgencies()
+        {
+            try 
+            {
+                const objResponse = await fetch(API_URL_GET_AGENCIES);
+                const arrAgnList = await objResponse.json();
+                this.arrAgencyList = arrAgnList.map(objItem => ({
+                    agn_id: objItem.agn_id,
+                    agn_name: objItem.agn_name
                 }));
-            } catch (error) {
-                console.error(error);
+            }
+            catch (objError)
+            {
+                console.error("Failed to load agencies:", objError);
             }
         }, // end of loadAgencies
 
         
         /**
         * Asynchronously fetches the agency code for the currently logged-in user.
+        * This uses a try-catch block for robust error handling.
         */
-        async getAgencyCode(){
-            const response = await axios.get('/get-agn-code/' + this.$page.props.auth.user.usr_agn_id);
-            this.agn_code = response.data.agn_code;
+        async getAgencyCode()
+        {
+            try
+            {
+                const strUrl = API_URL_GET_AGN_CODE + this.$page.props.auth.user.usr_agn_id;
+                const objResponse = await axios.get(strUrl);
+                this.strAgencyCode = objResponse.data.agn_code;
+            }
+            catch (objError)
+            {
+                console.error("Failed to get agency code:", objError);
+            }
         } // end of getAgencyCode
-    },
-
-    mounted(){
-        setTimeout(() => {
-            this.isLoading = false;
-        }, 2000);
-        this.getAgencyCode();
-        this.loadAgencies();
-    }
+    }, // end of methods
 };
 </script>

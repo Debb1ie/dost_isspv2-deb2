@@ -242657,58 +242657,82 @@ function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" 
 function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
 
 
+
+// Constants defined as per standards to avoid "magic numbers" and hardcoded strings.
+var DEFAULT_BUTTON_TEXT = 'Select Agency';
+var LOCAL_STORAGE_KEY_AGENCY_ID = 'agencyID';
+var LOCAL_STORAGE_KEY_AGENCY_NAME = 'agencyName';
+var API_URL_GET_USER_AGENCY_ID = '/get-agency-id/';
+var API_URL_GET_AGENCIES = '/get-agencies';
+var CSRF_TOKEN_META_NAME = 'csrf-token';
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = ({
   data: function data() {
     return {
-      isDropdownOpen: false,
-      selectedAgencyID: 0,
-      buttonText: 'Select Agency',
-      agenciesOptions: [],
-      globalStateAgency: (0,vue__WEBPACK_IMPORTED_MODULE_0__.inject)('globalStateAgency')
+      blnIsDropdownOpen: false,
+      intSelectedAgencyID: 0,
+      strButtonText: DEFAULT_BUTTON_TEXT,
+      arrAgenciesOptions: [],
+      objGlobalStateAgency: (0,vue__WEBPACK_IMPORTED_MODULE_0__.inject)('globalStateAgency')
     };
   },
   mounted: function mounted() {
     this.fetchAgencies();
-    var agencyID = localStorage.getItem("agencyID");
-    var agencyName = localStorage.getItem("agencyName");
-    if (agencyID) {
-      this.buttonText = agencyName;
-      this.globalStateAgency.globalAgencyID = agencyID;
-      this.selectedAgencyID = agencyID;
-    } else {
-      this.fetchAgencyID();
+    try {
+      var strAgencyID = localStorage.getItem(LOCAL_STORAGE_KEY_AGENCY_ID);
+      var strAgencyName = localStorage.getItem(LOCAL_STORAGE_KEY_AGENCY_NAME);
+      if (strAgencyID) {
+        this.strButtonText = strAgencyName;
+        this.objGlobalStateAgency.globalAgencyID = strAgencyID;
+        this.intSelectedAgencyID = strAgencyID;
+      } else {
+        this.fetchAgencyID();
+      }
+    } catch (objError) {
+      console.error("Could not access local storage:", objError);
+      this.fetchAgencyID(); // Fallback to fetching default agency
     }
     document.addEventListener('click', this.handleClickOutside);
   },
-  beforeDestroy: function beforeDestroy() {
+  beforeUnmount: function beforeUnmount()
+  // Vue 3 uses beforeUnmount
+  {
     document.removeEventListener('click', this.handleClickOutside);
   },
   computed: _objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_1__.mapGetters)('agency', ['agencyID'])), {}, {
     /**
     * Filters the list of agencies to exclude the currently selected one from the dropdown.
+    * @returns {array} - The filtered array of agency objects.
     */
     filteredAgencies: function filteredAgencies() {
       var _this = this;
-      return this.agenciesOptions.filter(function (agency) {
-        return agency.value != _this.selectedAgencyID;
+      return this.arrAgenciesOptions.filter(function (objAgency) {
+        return objAgency.value != _this.intSelectedAgencyID;
       });
     } // end of filteredAgencies
   }),
   methods: _objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_1__.mapActions)('agency', ['updateAgency'])), {}, {
     /**
     * Retrieves the CSRF token from the meta tag in the document.
+    * Includes error handling for cases where the meta tag is missing.
+    * @returns {string|null} - The CSRF token string or null if not found.
     */
     getCSRFToken: function getCSRFToken() {
-      return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
+      try {
+        return document.querySelector("meta[name=\"".concat(CSRF_TOKEN_META_NAME, "\"]")).getAttribute("content");
+      } catch (objError) {
+        console.error("CSRF meta tag not found:", objError);
+        return null;
+      }
     },
     // end of getCSRFToken
     /**
     * Closes the dropdown if a click occurs outside of the component.
-    * @param {Event} event - The DOM click event.
+    * @param {object} objEvent - The DOM click event object.
     */
-    handleClickOutside: function handleClickOutside(event) {
-      if (this.$refs.focusableDiv && !this.$refs.focusableDiv.contains(event.target)) {
-        if (this.isDropdownOpen) {
+    handleClickOutside: function handleClickOutside(objEvent) {
+      var blnClickIsOutside = this.$refs.focusableDiv && this.$refs.focusableDiv.contains(objEvent.target) === false;
+      if (blnClickIsOutside) {
+        if (this.blnIsDropdownOpen) {
           this.hideDropdown();
         }
       }
@@ -242718,18 +242742,18 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     * Toggles the visibility of the agency dropdown.
     */
     toggleDropdown: function toggleDropdown() {
-      this.isDropdownOpen = !this.isDropdownOpen;
+      this.blnIsDropdownOpen = !this.blnIsDropdownOpen;
     },
     // end of toggleDropdown
     /**
     * Explicitly closes the dropdown.
     */
     hideDropdown: function hideDropdown() {
-      this.isDropdownOpen = false;
+      this.blnIsDropdownOpen = false;
     },
     // end of hideDropdown
     /**
-    * Asynchronously fetches the agency ID for the current user.
+    * Asynchronously fetches the agency ID and name for the current user.
     */
     fetchAgencyID: function fetchAgencyID() {
       var _this2 = this;
@@ -242739,15 +242763,15 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
             case 0:
               axios.defaults.headers.common['X-CSRF-TOKEN'] = _this2.getCSRFToken();
               _context.next = 3;
-              return axios.get("/get-agency-id/").then(function (res) {
-                var output = res.data;
-                output.forEach(function (row) {
-                  _this2.buttonText = row.agn_name;
-                  _this2.globalStateAgency.globalAgencyID = row.agn_id;
-                  _this2.selectedAgencyID = row.agn_id;
+              return axios.get(API_URL_GET_USER_AGENCY_ID).then(function (objResponse) {
+                var arrOutput = objResponse.data;
+                arrOutput.forEach(function (objRow) {
+                  _this2.strButtonText = objRow.agn_name;
+                  _this2.objGlobalStateAgency.globalAgencyID = objRow.agn_id;
+                  _this2.intSelectedAgencyID = objRow.agn_id;
                 });
-              })["catch"](function (error) {
-                console.error('Error fetching IS data:', error);
+              })["catch"](function (objError) {
+                console.error('Error fetching agency ID:', objError);
               });
             case 3:
             case "end":
@@ -242758,25 +242782,25 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     },
     // end of fetchAgencyID
     /**
-    * Asynchronously fetches the complete list of available agencies.
+    * Asynchronously fetches the complete list of available agencies from the API.
     */
     fetchAgencies: function fetchAgencies() {
       var _this3 = this;
       return _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime().mark(function _callee2() {
-        var response;
+        var objResponse;
         return _regeneratorRuntime().wrap(function _callee2$(_context2) {
           while (1) switch (_context2.prev = _context2.next) {
             case 0:
               _context2.prev = 0;
               axios.defaults.headers.common['X-CSRF-TOKEN'] = _this3.getCSRFToken();
               _context2.next = 4;
-              return axios.get('/get-agencies');
+              return axios.get(API_URL_GET_AGENCIES);
             case 4:
-              response = _context2.sent;
-              _this3.agenciesOptions = response.data.map(function (item) {
+              objResponse = _context2.sent;
+              _this3.arrAgenciesOptions = objResponse.data.map(function (objItem) {
                 return {
-                  value: item.agn_id,
-                  label: item.agn_name
+                  value: objItem.agn_id,
+                  label: objItem.agn_name
                 };
               });
               _context2.next = 11;
@@ -242784,7 +242808,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
             case 8:
               _context2.prev = 8;
               _context2.t0 = _context2["catch"](0);
-              console.error('Error fetching data:', _context2.t0);
+              console.error('Error fetching agencies list:', _context2.t0);
             case 11:
             case "end":
               return _context2.stop();
@@ -242795,17 +242819,21 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     // end of fetchAgencies
     /**
     * Sets the selected agency, updates state and local storage, then closes the dropdown.
-    * @param {number} id - The ID of the selected agency.
-    * @param {string} name - The name of the selected agency.
+    * @param {number} intId - The ID of the selected agency.
+    * @param {string} strName - The name of the selected agency.
     */
-    filterAgency: function filterAgency(id, name) {
-      this.selectedAgencyID = id;
-      this.buttonText = name;
+    filterAgency: function filterAgency(intId, strName) {
+      this.intSelectedAgencyID = intId;
+      this.strButtonText = strName;
       this.hideDropdown();
-      this.globalStateAgency.globalAgencyID = id;
-      this.updateAgency(id);
-      localStorage.setItem("agencyID", id);
-      localStorage.setItem("agencyName", name);
+      this.objGlobalStateAgency.globalAgencyID = intId;
+      this.updateAgency(intId);
+      try {
+        localStorage.setItem(LOCAL_STORAGE_KEY_AGENCY_ID, intId);
+        localStorage.setItem(LOCAL_STORAGE_KEY_AGENCY_NAME, strName);
+      } catch (objError) {
+        console.error("Could not set item in local storage:", objError);
+      }
     } // end of filterAgency
   })
 });
@@ -243495,9 +243523,7 @@ __webpack_require__.r(__webpack_exports__);
   data: function data() {
     return {
       imageUrl: null,
-      fileName: '',
-      // Initialize with empty string
-      errorMessage: null
+      fileName: '' // Initialize with empty string
     };
   },
   mounted: function mounted() {
@@ -243549,18 +243575,29 @@ __webpack_require__.r(__webpack_exports__);
     validateAndDisplayImage: function validateAndDisplayImage(file) {
       var _this = this;
       if (!file) return;
+
+      // --- CHANGE THIS BLOCK ---
       if (!['image/jpeg', 'image/png'].includes(file.type)) {
         this.errorMessage = 'Please upload a file in JPEG and PNG format only.';
         this.fileName = "";
+        this.$refs.fileInput.value = ''; // Clear the input
+        this.$emit('error-message', this.errorMessage); // <-- EMIT THE ACTUAL MESSAGE
         return;
       }
+
+      // --- AND CHANGE THIS BLOCK ---
       if (file.size > 20 * 1024 * 1024) {
         this.errorMessage = 'The file you are trying to upload is too large. Please ensure it is 20MB or less.';
         this.fileName = "";
-        this.$emit('error-message', false);
+        this.$refs.fileInput.value = ''; // Clear the input
+        this.$emit('error-message', this.errorMessage); // <-- EMIT THE ACTUAL MESSAGE
         return;
       }
+
+      // --- When validation is successful ---
       this.errorMessage = null;
+      this.$emit('clear-error'); // You already have this, which is good
+
       var reader = new FileReader();
       reader.onload = function (e) {
         _this.imageUrl = e.target.result;
@@ -243596,7 +243633,7 @@ __webpack_require__.r(__webpack_exports__);
             _this2.imageUrl = null;
             _this2.fileName = "";
             _this2.$refs.fileInput.value = '';
-            _this2.$emit('error-message', true);
+            _this2.$emit('error-message', 'This field is required.');
             //this.errorMessage = 'This field is required.';
             _this2.$emit('file-selected', '', _this2.modelName);
           });
@@ -243676,6 +243713,10 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var highcharts__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(highcharts__WEBPACK_IMPORTED_MODULE_0__);
 /* harmony import */ var highcharts_modules_drilldown__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! highcharts/modules/drilldown */ "./node_modules/highcharts/modules/drilldown.js");
 /* harmony import */ var highcharts_modules_drilldown__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(highcharts_modules_drilldown__WEBPACK_IMPORTED_MODULE_1__);
+function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
+function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
+function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
+function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
 
 
 highcharts_modules_drilldown__WEBPACK_IMPORTED_MODULE_1___default()((highcharts__WEBPACK_IMPORTED_MODULE_0___default()));
@@ -243721,105 +243762,179 @@ highcharts_modules_drilldown__WEBPACK_IMPORTED_MODULE_1___default()((highcharts_
   },
   methods: {
     renderChart: function renderChart() {
-      this.chart = highcharts__WEBPACK_IMPORTED_MODULE_0___default().chart(this.$refs.highchartsRef, {
+      var labelFormatter; // Create a variable for our function
+
+      if (this.chartData.useSmartDecimals) {
+        // This is the formatter ONLY for the Budget chart
+        labelFormatter = function labelFormatter() {
+          return this.percentage.toFixed(2) + '%';
+        };
+      } else {
+        // This is the formatter for ALL OTHER charts
+        labelFormatter = function labelFormatter() {
+          return this.y + '%';
+        };
+      }
+      this.chart = highcharts__WEBPACK_IMPORTED_MODULE_0___default().chart(this.$refs.highchartsRef, _defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty({
         chart: {
           type: 'pie',
           backgroundColor: null,
           events: {
-            drillup: this.resetPosition
-          }
+            drillup: this.resetPosition,
+            load: this.centerText,
+            redraw: this.centerText
+          },
+          spacingTop: 10,
+          spacingBottom: 10,
+          spacingLeft: 10,
+          spacingRight: 10,
+          width: null,
+          // Let it auto-size
+          height: 250 // Fixed height for consistency
         },
         legend: {
           enabled: true,
           itemStyle: {
-            color: this.chartData.legendColor
+            color: this.chartData.legendColor,
+            cursor: this.chartData.isClickable ? 'pointer' : 'default'
           },
-          // layout: 'vertical',
-          // align: 'right',
-          // verticalAlign: 'bottom middle',
-          // floating: true,
-          // maxHeight: 200, // Set a maximum height for the legend
           scrollable: true,
           // Enable scrolling
-          useHTML: true
+          useHTML: true,
+          labelFormatter: function labelFormatter() {
+            var maxLength = 20; // Maximum characters to show
+            var name = this.name;
+            if (name.length > maxLength) {
+              return "<span title=\"".concat(name, "\">").concat(name.substring(0, maxLength), "...</span>");
+            }
+            return "<span title=\"".concat(name, "\">").concat(name, "</span>");
+          }
         },
         colors: this.chartData.backgroundColor,
         credits: {
           enabled: false
         },
-        title: 'none',
-        plotOptions: {
-          pie: {
-            innerSize: '60%',
-            showInLegend: true
-          },
-          series: {
-            borderRadius: 1,
-            borderColor: 'none',
-            shadow: 100,
-            dataLabels: [{
-              enabled: true,
-              distance: 'none',
-              format: ''
-            }, {
-              enabled: true,
-              distance: '-5%',
-              softConnector: true,
-              borderRadius: 15,
-              backgroundColor: 'auto',
-              color: this.chartData.numColor,
-              shadow: '0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)',
-              filter: {
-                property: 'percentage',
-                operator: '>',
-                value: 1
-              },
-              format: '{point.y}%',
-              style: {
-                fontSize: '0.9em',
-                textOutline: 'none',
-                color: 'black'
-              }
-            }],
-            cursor: 'pointer',
-            point: {
-              events: {
-                click: this.handlePointClick,
-                legendItemClick: function legendItemClick(e) {
-                  e.preventDefault();
-                }
-              }
+        title: 'none'
+      }, "legend", {
+        events: {
+          itemClick: function itemClick(e) {
+            // 'this' = Series in legend context
+            var inDrilldown = this.chart.drilldownLevels && this.chart.drilldownLevels.length > 0;
+            if (inDrilldown) {
+              e.preventDefault();
+              return false; // Disable legend in drilldown
             }
-          }
-        },
-        accessibility: {
-          enabled: false
-        },
-        series: [{
-          name: this.chartData.title,
-          colorByPoint: true,
-          data: this.chartData.mainData
-        }],
-        tooltip: {
-          headerFormat: '<span style="font-size:11px">{series.name}</span><br>',
-          pointFormat: '<span style="color:{point.color}">{point.name}</span>: ' + '<b>{point.value}</b> of total<br/>'
-        },
-        drilldown: {
-          series: this.chartData.drilldownData,
-          breadcrumbs: {
-            position: {
-              align: 'center',
-              verticalAlign: 'top',
-              y: -40
-            },
-            buttonTheme: {
-              fill: '#f7f7f7',
-              padding: 8
-            },
-            showFullPath: true
+            // Otherwise, allow normal click in top level
           }
         }
-      });
+      }), "plotOptions", {
+        pie: {
+          innerSize: '60%',
+          showInLegend: true,
+          size: '120%',
+          // Fixed size percentage for consistency
+          center: ['50%', '50%'] // Center the pie chart
+        },
+        series: {
+          borderRadius: 1,
+          borderColor: 'none',
+          shadow: 100,
+          dataLabels: [{
+            enabled: true,
+            distance: 'none',
+            format: ''
+          }, {
+            enabled: true,
+            // Default distance for normal slices
+            distance: -5,
+            softConnector: true,
+            borderRadius: 15,
+            backgroundColor: 'auto',
+            color: this.chartData.numColor,
+            shadow: '0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)',
+            allowOverlap: true,
+            formatter: function formatter() {
+              if (this.y > 0) {
+                // If slice is tiny, push the label outside
+                if (this.percentage < 5) {
+                  return this.y + '%';
+                }
+                return this.y + '%';
+              }
+              return null;
+            },
+            style: {
+              fontSize: '0.9em',
+              textOutline: 'none',
+              color: 'black'
+            }
+          }],
+          cursor: this.chartData.isClickable ? 'pointer' : 'default',
+          point: {
+            events: {
+              click: this.handlePointClick
+            }
+          }
+        }
+      }), "accessibility", {
+        enabled: false
+      }), "series", [{
+        name: this.chartData.title,
+        colorByPoint: true,
+        data: this.chartData.mainData
+      }]), "tooltip", {
+        useHTML: true,
+        headerFormat: '<div style="font-size:11px; margin-bottom: 5px;">{series.name}</div>',
+        pointFormat: '<div style="color:{point.color}; font-weight: bold; margin-bottom: 3px;">{point.name}</div>' + '<div><b>{point.value}</b> of total</div>',
+        backgroundColor: 'rgba(255, 255, 255, 0.95)',
+        borderColor: '#ccc',
+        borderRadius: 8,
+        borderWidth: 1,
+        shadow: true,
+        style: {
+          padding: '10px',
+          fontSize: '12px',
+          maxWidth: '300px',
+          wordWrap: 'break-word'
+        },
+        positioner: function positioner(labelWidth, labelHeight, point) {
+          var chart = this.chart;
+          var plotLeft = chart.plotLeft;
+          var plotTop = chart.plotTop;
+          var plotWidth = chart.plotWidth;
+          var plotHeight = chart.plotHeight;
+          var x = point.plotX + plotLeft - labelWidth / 2;
+          var y = point.plotY + plotTop - labelHeight - 10;
+
+          // Adjust if tooltip goes outside chart area
+          if (x < 0) {
+            x = 10;
+          } else if (x + labelWidth > chart.chartWidth) {
+            x = chart.chartWidth - labelWidth - 10;
+          }
+          if (y < 0) {
+            y = point.plotY + plotTop + 10;
+          }
+          return {
+            x: x,
+            y: y
+          };
+        }
+      }), "drilldown", {
+        series: this.chartData.drilldownData,
+        breadcrumbs: {
+          position: {
+            align: 'center',
+            verticalAlign: 'top',
+            y: -40
+          },
+          buttonTheme: {
+            fill: '#f7f7f7',
+            padding: 8
+          },
+          showFullPath: true
+        }
+      }));
     },
     updateChartData: function updateChartData() {
       var mainSeries = this.chart.series[0];
@@ -243848,8 +243963,12 @@ highcharts_modules_drilldown__WEBPACK_IMPORTED_MODULE_1___default()((highcharts_
       }
     },
     resetPosition: function resetPosition() {
+      var _this2 = this;
       this.isClicked = false;
       this.totalDisplay = this.chartData.total.toLocaleString();
+      this.$nextTick(function () {
+        _this2.centerText();
+      });
     },
     totalValue: function totalValue(value) {
       if (value.subtotal != undefined) {
@@ -243861,6 +243980,30 @@ highcharts_modules_drilldown__WEBPACK_IMPORTED_MODULE_1___default()((highcharts_
       } else {
         this.totalDisplay = this.subtotal.toLocaleString();
       }
+    },
+    centerText: function centerText() {
+      var _this3 = this;
+      this.$nextTick(function () {
+        var chart = _this3.chart;
+        var textElement = _this3.$el.querySelector('.totalVal');
+        if (chart && chart.series[0] && textElement) {
+          var series = chart.series[0];
+          var center = series.center;
+          var centerX = center[0];
+          var centerY = center[1];
+
+          // Convert chart coordinates to pixel coordinates relative to the chart container
+          var chartLeft = chart.plotLeft;
+          var chartTop = chart.plotTop;
+          var pixelX = centerX + chartLeft;
+          var pixelY = centerY + chartTop;
+
+          // Position the text element at the exact center of the pie chart
+          textElement.style.left = "".concat(pixelX, "px");
+          textElement.style.top = "".concat(pixelY, "px");
+          textElement.style.transform = _this3.isClicked ? 'translate(-50%, -47%)' : 'translate(-50%, -50%)';
+        }
+      });
     }
   }
 });
@@ -245217,223 +245360,230 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
 
 
 
+
+// Constants defined as per standards to avoid "magic numbers" and hardcoded strings.
+var INITIAL_YEAR = 2000;
+var FUTURE_YEAR_OFFSET = 14;
+var SCROLL_TIMEOUT_MS = 100;
+var LOCAL_STORAGE_KEY_START_YR = "startYear";
+var LOCAL_STORAGE_KEY_END_YR = "endYear";
+var DEFAULT_BUTTON_TEXT = 'Select Year';
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = ({
   components: {
     VueDatePicker: _vuepic_vue_datepicker__WEBPACK_IMPORTED_MODULE_1__["default"]
   },
   data: function data() {
-    var currentYear = new Date().getFullYear() + 14;
-    var initialYear = 2000;
-    var yearList = [];
-    for (var year = initialYear; year <= currentYear; year++) {
-      yearList.push(year);
+    var intCurrentYear = new Date().getFullYear() + FUTURE_YEAR_OFFSET;
+    var arrYearList = [];
+    for (var intYear = INITIAL_YEAR; intYear <= intCurrentYear; intYear++) {
+      arrYearList.push(intYear);
     }
     return {
-      globalState: (0,vue__WEBPACK_IMPORTED_MODULE_0__.inject)('globalState'),
-      yearList: yearList,
-      selectedYears: [],
-      // Array to store selected years
-      previouslySelectedYear: null,
-      // Track previously selected year
-      selectedRange: {
+      objGlobalState: (0,vue__WEBPACK_IMPORTED_MODULE_0__.inject)('globalState'),
+      arrYearList: arrYearList,
+      arrSelectedYears: [],
+      intPreviouslySelectedYr: null,
+      objSelectedRange: {
         startYear: null,
         endYear: null
       },
-      isDropdownOpen: false,
-      selectedYear: null,
-      buttonText: 'Select Year',
-      isHovered: false
+      blnIsDropdownOpen: false,
+      intSelectedYear: null,
+      strButtonText: DEFAULT_BUTTON_TEXT,
+      blnIsHovered: false
     };
   },
+  // end of data
   mounted: function mounted() {
-    var startYear = localStorage.getItem("startYear");
-    var endYear = localStorage.getItem("endYear");
-    if (startYear && endYear) {
-      this.buttonText = "".concat(startYear, " - ").concat(endYear);
-      this.globalState.globalStartCY = startYear;
-      this.globalState.globalEndCY = endYear;
-      this.selectedYears.push(parseInt(startYear));
-      this.selectedYears.push(parseInt(endYear));
-      this.selectedRange.startYear = startYear;
-      this.selectedRange.endYear = endYear;
+    try {
+      var strStartYear = localStorage.getItem(LOCAL_STORAGE_KEY_START_YR);
+      var strEndYear = localStorage.getItem(LOCAL_STORAGE_KEY_END_YR);
+      if (strStartYear && strEndYear) {
+        this.strButtonText = "".concat(strStartYear, " - ").concat(strEndYear);
+        this.objGlobalState.globalStartCY = strStartYear;
+        this.objGlobalState.globalEndCY = strEndYear;
+        this.arrSelectedYears.push(parseInt(strStartYear));
+        this.arrSelectedYears.push(parseInt(strEndYear));
+        this.objSelectedRange.startYear = strStartYear;
+        this.objSelectedRange.endYear = strEndYear;
+      }
+    } catch (objError) {
+      console.error("Could not access local storage to get years:", objError);
     }
+
     // Add event listener to close dropdown on outside click
     document.addEventListener('click', this.handleClickOutside);
   },
-  beforeDestroy: function beforeDestroy() {
+  // end of mounted
+  beforeUnmount: function beforeUnmount()
+  // Use beforeUnmount for Vue 3
+  {
     document.removeEventListener('click', this.handleClickOutside);
   },
+  // end of beforeUnmount
+
   computed: {
     /**
-    * Computes the display text for the dropdown button based on selected years.
-    */
-    displayText: function displayText() {
-      if (this.startYear && this.endYear) {
-        return "".concat(this.startYear, " - ").concat(this.endYear);
-      }
-      return 'Select Year';
-    },
-    // end of displayText
-    /**
     * Returns a function to check if a year is a selected start/end year.
+    * @returns {function} A function that accepts a year and returns a boolean.
     */
     isSelected: function isSelected() {
       var _this = this;
-      return function (year) {
-        return _this.selectedYears.includes(year);
+      return function (intYear) {
+        return _this.arrSelectedYears.includes(intYear);
       };
     },
     // end of isSelected
     /**
-    * Returns a function to check if a year is within the selected range.
+    * Returns a function to check if a year is within the selected range (exclusive).
+    * @returns {function} A function that accepts a year and a range object and returns a boolean.
     */
     isBetween: function isBetween() {
-      return function (year, range) {
-        if (!range || !range.startYear || !range.endYear) return false;
-        return year > range.startYear && year < range.endYear;
+      return function (intYear, objRange) {
+        if (!objRange || !objRange.startYear || !objRange.endYear) return false;
+        return intYear > objRange.startYear && intYear < objRange.endYear;
       };
     } // end of isBetween
   },
+  // end of computed
+
   methods: _objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_3__.mapActions)('year', ['updateYears'])), {}, {
     /**
     * Handles clicks outside the component to close the dropdown.
-    * @param {Event} event - The click event.
+    * @param {object} objEvent - The click event object.
     */
-    handleClickOutside: function handleClickOutside(event) {
-      if (!this.$refs.focusableDiv.contains(event.target)) {
-        if (this.isDropdownOpen == true) {
+    handleClickOutside: function handleClickOutside(objEvent) {
+      var blnIsOutside = this.$refs.focusableDiv.contains(objEvent.target) === false;
+      if (blnIsOutside) {
+        if (this.blnIsDropdownOpen === true) {
           this.hideDropdown();
         }
       }
     },
     // end of handleClickOutside
     /**
-    * Closes the dropdown.
+    * Closes the dropdown menu.
     */
     hideDropdown: function hideDropdown() {
-      this.isDropdownOpen = false;
+      this.blnIsDropdownOpen = false;
     },
     // end of hideDropdown
     /**
-    * Applies the selected years, updates state and local storage, and closes the dropdown.
+    * Applies the selected years, updates state and local storage, then closes the dropdown.
     */
     applySelectedYears: function applySelectedYears() {
-      if (this.selectedYears.length === 0) {
-        this.buttonText = "Select Year";
-      } else if (this.selectedYears.length === 1) {
-        var year = this.selectedYears[0];
-        this.buttonText = "".concat(year, " - ").concat(year);
-        this.globalState.globalStartCY = year;
-        this.globalState.globalEndCY = year;
-        this.updateYears({
-          startYear: year,
-          endYear: year
-        });
-        localStorage.setItem("startYear", year);
-        localStorage.setItem("endYear", year);
-      } else {
-        var sortedYears = _toConsumableArray(this.selectedYears).sort();
-        var startYear = sortedYears[0];
-        var endYear = sortedYears[sortedYears.length - 1];
-        this.buttonText = "".concat(startYear, " - ").concat(endYear);
-        this.globalState.globalStartCY = startYear;
-        this.globalState.globalEndCY = endYear;
-        this.updateYears({
-          startYear: startYear,
-          endYear: endYear
-        });
-        localStorage.setItem("startYear", startYear);
-        localStorage.setItem("endYear", endYear);
+      try {
+        var blnNoYearsSelected = this.arrSelectedYears.length === 0;
+        var blnOneYearSelected = this.arrSelectedYears.length === 1;
+        if (blnNoYearsSelected) {
+          this.strButtonText = DEFAULT_BUTTON_TEXT;
+        } else if (blnOneYearSelected) {
+          var intYear = this.arrSelectedYears[0];
+          this.strButtonText = "".concat(intYear, " - ").concat(intYear);
+          this.objGlobalState.globalStartCY = intYear;
+          this.objGlobalState.globalEndCY = intYear;
+          this.updateYears({
+            startYear: intYear,
+            endYear: intYear
+          });
+          localStorage.setItem(LOCAL_STORAGE_KEY_START_YR, intYear);
+          localStorage.setItem(LOCAL_STORAGE_KEY_END_YR, intYear);
+        } else {
+          var arrSortedYears = _toConsumableArray(this.arrSelectedYears).sort();
+          var intStartYear = arrSortedYears[0];
+          var intEndYear = arrSortedYears[arrSortedYears.length - 1];
+          this.strButtonText = "".concat(intStartYear, " - ").concat(intEndYear);
+          this.objGlobalState.globalStartCY = intStartYear;
+          this.objGlobalState.globalEndCY = intEndYear;
+          this.updateYears({
+            startYear: intStartYear,
+            endYear: intEndYear
+          });
+          localStorage.setItem(LOCAL_STORAGE_KEY_START_YR, intStartYear);
+          localStorage.setItem(LOCAL_STORAGE_KEY_END_YR, intEndYear);
+        }
+      } catch (objError) {
+        console.error("Could not access local storage to apply years:", objError);
       }
       this.toggleDropdown();
     },
     // end of applySelectedYears
     /**
-    * Clears all selected years, resets state and local storage, and closes the dropdown.
+    * Clears all selected years, resets state and local storage, then closes the dropdown.
     */
     clearSelectedYears: function clearSelectedYears() {
-      this.selectedYears = [];
-      this.previouslySelectedYear = null;
-      this.selectedRange.startYear = null;
-      this.selectedRange.endYear = null;
-      this.buttonText = "Select Year";
-      var currentYear = new Date().getFullYear();
-      this.updateYears({
-        startYear: currentYear,
-        endYear: currentYear
-      });
-      localStorage.removeItem("startYear");
-      localStorage.removeItem("endYear");
+      this.arrSelectedYears = [];
+      this.intPreviouslySelectedYr = null;
+      this.objSelectedRange.startYear = null;
+      this.objSelectedRange.endYear = null;
+      this.strButtonText = DEFAULT_BUTTON_TEXT;
+      try {
+        var intCurrentYear = new Date().getFullYear();
+        this.updateYears({
+          startYear: intCurrentYear,
+          endYear: intCurrentYear
+        });
+        localStorage.removeItem(LOCAL_STORAGE_KEY_START_YR);
+        localStorage.removeItem(LOCAL_STORAGE_KEY_END_YR);
+      } catch (objError) {
+        console.error("Could not access local storage to clear years:", objError);
+      }
       this.toggleDropdown();
     },
     // end of clearSelectedYears
     /**
-    * Legacy method to handle custom year range (not used by current UI).
-    */
-    updateCustomYearRange: function updateCustomYearRange() {
-      if (this.startYear && this.endYear) {
-        this.$emit('input', "".concat(this.startYear, "-").concat(this.endYear));
-        this.dropdownVisible = false;
-        this.globalState.globalStartCY = this.startYear;
-        this.globalState.globalEndCY = this.endYear;
-        this.updateYears({
-          startYear: this.startYear,
-          endYear: this.endYear
-        });
-      }
-    },
-    // end of updateCustomYearRange
-    /**
     * Handles the logic for selecting and deselecting years to define a range.
-    * @param {number} selectedYear - The year that was clicked.
+    * @param {number} intSelectedYear - The year that was clicked.
     */
-    handleCheckboxChange: function handleCheckboxChange(selectedYear) {
-      var isSelected = this.selectedYears.includes(selectedYear);
-      if (isSelected) {
-        if (!this.previouslySelectedYear || this.selectedYears.length > 2) {
-          this.selectedYears = [selectedYear];
-          this.selectedRange.startYear = selectedYear;
-          this.previouslySelectedYear = selectedYear;
+    handleCheckboxChange: function handleCheckboxChange(intSelectedYear) {
+      var blnIsAlreadySelected = this.arrSelectedYears.includes(intSelectedYear);
+      if (blnIsAlreadySelected) {
+        var blnIsNewSelection = !this.intPreviouslySelectedYr || this.arrSelectedYears.length > 2;
+        if (blnIsNewSelection) {
+          this.arrSelectedYears = [intSelectedYear];
+          this.objSelectedRange.startYear = intSelectedYear;
+          this.intPreviouslySelectedYr = intSelectedYear;
         } else {
-          this.selectedYears.push(selectedYear);
-          var sortedYears = _toConsumableArray(this.selectedYears).sort(function (a, b) {
+          this.arrSelectedYears.push(intSelectedYear);
+          var arrSortedYears = _toConsumableArray(this.arrSelectedYears).sort(function (a, b) {
             return a - b;
           });
-          this.selectedRange.startYear = sortedYears[0];
-          this.selectedRange.endYear = sortedYears[sortedYears.length - 1];
+          this.objSelectedRange.startYear = arrSortedYears[0];
+          this.objSelectedRange.endYear = arrSortedYears[arrSortedYears.length - 1];
         }
       } else {
-        var index = this.selectedYears.indexOf(selectedYear);
-        if (index > -1) {
-          this.selectedYears.splice(index, 1);
+        var intIndex = this.arrSelectedYears.indexOf(intSelectedYear);
+        if (intIndex > -1) {
+          this.arrSelectedYears.splice(intIndex, 1);
         }
-        if (this.selectedYears.length < 2) {
-          this.previouslySelectedYear = this.selectedYears[0] || null;
+        if (this.arrSelectedYears.length < 2) {
+          this.intPreviouslySelectedYr = this.arrSelectedYears[0] || null;
         }
       }
     },
     // end of handleCheckboxChange
     /**
-    * Toggles the visibility of the year selection dropdown.
+    * Toggles the visibility of the year selection dropdown and scrolls to the selected year.
     */
     toggleDropdown: function toggleDropdown() {
       var _this2 = this;
-      this.isDropdownOpen = !this.isDropdownOpen;
-      if (this.isDropdownOpen) {
+      this.blnIsDropdownOpen = !this.blnIsDropdownOpen;
+      if (this.blnIsDropdownOpen) {
         setTimeout(function () {
           _this2.$nextTick(function () {
-            var targetDiv = _this2.$refs.targetDiv;
-            var labels = targetDiv.querySelectorAll('label');
-            var currentYear = new Date().getFullYear();
-            var startYear = _this2.selectedRange.startYear;
-            var targetYear = startYear ? startYear.toString() : currentYear.toString();
-            var _iterator = _createForOfIteratorHelper(labels),
+            var elTargetDiv = _this2.$refs.targetDiv;
+            if (!elTargetDiv) return; // Guard against element not being ready
+
+            var arrLabels = elTargetDiv.querySelectorAll('label');
+            var strCurrentYear = new Date().getFullYear().toString();
+            var strTargetYear = _this2.objSelectedRange.startYear ? _this2.objSelectedRange.startYear.toString() : strCurrentYear;
+            var _iterator = _createForOfIteratorHelper(arrLabels),
               _step;
             try {
               for (_iterator.s(); !(_step = _iterator.n()).done;) {
-                var label = _step.value;
-                if (label.textContent.trim() === targetYear) {
-                  label.scrollIntoView({
+                var elLabel = _step.value;
+                if (elLabel.textContent.trim() === strTargetYear) {
+                  elLabel.scrollIntoView({
                     behavior: "instant",
                     block: "nearest"
                   });
@@ -245446,10 +245596,10 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               _iterator.f();
             }
           });
-        }, 100);
+        }, SCROLL_TIMEOUT_MS);
       }
     } // end of toggleDropdown
-  })
+  }) // end of methods
 });
 
 /***/ }),
@@ -245501,6 +245651,12 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
 
 
 
+
+// Constants defined as per the standards to avoid "magic numbers".
+var ADMIN_USER_LEVEL = 1;
+var REQUIRED_STATUS_STAGE = 3;
+var REMARKS_MAX_LENGTH = 126;
+var LOGOUT_DELAY_MS = 1000;
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = ({
   components: {
     Head: _inertiajs_vue3__WEBPACK_IMPORTED_MODULE_0__.Head,
@@ -245509,138 +245665,247 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
   props: ["data", "errors", "title", "hideSidebar", "usrPhoto", "isHide"],
   data: function data() {
     return {
-      isOpen: false,
-      timestamp: "",
-      isLoading: false,
-      image_user: this.$page.props.auth.user.usr_photo !== null && this.$page.props.auth.user.usr_photo !== '' ? '/storage/user_photos/' + this.$page.props.auth.user.usr_photo : '/storage/user_photos/default-avatar.png',
-      agency: '',
-      startCY: null,
-      endCY: null,
-      stat_stage: 0,
-      stat_remarks: '',
-      notifications: [],
-      isDropDownNotification: false,
-      admin: ''
+      blnIsOpen: false,
+      blnIsDropDownNotification: false,
+      blnIsLoading: false,
+      blnIsExpand: false,
+      strTimestamp: "",
+      strAgency: '',
+      strStatusRemarks: '',
+      strAdminName: '',
+      intStartCY: null,
+      intEndCY: null,
+      intStatusStage: 0,
+      arrNotifications: [],
+      strImageUser: this.$page.props.auth.user.usr_photo !== null && this.$page.props.auth.user.usr_photo !== '' ? '/storage/user_photos/' + this.$page.props.auth.user.usr_photo : '/storage/user_photos/default-avatar.png'
     };
   },
+  // end of data
+
   created: function created() {
     var _this = this;
+    // This sets up an interval to update the displayed time every second.
     setInterval(function () {
       _this.getTimeNow();
     }, 1000);
   },
-  computed: _objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_3__.mapGetters)('year', ['startYear', 'endYear'])),
+  // end of created
+
+  computed: _objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_3__.mapGetters)('year', ['startYear', 'endYear'])), {}, {
+    /**
+    * Determines if the notification bell should be displayed based on multiple conditions.
+    * This improves readability in the template by avoiding complex conditional expressions.
+    * @returns {boolean} - TRUE if notifications should be shown, otherwise FALSE.
+    */
+    showNotificationBell: function showNotificationBell() {
+      var blnHasNotifications = this.arrNotifications.length > 0;
+      var blnIsAdmin = this.$page.props.auth.user.usr_level === ADMIN_USER_LEVEL;
+      var blnIsRequiredStage = this.intStatusStage === REQUIRED_STATUS_STAGE;
+      return blnHasNotifications && !blnIsAdmin && blnIsRequiredStage;
+    } // end of showNotificationBell
+  }),
+  // end of computed
   mounted: function mounted() {
     this.getSelCY();
     this.loadValues();
   },
-  methods: _objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_3__.mapActions)("revision_data", ["storeIsspStatus"])), {}, _defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty({
+  // end of mounted
+
+  methods: _objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_3__.mapActions)("revision_data", ["storeIsspStatus"])), {}, {
+    /**
+    * Injects and retrieves the globally selected Calendar Year from the application state.
+    */
     getSelCY: function getSelCY() {
       var globalState = (0,vue__WEBPACK_IMPORTED_MODULE_2__.inject)('globalState');
-      this.startCY = globalState.globalStartCY;
-      this.endCY = globalState.globalEndCY;
+      this.intStartCY = globalState.globalStartCY;
+      this.intEndCY = globalState.globalEndCY;
     },
+    // end of getSelCY
+    /**
+    * Loads initial values required for the component, such as the user's agency,
+    * status notifications, and the admin user's name.
+    */
     loadValues: function loadValues() {
-      if (this.$page.props.auth.user.usr_level !== 1) {
-        this.agency = this.$page.props.auth.user.usr_agn_id;
+      if (this.$page.props.auth.user.usr_level !== ADMIN_USER_LEVEL) {
+        this.strAgency = this.$page.props.auth.user.usr_agn_id;
       } else {
-        this.agency = '';
+        this.strAgency = '';
       }
-      this.fetchStatus(this.startCY, this.endCY, this.agency);
-      this.getAdminName(1);
-      // console.log(this.agency, this.startCY, this.endCY);
+      this.fetchStatus(this.intStartCY, this.intEndCY, this.strAgency);
+      this.getAdminName(ADMIN_USER_LEVEL);
     },
-    setDropdown: function setDropdown(value) {
-      this.isDropDown = value;
+    // end of loadValues
+    /**
+    * Sets the state for the user profile dropdown menu.
+    * @param {boolean} blnValue - The new state for the dropdown (true for open, false for closed).
+    */
+    setDropdown: function setDropdown(blnValue) {
+      this.blnIsOpen = blnValue;
     },
-    setDropdownNotification: function setDropdownNotification(value) {
-      this.isDropDownNotification = value;
+    // end of setDropdown
+    /**
+    * Sets the state for the notifications dropdown menu.
+    * @param {boolean} blnValue - The new state for the dropdown (true for open, false for closed).
+    */
+    setDropdownNotification: function setDropdownNotification(blnValue) {
+      this.blnIsDropDownNotification = blnValue;
     },
-    // Tailwind class logic
+    // end of setDropdownNotification
+    /**
+    * Returns the appropriate Tailwind CSS classes for the user profile dropdown trigger
+    * based on whether it is currently open or closed.
+    * @returns {string} - The CSS class string.
+    */
     dropdownClassHover: function dropdownClassHover() {
-      if (this.isOpen === true) {
+      if (this.blnIsOpen === true) {
         return "px-3 py-1 bg-white rounded text-white cursor-pointer duration-200";
       }
       return "px-3 py-1 hover:bg-white rounded text-white cursor-pointer duration-200";
     },
-    // Events
-    // logout() {
-    //     router.post(route('logout'));
-    //     //window.location.reload();
-    // },
+    // end of dropdownClassHover
+    /**
+    * Logs the user out of the system.
+    * It shows a loading screen during the router POST request and reloads the page on success.
+    */
     logout: function logout() {
       var _this2 = this;
-      this.isLoading = true; // Show loading screen
+      this.blnIsLoading = true; // Show loading screen
+
       _inertiajs_vue3__WEBPACK_IMPORTED_MODULE_0__.router.post(route('logout'), {}, {
         onSuccess: function onSuccess() {
-          // Set a delay before reloading the page
+          // A delay is added to ensure the session is fully processed on the server before reload.
           setTimeout(function () {
             window.location.reload();
-          }, 1000); // Adjust the delay (in milliseconds) as needed
+          }, LOGOUT_DELAY_MS);
         },
-        onError: function onError(error) {
-          console.error('Logout failed:', error);
-          _this2.isLoading = false; // Hide loading screen if there's an error
+        onError: function onError(objError) {
+          console.error('Logout failed:', objError);
+          _this2.blnIsLoading = false; // Hide loading screen on error
+        },
+        onFinish: function onFinish() {
+          // Ensures the loading screen is hidden after the operation completes,
+          // aligning with the original code's behavior.
+          _this2.blnIsLoading = false;
         }
-      })["finally"](function () {
-        // Ensure loading screen is hidden only after logout completes
-        _this2.isLoading = false;
       });
-    }
-  }, "setDropdown", function setDropdown(value) {
-    this.isOpen = value;
-  }), "hiddenSidebar", function hiddenSidebar() {
-    this.hideSidebar();
-  }), "getTimeNow", function getTimeNow() {
-    var today = this.getDateLocale("weekday", "long") + " " + this.getDateLocale("day", "numeric") + " " + this.getDateLocale("month", "long") + " " + this.getDateLocale("year", "numeric") + " | " + this.getDateLocale(null, null, {
-      hour: "numeric",
-      minute: "numeric",
-      second: "numeric",
-      hour12: true
-    });
-
-    // const dateTime = date + " " + time;
-    this.timestamp = today;
-  }), "getDateLocale", function getDateLocale(type, valueType, setTypes) {
-    if (setTypes) return new Date().toLocaleString("en-US", setTypes);
-    return new Date().toLocaleDateString("en-US", _defineProperty({}, type, valueType));
-  }), "fetchStatus", function fetchStatus(start, end, agency) {
-    var _this3 = this;
-    axios.get("/get-status/" + start + "/" + end + "/" + agency).then(function (response) {
-      // console.log("🚀 ~ fetchStatus ~ response:", response)
-
-      if (response.data.get_status) {
-        //get issp status details
-        _this3.stat_remarks = response.data.get_status.sts_remarks ? response.data.get_status.sts_remarks : null;
-        _this3.stat_stage = response.data.get_status.sts_stage > 0 ? response.data.get_status.sts_stage : 0;
-        //get notifications
-        _this3.notifications = response.data.result;
-        _this3.storeIsspStatus(_this3.stat_stage);
+    },
+    // end of logout
+    /**
+    * Emits an event to the parent component to hide the main sidebar.
+    */
+    hiddenSidebar: function hiddenSidebar() {
+      this.hideSidebar();
+    },
+    // end of hiddenSidebar
+    /**
+    * Updates the timestamp with the current formatted date and time.
+    */
+    getTimeNow: function getTimeNow() {
+      var strWeekDay = this.getDateLocale("weekday", "long");
+      var strDay = this.getDateLocale("day", "numeric");
+      var strMonth = this.getDateLocale("month", "long");
+      var strYear = this.getDateLocale("year", "numeric");
+      var strTime = this.getDateLocale(null, null, {
+        hour: "numeric",
+        minute: "numeric",
+        second: "numeric",
+        hour12: true
+      });
+      this.strTimestamp = strWeekDay + " " + strDay + " " + strMonth + " " + strYear + " | " + strTime;
+    },
+    // end of getTimeNow
+    /**
+    * A reusable function to get parts of a localized date string.
+    * @param {string|null} strType - The type of date part (e.g., "weekday", "month").
+    * @param {string|null} strValueType - The format of the date part (e.g., "long", "numeric").
+    * @param {object|null} objSetTypes - A full options object for `toLocaleString`.
+    * @returns {string} - The formatted date/time string part.
+    */
+    getDateLocale: function getDateLocale(strType, strValueType, objSetTypes) {
+      if (objSetTypes) {
+        return new Date().toLocaleString("en-US", objSetTypes);
       }
-    })["catch"](function (error) {
-      console.error('Error fetching agency profiles:', error);
-    });
-  }), "isShowMore", function isShowMore(remarks) {
-    return remarks.length > 126 ? 'Click to show more...' : '';
-  }), "getStyle", function getStyle(remarks) {
-    if (remarks.length > 126) {
-      return this.isExpand ? '' : ' max-height: 100px; overflow: hidden; text-overflow: ellipsis;';
-    }
-    return 'display: inline-block; max-width: 150px;';
-  }), "ellipse", function ellipse(remarks) {
-    if (remarks.length > 126 && !this.isExpand) {
-      return remarks.substring(0, 126) + '...';
-    }
-    return remarks;
-  }), "getAdminName", function getAdminName() {
-    var _this4 = this;
-    var usr_lvl = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : 1;
-    axios.get("/get-admin/" + usr_lvl).then(function (response) {
-      _this4.admin = response.data[0].usr_fname + ' ' + response.data[0].usr_mname + ' ' + response.data[0].usr_lname;
-    })["catch"](function (error) {
-      console.error('Error fetching agency profiles:', error);
-    });
-  }))
+      return new Date().toLocaleDateString("en-US", _defineProperty({}, strType, strValueType));
+    },
+    // end of getDateLocale
+    /**
+    * Fetches the ISSP status and notifications for the specified period and agency.
+    * @param {number} intStart - The starting calendar year.
+    * @param {number} intEnd - The ending calendar year.
+    * @param {string} strAgency - The agency ID.
+    */
+    fetchStatus: function fetchStatus(intStart, intEnd, strAgency) {
+      var _this3 = this;
+      // The try-catch block for promises is handled by .then() and .catch().
+      axios.get("/get-status/" + intStart + "/" + intEnd + "/" + strAgency).then(function (objResponse) {
+        if (objResponse.data.get_status) {
+          // Set the ISSP status details from the response.
+          _this3.strStatusRemarks = objResponse.data.get_status.sts_remarks ? objResponse.data.get_status.sts_remarks : null;
+          _this3.intStatusStage = objResponse.data.get_status.sts_stage > 0 ? objResponse.data.get_status.sts_stage : 0;
+
+          // Set notifications and update the central store (Vuex).
+          _this3.arrNotifications = objResponse.data.result;
+          _this3.storeIsspStatus(_this3.intStatusStage);
+        }
+      })["catch"](function (objError) {
+        console.error('Error fetching status and notifications:', objError);
+      });
+    },
+    // end of fetchStatus
+    /**
+    * Returns a title hint if the remark text is long.
+    * @param {string} strRemarks - The remark text.
+    * @returns {string} - A "click to show" message or an empty string.
+    */
+    isShowMore: function isShowMore(strRemarks) {
+      return strRemarks.length > REMARKS_MAX_LENGTH ? 'Click to show more...' : '';
+    },
+    // end of isShowMore
+    /**
+    * Gets the inline style for a remark, applying text-overflow if it is long and not expanded.
+    * @param {string} strRemarks - The remark text.
+    * @returns {string} - The CSS style string.
+    */
+    getStyle: function getStyle(strRemarks) {
+      if (strRemarks.length > REMARKS_MAX_LENGTH) {
+        return this.blnIsExpand ? '' : ' max-height: 100px; overflow: hidden; text-overflow: ellipsis;';
+      }
+      return 'display: inline-block; max-width: 150px;';
+    },
+    // end of getStyle
+    /**
+    * Truncates long remark text if it is not expanded.
+    * @param {string} strRemarks - The remark text.
+    * @returns {string} - The original or truncated remark.
+    */
+    ellipse: function ellipse(strRemarks) {
+      if (strRemarks.length > REMARKS_MAX_LENGTH && this.blnIsExpand === false) {
+        return strRemarks.substring(0, REMARKS_MAX_LENGTH) + '...';
+      }
+      return strRemarks;
+    },
+    // end of ellipse
+    /**
+    * Toggles the expand state for long notification remarks.
+    */
+    expand: function expand() {
+      this.blnIsExpand = !this.blnIsExpand;
+    },
+    // end of expand
+    /**
+    * Fetches the full name of the administrator.
+    * @param {number} intUserLevel - The user level for an admin (default is 1).
+    */
+    getAdminName: function getAdminName() {
+      var _this4 = this;
+      var intUserLevel = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : ADMIN_USER_LEVEL;
+      axios.get("/get-admin/" + intUserLevel).then(function (objResponse) {
+        _this4.strAdminName = objResponse.data[0].usr_fname + ' ' + objResponse.data[0].usr_mname + ' ' + objResponse.data[0].usr_lname;
+      })["catch"](function (objError) {
+        console.error('Error fetching admin name:', objError);
+      });
+    } // end of getAdminName
+  }) // end of methods
 });
 
 /***/ }),
@@ -245672,6 +245937,15 @@ function asyncGeneratorStep(n, t, e, r, o, a, c) { try { var i = n[a](c), u = i.
 function _asyncToGenerator(n) { return function () { var t = this, e = arguments; return new Promise(function (r, o) { var a = n.apply(t, e); function _next(n) { asyncGeneratorStep(a, r, o, _next, _throw, "next", n); } function _throw(n) { asyncGeneratorStep(a, r, o, _next, _throw, "throw", n); } _next(void 0); }); }; }
 
 
+
+// Constants defined as per standards to avoid "magic numbers".
+var USER_LEVEL_AGENCY = 0;
+var USER_LEVEL_ADMIN = 1;
+var USER_LEVEL_SUPER_ADMIN = 3; // Assumed level from logic
+var COMPACT_WIDTH_THRESHOLD = 200;
+var LOADING_SCREEN_DELAY_MS = 2000;
+var API_URL_GET_AGENCIES = "/get-agencies";
+var API_URL_GET_AGN_CODE = "/get-agn-code/";
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = ({
   components: {
     YearRange: _YearRange_vue__WEBPACK_IMPORTED_MODULE_0__["default"],
@@ -245680,9 +245954,12 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
   props: ["data", "errors", "title", "label", "isHidden", "width"],
   data: function data() {
     return {
-      isdropdown: false,
-      agn_code: '',
-      sidebarLinks: [{
+      blnIsDropdown: false,
+      blnIsLoading: false,
+      strAgencyCode: '',
+      strFilterAgency: 'all',
+      arrAgencyList: [],
+      arrSidebarLinks: [{
         label: "Dashboard",
         icon: "fa-solid fa-chart-line",
         link: "/dashboard"
@@ -245698,36 +245975,55 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
         label: "Report",
         icon: "fa-solid fa-file-lines",
         link: "/report"
-      }],
-      filterAgency: 'all',
-      agencyList: [],
-      isLoading: false
+      }]
     };
   },
+  // end of data
+
   computed: {
     /**
     * Determines if the sidebar should be in a compact state based on its width.
+    * This uses a temporary boolean variable for clarity.
+    * @returns {boolean} - TRUE if the sidebar width is below the threshold, otherwise FALSE.
     */
-    isCompact: function isCompact() {
-      // Adjust this value as needed. When width is less than this, UI becomes compact.
-      return this.width < 200;
+    blnIsCompact: function blnIsCompact() {
+      var blnIsBelowThreshold = this.width < COMPACT_WIDTH_THRESHOLD;
+      return blnIsBelowThreshold;
     } // end of isCompact
   },
+  // end of computed
   created: function created() {
-    if (this.$page.props.auth.user.usr_level === 0 || this.$page.props.auth.user.usr_level === 1 || this.$page.props.auth.user.usr_level === 3) {
-      this.sidebarLinks.push({
+    // Add "Library" link for users with appropriate access levels.
+    var intUserLevel = this.$page.props.auth.user.usr_level;
+    var blnIsAgencyUser = intUserLevel === USER_LEVEL_AGENCY;
+    var blnIsAdminUser = intUserLevel === USER_LEVEL_ADMIN;
+    var blnIsSuperAdminUser = intUserLevel === USER_LEVEL_SUPER_ADMIN;
+    if (blnIsAgencyUser || blnIsAdminUser || blnIsSuperAdminUser) {
+      this.arrSidebarLinks.push({
         label: "Library",
         icon: "fa-solid fa-book",
         link: "/library"
       });
     }
   },
+  // end of created
+  mounted: function mounted() {
+    var _this = this;
+    setTimeout(function () {
+      _this.blnIsLoading = false;
+    }, LOADING_SCREEN_DELAY_MS);
+    this.getAgencyCode();
+    this.loadAgencies();
+  },
+  // end of mounted
+
   methods: {
     /**
-    * Dynamically returns CSS classes for dropdown based on its hover state.
+    * Dynamically returns CSS classes for a dropdown item based on its hover state.
+    * @returns {string} - The string of CSS classes.
     */
     dropdownClassHover: function dropdownClassHover() {
-      if (this.isdropdown === true) {
+      if (this.blnIsDropdown === true) {
         return "text-white w-full px-3 py-4 flex flex-row gap-2 justify-between bg-gradient-menu rounded-lg";
       }
       return "hover:bg-white hover:rounded-lg hover:text-white w-full px-4 py-4 flex flex-row gap-2 justify-between ";
@@ -245735,55 +246031,59 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     // end of dropdownClassHover
     /**
     * Returns CSS classes to highlight the currently active navigation link.
-    * @param {string} label - The label of the link being rendered.
-    * @param {string} activeLabel - The label of the currently active page.
+    * @param {string} strLabel - The label of the link being rendered.
+    * @param {string} strActiveLabel - The label of the currently active page.
+    * @returns {string} - The string of CSS classes.
     */
-    activeLink: function activeLink(label, activeLabel) {
-      if (label !== activeLabel) return "hover:bg-gradient-menu hover:rounded-2xl hover:text-white w-full flex justify-start items-center px-4 py-4 flex-row gap-2";
+    activeLink: function activeLink(strLabel, strActiveLabel) {
+      var blnIsActive = strLabel === strActiveLabel;
+      if (blnIsActive === false) {
+        return "hover:bg-gradient-menu hover:rounded-2xl hover:text-white w-full flex justify-start items-center px-4 py-4 flex-row gap-2";
+      }
       return "bg-gradient-menu rounded-2xl text-beige w-full flex justify-start items-center px-4 py-4 flex-row gap-2";
     },
     // end of activeLink
-
     /**
     * Sets the state of the dropdown menu.
-    * @param {boolean} value - The new state for the dropdown (true for open, false for closed).
+    * @param {boolean} blnValue - The new state for the dropdown (true for open, false for closed).
     */
-    setdropdown: function setdropdown() {
-      var value = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : false;
-      this.isdropdown = value;
+    setDropdown: function setDropdown() {
+      var blnValue = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : false;
+      this.blnIsDropdown = blnValue;
     },
-    // end of setdropdown
+    // end of setDropdown
     /**
     * Handles the emitted year range data from the child component.
-    * @param {object} yearRange - The selected year range object.
+    * @param {object} objYearRange - The selected year range object.
     */
-    handleCycleYear: function handleCycleYear(yearRange) {
-      console.log('Selected Year Range:', yearRange);
+    handleCycleYear: function handleCycleYear(objYearRange) {
+      console.log('Selected Year Range:', objYearRange);
     },
     // end of handleCycleYear
     /**
     * Asynchronously fetches the list of agencies from the server.
+    * This uses a try-catch block for robust error handling.
     */
     loadAgencies: function loadAgencies() {
-      var _this = this;
+      var _this2 = this;
       return _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime().mark(function _callee() {
-        var response, agnList;
+        var objResponse, arrAgnList;
         return _regeneratorRuntime().wrap(function _callee$(_context) {
           while (1) switch (_context.prev = _context.next) {
             case 0:
               _context.prev = 0;
               _context.next = 3;
-              return fetch("/get-agencies");
+              return fetch(API_URL_GET_AGENCIES);
             case 3:
-              response = _context.sent;
+              objResponse = _context.sent;
               _context.next = 6;
-              return response.json();
+              return objResponse.json();
             case 6:
-              agnList = _context.sent;
-              _this.agencyList = agnList.map(function (item) {
+              arrAgnList = _context.sent;
+              _this2.arrAgencyList = arrAgnList.map(function (objItem) {
                 return {
-                  agn_id: item.agn_id,
-                  agn_name: item.agn_name
+                  agn_id: objItem.agn_id,
+                  agn_name: objItem.agn_name
                 };
               });
               _context.next = 13;
@@ -245791,7 +246091,7 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
             case 10:
               _context.prev = 10;
               _context.t0 = _context["catch"](0);
-              console.error(_context.t0);
+              console.error("Failed to load agencies:", _context.t0);
             case 13:
             case "end":
               return _context.stop();
@@ -245802,35 +246102,36 @@ function _asyncToGenerator(n) { return function () { var t = this, e = arguments
     // end of loadAgencies
     /**
     * Asynchronously fetches the agency code for the currently logged-in user.
+    * This uses a try-catch block for robust error handling.
     */
     getAgencyCode: function getAgencyCode() {
-      var _this2 = this;
+      var _this3 = this;
       return _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime().mark(function _callee2() {
-        var response;
+        var strUrl, objResponse;
         return _regeneratorRuntime().wrap(function _callee2$(_context2) {
           while (1) switch (_context2.prev = _context2.next) {
             case 0:
-              _context2.next = 2;
-              return axios.get('/get-agn-code/' + _this2.$page.props.auth.user.usr_agn_id);
-            case 2:
-              response = _context2.sent;
-              _this2.agn_code = response.data.agn_code;
+              _context2.prev = 0;
+              strUrl = API_URL_GET_AGN_CODE + _this3.$page.props.auth.user.usr_agn_id;
+              _context2.next = 4;
+              return axios.get(strUrl);
             case 4:
+              objResponse = _context2.sent;
+              _this3.strAgencyCode = objResponse.data.agn_code;
+              _context2.next = 11;
+              break;
+            case 8:
+              _context2.prev = 8;
+              _context2.t0 = _context2["catch"](0);
+              console.error("Failed to get agency code:", _context2.t0);
+            case 11:
             case "end":
               return _context2.stop();
           }
-        }, _callee2);
+        }, _callee2, null, [[0, 8]]);
       }))();
     } // end of getAgencyCode
-  },
-  mounted: function mounted() {
-    var _this3 = this;
-    setTimeout(function () {
-      _this3.isLoading = false;
-    }, 2000);
-    this.getAgencyCode();
-    this.loadAgencies();
-  }
+  } // end of methods
 });
 
 /***/ }),
@@ -246272,17 +246573,15 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         this.errors[field] = ["This field is required."];
       }
     },
-    error_msg: function error_msg(value) {
-      if (value == true) {
-        this.errors.file_org_chart = ["This field is required."];
-      } else {
-        this.errors.file_org_chart = [""];
+    error_msg: function error_msg(message) {
+      if (message) {
+        this.errors.file_org_chart = [message];
       }
     },
     clearErrorChart: function clearErrorChart() {
       if (this.file_oc instanceof File && this.file_oc.type.startsWith("image/")) {
         // Valid image file
-        this.errors.file_org_chart = [""];
+        this.errors.file_org_chart = [];
       } else {
         // Not a valid image file
         this.error_msg();
@@ -246385,6 +246684,10 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     },
     //call autosave data per field
     checkAndSaveDraft: function checkAndSaveDraft(module, field) {
+      var _this$errors$file_org;
+      if (field === 'file_org_chart' && (_this$errors$file_org = this.errors.file_org_chart) !== null && _this$errors$file_org !== void 0 && _this$errors$file_org[0]) {
+        return;
+      }
       if (this.statusStage == 2 || this.statusStage == 5) {
         return;
       }
@@ -260245,6 +260548,11 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       console.log('Editor value updated:', newValue);
     }
   }, _defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_methods, "checkAndSaveDraft", function checkAndSaveDraft(module, field, value) {
+    var _this$errors$file_org;
+    if (field === 'file_org_chart' && (_this$errors$file_org = this.errors.file_org_chart) !== null && _this$errors$file_org !== void 0 && _this$errors$file_org[0]) {
+      return;
+    }
+
     // Logic for auto-saving the draft, or perform actions when the user leaves the editor
     console.log('Checking and saving draft:', module, field, value);
   }), "openOrgOutcomeModal", function openOrgOutcomeModal(isOpen) {
@@ -260425,7 +260733,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       // this.autosave = false;
       _this6.autosave = _objectSpread(_objectSpread({}, _this6.autosave), {}, _defineProperty({}, field, ''));
     }, 7000);
-  }), _defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_methods, "getVisionMission", function getVisionMission() {
+  }), _defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_defineProperty(_methods, "getVisionMission", function getVisionMission() {
     var _this7 = this;
     return _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime().mark(function _callee4() {
       var agency, response;
@@ -260478,6 +260786,21 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       agn_vision: this.$page.props.agency_profile2 && this.$page.props.agency_profile2.agn_vision ? this.$page.props.agency_profile2.agn_vision : "",
       agn_mission: this.$page.props.agency_profile2 && this.$page.props.agency_profile2.agn_mission ? this.$page.props.agency_profile2.agn_mission : ""
     };
+  }), "stripHtml", function stripHtml(html) {
+    if (!html) return '';
+
+    // Step 1: Replace <br> and closing paragraph/div tags with a space.
+    // This preserves the separation between blocks of text.
+    var text = html.replace(/<br\s*\/?>/gi, ' ');
+    text = text.replace(/<\/p>|<\/div>/gi, ' ');
+
+    // Step 2: Now, remove all remaining HTML tags.
+    text = text.replace(/<[^>]+>/g, '');
+
+    // Step 3: Replace non-breaking spaces with regular spaces and clean up multiple spaces.
+    text = text.replace(/&nbsp;/gi, ' ');
+    text = text.replace(/\s+/g, ' ').trim();
+    return text;
   }), "updateForm", function updateForm() {
     // Update form and file_func_chart with the new data
     this.form = this.initializeForm();
@@ -260637,6 +260960,14 @@ __webpack_require__.r(__webpack_exports__);
 
 
 
+
+// Constants are used to avoid "magic numbers" in the code, as per standards.
+var SIDEBAR_DEFAULT_WIDTH = 400;
+var SIDEBAR_MIN_WIDTH = 50;
+var SIDEBAR_MAX_WIDTH = 600;
+var SIDEBAR_COLLAPSE_THRESHOLD = 150;
+var CONTAINER_BORDER_RADIUS_PX = 30;
+var SWIPE_BUTTON_MARGIN_PX = 30;
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = ({
   components: {
     Head: _inertiajs_vue3__WEBPACK_IMPORTED_MODULE_0__.Head,
@@ -260646,12 +260977,12 @@ __webpack_require__.r(__webpack_exports__);
   props: ["data", "errors", "title", "label"],
   data: function data() {
     return {
-      isHiddenSidebar: false,
-      sidebarWidth: 400,
-      startX: 0,
-      startWidth: 0,
-      minWidth: 50,
-      maxWidth: 600
+      blnIsHiddenSidebar: false,
+      intSidebarWidth: SIDEBAR_DEFAULT_WIDTH,
+      intStartX: 0,
+      intStartWidth: 0,
+      intMinWidth: SIDEBAR_MIN_WIDTH,
+      intMaxWidth: SIDEBAR_MAX_WIDTH
     };
   },
   methods: {
@@ -260662,82 +260993,90 @@ __webpack_require__.r(__webpack_exports__);
       _inertiajs_vue3__WEBPACK_IMPORTED_MODULE_0__.router.post(route("logout"));
     },
     // end of logout
-
     /**
     * Toggles the visibility state of the sidebar.
     */
     hideSidebar: function hideSidebar() {
-      this.isHiddenSidebar = !this.isHiddenSidebar;
+      this.blnIsHiddenSidebar = !this.blnIsHiddenSidebar;
     },
     // end of hideSidebar
     /**
     * Initializes the drag-to-resize functionality for the sidebar.
-    * @param {MouseEvent} event - The mousedown event.
+    * @param {object} objEvent - The mousedown MouseEvent object.
     */
-    startDrag: function startDrag(event) {
-      event.preventDefault();
-      this.startX = event.clientX;
-      this.startWidth = this.sidebarWidth;
+    startDrag: function startDrag(objEvent) {
+      objEvent.preventDefault();
+      this.intStartX = objEvent.clientX;
+      this.intStartWidth = this.intSidebarWidth;
       document.addEventListener('mousemove', this.onDrag);
       document.addEventListener('mouseup', this.stopDrag);
     },
     // end of startDrag
     /**
     * Handles the sidebar width update during a drag operation.
-    * @param {MouseEvent} event - The mousemove event.
+    * It also controls the hidden state based on width thresholds.
+    * @param {object} objEvent - The mousemove MouseEvent object.
     */
-    onDrag: function onDrag(event) {
-      var newWidth = this.startWidth + (event.clientX - this.startX);
-      if (newWidth <= this.minWidth) {
-        this.sidebarWidth = this.minWidth;
-        this.isHiddenSidebar = true;
-      } else if (newWidth >= this.maxWidth) {
-        this.sidebarWidth = this.maxWidth;
-        this.isHiddenSidebar = false;
+    onDrag: function onDrag(objEvent) {
+      var intNewWidth = this.intStartWidth + (objEvent.clientX - this.intStartX);
+      if (intNewWidth <= this.intMinWidth) {
+        this.intSidebarWidth = this.intMinWidth;
+        this.blnIsHiddenSidebar = true;
+      } else if (intNewWidth >= this.intMaxWidth) {
+        this.intSidebarWidth = this.intMaxWidth;
+        this.blnIsHiddenSidebar = false;
       } else {
-        this.sidebarWidth = newWidth;
-        this.isHiddenSidebar = false;
+        this.intSidebarWidth = intNewWidth;
+        this.blnIsHiddenSidebar = false;
       }
     },
     // end of onDrag
     /**
-    * Cleans up event listeners after the drag operation is finished.
+    * Cleans up event listeners after the drag operation is finished and checks
+    * if the sidebar should be collapsed based on its final width.
     */
     stopDrag: function stopDrag() {
       document.removeEventListener('mousemove', this.onDrag);
       document.removeEventListener('mouseup', this.stopDrag);
-      if (this.sidebarWidth < 150) {
-        this.isHiddenSidebar = true;
+      if (this.intSidebarWidth < SIDEBAR_COLLAPSE_THRESHOLD) {
+        this.blnIsHiddenSidebar = true;
       }
     },
     // end of stopDrag
     /**
     * Gets the style for the main content area based on sidebar visibility.
-    * @param {boolean} hidden - The visibility state of the sidebar.
+    * Uses temporary boolean variables for clarity as per standards.
+    * @param {boolean} blnIsHidden - The visibility state of the sidebar.
+    * @returns {string} - The CSS style string.
     */
-    getStyle: function getStyle(hidden) {
-      if (hidden == true) {
-        return 'margin-left: 30px; border-radius: 30px 30px 30px 0; ';
+    getStyle: function getStyle(blnIsHidden) {
+      var blnIsSidebarHidden = blnIsHidden === true;
+      if (blnIsSidebarHidden) {
+        return "margin-left: ".concat(SWIPE_BUTTON_MARGIN_PX, "px; border-radius: ").concat(CONTAINER_BORDER_RADIUS_PX, "px ").concat(CONTAINER_BORDER_RADIUS_PX, "px ").concat(CONTAINER_BORDER_RADIUS_PX, "px 0;");
       }
     },
     // end of getStyle
     /**
     * Gets the border-radius style for the Navbar based on sidebar visibility.
-    * @param {boolean} hidden - The visibility state of the sidebar.
+    * @param {boolean} blnIsHidden - The visibility state of the sidebar.
+    * @returns {string|undefined} - The CSS style string or undefined.
     */
-    getRadiusNavBar: function getRadiusNavBar(hidden) {
-      if (hidden == true) {
-        return 'border-radius: 30px 30px 0 0';
+    getRadiusNavBar: function getRadiusNavBar(blnIsHidden) {
+      var blnIsSidebarHidden = blnIsHidden === true;
+      if (blnIsSidebarHidden) {
+        return "border-radius: ".concat(CONTAINER_BORDER_RADIUS_PX, "px ").concat(CONTAINER_BORDER_RADIUS_PX, "px 0 0");
       }
     },
     // end of getRadiusNavBar
     /**
     * Gets the border-radius style for the main content slot based on sidebar visibility.
-    * @param {boolean} hidden - The visibility state of the sidebar.
+    * @param {boolean} blnIsHidden - The visibility state of the sidebar.
+    * @returns {string|undefined} - The CSS style string or undefined.
     */
-    getRadiusMain: function getRadiusMain(hidden) {
-      if (hidden == true) {
-        return 'border-radius: 0 0 30px 30px';
+    getRadiusMain: function getRadiusMain(blnIsHidden) {
+      var blnIsSidebarHidden = blnIsHidden === true;
+      if (blnIsSidebarHidden) {
+        return "border-radius: 0 0 ".concat(CONTAINER_BORDER_RADIUS_PX, "px ").concat(CONTAINER_BORDER_RADIUS_PX, "px");
       }
     } // end of getRadiusMain
   }
@@ -261286,10 +261625,10 @@ __webpack_require__.r(__webpack_exports__);
 
 /***/ }),
 
-/***/ "./node_modules/babel-loader/lib/index.js??clonedRuleSet-5.use[0]!./node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./resources/js/Pages/Auth/Login.vue?vue&type=script&setup=true&lang=js":
-/*!**********************************************************************************************************************************************************************************************************!*\
-  !*** ./node_modules/babel-loader/lib/index.js??clonedRuleSet-5.use[0]!./node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./resources/js/Pages/Auth/Login.vue?vue&type=script&setup=true&lang=js ***!
-  \**********************************************************************************************************************************************************************************************************/
+/***/ "./node_modules/babel-loader/lib/index.js??clonedRuleSet-5.use[0]!./node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./resources/js/Pages/Auth/Login.vue?vue&type=script&lang=js":
+/*!***********************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/babel-loader/lib/index.js??clonedRuleSet-5.use[0]!./node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./resources/js/Pages/Auth/Login.vue?vue&type=script&lang=js ***!
+  \***********************************************************************************************************************************************************************************************/
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 "use strict";
@@ -261299,213 +261638,109 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ });
 /* harmony import */ var _inertiajs_vue3__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @inertiajs/vue3 */ "./node_modules/@inertiajs/vue3/dist/index.esm.js");
 /* harmony import */ var vue__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! vue */ "./node_modules/vue/dist/vue.esm-bundler.js");
-/* harmony import */ var axios__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! axios */ "./node_modules/axios/lib/axios.js");
+/* harmony import */ var vuex__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! vuex */ "./node_modules/vuex/dist/vuex.esm-bundler.js");
 /* harmony import */ var _Components_InputError_vue__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @/Components/InputError.vue */ "./resources/js/Components/InputError.vue");
 /* harmony import */ var _Components_InputLabel_vue__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @/Components/InputLabel.vue */ "./resources/js/Components/InputLabel.vue");
-/* harmony import */ var vuex__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! vuex */ "./node_modules/vuex/dist/vuex.esm-bundler.js");
-function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
-function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
-function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
-function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
-function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
-function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
+/**
+* System Name: ISSP Integrated System
+* Module Name: User Login
+*
+* Purpose of this file:
+* This component handles user authentication. It provides a sign-in form for users
+* to enter their email and password. Upon successful login, it clears any previously
+* stored filters (year, agency) from local storage and redirects to the dashboard.
+*/
 
 
 
 
 
 
-var __default__ = {
-  methods: _objectSpread(_objectSpread({}, (0,vuex__WEBPACK_IMPORTED_MODULE_4__.mapActions)('year', ['updateYears'])), (0,vuex__WEBPACK_IMPORTED_MODULE_4__.mapActions)('agency', ['updateAgency'])),
-  mounted: function mounted() {
-    this.updateYears({
-      startYear: new Date().getFullYear(),
-      endYear: new Date().getFullYear()
-    });
-    //store in local storage
-    localStorage.setItem("startYear", new Date().getFullYear());
-    localStorage.setItem("endYear", new Date().getFullYear());
-    localStorage.setItem("agencyID", 0);
-    localStorage.setItem("agencyName", '');
-    this.updateAgency(0);
-    //localStorage.clear();
-  }
-};
-/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (/*@__PURE__*/Object.assign(__default__, {
-  __name: 'Login',
+// Constants defined as per standards to avoid "magic numbers" and hardcoded strings.
+var LOCAL_STORAGE_KEY_START_YR = "startYear";
+var LOCAL_STORAGE_KEY_END_YR = "endYear";
+var LOCAL_STORAGE_KEY_AGENCY_ID = "agencyID";
+var LOCAL_STORAGE_KEY_AGENCY_NAME = "agencyName";
+var DEFAULT_AGENCY_ID = 0;
+var DEFAULT_AGENCY_NAME = '';
+var REDIRECT_URL_ON_SUCCESS = '/dashboard';
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = ((0,vue__WEBPACK_IMPORTED_MODULE_1__.defineComponent)({
+  components: {
+    Head: _inertiajs_vue3__WEBPACK_IMPORTED_MODULE_0__.Head,
+    Link: _inertiajs_vue3__WEBPACK_IMPORTED_MODULE_0__.Link,
+    InputError: _Components_InputError_vue__WEBPACK_IMPORTED_MODULE_2__["default"],
+    InputLabel: _Components_InputLabel_vue__WEBPACK_IMPORTED_MODULE_3__["default"]
+  },
   props: {
     canResetPassword: Boolean,
-    status: String,
-    label: String,
-    checked: Boolean
+    status: String
   },
-  setup: function setup(__props, _ref) {
-    var __expose = _ref.expose;
-    __expose();
-    var form = (0,_inertiajs_vue3__WEBPACK_IMPORTED_MODULE_0__.useForm)({
+  setup: function setup() {
+    // --- State Management ---
+    var objStore = (0,vuex__WEBPACK_IMPORTED_MODULE_4__.useStore)();
+    var objForm = (0,_inertiajs_vue3__WEBPACK_IMPORTED_MODULE_0__.useForm)({
       email: "",
       password: "",
       remember: false
     });
-    var showPassword = (0,vue__WEBPACK_IMPORTED_MODULE_1__.ref)(false);
-    var submitForm = function submitForm() {
-      if (form.email && form.password && isValidEmail(form.email)) {
-        // const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
-        //     const formData = form.transform((data) => ({
-        //     ...data,
-        //     _token: csrfToken  // Include CSRF token if needed
-        // }));
+    var blnShowPassword = (0,vue__WEBPACK_IMPORTED_MODULE_1__.ref)(false);
 
-        // // Define the URL for the login route
-        // const loginUrl = '/login'; // Use the correct URL path for Fortify login
+    /**
+    * This hook runs when the component is mounted. It resets global state and local
+    * storage to ensure a clean slate when a user lands on the login page.
+    * Error handling is included for browser storage access.
+    */
+    (0,vue__WEBPACK_IMPORTED_MODULE_1__.onMounted)(function () {
+      try {
+        var intCurrentYear = new Date().getFullYear();
 
-        // // Perform the POST request
-        // fetch(loginUrl, {
-        //     method: 'POST',
-        //     headers: {
-        //         'X-CSRF-TOKEN': csrfToken, // Set CSRF token in headers
-        //         'Content-Type': 'application/json'
-        //     },
-        //     body: JSON.stringify(formData)
-        // })
-        // .then(response => {
-        //     if (response.status === 419) {
-        //         // Handle session expired
-        //         document.getElementById('error_pwd').innerText = "Session expired. Please log in again.";
-        //         window.location.href = '/login'; // Optionally redirect to login page
-        //     } else {
-        //         // Handle other responses
-        //         return response.json().then(data => {
-        //             if (!response.ok) {
-        //                 // Handle different types of errors
-        //                 if (response.status === 422) {
-        //                     // Validation errors (for example)
-        //                     document.getElementById('error_pwd').innerText = data.message || "Invalid Email Address / Password.";
-        //                 } else if (response.status === 401) {
-        //                     // Unauthorized (for example)
-        //                     document.getElementById('error_pwd').innerText = data.message || "Unauthorized. Please check your credentials.";
-        //                 } else {
-        //                     // Other server errors
-        //                     document.getElementById('error_pwd').innerText = data.message || "An unexpected error occurred.";
-        //                 }
-        //             } else {
-        //                 // Handle successful response
-        //                 form.reset("password");
-        //                 // Optionally redirect on successful login
-        //                 window.location.href = '/dashboard'; // Redirect to a different page on success
-        //             }
-        //         });
-        //     }
-        // })
-        // .catch(error => {
-        //     // Handle network or other errors
-        //     document.getElementById('error_pwd').innerText = "An unexpected error occurred.";
-        // });
-        // const formData = {
-        //     email: form.email,
-        //     password: form.password,
-        //     _token: csrfToken
-        // };
-
-        // fetch(route('login'), {
-        //     method: 'POST',
-        //     headers: {
-        //         'X-CSRF-TOKEN': csrfToken,
-        //         'Content-Type': 'application/json'
-        //     },
-        //     body: JSON.stringify(formData)
-        // })
-        // .then(response => {
-        //     console.log(response.status);
-        //     // if (response.status === 200) {
-        //     //     window.location.href = '/dashboard';
-        //     // }else if (response.status === 419) {
-        //     //     document.getElementById('error_pwd').innerText = "Session expired. Please log in again.";
-        //     //     window.location.href = '/login';
-        //     // }else {
-        //     //     document.getElementById('error_pwd').innerText = "Invalid Email Address / Password.";
-        //     // }
-        // })
-        // .catch(error => {
-        //     document.getElementById('error_pwd').innerText = "An unexpected error occurred.";
-        // });
-        form.transform(function (data) {
-          return _objectSpread({}, data);
-        }).post(route("login"), {
-          onFinish: function onFinish(response) {
-            if (response.status === 419) {
-              // Redirect to login page or handle as needed
-              document.getElementById('error_pwd').innerText = "Session expired. Please log in again.";
-              // Optionally redirect to login page
-              window.location.href = '/login';
-            } else if (response.onError) {
-              document.getElementById('error_pwd').innerText = "Invalid Email Address / Password.";
-            } else {
-              form.reset("password");
-              window.location.href = '/dashboard';
-            }
-          }
+        // Reset Vuex store state for year and agency filters
+        objStore.dispatch('year/updateYears', {
+          startYear: intCurrentYear,
+          endYear: intCurrentYear
         });
-      } else {
-        // Check validation for email and password fields
-        check_val('email');
-        check_val('password');
+        objStore.dispatch('agency/updateAgency', DEFAULT_AGENCY_ID);
+
+        // Reset local storage to default values
+        localStorage.setItem(LOCAL_STORAGE_KEY_START_YR, intCurrentYear);
+        localStorage.setItem(LOCAL_STORAGE_KEY_END_YR, intCurrentYear);
+        localStorage.setItem(LOCAL_STORAGE_KEY_AGENCY_ID, DEFAULT_AGENCY_ID);
+        localStorage.setItem(LOCAL_STORAGE_KEY_AGENCY_NAME, DEFAULT_AGENCY_NAME);
+      } catch (objError) {
+        console.error("Could not access or write to local storage:", objError);
       }
-    };
-    var check_val = function check_val(field) {
-      var err = field == 'email' ? "error_email" : "error_pwd";
-      if (!form[field]) {
-        document.getElementById(err).innerText = "This field is required.";
-      } else {
-        check_email();
-        document.getElementById(err).innerText = "";
-      }
-    };
-    var check_email = function check_email() {
-      if (form.email && !isValidEmail(form.email)) {
-        document.getElementById('error_email').innerText = "Please input a valid email address.";
-      }
-    };
-    var isValidEmail = function isValidEmail(email) {
-      var regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/; // Regular expression for basic email validation
-      return regex.test(email);
-    };
+    }); // end onMounted
+
+    /**
+    * Handles the login form submission by posting form data to the login route.
+    * It redirects to the dashboard on successful authentication.
+    */
+    var submitLoginForm = function submitLoginForm() {
+      objForm.post(route("login"), {
+        onSuccess: function onSuccess() {
+          window.location.href = REDIRECT_URL_ON_SUCCESS;
+        },
+        onFinish: function onFinish() {
+          objForm.reset("password");
+        }
+      });
+    }; // end submitLoginForm
+
+    /**
+    * Toggles the visibility of the password input field between 'text' and 'password'.
+    */
     var togglePasswordVisibility = function togglePasswordVisibility() {
-      showPassword.value = !showPassword.value;
+      blnShowPassword.value = !blnShowPassword.value;
+    }; // end togglePasswordVisibility
+
+    // Expose reactive state and methods to the template
+    return {
+      objForm: objForm,
+      blnShowPassword: blnShowPassword,
+      submitLoginForm: submitLoginForm,
+      togglePasswordVisibility: togglePasswordVisibility
     };
-    var __returned__ = {
-      form: form,
-      showPassword: showPassword,
-      submitForm: submitForm,
-      check_val: check_val,
-      check_email: check_email,
-      isValidEmail: isValidEmail,
-      togglePasswordVisibility: togglePasswordVisibility,
-      get mapActions() {
-        return vuex__WEBPACK_IMPORTED_MODULE_4__.mapActions;
-      },
-      get Head() {
-        return _inertiajs_vue3__WEBPACK_IMPORTED_MODULE_0__.Head;
-      },
-      get Link() {
-        return _inertiajs_vue3__WEBPACK_IMPORTED_MODULE_0__.Link;
-      },
-      get useForm() {
-        return _inertiajs_vue3__WEBPACK_IMPORTED_MODULE_0__.useForm;
-      },
-      ref: vue__WEBPACK_IMPORTED_MODULE_1__.ref,
-      get axios() {
-        return axios__WEBPACK_IMPORTED_MODULE_5__["default"];
-      },
-      InputError: _Components_InputError_vue__WEBPACK_IMPORTED_MODULE_2__["default"],
-      InputLabel: _Components_InputLabel_vue__WEBPACK_IMPORTED_MODULE_3__["default"]
-    };
-    Object.defineProperty(__returned__, '__isScriptSetup', {
-      enumerable: false,
-      value: true
-    });
-    return __returned__;
-  }
+  } // end setup
 }));
 
 /***/ }),
@@ -262207,6 +262442,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
         numColor: '#003548',
         legendColor: '#003446',
         title: 'Budget',
+        useSmartDecimals: true,
         legend: ['CO', 'MOOE'],
         mainData: [],
         drilldownData: [],
@@ -262362,21 +262598,41 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       var _this2 = this;
       axios__WEBPACK_IMPORTED_MODULE_10__["default"].get("/api/total-budget-data/" + start + "/" + end + "/" + agency).then(function (response) {
         var totalBudgetData = response.data;
+        var total = totalBudgetData.totalAmount;
+        var coPercent = total > 0 ? Number(totalBudgetData.co) / total * 100 : 0;
+        var mooePercent = total > 0 ? Number(totalBudgetData.mooe) / total * 100 : 0;
+        var finalCoPercent, finalMooePercent;
+
+        // --- The Smart Rounding Logic ---
+        if (coPercent > mooePercent) {
+          // If CO is bigger, round it down and give the remainder to MOOE
+          finalCoPercent = Math.floor(coPercent);
+          finalMooePercent = Math.ceil(mooePercent);
+        } else {
+          // If MOOE is bigger, round it down and give the remainder to CO
+          finalMooePercent = Math.floor(mooePercent);
+          finalCoPercent = Math.ceil(coPercent);
+        }
+        // This ensures a value like 0.497 becomes 1, and 99.5 becomes 99.
+        // --- End of Logic ---
+
         _this2.totalBudgetChartData.mainData = [{
           name: 'CO',
-          y: totalBudgetData.totalAmount > 0 ? Math.round(Number(totalBudgetData.co) / totalBudgetData.totalAmount * 100) : 0,
-          value: '₱' + totalBudgetData.co.toLocaleString(),
+          y: finalCoPercent,
+          // Use the new, robust percentage
+          value: '₱' + Number(totalBudgetData.co).toLocaleString(),
           drilldown: 'CO',
           subtotal: Number(totalBudgetData.co)
         }, {
           name: 'MOOE',
-          y: totalBudgetData.totalAmount > 0 ? Math.round(Number(totalBudgetData.mooe) / totalBudgetData.totalAmount * 100) : 0,
-          value: '₱' + totalBudgetData.mooe.toLocaleString(),
+          y: finalMooePercent,
+          // Use the new, robust percentage
+          value: '₱' + Number(totalBudgetData.mooe).toLocaleString(),
           drilldown: 'MOOE',
           subtotal: Number(totalBudgetData.mooe)
         }];
-        _this2.totalBudgetChartData.total = totalBudgetData.totalAmount;
-        _this2.budgetTotal = totalBudgetData.totalAmount;
+        _this2.totalBudgetChartData.total = total;
+        _this2.budgetTotal = total;
       })["catch"](function (error) {
         console.error('Error fetching total budget data:', error);
       });
@@ -262385,27 +262641,33 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       var _this3 = this;
       axios__WEBPACK_IMPORTED_MODULE_10__["default"].get("/api/hr-data/" + start + "/" + end + "/" + agency).then(function (response) {
         var hrData = response.data;
+        var total = hrData.totalHR;
+
+        // This calculates the three percentages
+        var plantillaPercent = total > 0 ? Number(hrData.plantilla) / total * 100 : 0;
+        var cosPercent = total > 0 ? Number(hrData.contractOfService) / total * 100 : 0;
+        var nonPermPercent = total > 0 ? Number(hrData.nonPermanent) / total * 100 : 0;
         _this3.totalHumanResourcesChartData.mainData = [{
           name: 'Plantilla',
-          y: hrData.totalHR > 0 ? Math.round(Number(hrData.plantilla) / hrData.totalHR * 100) : 0,
+          y: Math.round(plantillaPercent),
           value: hrData.plantilla.toLocaleString(),
           drilldown: 'Plantilla',
           subtotal: Number(hrData.plantilla)
         }, {
           name: 'COS',
-          y: hrData.totalHR > 0 ? Math.round(Number(hrData.contractOfService) / hrData.totalHR * 100) : 0,
+          y: Math.round(cosPercent),
           value: hrData.contractOfService.toLocaleString(),
           drilldown: 'COS',
           subtotal: Number(hrData.contractOfService)
         }, {
           name: 'Non-Permanent',
-          y: hrData.totalHR > 0 ? Math.round(Number(hrData.nonPermanent) / hrData.totalHR * 100) : 0,
+          y: Math.round(nonPermPercent),
           value: hrData.nonPermanent.toLocaleString(),
           drilldown: 'Non-Permanent',
           subtotal: Number(hrData.nonPermanent)
         }];
-        _this3.totalHumanResourcesChartData.total = hrData.totalHR;
-        _this3.totalHR = hrData.totalHR;
+        _this3.totalHumanResourcesChartData.total = total;
+        _this3.totalHR = total;
       })["catch"](function (error) {
         console.error('Error fetching HR chart data:', error);
       });
@@ -264544,24 +264806,24 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     "class": "block w-full mx-auto p-2 border-gray-300 wrap- shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] mt-3 strong rounded-full bg-gray-300 font-extrabold text-cyan-700",
     id: "menu-button"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_3, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
-    title: $data.buttonText,
+    title: $data.strButtonText,
     "class": "flex-1 min-w-0 text-start overflow-hidden text-ellipsis whitespace-nowrap"
-  }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.buttonText || 'Select Agency'), 9 /* TEXT, PROPS */, _hoisted_4), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_5, [!$data.isDropdownOpen ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)(_component_font_awesome_icon, {
+  }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.strButtonText || 'Select Agency'), 9 /* TEXT, PROPS */, _hoisted_4), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_5, [!$data.blnIsDropdownOpen ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)(_component_font_awesome_icon, {
     key: 0,
     icon: "fa-solid fa-caret-down"
-  })) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), $data.isDropdownOpen ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)(_component_font_awesome_icon, {
+  })) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), $data.blnIsDropdownOpen ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)(_component_font_awesome_icon, {
     key: 1,
     icon: "fa-solid fa-caret-up"
-  })) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])])]), $data.isDropdownOpen ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_6, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_7, [$options.filteredAgencies.length > 0 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
+  })) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])])]), $data.blnIsDropdownOpen ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_6, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_7, [$options.filteredAgencies.length > 0 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
     key: 0
-  }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($options.filteredAgencies, function (agency) {
+  }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($options.filteredAgencies, function (objAgency) {
     return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("a", {
-      key: agency.value,
+      key: objAgency.value,
       "class": "block px-4 py-2 text-sm text-cyan-700 hover:bg-gray-200 cursor-pointer",
       onClick: function onClick($event) {
-        return $options.filterAgency(agency.value, agency.label);
+        return $options.filterAgency(objAgency.value, objAgency.label);
       }
-    }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(agency.label), 9 /* TEXT, PROPS */, _hoisted_8);
+    }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(objAgency.label), 9 /* TEXT, PROPS */, _hoisted_8);
   }), 128 /* KEYED_FRAGMENT */)) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_9, " No other agencies available "))])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)], 512 /* NEED_PATCH */)]);
 }
 
@@ -265100,10 +265362,6 @@ var _hoisted_3 = {
 var _hoisted_4 = ["disabled"];
 var _hoisted_5 = ["src"];
 var _hoisted_6 = ["disabled"];
-var _hoisted_7 = {
-  key: 0,
-  "class": "text-red-500 text-sm mt-1 text-start"
-};
 function render(_ctx, _cache, $props, $setup, $data, $options) {
   var _component_center = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("center");
   var _component_font_awesome_icon = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("font-awesome-icon");
@@ -265121,13 +265379,16 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     disabled: $props.disabled,
     required: ""
   }, null, 40 /* PROPS, NEED_HYDRATION */, _hoisted_2), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
-    "class": "drop-zone rounded-lg",
+    "class": "drop-zone rounded-lg cursor-pointer",
     onDragover: _cache[3] || (_cache[3] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.withModifiers)(function () {
       return $options.handleDragOver && $options.handleDragOver.apply($options, arguments);
     }, ["prevent"])),
     onDrop: _cache[4] || (_cache[4] = function () {
       return $options.handleDrop && $options.handleDrop.apply($options, arguments);
-    })
+    }),
+    onClick: _cache[5] || (_cache[5] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.withModifiers)(function () {
+      return $options.openFileInput && $options.openFileInput.apply($options, arguments);
+    }, ["self"]))
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_center, null, {
     "default": (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(function () {
       return [$data.imageUrl && $data.fileName ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_3, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
@@ -265151,7 +265412,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
           fontSize: $props.textSize,
           marginTop: $props.fileNameMarginTop
         })
-      }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.fileName), 5 /* TEXT, STYLE */), _cache[5] || (_cache[5] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("hr", {
+      }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.fileName), 5 /* TEXT, STYLE */), _cache[6] || (_cache[6] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("hr", {
         "class": "mt-3 img-hr"
       }, null, -1 /* HOISTED */))])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)];
     }),
@@ -265194,7 +265455,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       fontSize: $props.textSize,
       marginTop: $props.fileSizeMarginTop
     })
-  }, "Maximum file size: 20 MB", 4 /* STYLE */)], 32 /* NEED_HYDRATION */), $data.errorMessage ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_7, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.errorMessage), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]);
+  }, "Maximum file size: 20 MB", 4 /* STYLE */)], 32 /* NEED_HYDRATION */)]);
 }
 
 /***/ }),
@@ -266143,44 +266404,44 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       return $options.toggleDropdown && $options.toggleDropdown.apply($options, arguments);
     }),
     "class": "block w-full mx-auto p-2 z-50 relative border-gray-300 shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] mt-3 strong rounded-full bg-gray-300 font-bold text-cyan-700"
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_3, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_4, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.buttonText), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_5, [!$data.isDropdownOpen ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)(_component_font_awesome_icon, {
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_3, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_4, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.strButtonText), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_5, [!$data.blnIsDropdownOpen ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)(_component_font_awesome_icon, {
     key: 0,
     icon: "fa-solid fa-caret-down"
-  })) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), $data.isDropdownOpen ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)(_component_font_awesome_icon, {
+  })) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), $data.blnIsDropdownOpen ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)(_component_font_awesome_icon, {
     key: 1,
     icon: "fa-solid fa-caret-up"
-  })) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])])]), $data.isDropdownOpen ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_6, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  })) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])])]), $data.blnIsDropdownOpen ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_6, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(["h-20 mt-20", {
-      'overflow-y-hidden': !$data.isHovered,
-      'overflow-y-auto': $data.isHovered
+      'overflow-y-hidden': !$data.blnIsHovered,
+      'overflow-y-auto': $data.blnIsHovered
     }]),
     ref: "targetDiv",
     onMouseover: _cache[2] || (_cache[2] = function ($event) {
-      return $data.isHovered = true;
+      return $data.blnIsHovered = true;
     }),
     onMouseleave: _cache[3] || (_cache[3] = function ($event) {
-      return $data.isHovered = false;
+      return $data.blnIsHovered = false;
     })
-  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_7, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($data.yearList, function (year) {
+  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_7, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($data.arrYearList, function (intYear) {
     return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("label", {
-      key: year,
+      key: intYear,
       "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)([{
-        'bg-white': !$options.isSelected(year) && !$options.isBetween(year, $data.selectedRange),
-        'bg-blue-300': $options.isSelected(year),
-        'bg-gray-300': $options.isBetween(year, $data.selectedRange)
+        'bg-white': !$options.isSelected(intYear) && !$options.isBetween(intYear, $data.objSelectedRange),
+        'bg-blue-300': $options.isSelected(intYear),
+        'bg-gray-300': $options.isBetween(intYear, $data.objSelectedRange)
       }, "p-2 cursor-pointer text-cyan-800 font-bold"])
     }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
       "class": "hidden",
       type: "checkbox",
-      id: "year-".concat(year),
+      id: "year-".concat(intYear),
       "onUpdate:modelValue": _cache[1] || (_cache[1] = function ($event) {
-        return $data.selectedYears = $event;
+        return $data.arrSelectedYears = $event;
       }),
-      value: year,
+      value: intYear,
       onChange: function onChange($event) {
-        return $options.handleCheckboxChange(year);
+        return $options.handleCheckboxChange(intYear);
       }
-    }, null, 40 /* PROPS, NEED_HYDRATION */, _hoisted_8), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelCheckbox, $data.selectedYears]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(year), 1 /* TEXT */)], 2 /* CLASS */);
+    }, null, 40 /* PROPS, NEED_HYDRATION */, _hoisted_8), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelCheckbox, $data.arrSelectedYears]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(intYear), 1 /* TEXT */)], 2 /* CLASS */);
   }), 128 /* KEYED_FRAGMENT */))])], 34 /* CLASS, NEED_HYDRATION */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_9, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
     onClick: _cache[4] || (_cache[4] = function () {
       return $options.clearSelectedYears && $options.clearSelectedYears.apply($options, arguments);
@@ -266355,7 +266616,7 @@ var _hoisted_23 = {
 function render(_ctx, _cache, $props, $setup, $data, $options) {
   var _this = this;
   var _component_font_awesome_icon = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("font-awesome-icon");
-  return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_1, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("<div @click=\"logout\">Logout</div>"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_2, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_3, [!$props.isHide ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", {
+  return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_1, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_2, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_3, [$props.isHide === false ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", {
     key: 0,
     onClick: _cache[0] || (_cache[0] = function () {
       return $options.hiddenSidebar && $options.hiddenSidebar.apply($options, arguments);
@@ -266366,42 +266627,42 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
   }), _cache[6] || (_cache[6] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)("  "))])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "class": "date-time border-gray-300 bg-white shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]",
     onClick: _cache[1] || (_cache[1] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.withModifiers)(function () {}, ["stop"]))
-  }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.timestamp), 1 /* TEXT */)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_4, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_5, [this.notifications.length > 0 && this.$page.props.auth.user.usr_level !== 1 && $data.stat_stage == 3 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("button", {
+  }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.strTimestamp), 1 /* TEXT */)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_4, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_5, [$options.showNotificationBell === true ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("button", {
     key: 0,
     onClick: _cache[2] || (_cache[2] = function ($event) {
-      return $options.setDropdownNotification(!$data.isDropDownNotification);
+      return $options.setDropdownNotification(!$data.blnIsDropDownNotification);
     }),
     "class": "p-2 rounded-lg hover:scale-105 relative"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
     "class": "w-6 h-6",
     icon: "fa-solid fa-inbox",
     color: "black"
-  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_6, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_7, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(this.notifications.length), 1 /* TEXT */)])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), $data.isDropDownNotification && $data.stat_stage == 3 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_8, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_9, [_cache[11] || (_cache[11] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("h2", {
+  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_6, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_7, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(this.arrNotifications.length), 1 /* TEXT */)])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), $data.blnIsDropDownNotification === true && $data.intStatusStage === 3 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_8, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_9, [_cache[11] || (_cache[11] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("h2", {
     "class": "border-b border-gray-400",
     style: {
       "color": "#0C6787",
       "font-weight": "bolder"
     }
-  }, "Notifications", -1 /* HOISTED */)), ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($data.notifications, function (notif) {
+  }, "Notifications", -1 /* HOISTED */)), ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($data.arrNotifications, function (objNotification) {
     return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("ul", _hoisted_10, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", _hoisted_11, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
       icon: "fa-circle-user"
-    }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_12, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(' ' + _this.admin), 1 /* TEXT */), _cache[7] || (_cache[7] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)()), _cache[8] || (_cache[8] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("br", null, null, -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
-      title: $options.isShowMore(notif.sts_remarks),
-      style: (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeStyle)([$options.getStyle(notif.sts_remarks), {
+    }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_12, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(' ' + _this.strAdminName), 1 /* TEXT */), _cache[7] || (_cache[7] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)()), _cache[8] || (_cache[8] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("br", null, null, -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+      title: $options.isShowMore(objNotification.sts_remarks),
+      style: (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeStyle)([$options.getStyle(objNotification.sts_remarks), {
         "padding-left": "20px",
         "display": "inline-block",
         "max-width": "100%",
         "word-break": "break-word"
       }]),
       onClick: _cache[3] || (_cache[3] = function () {
-        return _ctx.expand && _ctx.expand.apply(_ctx, arguments);
+        return $options.expand && $options.expand.apply($options, arguments);
       })
-    }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.ellipse(notif.sts_remarks)), 13 /* TEXT, STYLE, PROPS */, _hoisted_13), _cache[9] || (_cache[9] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("br", null, null, -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+    }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.ellipse(objNotification.sts_remarks)), 13 /* TEXT, STYLE, PROPS */, _hoisted_13), _cache[9] || (_cache[9] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("br", null, null, -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
       icon: "fa-calendar-days"
-    }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_14, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(' ' + notif.formatted_date), 1 /* TEXT */), _cache[10] || (_cache[10] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("br", null, null, -1 /* HOISTED */))])]);
+    }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_14, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(' ' + objNotification.formatted_date), 1 /* TEXT */), _cache[10] || (_cache[10] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("br", null, null, -1 /* HOISTED */))])]);
   }), 256 /* UNKEYED_FRAGMENT */))])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_15, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     onClick: _cache[4] || (_cache[4] = function ($event) {
-      return $options.setDropdown(!$data.isOpen);
+      return $options.setDropdown(!$data.blnIsOpen);
     }),
     "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)($options.dropdownClassHover())
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_16, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", (0,vue__WEBPACK_IMPORTED_MODULE_0__.mergeProps)({
@@ -266420,7 +266681,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
       "width": "60%"
     }
   }, null, -1 /* HOISTED */))], 16 /* FULL_PROPS */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("img", {
-    src: $data.image_user,
+    src: $data.strImageUser,
     alt: "Profile Image",
     "class": "rounded-full",
     style: {
@@ -266430,10 +266691,10 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
   }, null, 8 /* PROPS */, _hoisted_18), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_19, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
     icon: "fa-solid fa-caret-down",
     color: "black"
-  })])])], 2 /* CLASS */), $data.isOpen ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_20, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("ul", _hoisted_21, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", _hoisted_22, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+  })])])], 2 /* CLASS */), $data.blnIsOpen === true ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_20, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("ul", _hoisted_21, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", _hoisted_22, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
     icon: "fa-solid fa-circle-info",
     color: "#1FF3E2"
-  }), _cache[15] || (_cache[15] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Profile "))]), _cache[17] || (_cache[17] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("hr", null, null, -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <li class=\"cursor-pointer hover:bg-container hover:text-white\">\n                                <font-awesome-icon icon=\"fa-solid fa-calendar-days\" /> Calendar\n                            </li>\n                            <li class=\"cursor-pointer hover:bg-container hover:text-white\">\n                                <font-awesome-icon icon=\"fa-solid fa-circle-question\" /> FAQ\n                            </li>\n                            <li class=\"cursor-pointer hover:bg-container hover:text-white\">\n                                <font-awesome-icon icon=\"fa-solid fa-circle-info\" /> Online Help\n                            </li> "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", {
+  }), _cache[15] || (_cache[15] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Profile "))]), _cache[17] || (_cache[17] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("hr", null, null, -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", {
     onClick: _cache[5] || (_cache[5] = function ($event) {
       return $options.logout();
     }),
@@ -266441,7 +266702,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
     icon: "fa-solid fa-right-from-bracket",
     color: "#1FF3E2"
-  }), _cache[16] || (_cache[16] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Log Out "))])])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" loading screen "), $data.isLoading == true ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_23, _cache[18] || (_cache[18] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }), _cache[16] || (_cache[16] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Log Out "))])])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" loading screen "), $data.blnIsLoading === true ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_23, _cache[18] || (_cache[18] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "loadingio-spinner-ellipsis-2by998twmg8"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "ldio-yzaezf3dcmj"
@@ -266545,38 +266806,38 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
   var _component_YearRange = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("YearRange");
   var _component_Agency = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("Agency");
   var _component_font_awesome_icon = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("font-awesome-icon");
-  return !$props.isHidden ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_1, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("a", _hoisted_2, [_cache[1] || (_cache[1] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  return $props.isHidden === false ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_1, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("a", _hoisted_2, [_cache[1] || (_cache[1] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "mx-6 mt-10 w-70 text-center"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("img", {
     src: "/storage/assets/dost_logo.png",
     "class": "sidebar_logo",
     alt: "Logo"
-  })], -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" MODIFIED: Hide text when sidebar is compact "), !$options.isCompact ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_3, _cache[0] || (_cache[0] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  })], -1 /* HOISTED */)), $options.blnIsCompact === false ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_3, _cache[0] || (_cache[0] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "lbl_sidebar"
   }, "D O S T", -1 /* HOISTED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("br", null, null, -1 /* HOISTED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "lbl_sidebar_mini"
-  }, "ISSP Integrated System", -1 /* HOISTED */)]))) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_4, [this.$page.props.auth.user.usr_level != 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_5, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.agn_code), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_YearRange), this.$page.props.auth.user.usr_level === 0 || this.$page.props.auth.user.usr_level === 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_6, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" MODIFICATION: Agency component remains, it will self-adjust "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_Agency)])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("ul", _hoisted_7, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($data.sidebarLinks, function (item, index) {
+  }, "ISSP Integrated System", -1 /* HOISTED */)]))) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_4, [this.$page.props.auth.user.usr_level != 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_5, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($data.strAgencyCode), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_YearRange), this.$page.props.auth.user.usr_level === 0 || this.$page.props.auth.user.usr_level === 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_6, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_Agency)])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("ul", _hoisted_7, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($data.arrSidebarLinks, function (objItem, intIndex) {
     return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
-      key: index
-    }, [item.hasOwnProperty('more') === false ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("li", {
+      key: intIndex
+    }, [objItem.hasOwnProperty('more') === false ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("li", {
       key: 0,
-      "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(item.hasOwnProperty('more') ? 'flex flex-col' : '')
-    }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" MODIFIED: Center the link content when compact "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("a", {
-      href: item.link,
-      "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)([$options.activeLink(item.label, $props.label), $options.isCompact ? 'justify-center' : '']),
-      title: $options.isCompact ? item.label : null
+      "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(objItem.hasOwnProperty('more') ? 'flex flex-col' : '')
+    }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("a", {
+      href: objItem.link,
+      "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)([$options.activeLink(objItem.label, $props.label), $options.blnIsCompact ? 'justify-center' : '']),
+      title: $options.blnIsCompact ? objItem.label : null
     }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
-      icon: item.icon,
+      icon: objItem.icon,
       color: "#1FF3E2",
       "class": "text-xl"
-    }, null, 8 /* PROPS */, ["icon"]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" MODIFIED: Hide label when compact "), !$options.isCompact ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_9, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(item.label), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)], 10 /* CLASS, PROPS */, _hoisted_8)], 2 /* CLASS */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), item.hasOwnProperty('more') === true ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("li", _hoisted_10, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_11, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+    }, null, 8 /* PROPS */, ["icon"]), $options.blnIsCompact === false ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_9, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(objItem.label), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)], 10 /* CLASS, PROPS */, _hoisted_8)], 2 /* CLASS */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), objItem.hasOwnProperty('more') === true ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("li", _hoisted_10, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_11, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
       "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)($options.dropdownClassHover())
     }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_12, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
       icon: "fa-solid fa-book",
       "class": "text-xl"
-    }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" MODIFIED: Hide label when compact "), !$options.isCompact ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("span", _hoisted_13, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(item.label), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+    }), $options.blnIsCompact === false ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("span", _hoisted_13, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(objItem.label), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
       icon: "fa-solid fa-caret-down"
-    })], 2 /* CLASS */), $data.isdropdown ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_14, _toConsumableArray(_cache[2] || (_cache[2] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("ul", {
+    })], 2 /* CLASS */), $data.blnIsDropdown === true ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_14, _toConsumableArray(_cache[2] || (_cache[2] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("ul", {
       "class": "w-full flex px-3 py-2 flex-col bg-gray-200 text-black rounded-b-lg"
     }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", {
       "class": "p-1"
@@ -266585,25 +266846,25 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     }, "test2"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", {
       "class": "p-1"
     }, "test2")], -1 /* HOISTED */)])))) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)], 64 /* STABLE_FRAGMENT */);
-  }), 128 /* KEYED_FRAGMENT */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_15, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" MODIFIED: Add a container for centering when compact "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
-    "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(['flex items-center', $options.isCompact ? 'flex-col gap-2' : 'flex-row'])
+  }), 128 /* KEYED_FRAGMENT */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_15, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+    "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(['flex items-center', $options.blnIsCompact ? 'flex-col gap-2' : 'flex-row'])
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("a", {
     href: "/",
     "class": "flex items-center gap-1 hover:bg-gradient-menu hover:rounded-2xl hover:text-beige hover:p-3",
-    title: $options.isCompact ? 'Online Help' : null
+    title: $options.blnIsCompact ? 'Online Help' : null
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
     icon: "fa-solid fa-circle-question",
     color: "#1FF3E2",
     "class": "text-xl"
-  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" MODIFIED: Hide text when compact "), !$options.isCompact ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_17, "Online Help")) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)], 8 /* PROPS */, _hoisted_16), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" MODIFIED: Hide divider when compact "), !$options.isCompact ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_18, "|")) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("a", {
+  }), $options.blnIsCompact === false ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_17, "Online Help")) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)], 8 /* PROPS */, _hoisted_16), $options.blnIsCompact === false ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_18, "|")) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("a", {
     href: "/",
     "class": "flex items-center gap-1 hover:bg-gradient-menu hover:rounded-2xl hover:text-beige hover:p-3",
-    title: $options.isCompact ? 'FAQs' : null
+    title: $options.blnIsCompact ? 'FAQs' : null
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
     icon: "fa-solid fa-book-bookmark",
     color: "#1FF3E2",
     "class": "text-xl"
-  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" MODIFIED: Hide text when compact "), !$options.isCompact ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_20, "FAQs")) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)], 8 /* PROPS */, _hoisted_19)], 2 /* CLASS */)])]), $data.isLoading == true ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_21, _cache[3] || (_cache[3] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }), $options.blnIsCompact === false ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("p", _hoisted_20, "FAQs")) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)], 8 /* PROPS */, _hoisted_19)], 2 /* CLASS */)])]), $data.blnIsLoading === true ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_21, _cache[3] || (_cache[3] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "loadingio-spinner-ellipsis-2by998twmg8"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "ldio-yzaezf3dcmj"
@@ -281922,7 +282183,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         return $options.editOrgOutcome(row.org_outcome_id, row.outcome_title, row.outcome_body);
       },
       "class": "border mx-5 text-left odd:white even:bg-gray-100 hover:bg-gray-200 italic"
-    }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_33, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)((_row$ofc_name = row.ofc_name) !== null && _row$ofc_name !== void 0 ? _row$ofc_name : '—'), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_34, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(row.outcome_title || '[No Title]'), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_35, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(row.outcome_body || '[No Body]'), 1 /* TEXT */)], 8 /* PROPS */, _hoisted_32);
+    }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_33, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)((_row$ofc_name = row.ofc_name) !== null && _row$ofc_name !== void 0 ? _row$ofc_name : '—'), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_34, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(row.outcome_title || '[No Title]'), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_35, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.stripHtml(row.outcome_body) || '[No Body]'), 1 /* TEXT */)], 8 /* PROPS */, _hoisted_32);
   }), 128 /* KEYED_FRAGMENT */))])) : $data.orgOutcomeTable.checker.value == true && $data.orgOutcomeTable.loading_stat.value != '' ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
     key: 1
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Loading "), _cache[48] || (_cache[48] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tr", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
@@ -282050,18 +282311,18 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     title: $props.title
   }, null, 8 /* PROPS */, ["title"]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_2, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_SystemSideBar, {
     label: $props.label,
-    isHidden: $data.isHiddenSidebar,
+    isHidden: $data.blnIsHiddenSidebar,
     style: (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeStyle)({
-      width: $data.sidebarWidth + 'px'
+      width: $data.intSidebarWidth + 'px'
     }),
-    width: $data.sidebarWidth
+    width: $data.intSidebarWidth
   }, null, 8 /* PROPS */, ["label", "isHidden", "style", "width"]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
-    style: (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeStyle)($options.getStyle($data.isHiddenSidebar)),
+    style: (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeStyle)($options.getStyle($data.blnIsHiddenSidebar)),
     "class": "w-full h-full overflow-y-hidden flex flex-col"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_SystemNavBar, {
-    isHide: !$data.isHiddenSidebar,
+    isHide: !$data.blnIsHiddenSidebar,
     "hide-sidebar": $options.hideSidebar,
-    style: (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeStyle)($options.getRadiusNavBar($data.isHiddenSidebar))
+    style: (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeStyle)($options.getRadiusNavBar($data.blnIsHiddenSidebar))
   }, null, 8 /* PROPS */, ["isHide", "hide-sidebar", "style"]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "swipe-button",
     onMousedown: _cache[0] || (_cache[0] = function () {
@@ -282070,7 +282331,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     onClick: _cache[1] || (_cache[1] = function () {
       return $options.hideSidebar && $options.hideSidebar.apply($options, arguments);
     })
-  }, [$data.isHiddenSidebar ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)(_component_font_awesome_icon, {
+  }, [$data.blnIsHiddenSidebar === true ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)(_component_font_awesome_icon, {
     key: 0,
     icon: "fa-solid fa-arrow-right-long",
     color: "#1FF3E2",
@@ -282082,7 +282343,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     "class": "text-xl"
   }))], 32 /* NEED_HYDRATION */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "scroll-adjust",
-    style: (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeStyle)($options.getRadiusMain($data.isHiddenSidebar))
+    style: (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeStyle)($options.getRadiusMain($data.blnIsHiddenSidebar))
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("main", _hoisted_3, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.renderSlot)(_ctx.$slots, "default")])], 4 /* STYLE */)], 4 /* STYLE */), _cache[2] || (_cache[2] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "absolute note-footer bottom-2 ml-10"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
@@ -282706,77 +282967,73 @@ var _hoisted_13 = {
 var _hoisted_14 = {
   "class": "rmb_container w-full"
 };
-var _hoisted_15 = ["checked"];
-var _hoisted_16 = {
+var _hoisted_15 = {
   "class": "text-right w-full mt-1"
 };
-var _hoisted_17 = {
+var _hoisted_16 = {
   "class": "flex mt-10 text-center"
 };
-var _hoisted_18 = ["disabled"];
+var _hoisted_17 = ["disabled"];
 function render(_ctx, _cache, $props, $setup, $data, $options) {
+  var _component_Head = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("Head");
+  var _component_InputLabel = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("InputLabel");
   var _component_font_awesome_icon = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("font-awesome-icon");
-  return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)($setup["Head"], {
+  var _component_InputError = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("InputError");
+  var _component_Link = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("Link");
+  return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_Head, {
     title: "Log in"
-  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_1, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_2, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_3, [_cache[12] || (_cache[12] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createStaticVNode)("<div class=\"w-full sm:max-w-lg px-6 py-4 bg-white rounded-login-header flex items-center justify-between mt-16 shadow-lg custom-box-shadow\"><div class=\"flex items-center\"><img src=\"/storage/assets/dost_logo.png\" style=\"width:42px;height:42px;\" alt=\"Logo\"><div class=\"ml-2\"><p class=\"header_t1\">REPUBLIC OF THE PHILIPPINES</p><hr class=\"border-r-2 border-gray-300 w-full\"><p class=\"header_t2\">DEPARTMENT OF SCIENCE AND TECHNOLOGY</p></div></div><div><img src=\"/storage/assets/bagong_pilipinas.png\" style=\"width:43px;height:42px;\" alt=\"Logo\"></div></div><div class=\"mt-14\"></div><p class=\"sys_title\">ISSP Integrated System</p>", 3)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_4, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("form", {
-    novalidate: "",
-    onKeyup: (0,vue__WEBPACK_IMPORTED_MODULE_0__.withKeys)($setup.submitForm, ["enter"])
-  }, [_cache[11] || (_cache[11] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_1, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_2, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_3, [_cache[9] || (_cache[9] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createStaticVNode)("<div class=\"w-full sm:max-w-lg px-6 py-4 bg-white rounded-login-header flex items-center justify-between mt-16 shadow-lg custom-box-shadow\"><div class=\"flex items-center\"><img src=\"/storage/assets/dost_logo.png\" style=\"width:42px;height:42px;\" alt=\"Logo\"><div class=\"ml-2\"><p class=\"header_t1\">REPUBLIC OF THE PHILIPPINES</p><hr class=\"border-r-2 border-gray-300 w-full\"><p class=\"header_t2\">DEPARTMENT OF SCIENCE AND TECHNOLOGY</p></div></div><div><img src=\"/storage/assets/bagong_pilipinas.png\" style=\"width:43px;height:42px;\" alt=\"Logo\"></div></div><div class=\"mt-14\"></div><p class=\"sys_title\">ISSP Integrated System</p>", 3)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_4, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("form", {
+    onSubmit: _cache[4] || (_cache[4] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.withModifiers)(function () {
+      return _ctx.submitLoginForm && _ctx.submitLoginForm.apply(_ctx, arguments);
+    }, ["prevent"]))
+  }, [_cache[8] || (_cache[8] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "text-2xl font-bold text-center"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
     "class": "mt-4 login-lbl"
   }, "Sign In"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
     "class": "mt-6 lbl_login ml-2 opacity-50"
-  }, "Enter your email address and password to sign in")], -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_5, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)($setup["InputLabel"], {
+  }, "Enter your email address and password to sign in")], -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_5, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_InputLabel, {
     "for": "email",
     "class": "font-bold lbl_login",
     value: "Email Address"
-  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_6, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_7, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Your additional icon "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_6, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_7, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
     icon: "fa-solid fa-envelope",
     color: "#d1d5db"
   })]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
-    ref: "emailInput",
     id: "email",
     "onUpdate:modelValue": _cache[0] || (_cache[0] = function ($event) {
-      return $setup.form.email = $event;
+      return _ctx.objForm.email = $event;
     }),
     type: "email",
     "class": "mt-2 block w-full rounded-xl pl-10",
-    maxlength: "255",
     required: "",
     autofocus: "",
-    autocomplete: "username",
-    onInput: _cache[1] || (_cache[1] = function ($event) {
-      return $setup.check_val('email');
-    }),
-    onBlur: $setup.check_email
-  }, null, 544 /* NEED_HYDRATION, NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, $setup.form.email]])]), _cache[6] || (_cache[6] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
-    id: "error_email",
-    "class": "mt-1 text-red-500 text-sm text-error"
-  }, null, -1 /* HOISTED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_8, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)($setup["InputLabel"], {
+    autocomplete: "username"
+  }, null, 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelText, _ctx.objForm.email]])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_InputError, {
+    "class": "mt-2",
+    message: _ctx.objForm.errors.email
+  }, null, 8 /* PROPS */, ["message"])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_8, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_InputLabel, {
     "for": "password",
     "class": "font-bold lbl_login",
     value: "Password"
-  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_9, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Font Awesome icon at the beginning "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_10, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Your additional icon "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+  }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_9, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_10, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
     icon: "fa-solid fa-lock",
     color: "#d1d5db"
   })]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     id: "password",
-    "onUpdate:modelValue": _cache[2] || (_cache[2] = function ($event) {
-      return $setup.form.password = $event;
+    "onUpdate:modelValue": _cache[1] || (_cache[1] = function ($event) {
+      return _ctx.objForm.password = $event;
     }),
-    type: $setup.showPassword ? 'text' : 'password',
+    type: _ctx.blnShowPassword ? 'text' : 'password',
     "class": "mt-2 block w-full rounded-xl pr-10 pl-10",
-    maxlength: "50",
     required: "",
-    autocomplete: "current-password",
-    onInput: _cache[3] || (_cache[3] = function ($event) {
-      return $setup.check_val('password');
-    })
-  }, null, 40 /* PROPS, NEED_HYDRATION */, _hoisted_11), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelDynamic, $setup.form.password]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Font Awesome icon with absolute positioning "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
-    onClick: $setup.togglePasswordVisibility,
-    "class": "absolute inset-y-0 right-0 flex items-center pr-4"
-  }, [$setup.showPassword ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)(_component_font_awesome_icon, {
+    autocomplete: "current-password"
+  }, null, 8 /* PROPS */, _hoisted_11), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelDynamic, _ctx.objForm.password]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+    onClick: _cache[2] || (_cache[2] = function () {
+      return _ctx.togglePasswordVisibility && _ctx.togglePasswordVisibility.apply(_ctx, arguments);
+    }),
+    "class": "absolute inset-y-0 right-0 flex items-center pr-4 cursor-pointer"
+  }, [_ctx.blnShowPassword ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)(_component_font_awesome_icon, {
     key: 0,
     icon: "fa-solid fa-eye-slash",
     color: "#278FA6"
@@ -282784,48 +283041,40 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     key: 1,
     icon: "fa-solid fa-eye",
     color: "#278FA6"
-  }))])]), _cache[7] || (_cache[7] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
-    id: "error_pwd",
-    "class": "mt-1 text-red-500 text-sm text-error"
-  }, null, -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)($setup["InputError"], {
+  }))])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_InputError, {
     "class": "mt-2",
-    message: $setup.form.errors.password
-  }, null, 8 /* PROPS */, ["message"])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_12, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_13, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", _hoisted_14, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", (0,vue__WEBPACK_IMPORTED_MODULE_0__.mergeProps)(_ctx.$attrs, {
-    "class": "input",
+    message: _ctx.objForm.errors.password
+  }, null, 8 /* PROPS */, ["message"])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_12, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_13, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", _hoisted_14, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
     type: "checkbox",
-    checked: $props.checked,
-    "onUpdate:modelValue": _cache[4] || (_cache[4] = function ($event) {
-      return $setup.form.remember = $event;
+    "class": "input",
+    "onUpdate:modelValue": _cache[3] || (_cache[3] = function ($event) {
+      return _ctx.objForm.remember = $event;
     }),
-    name: "remember",
-    onChange: _cache[5] || (_cache[5] = function ($event) {
-      return _ctx.$emit('update:checked', $event.target.checked);
-    })
-  }), null, 16 /* FULL_PROPS */, _hoisted_15), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelCheckbox, $setup.form.remember]]), _cache[8] || (_cache[8] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+    name: "remember"
+  }, null, 512 /* NEED_PATCH */), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelCheckbox, _ctx.objForm.remember]]), _cache[5] || (_cache[5] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
     "class": "switch"
-  }, null, -1 /* HOISTED */)), _cache[9] || (_cache[9] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+  }, null, -1 /* HOISTED */)), _cache[6] || (_cache[6] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
     "class": "lbl_login mt-1 ml-1"
-  }, "Remember me", -1 /* HOISTED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_16, [$props.canResetPassword ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)($setup["Link"], {
+  }, "Remember me", -1 /* HOISTED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_15, [_ctx.canResetPassword ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createBlock)(_component_Link, {
     key: 0,
     href: _ctx.route('password.request'),
     "class": "underline text-base txt-login lbl_login hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
   }, {
     "default": (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(function () {
-      return _cache[10] || (_cache[10] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Forgot Password? ")]);
+      return _cache[7] || (_cache[7] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Forgot Password? ")]);
     }),
     _: 1 /* STABLE */
-  }, 8 /* PROPS */, ["href"])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_17, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
-    type: "button",
+  }, 8 /* PROPS */, ["href"])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_16, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+    type: "submit",
     "class": (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeClass)(["w-full px-7 py-2 lbl_login bg-login mb-6 border border-transparent rounded-lg font-semibold text-white hover:bg-gray-700 focus:bg-gray-700 active:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150 text-center", {
-      'opacity-25': $setup.form.processing
+      'opacity-25': _ctx.objForm.processing
     }]),
-    disabled: $setup.form.processing,
-    onClick: $setup.submitForm
-  }, " Sign in ", 10 /* CLASS, PROPS */, _hoisted_18)])], 32 /* NEED_HYDRATION */)])]), _cache[13] || (_cache[13] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+    disabled: _ctx.objForm.processing
+  }, " Sign in ", 10 /* CLASS, PROPS */, _hoisted_17)])], 32 /* NEED_HYDRATION */)])]), _cache[10] || (_cache[10] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
     "class": "absolute note-footer bottom-2 ml-10"
   }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
     "class": ""
-  }, "Copyright 2024 DOST. All rights reserved.")], -1 /* HOISTED */))]), _cache[14] || (_cache[14] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createStaticVNode)("<div class=\"md:block w-60 bg-gradient-right relative\"><div class=\"w-full h-full\"><div class=\"absolute top-0 left-0 w-full flex items-start justify-start mt-12\"><img src=\"/storage/assets/spiral_bg.png\" class=\"h-full\" style=\"max-width:100%;object-fit:cover;\" alt=\"Overlay Image\"></div><div class=\"absolute bottom-0 left-0 w-full flex items-end justify-start mb-12\"><img src=\"/storage/assets/spiral_bg.png\" class=\"h-full\" style=\"max-width:100%;object-fit:cover;transform:rotate(180deg);\" alt=\"Overlay Image\"></div><div class=\"absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2\"><img src=\"/storage/assets/dost_dx.png\" style=\"max-width:none !important;object-fit:cover;width:445px;height:445px;\" alt=\"Middle Image\"></div></div></div>", 1))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("  ")], 64 /* STABLE_FRAGMENT */);
+  }, "Copyright 2024 DOST. All rights reserved.")], -1 /* HOISTED */))]), _cache[11] || (_cache[11] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createStaticVNode)("<div class=\"md:block w-60 bg-gradient-right relative\"><div class=\"w-full h-full\"><div class=\"absolute top-0 left-0 w-full flex items-start justify-start mt-12\"><img src=\"/storage/assets/spiral_bg.png\" class=\"h-full\" style=\"max-width:100%;object-fit:cover;\" alt=\"Overlay Image\"></div><div class=\"absolute bottom-0 left-0 w-full flex items-end justify-start mb-12\"><img src=\"/storage/assets/spiral_bg.png\" class=\"h-full\" style=\"max-width:100%;object-fit:cover;transform:rotate(180deg);\" alt=\"Overlay Image\"></div><div class=\"absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2\"><img src=\"/storage/assets/dost_dx.png\" style=\"max-width:none !important;object-fit:cover;width:445px;height:445px;\" alt=\"Middle Image\"></div></div></div>", 1))])], 64 /* STABLE_FRAGMENT */);
 }
 
 /***/ }),
@@ -283599,157 +283848,120 @@ var _hoisted_1 = {
   "class": "pb-10 bg-container border-container h-tab"
 };
 var _hoisted_2 = {
-  "class": "mx-5 flex justify-between"
+  "class": "mx-4 md:mx-5 flex flex-wrap justify-between items-center"
 };
 var _hoisted_3 = {
-  "class": "mt-6 relative inline-flex items-center justify-center"
+  "class": "mt-4 md:mt-6 relative inline-flex items-center justify-center"
 };
 var _hoisted_4 = {
   key: 1,
-  "class": "chart-title text-right ml-4 mr-6 px-3 py-3.5",
-  style: {
-    "color": "black",
-    "font-size": "medium"
-  }
+  "class": "chart-title text-right px-3 py-3.5 text-sm md:text-base font-semibold"
 };
 var _hoisted_5 = {
   key: 2,
-  "class": "chart-title text-right ml-4 mr-6 px-3 py-3.5",
-  style: {
-    "color": "black",
-    "font-size": "medium"
-  }
+  "class": "chart-title text-right px-3 py-3.5 text-sm md:text-base font-semibold"
 };
 var _hoisted_6 = {
   key: 3,
-  "class": "chart-title text-right ml-4 mr-6 px-3 py-3.5",
-  style: {
-    "color": "black",
-    "font-size": "medium"
-  }
+  "class": "chart-title text-right px-3 py-3.5 text-sm md:text-base font-semibold"
 };
 var _hoisted_7 = {
   key: 4,
-  "class": "chart-title text-right ml-4 mr-6 px-3 py-3.5",
-  style: {
-    "color": "black",
-    "font-size": "medium"
-  }
+  "class": "chart-title text-right px-3 py-3.5 text-sm md:text-base font-semibold"
 };
 var _hoisted_8 = {
   key: 6,
-  "class": "chart-title text-right ml-4 mr-6 px-3 py-3.5",
-  style: {
-    "color": "black",
-    "font-size": "medium"
-  }
+  "class": "chart-title text-right px-3 py-3.5 text-sm md:text-base font-semibold"
 };
 var _hoisted_9 = {
   key: 7,
-  "class": "absolute bg-white text-gray-800 rounded p-3 shadow-lg notif-drp-dwn",
+  "class": "absolute right-0 top-full mt-2 bg-white text-gray-800 rounded-lg p-3 shadow-lg z-10 notif-drp-dwn",
   style: {
-    "width": "300px",
-    "max-width": "none",
-    "margin": "auto"
+    "width": "300px"
   }
 };
 var _hoisted_10 = {
-  "class": "overflow-auto max-h-64",
-  style: {
-    "max-height": "16rem",
-    "padding-right": "10px"
-  }
+  "class": "overflow-auto max-h-64 pr-2"
 };
 var _hoisted_11 = {
-  "class": "text-left flex flex-col gap-2 text-sm",
-  style: {
-    "display": "flex",
-    "flex-wrap": "wrap"
-  }
+  "class": "flex flex-col gap-2 text-sm"
 };
 var _hoisted_12 = {
-  "class": "block px-4 py-2 text-sm text-gray-700 border-b border-gray-300",
-  role: "menuitem"
+  "class": "text-black font-bold text-base"
 };
-var _hoisted_13 = {
-  "class": "text-black",
-  style: {
-    "font-weight": "bolder",
-    "font-size": "16px"
-  }
-};
-var _hoisted_14 = ["title"];
-var _hoisted_15 = {
+var _hoisted_13 = ["title"];
+var _hoisted_14 = {
   "class": "text-blue-500"
 };
+var _hoisted_15 = {
+  "class": "mx-4 lg:mx-10 mt-2 grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-4 gap-6"
+};
 var _hoisted_16 = {
-  "class": "mx-10 mt-2 grid grid-cols-4 gap-5"
+  "class": "my-4 rounded-2xl shadow-lg bg-gradient-chart"
 };
 var _hoisted_17 = {
-  "class": "my-6 rounded-2xl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-gradient-chart"
+  "class": "rounded-2xl pb-3 overflow-hidden"
 };
 var _hoisted_18 = {
-  "class": "mb-6 rounded-2xl pb-3 overflow-hidden"
+  "class": "my-4 rounded-2xl shadow-lg bg-gradient-chart2"
 };
 var _hoisted_19 = {
-  "class": "my-6 rounded-2xl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-gradient-chart2"
+  "class": "rounded-2xl pb-3 overflow-hidden relative"
 };
 var _hoisted_20 = {
-  "class": "mb-6 rounded-2xl pb-3 overflow-hidden",
-  style: {
-    "position": "relative"
-  }
+  "class": "my-4 rounded-2xl shadow-lg bg-gradient-chart"
 };
 var _hoisted_21 = {
-  "class": "my-6 rounded-2xl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-gradient-chart"
+  "class": "rounded-2xl pb-3 overflow-hidden"
 };
 var _hoisted_22 = {
-  "class": "mb-6 rounded-2xl pb-3 overflow-hidden"
+  "class": "my-4 rounded-2xl shadow-lg bg-gradient-chart2"
 };
 var _hoisted_23 = {
-  "class": "my-6 rounded-2xl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-gradient-chart2"
+  "class": "rounded-2xl pb-3 overflow-hidden"
 };
 var _hoisted_24 = {
-  "class": "mb-6 rounded-2xl pb-3 overflow-hidden"
+  key: 0,
+  "class": "mx-4 md:mx-5"
 };
 var _hoisted_25 = {
-  key: 0,
-  "class": "mx-5"
+  "class": "my-2 mx-auto max-w-full rounded-2xl shadow-lg bg-sidebar overflow-hidden"
 };
 var _hoisted_26 = {
-  "class": "my-2 mx-5 rounded-2xl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] bg-sidebar"
+  "class": "p-5 md:p-7"
 };
 var _hoisted_27 = {
-  "class": "mb-6 rounded-2xl pb-3 overflow-hidden"
+  "class": "flex flex-col md:flex-row justify-between items-center mb-4"
 };
 var _hoisted_28 = {
-  "class": "flex justify-content items-center"
+  "class": "font-bold text-xl md:text-2xl text-white text-center md:text-left"
 };
 var _hoisted_29 = {
-  key: 0,
-  "class": "font-bold text-2xl text-white px-7 py-7"
+  key: 0
 };
 var _hoisted_30 = {
-  key: 1,
-  "class": "font-bold text-2xl text-white px-7 py-7"
+  key: 1
 };
 var _hoisted_31 = {
   "infinite-scroll-disabled": "loading",
-  "class": "scroll-table"
+  "class": "overflow-x-auto"
 };
 var _hoisted_32 = {
-  "class": "mx-2 w-full border-0 border-collapse"
+  "class": "w-full border-0 border-collapse",
+  style: {
+    "min-width": "800px"
+  }
 };
 var _hoisted_33 = {
-  "class": "border-0 mx-5 text-white bg-sidebar"
+  "class": "border-0 text-white bg-sidebar"
 };
 var _hoisted_34 = {
-  "class": "border-0 mx-5 p-3 text-white"
+  "class": "border-0"
 };
 var _hoisted_35 = {
   rowspan: "2",
   scope: "col",
-  "class": "mx-5 pl-5 text-white"
+  "class": "pl-5 py-3 text-white whitespace-nowrap"
 };
 var _hoisted_36 = {
   "class": "flex items-center"
@@ -283757,7 +283969,7 @@ var _hoisted_36 = {
 var _hoisted_37 = {
   rowspan: "2",
   scope: "col",
-  "class": "mx-5 pl-5 text-white"
+  "class": "pl-5 py-3 text-white whitespace-nowrap"
 };
 var _hoisted_38 = {
   "class": "flex items-center"
@@ -283767,13 +283979,13 @@ var _hoisted_39 = {
 };
 var _hoisted_40 = ["onClick"];
 var _hoisted_41 = {
-  "class": "pt-2 px-5 text-left align-middle"
+  "class": "pt-2 px-5 text-left align-middle whitespace-nowrap"
 };
 var _hoisted_42 = {
-  "class": "pt-2 px-5 text-left align-middle"
+  "class": "pt-2 px-5 text-left align-middle whitespace-nowrap"
 };
 var _hoisted_43 = {
-  "class": "pt-2 px-5 text-left align-middle text-sm"
+  "class": "pt-2 px-5 text-left align-middle text-sm whitespace-nowrap"
 };
 var _hoisted_44 = {
   "class": "inline-block"
@@ -283787,102 +283999,107 @@ var _hoisted_46 = {
 };
 var _hoisted_47 = ["checked", "value", "onUpdate:modelValue", "onChange"];
 var _hoisted_48 = {
-  key: 1
+  key: 0,
+  "class": "pt-2 px-5 text-left align-middle whitespace-nowrap"
 };
 var _hoisted_49 = {
-  key: 0,
+  key: 1,
   "class": "pt-2 px-5 text-left align-middle"
 };
 var _hoisted_50 = {
-  key: 1,
-  "class": "pt-2 px-5 text-left align-middle"
-};
-var _hoisted_51 = {
   key: 1
 };
-var _hoisted_52 = {
+var _hoisted_51 = {
   key: 2
 };
-var _hoisted_53 = {
+var _hoisted_52 = {
   key: 1,
   "class": "loading-screen"
 };
+var _hoisted_53 = {
+  "class": "rounded-pnl sm:max-w-4xl w-full"
+};
 var _hoisted_54 = {
-  "class": "rounded-pnl sm\\:max-w-4xl"
+  "class": "font-bold rounded-t-md modal-title px-5 pt-5 pb-3 flex justify-between items-center"
 };
 var _hoisted_55 = {
-  "class": "font-bold rounded-t-md modal-title px-5 pt-5 pb-3 flex justify-between"
-};
-var _hoisted_56 = {
   "class": "m-3 text-gray-700"
 };
-var _hoisted_57 = {
+var _hoisted_56 = {
   "class": "mb-2"
 };
-var _hoisted_58 = ["onClick"];
-var _hoisted_59 = {
+var _hoisted_57 = ["onClick"];
+var _hoisted_58 = {
   "class": "font-semibold text-base"
 };
-var _hoisted_60 = {
+var _hoisted_59 = {
   key: 0,
   xmlns: "http://www.w3.org/2000/svg",
   fill: "none",
   viewBox: "0 0 24 24",
   stroke: "currentColor",
-  "class": "w-5 h-5 ml-auto"
+  "class": "w-5 h-5 ml-auto transition-transform"
 };
-var _hoisted_61 = {
+var _hoisted_60 = {
   key: 1,
   xmlns: "http://www.w3.org/2000/svg",
   fill: "none",
   viewBox: "0 0 24 24",
   stroke: "currentColor",
-  "class": "w-5 h-5 ml-auto"
+  "class": "w-5 h-5 ml-auto transition-transform"
+};
+var _hoisted_61 = {
+  "class": "bg-gray-100 p-2 md:p-4 rounded-b-lg"
 };
 var _hoisted_62 = {
-  "class": "bg-gray-100 p-4 rounded-lg"
+  "class": "flex items-center justify-center my-2"
 };
 var _hoisted_63 = {
-  "class": "flex items-center justify-center mt-2 mb-2"
+  "class": "font-semibold text-sm mx-4"
 };
 var _hoisted_64 = {
-  "class": "font-semibold text-sm"
-};
-var _hoisted_65 = {
   "class": "revision-lbl text-md mt-2"
 };
+var _hoisted_65 = {
+  "class": "flex items-center sm:flex-col sm:items-center space-x-4 sm:space-x-0"
+};
 var _hoisted_66 = {
-  "class": "flex items-center space-x-4"
+  "class": "flex-shrink-0 flex flex-col items-center text-center"
 };
-var _hoisted_67 = {
-  "class": "flex flex-col items-center"
+var _hoisted_67 = ["src"];
+var _hoisted_68 = {
+  "class": "text-xs font-semibold mt-1"
 };
-var _hoisted_68 = ["src"];
 var _hoisted_69 = {
-  "class": "text-xs font-semibold"
+  "class": "w-full"
 };
 var _hoisted_70 = {
-  "class": "w-full ml-4"
+  "class": "overflow-x-auto"
 };
 var _hoisted_71 = {
-  "class": "text-xs border px-2 py-2"
+  "class": "w-full mt-2",
+  style: {
+    "min-width": "450px"
+  }
 };
 var _hoisted_72 = {
-  "class": "border px-2 py-2"
+  "class": "text-xs border px-2 py-2 whitespace-nowrap"
 };
 var _hoisted_73 = {
   "class": "border px-2 py-2"
 };
-var _hoisted_74 = ["src"];
-var _hoisted_75 = {
+var _hoisted_74 = {
   "class": "border px-2 py-2"
 };
-var _hoisted_76 = ["src"];
-var _hoisted_77 = ["innerHTML"];
-var _hoisted_78 = ["innerHTML"];
+var _hoisted_75 = ["src"];
+var _hoisted_76 = ["innerHTML"];
+var _hoisted_77 = {
+  "class": "border px-2 py-2"
+};
+var _hoisted_78 = ["src"];
 var _hoisted_79 = ["innerHTML"];
+var _hoisted_80 = ["innerHTML"];
 function render(_ctx, _cache, $props, $setup, $data, $options) {
-  var _this = this;
   var _component_font_awesome_icon = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("font-awesome-icon");
   var _component_Highchart = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("Highchart");
   var _component_RemarksModal = (0,vue__WEBPACK_IMPORTED_MODULE_0__.resolveComponent)("RemarksModal");
@@ -283894,139 +284111,125 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
     label: "Dashboard"
   }, {
     "default": (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(function () {
-      return [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_1, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_2, [_cache[19] || (_cache[19] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
+      return [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Main container with responsive padding "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_1, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Header section with responsive layout and text size "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_2, [_cache[19] || (_cache[19] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("label", {
         "class": "mt-4"
-      }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
-        "class": "page-title"
-      }, "Dashboard")])], -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_3, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" <div v-if=\"this.notifications.length > 0 && this.$page.props.auth.user.usr_level !== 1\" \n                            class=\"inline-block bg-red-500 rounded-full w-6 h-6 absolute top-0 right-3 flex justify-center cursor-pointer hover:text-red-500\" \n                            @click=\"setDropdown(!isDropDown)\" \n                            :class=\"dropdownClassHover()\"\n                        >\n                            <span class=\"text-xs\" style=\"font-weight: bold;\">{{ this.notifications.length }}</span>\n                        </div> "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" ISSP Submission of Agency Focal Person when record is in preparation "), _this.$page.props.auth.user.usr_level == 3 && ($data.stat_stage === 0 || $data.stat_stage === 1 || $data.stat_stage === 3) ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("button", {
+      }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Responsive page title size "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
+        "class": "page-title text-2xl lg:text-3xl"
+      }, "Dashboard")])], -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Right-aligned buttons/status area "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_3, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Note: The v-if logic for different user roles is kept as is "), _ctx.$page.props.auth.user.usr_level == 3 && ($data.stat_stage === 0 || $data.stat_stage === 1 || $data.stat_stage === 3) ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("button", {
         key: 0,
         type: "button",
-        "class": "mx-2 btn-submit square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]",
+        "class": "mx-2 btn-submit square-md shadow-lg",
         onClick: _cache[0] || (_cache[0] = function ($event) {
           return $options.updateRecord('2');
         })
-      }, _cache[8] || (_cache[8] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, "For Approval", -1 /* HOISTED */)]))) : _this.$page.props.auth.user.usr_level == 3 && $data.stat_stage === 2 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("h1", _hoisted_4, " For Review/Approval ")) : _this.$page.props.auth.user.usr_level == 3 && $data.stat_stage > 3 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_5, _cache[9] || (_cache[9] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, "Submitted", -1 /* HOISTED */)]))) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" ISSP Review/Approval of ISP Planner when record is for review/approval "), _this.$page.props.auth.user.usr_level == 2 && ($data.stat_stage === 0 || $data.stat_stage === 1) ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("h1", _hoisted_6, _cache[10] || (_cache[10] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, "For Review/Approval", -1 /* HOISTED */)]))) : _this.$page.props.auth.user.usr_level == 2 && $data.stat_stage === 3 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("h1", _hoisted_7, _cache[11] || (_cache[11] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, "For Revision", -1 /* HOISTED */)]))) : _this.$page.props.auth.user.usr_level == 2 && $data.stat_stage === 2 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("button", {
+      }, _cache[8] || (_cache[8] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, "For Approval", -1 /* HOISTED */)]))) : _ctx.$page.props.auth.user.usr_level == 3 && $data.stat_stage === 2 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("h1", _hoisted_4, " For Review/Approval ")) : _ctx.$page.props.auth.user.usr_level == 3 && $data.stat_stage > 3 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_5, _cache[9] || (_cache[9] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, "Submitted", -1 /* HOISTED */)]))) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), _ctx.$page.props.auth.user.usr_level == 2 && ($data.stat_stage === 0 || $data.stat_stage === 1) ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("h1", _hoisted_6, _cache[10] || (_cache[10] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, "For Review/Approval", -1 /* HOISTED */)]))) : _ctx.$page.props.auth.user.usr_level == 2 && $data.stat_stage === 3 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("h1", _hoisted_7, _cache[11] || (_cache[11] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, "For Revision", -1 /* HOISTED */)]))) : _ctx.$page.props.auth.user.usr_level == 2 && $data.stat_stage === 2 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("button", {
         key: 5,
         type: "button",
-        "class": "mx-2 btn-submit square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]",
+        "class": "mx-2 btn-submit square-md shadow-lg",
         onClick: _cache[1] || (_cache[1] = function ($event) {
           return $options.updateRecord('5');
         })
-      }, _cache[12] || (_cache[12] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, "Submit", -1 /* HOISTED */)]))) : _this.$page.props.auth.user.usr_level == 2 && $data.stat_stage > 3 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("h1", _hoisted_8, _cache[13] || (_cache[13] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, "Submitted", -1 /* HOISTED */)]))) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), $data.isDropDown && $data.stat_stage > 0 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_9, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_10, [_cache[18] || (_cache[18] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("h2", {
-        "class": "border-b border-gray-400",
-        style: {
-          "color": "#0C6787",
-          "font-weight": "bolder"
-        }
-      }, "Notifications", -1 /* HOISTED */)), ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($data.notifications, function (notif) {
-        return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("ul", _hoisted_11, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", _hoisted_12, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+      }, _cache[12] || (_cache[12] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, "Submit", -1 /* HOISTED */)]))) : _ctx.$page.props.auth.user.usr_level == 2 && $data.stat_stage > 3 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("h1", _hoisted_8, _cache[13] || (_cache[13] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", null, "Submitted", -1 /* HOISTED */)]))) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Notification dropdown positioning remains the same, which is generally fine "), $data.isDropDown && $data.stat_stage > 0 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_9, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_10, [_cache[18] || (_cache[18] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("h2", {
+        "class": "border-b border-gray-400 text-[#0C6787] font-extrabold pb-1 mb-2"
+      }, "Notifications ", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("ul", _hoisted_11, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($data.notifications, function (notif) {
+        return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("li", {
+          key: notif.id,
+          "class": "block px-2 py-2 text-gray-700 border-b border-gray-300",
+          role: "menuitem"
+        }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
           icon: "fa-circle-user"
-        }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_13, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(' ' + _this.admin), 1 /* TEXT */), _cache[14] || (_cache[14] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)()), _cache[15] || (_cache[15] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("br", null, null, -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+        }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_12, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(' ' + $data.admin), 1 /* TEXT */), _cache[14] || (_cache[14] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)()), _cache[15] || (_cache[15] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("br", null, null, -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
           title: $options.isShowMore(notif.sts_remarks),
-          style: (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeStyle)([$options.getStyle(notif.sts_remarks), {
-            "padding-left": "20px",
-            "display": "inline-block",
-            "max-width": "100%",
-            "word-break": "break-word"
-          }]),
+          style: (0,vue__WEBPACK_IMPORTED_MODULE_0__.normalizeStyle)($options.getStyle(notif.sts_remarks)),
+          "class": "pl-5 inline-block max-w-full break-words",
           onClick: _cache[2] || (_cache[2] = function () {
             return $options.expand && $options.expand.apply($options, arguments);
           })
-        }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.ellipse(notif.sts_remarks)), 13 /* TEXT, STYLE, PROPS */, _hoisted_14), _cache[16] || (_cache[16] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("br", null, null, -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+        }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.ellipse(notif.sts_remarks)), 13 /* TEXT, STYLE, PROPS */, _hoisted_13), _cache[16] || (_cache[16] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("br", null, null, -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
           icon: "fa-calendar-days"
-        }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_15, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(' ' + notif.formatted_date), 1 /* TEXT */), _cache[17] || (_cache[17] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("br", null, null, -1 /* HOISTED */))])]);
-      }), 256 /* UNKEYED_FRAGMENT */))])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_16, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_17, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_18, [_cache[20] || (_cache[20] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("h1", {
-        "class": "chart-title text-center px-7 py-7"
+        }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_14, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(' ' + notif.formatted_date), 1 /* TEXT */), _cache[17] || (_cache[17] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("br", null, null, -1 /* HOISTED */))]);
+      }), 128 /* KEYED_FRAGMENT */))])])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" CHANGE: Responsive grid for the four main stat cards. \n                 - 1 column on small screens (default)\n                 - 2 columns on medium screens (md:)\n                 - 4 columns on extra-large screens (xl:)\n            "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_15, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Budget Card "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_16, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_17, [_cache[20] || (_cache[20] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("h1", {
+        "class": "chart-title text-center p-5 md:p-7"
       }, "Budget", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_Highchart, {
         ref: "highchartsRef1",
         chartData: $data.totalBudgetChartData,
         onPointClick: $options.fetchDrilldownDataBudget
-      }, null, 8 /* PROPS */, ["chartData", "onPointClick"])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_19, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_20, [_cache[21] || (_cache[21] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("h1", {
-        "class": "chart-title text-center px-7 py-7",
-        style: {
-          "color": "white"
-        }
+      }, null, 8 /* PROPS */, ["chartData", "onPointClick"])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Human Resources Card "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_18, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_19, [_cache[21] || (_cache[21] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("h1", {
+        "class": "chart-title text-center text-white p-5 md:p-7 !text-white"
       }, "Human Resources", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_Highchart, {
         ref: "highchartsRef2",
         chartData: $data.totalHumanResourcesChartData,
         onPointClick: $options.fetchDrilldownData
-      }, null, 8 /* PROPS */, ["chartData", "onPointClick"])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_21, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_22, [_cache[22] || (_cache[22] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("h1", {
-        "class": "chart-title text-center px-7 py-7"
+      }, null, 8 /* PROPS */, ["chartData", "onPointClick"])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Information Systems Card "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_20, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_21, [_cache[22] || (_cache[22] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("h1", {
+        "class": "chart-title text-center p-5 md:p-7"
       }, "Information Systems", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_Highchart, {
         ref: "highchartsRef3",
         chartData: $data.totalInformationSystemsChartData
-      }, null, 8 /* PROPS */, ["chartData"])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_23, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_24, [_cache[23] || (_cache[23] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("h1", {
-        "class": "chart-title text-center text-white px-7 py-7",
-        style: {
-          "color": "white !important"
-        }
+      }, null, 8 /* PROPS */, ["chartData"])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" ICT Projects Card "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_22, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_23, [_cache[23] || (_cache[23] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("h1", {
+        "class": "chart-title text-center text-white p-5 md:p-7 !text-white"
       }, "ICT Projects", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_Highchart, {
         ref: "highchartsRef4",
         chartData: $data.totalICTProjectsChartData
-      }, null, 8 /* PROPS */, ["chartData"])])])]), _this.$page.props.auth.user.usr_level === 0 || _this.$page.props.auth.user.usr_level == 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_25, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_26, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_27, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_28, [_this.$page.props.auth.user.usr_level === 0 || _this.$page.props.auth.user.usr_level == 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("h1", _hoisted_29, "ISSP Submission Status")) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), _this.$page.props.auth.user.usr_level != 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("h1", _hoisted_30, "Resource Requirements Submission Status")) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
-        "class": "sel-rmrk mr-6",
+      }, null, 8 /* PROPS */, ["chartData"])])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Submission Status Section "), _ctx.$page.props.auth.user.usr_level === 0 || _ctx.$page.props.auth.user.usr_level == 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_24, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_25, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_26, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" CHANGE: Header inside the status section now stacks on mobile and is side-by-side on larger screens "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_27, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("h1", _hoisted_28, [_ctx.$page.props.auth.user.usr_level === 0 || _ctx.$page.props.auth.user.usr_level == 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("span", _hoisted_29, "ISSP Submission Status")) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), _ctx.$page.props.auth.user.usr_level != 1 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("span", _hoisted_30, "Resource Requirements Submission Status")) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+        "class": "min-w-[90px] sel-rmrk mt-4 md:mt-0 flex items-center justify-center transition-all rounded-lg p-2 md:py-2 md:px-3",
         onClick: _cache[3] || (_cache[3] = function () {
           return $options.notifyAll && $options.notifyAll.apply($options, arguments);
         })
-      }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+      }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Icon is always visible "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
         icon: "fa-solid fa-bell"
-      }), _cache[24] || (_cache[24] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", null, " Notification", -1 /* HOISTED */))])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" table "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)(((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_31, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("table", _hoisted_32, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("thead", _hoisted_33, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" columns (head) "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tr", _hoisted_34, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_35, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_36, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
-        "class": "flex flex-col gap-0 mr-1",
-        style: {
-          "cursor": "default"
-        },
+      }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" \n        The text \"Notification\" is now in a span with more specific responsive classes.\n        - hidden: Hidden by default (mobile view).\n        - md:inline: Becomes visible on medium screens and up.\n        - md:ml-2: Gets a margin from the icon only when visible.\n        - md:text-xs lg:text-sm: This is the key change.\n            - `md:text-xs`: On medium screens, the font size is extra-small.\n            - `lg:text-sm`: On large screens, it increases to the \"small\" size.\n    "), _cache[24] || (_cache[24] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", {
+        "class": "inline text-xs font-semibold whitespace-nowrap"
+      }, " Notification ", -1 /* HOISTED */))])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" CHANGE: The div wrapping the table now enables horizontal scrolling on small viewports. "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)(((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_31, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" A min-width on the table prevents content from squishing before scrolling begins. "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("table", _hoisted_32, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("thead", _hoisted_33, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tr", _hoisted_34, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" CHANGE: Added whitespace-nowrap to prevent header text from wrapping awkwardly "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_35, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_36, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+        "class": "flex flex-col gap-0 mr-1 cursor-pointer",
         onClick: _cache[4] || (_cache[4] = function ($event) {
           return $options.sortColumn('agn_name');
         })
-      }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Render both up and down arrows "), _cache[25] || (_cache[25] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+      }, _cache[25] || (_cache[25] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
         style: {
           "margin-bottom": "-4.9px"
         },
-        "class": "hover:text-gray-500 text-xs"
-      }, "▲", -1 /* HOISTED */)), _cache[26] || (_cache[26] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
-        "class": "hover:text-gray-500 text-xs"
-      }, "▼", -1 /* HOISTED */))]), _cache[27] || (_cache[27] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+        "class": "hover:text-gray-400 text-xs"
+      }, "▲", -1 /* HOISTED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+        "class": "hover:text-gray-400 text-xs"
+      }, "▼", -1 /* HOISTED */)])), _cache[26] || (_cache[26] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
         "class": "text-left"
-      }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", null, "Organizational Unit")], -1 /* HOISTED */))])]), _cache[31] || (_cache[31] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
+      }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", null, "Organizational Unit")], -1 /* HOISTED */))])]), _cache[29] || (_cache[29] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
         rowspan: "2",
         scope: "col",
-        "class": "mx-5 pl-5 text-white"
-      }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", null, "Focal Person ")], -1 /* HOISTED */)), _cache[32] || (_cache[32] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
+        "class": "pl-5 py-3 text-white whitespace-nowrap"
+      }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", null, "Focal Person")], -1 /* HOISTED */)), _cache[30] || (_cache[30] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
         rowspan: "2",
         scope: "col",
-        "class": "mx-5 pl-5 text-white"
-      }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", null, "Contact Details ")], -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_37, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_38, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
-        "class": "flex flex-col gap-0 mr-1",
-        style: {
-          "cursor": "default"
-        },
+        "class": "pl-5 py-3 text-white whitespace-nowrap"
+      }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", null, "Contact Details")], -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_37, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_38, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+        "class": "flex flex-col gap-0 mr-1 cursor-pointer",
         onClick: _cache[5] || (_cache[5] = function ($event) {
           return $options.sortColumn('sts_stage');
         })
-      }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Render both up and down arrows "), _cache[28] || (_cache[28] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+      }, _cache[27] || (_cache[27] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
         style: {
           "margin-bottom": "-4.9px"
         },
-        "class": "hover:text-gray-500 text-xs"
-      }, "▲", -1 /* HOISTED */)), _cache[29] || (_cache[29] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
-        "class": "hover:text-gray-500 text-xs"
-      }, "▼", -1 /* HOISTED */))]), _cache[30] || (_cache[30] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+        "class": "hover:text-gray-400 text-xs"
+      }, "▲", -1 /* HOISTED */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+        "class": "hover:text-gray-400 text-xs"
+      }, "▼", -1 /* HOISTED */)])), _cache[28] || (_cache[28] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
         "class": "text-left"
-      }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", null, "Submission Status")], -1 /* HOISTED */))])]), _cache[33] || (_cache[33] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
+      }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", null, "Submission Status")], -1 /* HOISTED */))])]), _cache[31] || (_cache[31] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
         rowspan: "2",
         scope: "col",
-        "class": "mx-5 pl-5 text-white"
-      }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", null, "Last Update ")], -1 /* HOISTED */))])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tbody", _hoisted_39, [$options.displayedAgencies.length > 0 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
+        "class": "pl-5 py-3 text-white whitespace-nowrap"
+      }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("b", null, "Last Update")], -1 /* HOISTED */))])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tbody", _hoisted_39, [$options.displayedAgencies.length > 0 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
         key: 0
       }, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($options.displayedAgencies, function (agency) {
         return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("tr", {
           key: agency.agn_id,
-          "class": "hover:bg-gray-300 hover:text-gray-700",
+          "class": "hover:bg-gray-300/10",
           onClick: function onClick($event) {
             return $options.chooseAgency(agency.agn_id, agency.agn_name, agency.sts_ssp_id);
           }
-        }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_41, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(agency.agn_name), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_42, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(agency.agn_cntct_fname) + " " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(agency.agn_cntct_mi) + " " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(agency.agn_cntct_lname) + " " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(agency.agn_cntct_sfx), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_43, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(agency.agn_cntct_email), 1 /* TEXT */), _cache[34] || (_cache[34] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("br", null, null, -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(agency.agn_cntct_num), 1 /* TEXT */)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-          "class": "pt-2 px-5 text-left align-middle",
+        }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" CHANGE: whitespace-nowrap keeps content on one line for better horizontal scrolling. "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_41, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(agency.agn_name), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_42, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(agency.agn_cntct_fname) + " " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(agency.agn_cntct_mi) + " " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(agency.agn_cntct_lname) + " " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(agency.agn_cntct_sfx), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_43, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(agency.agn_cntct_email), 1 /* TEXT */), _cache[32] || (_cache[32] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("br", null, null, -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(agency.agn_cntct_num), 1 /* TEXT */)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
+          "class": "pt-2 px-5 text-left align-middle whitespace-nowrap",
           onClick: _cache[6] || (_cache[6] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.withModifiers)(function () {}, ["stop"]))
         }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_44, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)((0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(agency.sts_stage_desc) + " ", 1 /* TEXT */), agency.sts_stage == 5 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("span", _hoisted_45, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.getRevision(agency.ssp_revision)), 1 /* TEXT */)) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), agency.sts_stage === '5' ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("label", _hoisted_46, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("input", {
           "class": "input",
@@ -284039,27 +284242,24 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
           onChange: function onChange($event) {
             return $options.toggleSwitch(agency.sts_agn_id, agency.sts_ssp_id);
           }
-        }, null, 40 /* PROPS, NEED_HYDRATION */, _hoisted_47), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelCheckbox, $data.checked[agency.agn_id]]]), _cache[35] || (_cache[35] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+        }, null, 40 /* PROPS, NEED_HYDRATION */, _hoisted_47), [[vue__WEBPACK_IMPORTED_MODULE_0__.vModelCheckbox, $data.checked[agency.agn_id]]]), _cache[33] || (_cache[33] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
           "class": "switch-admin",
           "data-tooltip": "For Revision",
           title: "For revision"
-        }, null, -1 /* HOISTED */))])) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("label", _hoisted_48))]), agency.sts_stage > '3' ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("td", _hoisted_49, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(agency.formatted_date), 1 /* TEXT */)) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("td", _hoisted_50, "-"))], 8 /* PROPS */, _hoisted_40);
-      }), 128 /* KEYED_FRAGMENT */)) : $data.checker == false ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("tr", _hoisted_51, _cache[36] || (_cache[36] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-        colspan: "4",
-        "class": "py-3 px-5 text-center align-text-top border-gray-300",
-        style: {
-          "padding-left": "20%"
-        }
-      }, " Loading data...", -1 /* HOISTED */)]))) : $data.checker == true && $options.displayedAgencies.length == 0 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("tr", _hoisted_52, _cache[37] || (_cache[37] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
+        }, null, -1 /* HOISTED */))])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), agency.sts_stage > '3' ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("td", _hoisted_48, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(agency.formatted_date), 1 /* TEXT */)) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("td", _hoisted_49, "-"))], 8 /* PROPS */, _hoisted_40);
+      }), 128 /* KEYED_FRAGMENT */)) : !$data.checker ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("tr", _hoisted_50, _cache[34] || (_cache[34] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
         colspan: "5",
-        "class": "py-3 px-5 text-center align-text-top border-gray-300"
-      }, " No data to display.", -1 /* HOISTED */)]))) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])])])), [[_directive_infinite_scroll, $options.loadMore]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_RemarksModal, {
+        "class": "py-3 px-5 text-center"
+      }, "Loading data...", -1 /* HOISTED */)]))) : $data.checker && $options.displayedAgencies.length == 0 ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("tr", _hoisted_51, _cache[35] || (_cache[35] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
+        colspan: "5",
+        "class": "py-3 px-5 text-center"
+      }, "No data to display.", -1 /* HOISTED */)]))) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)])])])), [[_directive_infinite_scroll, $options.loadMore]]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_RemarksModal, {
         show: $data.isRemarks,
         onClose: $options.closeModal,
         onConfirm: $options.submitRemarks
       }, {
         title: (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(function () {
-          return _cache[38] || (_cache[38] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Remarks ")]);
+          return _cache[36] || (_cache[36] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)("Remarks")]);
         }),
         _: 1 /* STABLE */
       }, 8 /* PROPS */, ["show", "onClose", "onConfirm"]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_RemarksModal, {
@@ -284068,120 +284268,115 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
         onConfirm: $options.submitNotif
       }, {
         title: (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(function () {
-          return _cache[39] || (_cache[39] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Remarks ")]);
+          return _cache[37] || (_cache[37] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)("Remarks")]);
         }),
         _: 1 /* STABLE */
-      }, 8 /* PROPS */, ["show", "onClose", "onConfirm"])])])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), $data.isLoading == true || $data.checker == false ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_53, _cache[40] || (_cache[40] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+      }, 8 /* PROPS */, ["show", "onClose", "onConfirm"])])])])) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Loading Spinner - No changes needed "), $data.isLoading || !$data.checker ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", _hoisted_52, _cache[38] || (_cache[38] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
         "class": "loadingio-spinner-ellipsis-2by998twmg8"
       }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
         "class": "ldio-yzaezf3dcmj"
-      }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div")])], -1 /* HOISTED */)]))) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_Modal, {
+      }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div")])], -1 /* HOISTED */)]))) : (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)("v-if", true)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Revision History Modal - Minor responsive tweaks "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_Modal, {
         show: $data.isOpen_Revision
       }, {
         "default": (0,vue__WEBPACK_IMPORTED_MODULE_0__.withCtx)(function () {
-          return [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_54, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", _hoisted_55, [_cache[41] || (_cache[41] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Revision History ")), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
+          return [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_53, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Ensure modal is not overly wide on small screens "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", _hoisted_54, [_cache[39] || (_cache[39] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Revision History ")), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("button", {
             onClick: _cache[7] || (_cache[7] = function ($event) {
               return $options.closeRevModal();
             }),
             "class": "never-disable"
-          }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+          }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
             icon: "fa-solid fa-xmark",
-            "class": "text-xl rounded-full",
-            style: {
-              "color": "#000"
-            }
-          })])])])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" form "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_56, [_cache[49] || (_cache[49] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+            "class": "text-xl rounded-full text-black"
+          })])])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_55, [_cache[47] || (_cache[47] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
             "class": "border-b border-gray-400"
-          }, null, -1 /* HOISTED */)), _cache[50] || (_cache[50] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
+          }, null, -1 /* HOISTED */)), _cache[48] || (_cache[48] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("p", {
             "class": "note-lbl mt-3"
-          }, " The revision history is listed as individual items, starting with the most recent. ", -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Display revisions grouped by log_module and log_usr_id "), ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($data.isspRevisions, function (dateGroups, revNo) {
+          }, "The revision history is listed as individual items, starting with the most recent. ", -1 /* HOISTED */)), ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)($data.isspRevisions, function (dateGroups, revNo) {
             return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", {
               key: revNo,
               "class": "mb-6"
-            }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Collapsible Panel for Revision Number "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_57, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Collapsible Panel Header (Revision Number) "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+            }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_56, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
               onClick: function onClick($event) {
                 return $options.toggleCollapse(revNo);
               },
-              "class": "flex items-center cursor-pointer p-2 bg-blue-600 text-white rounded-lg"
-            }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Revision Number "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("h4", _hoisted_59, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
+              "class": "flex items-center cursor-pointer p-3 bg-blue-600 text-white rounded-lg"
+            }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("h4", _hoisted_58, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createVNode)(_component_font_awesome_icon, {
               icon: "fa-solid fa-clock-rotate-left",
               color: "white"
-            }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Revision " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(revNo) + ".0", 1 /* TEXT */)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Toggle Icon "), $options.isCollapsed(revNo) ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("svg", _hoisted_60, _toConsumableArray(_cache[42] || (_cache[42] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("path", {
+            }), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createTextVNode)(" Revision " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(revNo) + ".0 ", 1 /* TEXT */)]), $options.isCollapsed(revNo) ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("svg", _hoisted_59, _toConsumableArray(_cache[40] || (_cache[40] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("path", {
               "stroke-linecap": "round",
               "stroke-linejoin": "round",
               "stroke-width": "2",
               d: "M19 9l-7 7-7-7"
-            }, null, -1 /* HOISTED */)])))) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("svg", _hoisted_61, _toConsumableArray(_cache[43] || (_cache[43] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("path", {
+            }, null, -1 /* HOISTED */)])))) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("svg", _hoisted_60, _toConsumableArray(_cache[41] || (_cache[41] = [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("path", {
               "stroke-linecap": "round",
               "stroke-linejoin": "round",
               "stroke-width": "2",
               d: "M5 15l7-7 7 7"
-            }, null, -1 /* HOISTED */)]))))], 8 /* PROPS */, _hoisted_58), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Collapsible Content (Date Groups) "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_62, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Iterate through date groups under each revision number "), ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)(dateGroups, function (logModules, date) {
+            }, null, -1 /* HOISTED */)]))))], 8 /* PROPS */, _hoisted_57), (0,vue__WEBPACK_IMPORTED_MODULE_0__.withDirectives)((0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_61, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)(dateGroups, function (logModules, date) {
               return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", {
                 key: date,
                 "class": "mb-4"
-              }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Date Header "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_63, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Left Line "), _cache[44] || (_cache[44] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
-                "class": "flex-grow border-t border-gray-300 mr-2"
-              }, null, -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Date "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("h5", _hoisted_64, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.formatDate(date)), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Right Line "), _cache[45] || (_cache[45] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
-                "class": "flex-grow border-t border-gray-300 ml-2"
-              }, null, -1 /* HOISTED */))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Iterate through log modules under each date "), ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)(logModules, function (dateGroup, logModule) {
+              }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_62, [_cache[42] || (_cache[42] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+                "class": "flex-grow border-t border-gray-300"
+              }, null, -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("h5", _hoisted_63, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.formatDate(date)), 1 /* TEXT */), _cache[43] || (_cache[43] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", {
+                "class": "flex-grow border-t border-gray-300"
+              }, null, -1 /* HOISTED */))]), ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)(logModules, function (dateGroup, logModule) {
                 return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", {
                   key: logModule,
-                  "class": "mb-2 mt-1 mx-4 overflow-auto scrlbr-size rounded-lg"
-                }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Module Name "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("h3", _hoisted_65, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(logModule), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Iterate through users under each module "), ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)(dateGroup, function (userGroup, userId) {
+                  "class": "mb-2 mt-1 mx-0 md:mx-4 overflow-auto scrlbr-size rounded-lg"
+                }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("h3", _hoisted_64, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(logModule), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" CHANGE: Stacks user info and log table on mobile for better readability "), ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)(dateGroup, function (userGroup, userId) {
                   return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("div", {
                     key: userId,
-                    "class": "flex ml-2 mb-2 mt-2"
-                  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" User Profile "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_66, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_67, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("img", {
+                    "class": "flex flex-col sm:flex-row ml-2 mb-2 mt-2 gap-4"
+                  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_65, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_66, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("img", {
                     src: $options.showImage(userGroup.usr_photo),
-                    alt: "User Image",
+                    alt: "User",
                     "class": "w-10 h-10 rounded-full"
-                  }, null, 8 /* PROPS */, _hoisted_68), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_69, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(userGroup.usr_fname), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" User Logs "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", null, [_cache[47] || (_cache[47] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("ul", {
+                  }, null, 8 /* PROPS */, _hoisted_67), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", _hoisted_68, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(userGroup.usr_fname), 1 /* TEXT */)])]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_69, [_cache[45] || (_cache[45] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("ul", {
                     "class": "list-disc pl-4 ml-2"
-                  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("span", {
+                  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("li", {
                     "class": "text-sm"
-                  }, "Added/Updated details on the following data as shown below:")])], -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("table", _hoisted_70, [_cache[46] || (_cache[46] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("thead", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tr", {
+                  }, "Added/Updated details on the following data as shown below:")], -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" CHANGE: Made inner table scrollable too "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("div", _hoisted_70, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("table", _hoisted_71, [_cache[44] || (_cache[44] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("thead", {
                     "class": "bg-gray-200 text-sm"
-                  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("th", {
-                    "class": "border px-2 py-2"
+                  }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tr", null, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("th", {
+                    "class": "border px-2 py-2 whitespace-nowrap"
                   }, "Time"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("th", {
-                    "class": "border px-2 py-2"
-                  }, "Activity"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("th", {
-                    "class": "border px-2 py-2"
-                  }, "New Value"), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("th", {
-                    "class": "border px-2 py-2"
-                  }, "Old Value")])], -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tbody", null, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)(userGroup.logs, function (log, index) {
+                    "class": "border px-2 py-2 whitespace-nowrap"
+                  }, "Activity "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("th", {
+                    "class": "border px-2 py-2 whitespace-nowrap"
+                  }, "New Value "), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("th", {
+                    "class": "border px-2 py-2 whitespace-nowrap"
+                  }, "Old Value ")])], -1 /* HOISTED */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("tbody", null, [((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(true), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, null, (0,vue__WEBPACK_IMPORTED_MODULE_0__.renderList)(userGroup.logs, function (log, index) {
                     return (0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("tr", {
                       key: index,
                       "class": "text-sm"
-                    }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_71, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.formatTime(log.log_date)), 1 /* TEXT */), log.log_action == 'Update' ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
+                    }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_72, (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)($options.formatTime(log.log_date)), 1 /* TEXT */), log.log_action == 'Update' ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
                       key: 0
-                    }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_72, "Updated field: " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(log.log_mod_field), 1 /* TEXT */), $options.isSpecialModule(log.log_module) ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
-                      key: 0
-                    }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_73, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("img", {
+                    }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_73, "Updated: " + (0,vue__WEBPACK_IMPORTED_MODULE_0__.toDisplayString)(log.log_mod_field), 1 /* TEXT */), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_74, [$options.isSpecialModule(log.log_module) ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("img", {
+                      key: 0,
                       src: $options.showUploadedImage(log.log_new_value),
-                      alt: "New Image",
+                      alt: "New",
                       "class": "w-20 h-16 rounded-md"
-                    }, null, 8 /* PROPS */, _hoisted_74)]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_75, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("img", {
-                      src: $options.showUploadedImage(log.log_old_value),
-                      alt: "Old Image",
-                      "class": "w-20 h-16 rounded-md"
-                    }, null, 8 /* PROPS */, _hoisted_76)])], 64 /* STABLE_FRAGMENT */)) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)(vue__WEBPACK_IMPORTED_MODULE_0__.Fragment, {
-                      key: 1
-                    }, [(0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-                      "class": "border px-2 py-2",
+                    }, null, 8 /* PROPS */, _hoisted_75)) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("span", {
+                      key: 1,
                       innerHTML: log.log_new_value
-                    }, null, 8 /* PROPS */, _hoisted_77), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", {
-                      "class": "border px-2 py-2",
+                    }, null, 8 /* PROPS */, _hoisted_76))]), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("td", _hoisted_77, [$options.isSpecialModule(log.log_module) ? ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("img", {
+                      key: 0,
+                      src: $options.showUploadedImage(log.log_old_value),
+                      alt: "Old",
+                      "class": "w-20 h-16 rounded-md"
+                    }, null, 8 /* PROPS */, _hoisted_78)) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("span", {
+                      key: 1,
                       innerHTML: log.log_old_value
-                    }, null, 8 /* PROPS */, _hoisted_78)], 64 /* STABLE_FRAGMENT */))], 64 /* STABLE_FRAGMENT */)) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("td", {
+                    }, null, 8 /* PROPS */, _hoisted_79))])], 64 /* STABLE_FRAGMENT */)) : ((0,vue__WEBPACK_IMPORTED_MODULE_0__.openBlock)(), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementBlock)("td", {
                       key: 1,
                       "class": "border px-2 py-2",
                       colspan: "3",
                       innerHTML: log.log_action
-                    }, null, 8 /* PROPS */, _hoisted_79))]);
-                  }), 128 /* KEYED_FRAGMENT */))])])])]);
-                }), 128 /* KEYED_FRAGMENT */)), (0,vue__WEBPACK_IMPORTED_MODULE_0__.createCommentVNode)(" Line Break "), _cache[48] || (_cache[48] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("hr", {
+                    }, null, 8 /* PROPS */, _hoisted_80))]);
+                  }), 128 /* KEYED_FRAGMENT */))])])])])]);
+                }), 128 /* KEYED_FRAGMENT */)), _cache[46] || (_cache[46] = (0,vue__WEBPACK_IMPORTED_MODULE_0__.createElementVNode)("hr", {
                   "class": "my-4"
                 }, null, -1 /* HOISTED */))]);
               }), 128 /* KEYED_FRAGMENT */))]);
@@ -304827,7 +305022,7 @@ __webpack_require__.r(__webpack_exports__);
 
 var ___CSS_LOADER_EXPORT___ = _node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_0___default()(function(i){return i[1]});
 // Module
-___CSS_LOADER_EXPORT___.push([module.id, "\n.chart-container[data-v-3ebadfc1] {\n  position: relative;\n  width: 100%;\n  height: 250px;\n}\n.chart-overlay[data-v-3ebadfc1] {\n  position: absolute;\n  top: 95%;\n  left: 50%;\n  transform: translate(-50%, -90%);\n  display: flex;\n  justify-content: center;\n  align-items: center;\n  text-align: center;\n  min-width: 100%;\n  max-width: 140px;\n  height: 290px;\n  pointer-events: auto;\n}\n.totalVal[data-v-3ebadfc1] {\n  position: absolute;\n  top: 40%;\n  left: 50%;\n  transform: translate(-50%, -50%);\n  font-size: large;\n  color: white;\n  z-index: 10;\n  align-items: baseline;\n  transition: transform 0.3s ease;\n}\n.totalVal.lowered[data-v-3ebadfc1] {\n  transform: translate(-50%, 3%);\n}\n", ""]);
+___CSS_LOADER_EXPORT___.push([module.id, "\n.chart-container[data-v-3ebadfc1] {\n  position: relative;\n  width: 100%;\n  height: 250px;\n  overflow: visible;\n  /* Allow content to overflow for tooltips */\n}\n.chart-overlay[data-v-3ebadfc1] {\n  position: absolute;\n  top: 95%;\n  left: 50%;\n  transform: translate(-50%, -90%);\n  display: flex;\n  justify-content: center;\n  align-items: center;\n  text-align: center;\n  min-width: 100%;\n  max-width: 140px;\n  height: 290px;\n  pointer-events: auto;\n  overflow: visible;\n  /* Allow tooltips to show outside */\n}\n.totalVal[data-v-3ebadfc1] {\n  position: absolute;\n  top: 40%;\n  left: 50%;\n  transform: translate(-50%, -50%);\n  font-size: large;\n  color: white;\n  z-index: 10;\n  align-items: baseline;\n  transition: transform 0.3s ease;\n}\n.totalVal.lowered[data-v-3ebadfc1] {\n  transform: translate(-50%, 3%);\n}\n\n/* Custom tooltip styles */\n.highcharts-tooltip {\n  z-index: 9999 !important;\n  pointer-events: none !important;\n}\n", ""]);
 // Exports
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (___CSS_LOADER_EXPORT___);
 
@@ -305095,6 +305290,30 @@ var ___CSS_LOADER_EXPORT___ = _node_modules_css_loader_dist_runtime_api_js__WEBP
 ___CSS_LOADER_EXPORT___.i(_node_modules_css_loader_dist_cjs_js_clonedRuleSet_9_use_1_node_modules_vue_select_dist_vue_select_css__WEBPACK_IMPORTED_MODULE_1__["default"]);
 // Module
 ___CSS_LOADER_EXPORT___.push([module.id, "\n/* Remove border from the v-select combobox dropdown */\n#vs1__combobox,\n.custom-v-select .vs__dropdown-toggle {\n    border: none !important;\n}\n\n/* Remove the border from the selected options container */\n.custom-v-select .vs__selected-options {\n    border: none !important;\n}\n\n/* Optionally, remove the border of the search input */\n.custom-v-select .vs__search {\n    border: none !important;\n}\n\n/* Remove the border from the dropdown list */\n.custom-v-select .vs__listbox {\n    border: none !important;\n}\n", ""]);
+// Exports
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (___CSS_LOADER_EXPORT___);
+
+
+/***/ }),
+
+/***/ "./node_modules/css-loader/dist/cjs.js??clonedRuleSet-9.use[1]!./node_modules/vue-loader/dist/stylePostLoader.js!./node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-9.use[2]!./node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./resources/js/Layouts/SystemLayout.vue?vue&type=style&index=0&id=73afeb86&global=true&lang=css":
+/*!****************************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/css-loader/dist/cjs.js??clonedRuleSet-9.use[1]!./node_modules/vue-loader/dist/stylePostLoader.js!./node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-9.use[2]!./node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./resources/js/Layouts/SystemLayout.vue?vue&type=style&index=0&id=73afeb86&global=true&lang=css ***!
+  \****************************************************************************************************************************************************************************************************************************************************************************************************************************************************/
+/***/ ((module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var _node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ../../../node_modules/css-loader/dist/runtime/api.js */ "./node_modules/css-loader/dist/runtime/api.js");
+/* harmony import */ var _node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_0__);
+// Imports
+
+var ___CSS_LOADER_EXPORT___ = _node_modules_css_loader_dist_runtime_api_js__WEBPACK_IMPORTED_MODULE_0___default()(function(i){return i[1]});
+// Module
+___CSS_LOADER_EXPORT___.push([module.id, "\nhtml, body {\n    margin: 0;\n    padding: 0;\n    width: 100%;\n    height: 100%;\n    overflow: hidden;\n}\n", ""]);
 // Exports
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (___CSS_LOADER_EXPORT___);
 
@@ -342096,6 +342315,36 @@ var update = _node_modules_style_loader_dist_runtime_injectStylesIntoStyleTag_js
 
 /***/ }),
 
+/***/ "./node_modules/style-loader/dist/cjs.js!./node_modules/css-loader/dist/cjs.js??clonedRuleSet-9.use[1]!./node_modules/vue-loader/dist/stylePostLoader.js!./node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-9.use[2]!./node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./resources/js/Layouts/SystemLayout.vue?vue&type=style&index=0&id=73afeb86&global=true&lang=css":
+/*!********************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
+  !*** ./node_modules/style-loader/dist/cjs.js!./node_modules/css-loader/dist/cjs.js??clonedRuleSet-9.use[1]!./node_modules/vue-loader/dist/stylePostLoader.js!./node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-9.use[2]!./node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./resources/js/Layouts/SystemLayout.vue?vue&type=style&index=0&id=73afeb86&global=true&lang=css ***!
+  \********************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
+/* harmony export */ });
+/* harmony import */ var _node_modules_style_loader_dist_runtime_injectStylesIntoStyleTag_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! !../../../node_modules/style-loader/dist/runtime/injectStylesIntoStyleTag.js */ "./node_modules/style-loader/dist/runtime/injectStylesIntoStyleTag.js");
+/* harmony import */ var _node_modules_style_loader_dist_runtime_injectStylesIntoStyleTag_js__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_node_modules_style_loader_dist_runtime_injectStylesIntoStyleTag_js__WEBPACK_IMPORTED_MODULE_0__);
+/* harmony import */ var _node_modules_css_loader_dist_cjs_js_clonedRuleSet_9_use_1_node_modules_vue_loader_dist_stylePostLoader_js_node_modules_postcss_loader_dist_cjs_js_clonedRuleSet_9_use_2_node_modules_vue_loader_dist_index_js_ruleSet_0_use_0_SystemLayout_vue_vue_type_style_index_0_id_73afeb86_global_true_lang_css__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! !!../../../node_modules/css-loader/dist/cjs.js??clonedRuleSet-9.use[1]!../../../node_modules/vue-loader/dist/stylePostLoader.js!../../../node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-9.use[2]!../../../node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./SystemLayout.vue?vue&type=style&index=0&id=73afeb86&global=true&lang=css */ "./node_modules/css-loader/dist/cjs.js??clonedRuleSet-9.use[1]!./node_modules/vue-loader/dist/stylePostLoader.js!./node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-9.use[2]!./node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./resources/js/Layouts/SystemLayout.vue?vue&type=style&index=0&id=73afeb86&global=true&lang=css");
+
+            
+
+var options = {};
+
+options.insert = "head";
+options.singleton = false;
+
+var update = _node_modules_style_loader_dist_runtime_injectStylesIntoStyleTag_js__WEBPACK_IMPORTED_MODULE_0___default()(_node_modules_css_loader_dist_cjs_js_clonedRuleSet_9_use_1_node_modules_vue_loader_dist_stylePostLoader_js_node_modules_postcss_loader_dist_cjs_js_clonedRuleSet_9_use_2_node_modules_vue_loader_dist_index_js_ruleSet_0_use_0_SystemLayout_vue_vue_type_style_index_0_id_73afeb86_global_true_lang_css__WEBPACK_IMPORTED_MODULE_1__["default"], options);
+
+
+
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (_node_modules_css_loader_dist_cjs_js_clonedRuleSet_9_use_1_node_modules_vue_loader_dist_stylePostLoader_js_node_modules_postcss_loader_dist_cjs_js_clonedRuleSet_9_use_2_node_modules_vue_loader_dist_index_js_ruleSet_0_use_0_SystemLayout_vue_vue_type_style_index_0_id_73afeb86_global_true_lang_css__WEBPACK_IMPORTED_MODULE_1__["default"].locals || {});
+
+/***/ }),
+
 /***/ "./node_modules/style-loader/dist/cjs.js!./node_modules/css-loader/dist/cjs.js??clonedRuleSet-9.use[1]!./node_modules/vue-loader/dist/stylePostLoader.js!./node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-9.use[2]!./node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./resources/js/Pages/Report.vue?vue&type=style&index=0&id=44c39bc6&scoped=true&lang=css":
 /*!************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
   !*** ./node_modules/style-loader/dist/cjs.js!./node_modules/css-loader/dist/cjs.js??clonedRuleSet-9.use[1]!./node_modules/vue-loader/dist/stylePostLoader.js!./node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-9.use[2]!./node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./resources/js/Pages/Report.vue?vue&type=style&index=0&id=44c39bc6&scoped=true&lang=css ***!
@@ -365722,13 +365971,16 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ });
 /* harmony import */ var _SystemLayout_vue_vue_type_template_id_73afeb86__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./SystemLayout.vue?vue&type=template&id=73afeb86 */ "./resources/js/Layouts/SystemLayout.vue?vue&type=template&id=73afeb86");
 /* harmony import */ var _SystemLayout_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./SystemLayout.vue?vue&type=script&lang=js */ "./resources/js/Layouts/SystemLayout.vue?vue&type=script&lang=js");
-/* harmony import */ var _node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
+/* harmony import */ var _SystemLayout_vue_vue_type_style_index_0_id_73afeb86_global_true_lang_css__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./SystemLayout.vue?vue&type=style&index=0&id=73afeb86&global=true&lang=css */ "./resources/js/Layouts/SystemLayout.vue?vue&type=style&index=0&id=73afeb86&global=true&lang=css");
+/* harmony import */ var _node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../../node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
 
 
 
 
 ;
-const __exports__ = /*#__PURE__*/(0,_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__["default"])(_SystemLayout_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_SystemLayout_vue_vue_type_template_id_73afeb86__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"resources/js/Layouts/SystemLayout.vue"]])
+
+
+const __exports__ = /*#__PURE__*/(0,_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_3__["default"])(_SystemLayout_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_SystemLayout_vue_vue_type_template_id_73afeb86__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"resources/js/Layouts/SystemLayout.vue"]])
 /* hot reload */
 if (false) {}
 
@@ -365750,6 +366002,19 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */ });
 /* harmony import */ var _node_modules_babel_loader_lib_index_js_clonedRuleSet_5_use_0_node_modules_vue_loader_dist_index_js_ruleSet_0_use_0_SystemLayout_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../node_modules/babel-loader/lib/index.js??clonedRuleSet-5.use[0]!../../../node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./SystemLayout.vue?vue&type=script&lang=js */ "./node_modules/babel-loader/lib/index.js??clonedRuleSet-5.use[0]!./node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./resources/js/Layouts/SystemLayout.vue?vue&type=script&lang=js");
  
+
+/***/ }),
+
+/***/ "./resources/js/Layouts/SystemLayout.vue?vue&type=style&index=0&id=73afeb86&global=true&lang=css":
+/*!*******************************************************************************************************!*\
+  !*** ./resources/js/Layouts/SystemLayout.vue?vue&type=style&index=0&id=73afeb86&global=true&lang=css ***!
+  \*******************************************************************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony import */ var _node_modules_style_loader_dist_cjs_js_node_modules_css_loader_dist_cjs_js_clonedRuleSet_9_use_1_node_modules_vue_loader_dist_stylePostLoader_js_node_modules_postcss_loader_dist_cjs_js_clonedRuleSet_9_use_2_node_modules_vue_loader_dist_index_js_ruleSet_0_use_0_SystemLayout_vue_vue_type_style_index_0_id_73afeb86_global_true_lang_css__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../node_modules/style-loader/dist/cjs.js!../../../node_modules/css-loader/dist/cjs.js??clonedRuleSet-9.use[1]!../../../node_modules/vue-loader/dist/stylePostLoader.js!../../../node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-9.use[2]!../../../node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./SystemLayout.vue?vue&type=style&index=0&id=73afeb86&global=true&lang=css */ "./node_modules/style-loader/dist/cjs.js!./node_modules/css-loader/dist/cjs.js??clonedRuleSet-9.use[1]!./node_modules/vue-loader/dist/stylePostLoader.js!./node_modules/postcss-loader/dist/cjs.js??clonedRuleSet-9.use[2]!./node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./resources/js/Layouts/SystemLayout.vue?vue&type=style&index=0&id=73afeb86&global=true&lang=css");
+
 
 /***/ }),
 
@@ -366143,14 +366408,14 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
 /* harmony export */ });
 /* harmony import */ var _Login_vue_vue_type_template_id_a2ac2cea__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./Login.vue?vue&type=template&id=a2ac2cea */ "./resources/js/Pages/Auth/Login.vue?vue&type=template&id=a2ac2cea");
-/* harmony import */ var _Login_vue_vue_type_script_setup_true_lang_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./Login.vue?vue&type=script&setup=true&lang=js */ "./resources/js/Pages/Auth/Login.vue?vue&type=script&setup=true&lang=js");
+/* harmony import */ var _Login_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./Login.vue?vue&type=script&lang=js */ "./resources/js/Pages/Auth/Login.vue?vue&type=script&lang=js");
 /* harmony import */ var _node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../../../node_modules/vue-loader/dist/exportHelper.js */ "./node_modules/vue-loader/dist/exportHelper.js");
 
 
 
 
 ;
-const __exports__ = /*#__PURE__*/(0,_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__["default"])(_Login_vue_vue_type_script_setup_true_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_Login_vue_vue_type_template_id_a2ac2cea__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"resources/js/Pages/Auth/Login.vue"]])
+const __exports__ = /*#__PURE__*/(0,_node_modules_vue_loader_dist_exportHelper_js__WEBPACK_IMPORTED_MODULE_2__["default"])(_Login_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_1__["default"], [['render',_Login_vue_vue_type_template_id_a2ac2cea__WEBPACK_IMPORTED_MODULE_0__.render],['__file',"resources/js/Pages/Auth/Login.vue"]])
 /* hot reload */
 if (false) {}
 
@@ -366159,18 +366424,18 @@ if (false) {}
 
 /***/ }),
 
-/***/ "./resources/js/Pages/Auth/Login.vue?vue&type=script&setup=true&lang=js":
-/*!******************************************************************************!*\
-  !*** ./resources/js/Pages/Auth/Login.vue?vue&type=script&setup=true&lang=js ***!
-  \******************************************************************************/
+/***/ "./resources/js/Pages/Auth/Login.vue?vue&type=script&lang=js":
+/*!*******************************************************************!*\
+  !*** ./resources/js/Pages/Auth/Login.vue?vue&type=script&lang=js ***!
+  \*******************************************************************/
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 "use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   "default": () => (/* reexport safe */ _node_modules_babel_loader_lib_index_js_clonedRuleSet_5_use_0_node_modules_vue_loader_dist_index_js_ruleSet_0_use_0_Login_vue_vue_type_script_setup_true_lang_js__WEBPACK_IMPORTED_MODULE_0__["default"])
+/* harmony export */   "default": () => (/* reexport safe */ _node_modules_babel_loader_lib_index_js_clonedRuleSet_5_use_0_node_modules_vue_loader_dist_index_js_ruleSet_0_use_0_Login_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_0__["default"])
 /* harmony export */ });
-/* harmony import */ var _node_modules_babel_loader_lib_index_js_clonedRuleSet_5_use_0_node_modules_vue_loader_dist_index_js_ruleSet_0_use_0_Login_vue_vue_type_script_setup_true_lang_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../node_modules/babel-loader/lib/index.js??clonedRuleSet-5.use[0]!../../../../node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./Login.vue?vue&type=script&setup=true&lang=js */ "./node_modules/babel-loader/lib/index.js??clonedRuleSet-5.use[0]!./node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./resources/js/Pages/Auth/Login.vue?vue&type=script&setup=true&lang=js");
+/* harmony import */ var _node_modules_babel_loader_lib_index_js_clonedRuleSet_5_use_0_node_modules_vue_loader_dist_index_js_ruleSet_0_use_0_Login_vue_vue_type_script_lang_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!../../../../node_modules/babel-loader/lib/index.js??clonedRuleSet-5.use[0]!../../../../node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./Login.vue?vue&type=script&lang=js */ "./node_modules/babel-loader/lib/index.js??clonedRuleSet-5.use[0]!./node_modules/vue-loader/dist/index.js??ruleSet[0].use[0]!./resources/js/Pages/Auth/Login.vue?vue&type=script&lang=js");
  
 
 /***/ }),

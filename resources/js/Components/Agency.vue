@@ -1,6 +1,6 @@
 /**
 * System Name: ISSP Integrated System
-* Module Name: Agency
+* Module Name: Agency Selector
 *
 * Purpose of this file:
 * This component provides a dropdown for selecting an agency. The list of agencies is
@@ -13,32 +13,32 @@
             <button @click="toggleDropdown" class="block w-full mx-auto p-2 border-gray-300 wrap- shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] mt-3 strong rounded-full bg-gray-300 font-extrabold text-cyan-700" id="menu-button">
                 
                 <div class="flex justify-between items-center px-3">
-                    <div :title="buttonText" class="flex-1 min-w-0 text-start overflow-hidden text-ellipsis whitespace-nowrap" >
-                        {{ buttonText || 'Select Agency' }}
+                    <div :title="strButtonText" class="flex-1 min-w-0 text-start overflow-hidden text-ellipsis whitespace-nowrap" >
+                        {{ strButtonText || 'Select Agency' }}
                     </div>
                     <div class="text-end">
                         <font-awesome-icon
-                            v-if="!isDropdownOpen"
+                            v-if="!blnIsDropdownOpen"
                             icon="fa-solid fa-caret-down"
                         />
                         <font-awesome-icon
-                            v-if="isDropdownOpen"
+                            v-if="blnIsDropdownOpen"
                             icon="fa-solid fa-caret-up"
                         />
                     </div>
                 </div>
             </button>
 
-            <div v-if="isDropdownOpen" class="absolute left-0 right-0 z-50 mt-2 min-w-60 w-90vw mx-8 origin-top-right rounded-md bg-white shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none" role="menu" aria-orientation="vertical" aria-labelledby="menu-button" tabindex="-1">
+            <div v-if="blnIsDropdownOpen" class="absolute left-0 right-0 z-50 mt-2 min-w-60 w-90vw mx-8 origin-top-right rounded-md bg-white shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none" role="menu" aria-orientation="vertical" aria-labelledby="menu-button" tabindex="-1">
                 <div  class="py-1 max-h-72 overflow-y-auto" role="none">
                     <template v-if="filteredAgencies.length > 0">
                     <a
-                        v-for="agency in filteredAgencies"
-                        :key="agency.value"
+                        v-for="objAgency in filteredAgencies"
+                        :key="objAgency.value"
                         class="block px-4 py-2 text-sm text-cyan-700 hover:bg-gray-200 cursor-pointer"
-                        @click="filterAgency(agency.value, agency.label)"
+                        @click="filterAgency(objAgency.value, objAgency.label)"
                     >
-                        {{ agency.label }}
+                        {{ objAgency.label }}
                     </a>
                     </template>
                     <template v-else>
@@ -56,35 +56,61 @@
 import { inject } from 'vue';
 import { mapActions, mapGetters } from 'vuex';
 
+// Constants defined as per standards to avoid "magic numbers" and hardcoded strings.
+const DEFAULT_BUTTON_TEXT           = 'Select Agency';
+const LOCAL_STORAGE_KEY_AGENCY_ID   = 'agencyID';
+const LOCAL_STORAGE_KEY_AGENCY_NAME = 'agencyName';
+const API_URL_GET_USER_AGENCY_ID    = '/get-agency-id/';
+const API_URL_GET_AGENCIES          = '/get-agencies';
+const CSRF_TOKEN_META_NAME          = 'csrf-token';
+
 export default {
   data() {
     return {
-        isDropdownOpen: false,
-        selectedAgencyID: 0,
-        buttonText: 'Select Agency',
-        agenciesOptions: [],
-        globalStateAgency: inject('globalStateAgency'),
+        blnIsDropdownOpen    : false,
+        intSelectedAgencyID  : 0,
+        strButtonText        : DEFAULT_BUTTON_TEXT,
+        arrAgenciesOptions   : [],
+        objGlobalStateAgency : inject('globalStateAgency'),
     };
   },
 
-  mounted(){
+
+  mounted()
+  {
     this.fetchAgencies();
 
-    const agencyID = localStorage.getItem("agencyID");
-    const agencyName = localStorage.getItem("agencyName");
-    if (agencyID) {
-      this.buttonText = agencyName;
-      this.globalStateAgency.globalAgencyID = agencyID;
-      this.selectedAgencyID = agencyID;
-    } else {
-      this.fetchAgencyID();
+    try 
+    {
+        const strAgencyID = localStorage.getItem(LOCAL_STORAGE_KEY_AGENCY_ID);
+        const strAgencyName = localStorage.getItem(LOCAL_STORAGE_KEY_AGENCY_NAME);
+        
+        if (strAgencyID) 
+        {
+            this.strButtonText = strAgencyName;
+            this.objGlobalStateAgency.globalAgencyID = strAgencyID;
+            this.intSelectedAgencyID = strAgencyID;
+        } 
+        else
+        {
+            this.fetchAgencyID();
+        }
+    } 
+    catch (objError) 
+    {
+        console.error("Could not access local storage:", objError);
+        this.fetchAgencyID(); // Fallback to fetching default agency
     }
+
     document.addEventListener('click', this.handleClickOutside);
   },
 
-  beforeDestroy() {
+
+  beforeUnmount() // Vue 3 uses beforeUnmount
+  {
     document.removeEventListener('click', this.handleClickOutside);
   },
+
 
   computed: {
     ...mapGetters('agency', ['agencyID']),
@@ -92,32 +118,48 @@ export default {
 
     /**
     * Filters the list of agencies to exclude the currently selected one from the dropdown.
+    * @returns {array} - The filtered array of agency objects.
     */
     filteredAgencies() {
-        return this.agenciesOptions.filter(
-            agency => agency.value != this.selectedAgencyID
+        return this.arrAgenciesOptions.filter(
+            objAgency => objAgency.value != this.intSelectedAgencyID
         );
     } // end of filteredAgencies
   },
 
+
   methods: {
     ...mapActions('agency', ['updateAgency']),
 
+
     /**
     * Retrieves the CSRF token from the meta tag in the document.
+    * Includes error handling for cases where the meta tag is missing.
+    * @returns {string|null} - The CSRF token string or null if not found.
     */
     getCSRFToken() {
-        return document.querySelector('meta[name="csrf-token"]').getAttribute("content");
+        try 
+        {
+            return document.querySelector(`meta[name="${CSRF_TOKEN_META_NAME}"]`).getAttribute("content");
+        } 
+        catch (objError) 
+        {
+            console.error("CSRF meta tag not found:", objError);
+            return null;
+        }
     }, // end of getCSRFToken
 
 
     /**
     * Closes the dropdown if a click occurs outside of the component.
-    * @param {Event} event - The DOM click event.
+    * @param {object} objEvent - The DOM click event object.
     */
-    handleClickOutside(event) {
-      if (this.$refs.focusableDiv && !this.$refs.focusableDiv.contains(event.target)) {
-        if(this.isDropdownOpen){
+    handleClickOutside(objEvent) {
+      const blnClickIsOutside = (this.$refs.focusableDiv) && (this.$refs.focusableDiv.contains(objEvent.target) === false);
+      if (blnClickIsOutside)
+      {
+        if(this.blnIsDropdownOpen)
+        {
           this.hideDropdown();
         }
       }
@@ -128,7 +170,7 @@ export default {
     * Toggles the visibility of the agency dropdown.
     */
     toggleDropdown() {
-        this.isDropdownOpen = !this.isDropdownOpen;
+        this.blnIsDropdownOpen = !this.blnIsDropdownOpen;
     }, // end of toggleDropdown
 
     
@@ -136,62 +178,74 @@ export default {
     * Explicitly closes the dropdown.
     */
     hideDropdown() {
-        this.isDropdownOpen = false;
+        this.blnIsDropdownOpen = false;
     }, // end of hideDropdown
 
     
     /**
-    * Asynchronously fetches the agency ID for the current user.
+    * Asynchronously fetches the agency ID and name for the current user.
     */
-    async fetchAgencyID(){
+    async fetchAgencyID()
+    {
         axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
+        
         await axios
-            .get("/get-agency-id/")
-            .then((res) => {
-                let output = res.data;
-                output.forEach((row) => {
-                    this.buttonText = row.agn_name;
-                    this.globalStateAgency.globalAgencyID = row.agn_id;
-                    this.selectedAgencyID = row.agn_id;
+            .get(API_URL_GET_USER_AGENCY_ID)
+            .then((objResponse) => {
+                let arrOutput = objResponse.data;
+                arrOutput.forEach((objRow) => {
+                    this.strButtonText = objRow.agn_name;
+                    this.objGlobalStateAgency.globalAgencyID = objRow.agn_id;
+                    this.intSelectedAgencyID = objRow.agn_id;
                 });
             })
-            .catch((error) => {
-                console.error('Error fetching IS data:', error);
+            .catch((objError) => {
+                console.error('Error fetching agency ID:', objError);
             });
     }, // end of fetchAgencyID
 
 
     /**
-    * Asynchronously fetches the complete list of available agencies.
+    * Asynchronously fetches the complete list of available agencies from the API.
     */
-    async fetchAgencies(){
+    async fetchAgencies()
+    {
         try {
             axios.defaults.headers.common['X-CSRF-TOKEN'] = this.getCSRFToken();
-            const response = await axios.get('/get-agencies');
-            this.agenciesOptions = response.data.map(item => ({
-                value: item.agn_id,
-                label: item.agn_name,
+            const objResponse = await axios.get(API_URL_GET_AGENCIES);
+            this.arrAgenciesOptions = objResponse.data.map(objItem => ({
+                value: objItem.agn_id,
+                label: objItem.agn_name,
             }));
-        } catch (error) {
-            console.error('Error fetching data:', error);
+        } catch (objError) {
+            console.error('Error fetching agencies list:', objError);
         }
     }, // end of fetchAgencies
 
     
     /**
     * Sets the selected agency, updates state and local storage, then closes the dropdown.
-    * @param {number} id - The ID of the selected agency.
-    * @param {string} name - The name of the selected agency.
+    * @param {number} intId - The ID of the selected agency.
+    * @param {string} strName - The name of the selected agency.
     */
-    filterAgency(id, name){
-        this.selectedAgencyID = id;
-        this.buttonText = name;
+    filterAgency(intId, strName)
+    {
+        this.intSelectedAgencyID = intId;
+        this.strButtonText = strName;
         this.hideDropdown();
         
-        this.globalStateAgency.globalAgencyID = id;
-        this.updateAgency(id);
-        localStorage.setItem("agencyID", id);
-        localStorage.setItem("agencyName", name);
+        this.objGlobalStateAgency.globalAgencyID = intId;
+        this.updateAgency(intId);
+        
+        try 
+        {
+            localStorage.setItem(LOCAL_STORAGE_KEY_AGENCY_ID, intId);
+            localStorage.setItem(LOCAL_STORAGE_KEY_AGENCY_NAME, strName);
+        }
+        catch (objError) 
+        {
+            console.error("Could not set item in local storage:", objError);
+        }
     }, // end of filterAgency
   },
 };
