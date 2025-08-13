@@ -177,36 +177,40 @@ export default {
             borderRadius: 1,
             borderColor: 'none',
             shadow: 100,
-            // In Highchart.vue
             dataLabels: [{
               enabled: true,
               distance: 'none',
               format: '',
             }, {
               enabled: true,
-              distance: '-5%',
+              // Default distance for normal slices
+              distance: -5,
               softConnector: true,
               borderRadius: 15,
               backgroundColor: 'auto',
               color: this.chartData.numColor,
               shadow: '0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)',
+              allowOverlap: true,
 
-              // This filter correctly hides 0s but shows 1% and up.
-              filter: {
-                property: 'y',
-                operator: '>',
-                value: 0
+              formatter: function () {
+                if (this.y > 0) {
+                  // If slice is tiny, push the label outside
+                  if (this.percentage < 5) {
+                    return this.y + '%';
+                  }
+                  return this.y + '%';
+                }
+                return null;
               },
-
-              // This uses the rounded whole number you are sending from Dashboard.vue
-              format: '{point.y}%',
 
               style: {
                 fontSize: '0.9em',
                 textOutline: 'none',
                 color: 'black',
               }
-            }],
+            }]
+
+            ,
             cursor: 'pointer',
             point: {
               events: {
