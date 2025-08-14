@@ -396,7 +396,7 @@ Copyright     : © 2024 DOST. All rights reserved.
                         <div class="mt-6 mx-5">
                             <span class="flex flex-row label-text">Major Final Output (MFO) / Organizational Outcome</span>
                             <p class="note-lbl mt-2">
-                                List each MFO which can be enhanced or facilitated by the adoption of ICT in case the MFO approved by DBM is too broad
+                                List each MFO which can be enhanced or facilitated by the adoption of ICT in case the MFO approved by DBM is too broad. Press "Enter" to add.
                             </p>
                                 <v-select :clearable="false" :disabled="isDisabled" single taggable push-tags @update:modelValue="checkSelectedValue" class="my-1 block border-gray-400 w-full rounded-md" v-model="major_final_output" :options="MFOsArray"
                                     label="mfo_desc" placeholder="Select MFO"></v-select>

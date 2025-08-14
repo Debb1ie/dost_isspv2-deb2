@@ -25,7 +25,7 @@
                         <div class="mt-5 mx-5">
                             <span class="flex flex-row label-text">Parent Office</span>
                                 <v-select class="my-1 block w-72 h-10 border-gray-400 w-full rounded-md" id="ofc_parent" v-model="frmModal.ofc_parent" :options="officeList"
-                                    label="ofc_name" :reduce="ofc_name => ofc_name.ofc_id" placeholder="Select Parent Office" @update:modelValue="clearError('ofc_parent')"></v-select>   
+                                    label="ofc_name" :reduce="ofc_name => ofc_name.ofc_id" placeholder="Select Parent Office" @update:modelValue="clearError('ofc_parent')"></v-select>
                         </div>
                         <div class="mt-5 mx-5">
                             <span class="flex flex-row label-text">Name of Office</span>
@@ -45,9 +45,10 @@
                             <span class="flex flex-row label-text">Function</span>
                             <div class="w-full md:w-3\/6">
                                 <span class="flex flex-row text-white label-text">-</span>
-                                <TextAreaInput id="chartDesc" type="text"
+                                <TextAreaInput id="ofc_function" type="text"
                                     class="mt-1 block w-full border-1 border-gray-300 bg-white shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]"
                                     required v-model="frmModal.ofc_function" />
+                                <p v-if="errors.ofc_function" class="text-red-500 text-sm text-error">{{ errors.ofc_function[0] }}</p>
                             </div>
                         </div>
                         <div class="flex justify-between mt-10 mx-5">
@@ -106,7 +107,7 @@
                                 Save
                             </PrimaryButton>
                         </div>
-                    </form> 
+                    </form>
                 </div>
             </div>
         </Modal>
@@ -260,8 +261,8 @@ export default {
             editMode: false,
             isOpen: false,
             tableData: [],
-            sortBy: 'ofc_id', 
-            sortDir: 'asc', 
+            sortBy: 'ofc_id',
+            sortDir: 'asc',
             searchQuery: "",
             keyTable: 0,
             apiRoute: '/get-offices',
@@ -482,7 +483,7 @@ export default {
                         }
                     }
                 }
-            });  
+            });
         },
         //Load items list
         async loadAgencies() {
