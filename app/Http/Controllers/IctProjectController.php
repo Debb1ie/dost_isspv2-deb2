@@ -175,7 +175,7 @@ class IctProjectController extends Controller
                     ]
                 );
                 //Set ranking
-                $get_rank = ICTProjectsModel::where()->first;
+                //$get_rank = ICTProjectsModel::where()->first;
                 if($data['ict_proj_id'] == 0){
                     // Calculate rank for new project within this agency
                     $ict_project->prj_rank = ICTProjectsModel::calculateRank($data['ict_project'], $agencyID);
