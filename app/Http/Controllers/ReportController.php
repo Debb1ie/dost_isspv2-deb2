@@ -17,7 +17,6 @@ use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Webklex\PDFMerger\Facades\PDFMerger;
-use public\storage\file_upload;
 
 ini_set('max_execution_time', 1800); // 30 minutes
 class ReportController extends Controller

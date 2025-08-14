@@ -2,8 +2,8 @@
     <div class="image-upload rounded-lg"> 
         <input type="file" ref="fileInput" :name="modelName" @change="handleFileInputChange" accept="image/jpeg, image/png"
             style="display: none;" :disabled="disabled" required />
-        <div class="drop-zone rounded-lg"
-            @dragover.prevent="handleDragOver" @drop="handleDrop">
+        <div class="drop-zone rounded-lg cursor-pointer"
+            @dragover.prevent="handleDragOver" @drop="handleDrop" @click.self="openFileInput">
             <center><div v-if="imageUrl && fileName" class="image-preview"> 
                 <span title="Delete uploaded image" class="delete-icon disabled:cursor-not-allowed" @click="deleteImage" color="red" :disabled="disabled" :style="{ fontSize: deleteIconSize, marginTop: deleteIconMarginTop }">&#10006;</span>
                 <img :src="imageUrl" alt="Uploaded Image" />
@@ -23,7 +23,6 @@
             </button>
             <p class="mt-5 text-sm text-gray-400" :style="{ fontSize: textSize, marginTop: fileSizeMarginTop }">Maximum file size: 20 MB</p>
         </div>
-        <p v-if="errorMessage" class="text-red-500 text-sm mt-1 text-start">{{ errorMessage }}</p>
     </div>
 </template>
 <script>
@@ -96,7 +95,6 @@ export default {
         return {
             imageUrl: null,
             fileName: '', // Initialize with empty string
-            errorMessage: null,
         };
     },
     mounted() {
@@ -150,20 +148,27 @@ export default {
         validateAndDisplayImage(file) {
             if (!file) return;
 
+            // --- CHANGE THIS BLOCK ---
             if (!['image/jpeg', 'image/png'].includes(file.type)) {
                 this.errorMessage = 'Please upload a file in JPEG and PNG format only.';
                 this.fileName = "";
+                this.$refs.fileInput.value = ''; // Clear the input
+                this.$emit('error-message', this.errorMessage); // <-- EMIT THE ACTUAL MESSAGE
                 return;
             }
 
+            // --- AND CHANGE THIS BLOCK ---
             if (file.size > 20 * 1024 * 1024) {
                 this.errorMessage = 'The file you are trying to upload is too large. Please ensure it is 20MB or less.';
                 this.fileName = "";
-                this.$emit('error-message', false);
+                this.$refs.fileInput.value = ''; // Clear the input
+                this.$emit('error-message', this.errorMessage); // <-- EMIT THE ACTUAL MESSAGE
                 return;
             }
 
+            // --- When validation is successful ---
             this.errorMessage = null;
+            this.$emit('clear-error'); // You already have this, which is good
 
             const reader = new FileReader();
             reader.onload = (e) => {
@@ -202,7 +207,7 @@ export default {
                             this.imageUrl = null;
                             this.fileName = "";
                             this.$refs.fileInput.value = '';
-                            this.$emit('error-message', true);
+                            this.$emit('error-message', 'This field is required.');
                             //this.errorMessage = 'This field is required.';
                             this.$emit('file-selected', '', this.modelName);
                         });

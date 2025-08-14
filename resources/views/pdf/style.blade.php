@@ -272,7 +272,7 @@
     body {
         /* font-family: 'Palatino Linotype', serif;  */
         text-align: justify;
-        margin-top: 50px;
+        margin-top: 80px;
         margin-right: 50px;
         margin-left: 50px;
         margin-bottom: 50px;
@@ -408,10 +408,11 @@
     }
 
     .container {
-        margin-top: 15px;
+    
         /* margin-left: auto;
         margin-right: auto; */
         /* margin-bottom: auto; */
+        margin-top: -25px;
         width: auto;
         padding: 15px;
         /* page-break-inside: auto; */

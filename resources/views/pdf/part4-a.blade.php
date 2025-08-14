@@ -28,7 +28,7 @@
     </div>
 @else
     <div class="header-container-cover t-c">
-        @include('pdf.cover-logo')
+        
     </div>
 @endif
 
@@ -524,7 +524,7 @@
             @endif
         @endfor
 
-        <div style="page-break-before: always;"></div>
+        
 
         {{-- Internal ICT Projects --}}
         @for ($tableIndex = 0; $tableIndex < $tableCount; $tableIndex++)
@@ -718,7 +718,7 @@
                     @endforeach
                 @endif
                 </table>
-                <div style="page-break-before: always;"></div>
+                
             @endif
             @endforeach
         @endfor
@@ -870,7 +870,7 @@
                     @endforeach
                     @endif
                 </table>
-                <div style="page-break-before: always;"></div>
+                
                 @endif
             @endforeach
             @endif

@@ -1,3 +1,16 @@
+<!--
+==============================================================================
+System Name   : ISSP - IS
+File Name     : SP-OrganizationalStructure (Components/forms/SP-OrganizationalStructure.vue)
+Purpose       : Manages the frontend UI and logic for the Strategic Plan - Organizational
+                Structure section, including handling data input, editing, deletion,
+                and dynamic interactions for ICT budgets, ICT uses, and strategic concerns.
+Programmer/s  : 
+Modified Date : July 2025
+Copyright     : © 2024 DOST. All rights reserved.
+==============================================================================
+-->
+
 <template>
     <div class="mx-5 p-5 text-gray-700 bg-content border-content" v-disable-all="isDisabled">
         <form @submit.prevent="submit">
@@ -163,7 +176,7 @@
             <!-- Current Annual ICT Budget -->
             <div class="mt-12 bg-white rounded-pnl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]">
                 <p class="font-bold text-black card-title mt-5 ml-5">
-                  Current Annual ICT Budget
+                    Current Annual ICT Budget
                 </p>
                 <hr class="title-hr ml-5" />
                 <p class="note-lbl mt-5 ml-5">
@@ -177,7 +190,7 @@
                             <!-- source fund  -->
                             <div class="flex-grow">
                                 <span class="flex flex-row label-text">Source of Funds
-                                 &nbsp;<span class="text-red-500">*</span></span>
+                                    &nbsp;<span class="text-red-500">*</span></span>
                                 <select v-model="item.budget_src_fund" name="budget_src_fund" id="budget_src_fund" :disabled="isDisabled" :class="{'cursor-not-allowed': isDisabled}"
                                     class="border-gray-300 block w-full shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] rounded-md"
                                     @change="handleInput($event, item, `budget.${index}.budget_src_fund`, 'budget_src_fund','frm'), checkAndSaveDraft('ict_budget', 'budget_src_fund', `budget.${index}.budget_src_fund`)">
@@ -191,7 +204,7 @@
                             <!-- amount -->
                             <div class="flex-grow">
                                 <span class="flex flex-row label-text">Amount
-                                 &nbsp;<span class="text-red-500">*</span></span>
+                                    &nbsp;<span class="text-red-500">*</span></span>
                                 <TextInput v-model="item.budget_amount" :disabled="isDisabled" :class="{'cursor-not-allowed': isDisabled}"
                                     class="border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 square-md shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)] border-gray-300 bg-white block w-full rounded-md"
                                     id="budget_amount"  placeholder="Amount in Peso (₱)" @input="handleInput($event, item, `budget.${index}.budget_amount`, 'budget_amount','frm')" @blur="formatAmount(item, 'budget_amount', index), checkAndSaveDraft('ict_budget','budget_amount', `budget.${index}.budget_amount`)"/>
@@ -202,13 +215,13 @@
                             <div class="mt-4" v-if="index === budget.length - 1">
                                     <font-awesome-icon icon="fa-solid fa-circle-plus" 
                                     :class="['text-xl mt-4', {'cursor-pointer': !isDisabled, 'cursor-not-allowed': isDisabled}]"
-                                               style="color: #0B6687"
+                                                style="color: #0B6687"
                                     @click="!isDisabled && addRowBudget(index)" />
                             </div>
                             <div class="mt-4" v-if="index < budget.length - 1">
                                 <font-awesome-icon icon="fa-solid fa-circle-minus" 
                                 :class="['text-xl mt-4', {'cursor-pointer': !isDisabled, 'cursor-not-allowed': isDisabled}]"
-                                               style="color: #0B6687"
+                                                style="color: #0B6687"
                                     @click="!isDisabled && removeRow(index, item.budget_fnd_time,'budget')" />
                             </div>
                         </div>
@@ -261,8 +274,8 @@
                 <!-- <p v-if="autosave.autosave_msg_pis" class="text-gray-500 text-sm italic ml-6"><font-awesome-icon color="blue" icon="fa-solid fa-circle-info"/>{{ autosave.autosave_msg_pis }}</p> -->
                 <div class="mb-6"></div>
             </div>  
-             <!-- Strategic Concerns for ICt Use -->
-             <div class="mt-12 bg-white rounded-pnl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]">
+                <!-- Strategic Concerns for ICt Use -->
+                <div class="mt-12 bg-white rounded-pnl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]">
                 <div class="flex items-center justify-between">
                     <!-- Text -->
                     <p class="font-bold text-black card-title mt-5 ml-5">
@@ -432,13 +445,13 @@
                                         <div v-if="index === ict_use.length - 1">
                                             <font-awesome-icon icon="fa-solid fa-circle-plus"
                                                 :class="['text-xl', {'cursor-pointer': !isDisabled, 'cursor-not-allowed': isDisabled}]"
-                                               style="color: #0B6687"
+                                                style="color: #0B6687"
                                                 @click="!isDisabled && addICT_Use(index)" />
                                         </div>
                                         <div v-if="index < ict_use.length - 1">
                                             <font-awesome-icon icon="fa-solid fa-circle-minus"
                                                 :class="['text-xl', {'cursor-pointer': !isDisabled, 'cursor-not-allowed': isDisabled}]"
-                                               style="color: #0B6687"
+                                                style="color: #0B6687"
                                                 @click="!isDisabled && removeICT_Use(index, item.con_id, 'ict_use')" />
                                         </div>
                                     </div>
@@ -687,7 +700,7 @@ export default {
                 rawData.forEach((item) => {
                     let revisionArrSource = this.revisionsCopy.find((revision) => revision.log_mod_id == item.budget_fnd_time && revision.log_action.includes('Updated') && revision.log_ssp_revision == this.selectedVer && revision.log_mod_field == 'fnd_source');
                     let revisionArrAmount = this.revisionsCopy.find((revision) => revision.log_mod_id == item.budget_fnd_time && revision.log_action.includes('Updated') && revision.log_ssp_revision == this.selectedVer && revision.log_mod_field == 'fnd_amount'); 
-              
+
                     if (revisionArrAmount) { item.budget_amount = revisionArrAmount.log_new_value; // Update amount
                     }  
 
@@ -1509,7 +1522,7 @@ export default {
                     if (result.isConfirmed == true) {
                         Swal.fire({
                             icon: 'success',
-                            title: 'Problem and Intended Use of ICT deleted successfully.',
+                            title: 'Successfully deleted ICT Use item.',
                             confirmButtonColor: '#0c6bcb',
                         }).then(() => {
                             if (id > 0) {
