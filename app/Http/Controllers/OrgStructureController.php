@@ -1599,7 +1599,7 @@ public function getAgencyOutcomes($agn_id)
             }else {
                 //save revisions if the ISSP is for revision
                 $existingRecord = HumanResourceModel::select($table_field)->where('ssp_id', $sspID)->first();
-                $oldValue = HumanResourceModel::where('ssp_id', $agencyID)->first()->$table_field;
+                $oldValue = HumanResourceModel::where('ssp_id', $agencyID)->first()->$table_field ?? 0;
                 HumanResourceModel::where('ssp_id', $sspID)
                     ->update([
                         $table_field => $updatedValue
