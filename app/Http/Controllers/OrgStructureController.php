@@ -4,10 +4,10 @@
  * ==============================================================================
  * System Name   : ISSP - IS
  * File Name     : OrgStructureController (Controllers/OrgStructureController.php)
- * Purpose       : Handles CRUD operations and logic for the Strategic Plan and Organizational 
- *                 Structure module, including managing ICT budgets, ICT use cases, and 
+ * Purpose       : Handles CRUD operations and logic for the Strategic Plan and Organizational
+ *                 Structure module, including managing ICT budgets, ICT use cases, and
  *                 strategic MFO concerns.
- * Programmer/s  : 
+ * Programmer/s  :
  * Modified Date  : July 2025
  * Copyright     : © 2024 DOST. All rights reserved.
  * ==============================================================================
@@ -336,7 +336,7 @@ public function getAgencyOutcomes($agn_id)
         // Fetch outcomes from AgencyOutcomeModel where agn_id matches
         $outcomes = AgencyOutcomeModel::where('agn_id', $agn_id)
                                       ->get(['outcome_title', 'outcome_body']); // Retrieve specific columns
-        
+
         // Check if outcomes exist
         if ($outcomes->isEmpty()) {
             return response()->json([
@@ -1580,7 +1580,7 @@ public function getAgencyOutcomes($agn_id)
             ];
 
             $table_field = $fieldMappings[$field] ?? $field;
-            $updatedValue = $request->updatedValue;
+            $updatedValue = $request->updatedValue ?? 0;
             $newValues = [
                 $table_field => $updatedValue,
             ];
