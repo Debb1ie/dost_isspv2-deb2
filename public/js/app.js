@@ -86500,14 +86500,14 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
             var totalNonPmnt = parseInt(_this.formOrgStructure.male_non_permanent) + parseInt(_this.formOrgStructure.female_non_permanent);
             var totalMale = parseInt(_this.formOrgStructure.male_filled_up) + parseInt(_this.formOrgStructure.male_contractual) + parseInt(_this.formOrgStructure.male_non_permanent);
             var totalFemale = parseInt(_this.formOrgStructure.female_filled_up) + parseInt(_this.formOrgStructure.female_contractual) + parseInt(_this.formOrgStructure.female_non_permanent);
-            var totalEmployees = totalMale + totalFemale;
+            var totalEmployees = parseInt(totalMale + totalFemale);
             _this.totalEmp = {
-              totalFilledUpElement: totalFilledUp >= 0 ? totalFilledUp : '',
-              totalContractualElement: totalCOS >= 0 ? totalCOS : '',
-              totalNonPermanentElement: totalNonPmnt >= 0 ? totalNonPmnt : '',
-              totalMaleElement: totalMale >= 0 ? totalMale : '',
-              totalFemaleElement: totalFemale >= 0 ? totalFemale : '',
-              totalEmployeesElement: totalEmployees >= 0 ? totalEmployees : ''
+              totalFilledUpElement: totalFilledUp >= 0 ? totalFilledUp : 0,
+              totalContractualElement: totalCOS >= 0 ? totalCOS : 0,
+              totalNonPermanentElement: totalNonPmnt >= 0 ? totalNonPmnt : 0,
+              totalMaleElement: totalMale >= 0 ? totalMale : 0,
+              totalFemaleElement: totalFemale >= 0 ? totalFemale : 0,
+              totalEmployeesElement: totalEmployees >= 0 ? totalEmployees : 0
             };
           }
         });
@@ -86607,7 +86607,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     checkSelectedValue: function checkSelectedValue(value) {
       if (value !== null && value !== 'null' && value !== '') {
         //if (value !== null || value !== 'null') {
-        //value = value.mfo_desc; 
+        //value = value.mfo_desc;
         this.major_final_output = value;
         this.errors_mod.major_final_output = [''];
       } else {
@@ -86699,7 +86699,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                 var totalNonPmnt = _this3.formOrgStructure.male_non_permanent + _this3.formOrgStructure.female_non_permanent;
                 var totalMale = _this3.formOrgStructure.male_filled_up + _this3.formOrgStructure.male_contractual + _this3.formOrgStructure.male_non_permanent;
                 var totalFemale = _this3.formOrgStructure.female_filled_up + _this3.formOrgStructure.female_contractual + _this3.formOrgStructure.female_non_permanent;
-                var totalEmployees = totalMale + totalFemale;
+                var totalEmployees = parseInt(totalMale) + parseInt(totalFemale);
                 _this3.totalEmp = {
                   totalFilledUpElement: totalFilledUp >= 0 ? totalFilledUp : '',
                   totalContractualElement: totalCOS >= 0 ? totalCOS : '',
@@ -86894,8 +86894,8 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
       var _this7 = this;
       axios__WEBPACK_IMPORTED_MODULE_15__["default"].get("/get-ict-budget/" + data).then(function (res) {
         if (res.data.length > 0) {
-          _this7.budget.splice(0); // Clear existing data 
-          _this7.initialValue_budget.splice(0); // Clear existing data 
+          _this7.budget.splice(0); // Clear existing data
+          _this7.initialValue_budget.splice(0); // Clear existing data
 
           // Create a deep copy of the initial data and store it separately
           _this7.initialValue_budget = res.data.map(function (item) {

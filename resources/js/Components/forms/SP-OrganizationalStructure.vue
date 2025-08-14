@@ -5,7 +5,7 @@ File Name     : SP-OrganizationalStructure (Components/forms/SP-OrganizationalSt
 Purpose       : Manages the frontend UI and logic for the Strategic Plan - Organizational
                 Structure section, including handling data input, editing, deletion,
                 and dynamic interactions for ICT budgets, ICT uses, and strategic concerns.
-Programmer/s  : 
+Programmer/s  :
 Modified Date : July 2025
 Copyright     : © 2024 DOST. All rights reserved.
 ==============================================================================
@@ -172,7 +172,7 @@ Copyright     : © 2024 DOST. All rights reserved.
                 </p>
                 <!-- <p v-if="autosave.autosave_msg_hr" class="text-gray-500 text-sm italic ml-6"><font-awesome-icon color="blue" icon="fa-solid fa-circle-info"/>{{ autosave.autosave_msg_hr }}</p> -->
                 <div class="mb-6"></div>
-            </div>  
+            </div>
             <!-- Current Annual ICT Budget -->
             <div class="mt-12 bg-white rounded-pnl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]">
                 <p class="font-bold text-black card-title mt-5 ml-5">
@@ -213,13 +213,13 @@ Copyright     : © 2024 DOST. All rights reserved.
                             </div>
                             <!-- Button add and minus -->
                             <div class="mt-4" v-if="index === budget.length - 1">
-                                    <font-awesome-icon icon="fa-solid fa-circle-plus" 
+                                    <font-awesome-icon icon="fa-solid fa-circle-plus"
                                     :class="['text-xl mt-4', {'cursor-pointer': !isDisabled, 'cursor-not-allowed': isDisabled}]"
                                                 style="color: #0B6687"
                                     @click="!isDisabled && addRowBudget(index)" />
                             </div>
                             <div class="mt-4" v-if="index < budget.length - 1">
-                                <font-awesome-icon icon="fa-solid fa-circle-minus" 
+                                <font-awesome-icon icon="fa-solid fa-circle-minus"
                                 :class="['text-xl mt-4', {'cursor-pointer': !isDisabled, 'cursor-not-allowed': isDisabled}]"
                                                 style="color: #0B6687"
                                     @click="!isDisabled && removeRow(index, item.budget_fnd_time,'budget')" />
@@ -227,7 +227,7 @@ Copyright     : © 2024 DOST. All rights reserved.
                         </div>
                     </div>
                 </div>
-                
+
                 <p class="text-gray-500 font-semibold text-sm mt-1 ml-6">
                     <font-awesome-icon v-if="autosave_loading.budget"
                         color="blue"
@@ -249,17 +249,17 @@ Copyright     : © 2024 DOST. All rights reserved.
                 </p>
                 <hr class="title-hr ml-5" />
                 <p class="note-lbl mt-5 ml-5">
-                    Briefly describe in narrative form the current level of computerization of the agency in terms of: <b>(1) mission critical/frontline services</b>, 
+                    Briefly describe in narrative form the current level of computerization of the agency in terms of: <b>(1) mission critical/frontline services</b>,
                     <b>(2) office automation</b>, and <b>(3) web presence</b>. Agency should be able to assess the extent of ICT use with-
-                    in the organization, indicate percentage (%) of computer literacy, and computer ratio/density. The narrative description presents the macro 
+                    in the organization, indicate percentage (%) of computer literacy, and computer ratio/density. The narrative description presents the macro
                     view of business operations and ICT situation e.g inter-agency applications, interoperability, standards, etc.
                 </p>
                 <!-- text editor -->
                 <div class="px-5 static mt-4">
-                    <TextEditor v-model="formOrgStructure.present_ict_situation" @update:modelValue="getValue" class="w-full" :readonly="isDisabled" id="textEditorReadOnly" @mouseleave="checkAndSaveDraft('org_structure', 'present_ict_situation','')"></TextEditor> 
+                    <TextEditor v-model="formOrgStructure.present_ict_situation" @update:modelValue="getValue" class="w-full" :readonly="isDisabled" id="textEditorReadOnly" @mouseleave="checkAndSaveDraft('org_structure', 'present_ict_situation','')"></TextEditor>
                     <p v-if="errors.present_ict_situation" class="text-red-500 text-sm mt-1 text-error">{{errors.present_ict_situation[0] }}</p>
                 </div>
-                
+
                 <p class="text-gray-500 font-semibold text-sm mt-1 ml-6">
                     <font-awesome-icon v-if="autosave_loading.situation"
                         color="blue"
@@ -273,7 +273,7 @@ Copyright     : © 2024 DOST. All rights reserved.
                 </p>
                 <!-- <p v-if="autosave.autosave_msg_pis" class="text-gray-500 text-sm italic ml-6"><font-awesome-icon color="blue" icon="fa-solid fa-circle-info"/>{{ autosave.autosave_msg_pis }}</p> -->
                 <div class="mb-6"></div>
-            </div>  
+            </div>
                 <!-- Strategic Concerns for ICt Use -->
                 <div class="mt-12 bg-white rounded-pnl shadow-[4.0px_8.0px_8.0px_rgba(0,0,0,0.20)]">
                 <div class="flex items-center justify-between">
@@ -360,7 +360,7 @@ Copyright     : © 2024 DOST. All rights reserved.
                 </div>
                 <p class="text-center text-sm" v-if="showNoRecord">***No record/s found***</p>
                 <div class="mb-6"></div>
-            </div>  
+            </div>
 
             <div class="flex flex-row justify-end mt-12">
                 <div class="flex flex-row gap-3">
@@ -415,7 +415,7 @@ Copyright     : © 2024 DOST. All rights reserved.
                             <div class="flex space-x-4">
                                 <div class="flex-1 ml-4">
                                     <span class="flex flex-row label-text mb-1">Problems</span>
-                                    <p class="text-xs text-gray-500 mb-1">Refer to the barriers/obstacles that hinder or cause delay in the 
+                                    <p class="text-xs text-gray-500 mb-1">Refer to the barriers/obstacles that hinder or cause delay in the
                                         performance of the business operations/activities identified</p>
                                 </div>
                                 <div class="flex-1">
@@ -476,7 +476,7 @@ Copyright     : © 2024 DOST. All rights reserved.
                             </PrimaryButton>
                         </div>
                     </form>
-                </div>  
+                </div>
             </div>
         </Modal>
         <!-- loading screen -->
@@ -491,7 +491,7 @@ Copyright     : © 2024 DOST. All rights reserved.
 @import "vue-select/dist/vue-select.css";
 </style>
 <script>
-import disableMixin from "../mixin/disableFormMixin.js"; 
+import disableMixin from "../mixin/disableFormMixin.js";
 import { reactive, toRefs, ref, inject } from 'vue';
 import InputLabel from "../InputLabel.vue";
 import PrimaryButton from "../PrimaryButton.vue";
@@ -562,7 +562,7 @@ export default {
             //pagination and arrays
             tableData: [],
             showNoRecord: false,
-            sortBy: '', 
+            sortBy: '',
             showSearchInput: false,
             searchInput: '',
             sortDir: 'asc',
@@ -646,7 +646,7 @@ export default {
             // console.log("this.revisionsCopy:", this.revisionsCopy);
             // console.log("Handling revision number:", this.revNo);
             // console.log('budget: ', this.budget);
-            
+
             if (newRevisions && typeof newRevisions === "object") {
                 const firstKey = Object.keys(newRevisions)[0];
                 const revisionsArray = newRevisions[firstKey]; // Get the corresponding array
@@ -676,16 +676,15 @@ export default {
                         const totalNonPmnt = parseInt(this.formOrgStructure.male_non_permanent) + parseInt(this.formOrgStructure.female_non_permanent);
                         const totalMale = parseInt(this.formOrgStructure.male_filled_up) + parseInt(this.formOrgStructure.male_contractual) + parseInt(this.formOrgStructure.male_non_permanent);
                         const totalFemale = parseInt(this.formOrgStructure.female_filled_up) + parseInt(this.formOrgStructure.female_contractual) + parseInt(this.formOrgStructure.female_non_permanent);
-                        const totalEmployees = totalMale + totalFemale;
+                        const totalEmployees = parseInt(totalMale + totalFemale);
                         this.totalEmp = {
-                            totalFilledUpElement: totalFilledUp >= 0 ? totalFilledUp : '',
-                            totalContractualElement: totalCOS >= 0 ? totalCOS : '',
-                            totalNonPermanentElement: totalNonPmnt >= 0 ? totalNonPmnt : '',
-                            totalMaleElement: totalMale >= 0 ? totalMale : '',
-                            totalFemaleElement: totalFemale >= 0 ? totalFemale : '',
-                            totalEmployeesElement: totalEmployees >= 0 ? totalEmployees : '',
+                            totalFilledUpElement: totalFilledUp >= 0 ? totalFilledUp : 0,
+                            totalContractualElement: totalCOS >= 0 ? totalCOS : 0,
+                            totalNonPermanentElement: totalNonPmnt >= 0 ? totalNonPmnt : 0,
+                            totalMaleElement: totalMale >= 0 ? totalMale : 0,
+                            totalFemaleElement: totalFemale >= 0 ? totalFemale : 0,
+                            totalEmployeesElement: totalEmployees >= 0 ? totalEmployees : 0,
                         };
-
                     }
                 });
 
@@ -699,17 +698,17 @@ export default {
 
                 rawData.forEach((item) => {
                     let revisionArrSource = this.revisionsCopy.find((revision) => revision.log_mod_id == item.budget_fnd_time && revision.log_action.includes('Updated') && revision.log_ssp_revision == this.selectedVer && revision.log_mod_field == 'fnd_source');
-                    let revisionArrAmount = this.revisionsCopy.find((revision) => revision.log_mod_id == item.budget_fnd_time && revision.log_action.includes('Updated') && revision.log_ssp_revision == this.selectedVer && revision.log_mod_field == 'fnd_amount'); 
+                    let revisionArrAmount = this.revisionsCopy.find((revision) => revision.log_mod_id == item.budget_fnd_time && revision.log_action.includes('Updated') && revision.log_ssp_revision == this.selectedVer && revision.log_mod_field == 'fnd_amount');
 
                     if (revisionArrAmount) { item.budget_amount = revisionArrAmount.log_new_value; // Update amount
-                    }  
+                    }
 
-                    if (revisionArrSource) {  
+                    if (revisionArrSource) {
                         item.src_fund = revisionArrSource.log_new_value; // Update source fund
-                    }  
+                    }
 
                 });
-            
+
                 this.budget = rawData;
 
                 this.budget.forEach(item => {
@@ -782,7 +781,7 @@ export default {
         checkSelectedValue(value) {
             if (value !== null && value !== 'null' && value !== '') {
                 //if (value !== null || value !== 'null') {
-                //value = value.mfo_desc; 
+                //value = value.mfo_desc;
                 this.major_final_output = value;
                 this.errors_mod.major_final_output = [''];
             } else {
@@ -864,7 +863,7 @@ export default {
                         const totalNonPmnt = this.formOrgStructure.male_non_permanent + this.formOrgStructure.female_non_permanent;
                         const totalMale = this.formOrgStructure.male_filled_up + this.formOrgStructure.male_contractual + this.formOrgStructure.male_non_permanent;
                         const totalFemale = this.formOrgStructure.female_filled_up + this.formOrgStructure.female_contractual + this.formOrgStructure.female_non_permanent;
-                        const totalEmployees = totalMale + totalFemale;
+                        const totalEmployees = parseInt(totalMale) + parseInt(totalFemale);
                         this.totalEmp = {
                             totalFilledUpElement: totalFilledUp >= 0 ? totalFilledUp : '',
                             totalContractualElement: totalCOS >= 0 ? totalCOS : '',
@@ -1047,8 +1046,8 @@ export default {
                 .get("/get-ict-budget/" + data)
                 .then((res) => {
                     if (res.data.length > 0) {
-                        this.budget.splice(0); // Clear existing data 
-                        this.initialValue_budget.splice(0); // Clear existing data 
+                        this.budget.splice(0); // Clear existing data
+                        this.initialValue_budget.splice(0); // Clear existing data
 
                         // Create a deep copy of the initial data and store it separately
                         this.initialValue_budget = res.data.map(item => ({
