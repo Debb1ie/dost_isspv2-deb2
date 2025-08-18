@@ -457,7 +457,7 @@ public function getAgencyOutcomes($agn_id)
                     'ops_id' => $opsItems[0]['ops_id'],
                     'mfo_desc' => $mfoDesc,
                     'ops_desc' => $opsDesc,
-                    'con_id' => intval($combinedConID),
+                    'con_id' => $combinedConID,
                     'con_desc' => $combinedConDesc,
                     'use_desc' => $combinedUseDesc,
                 ];
