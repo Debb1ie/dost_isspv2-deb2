@@ -272,48 +272,62 @@ class ResourceRequirementsController extends Controller
                 'ssp_ict_orgchart' => $data['proposed_ict_org_struct_upload'],
                 'ssp_ict_orgplcmnt' => $data['placement_ict_org_struct_upload'],
             ]);
-        }else{
-            $sts_stat = 1;
-            $year = ($request->start_year > 0) ? Carbon::createFromDate($request->start_year, 1, 1)->toDateString() : now();
-            $ssp_id = optional(HumanResourceModel::where('ssp_agn_id', $agencyID)
-                ->where(DB::raw('YEAR(ssp_date)'), 'LIKE', '%'. $request->start_year . '%')->first())->ssp_id;
+      } else {
+    $sts_stat = 1;
+    
+    // **FIXED: Better year handling for SSP record creation**
+    $requestedYear = $request->start_year ?? date('Y');
+    $year = Carbon::createFromDate($requestedYear, 1, 1)->toDateString();
+    
+    // **FIXED: More flexible SSP record lookup**
+    $ssp_id = HumanResourceModel::where('ssp_agn_id', $agencyID)
+        ->where(function($query) use ($requestedYear) {
+            $query->whereYear('ssp_date', $requestedYear)
+                  ->orWhereBetween('ssp_date', [
+                      $requestedYear . '-01-01', 
+                      $requestedYear . '-12-31'
+                  ]);
+        })
+        ->value('ssp_id');
 
-            if(!$ssp_id || $ssp_id == 0){
-                //update
-                $newRecord = HumanResourceModel::create([
-                    'ssp_agn_id' => $agencyID,
-                    'ssp_date' => $year,
-                    'ssp_prmnt_male' => 0,
-                    'ssp_prmnt_female' => 0,
-                    'ssp_cos_male' => 0,
-                    'ssp_cos_female' => 0,
-                    'ssp_nprmnt_male' => 0,
-                    'ssp_nprmnt_female' => 0,
-                ]);
-                $sspID = $newRecord->ssp_id;
-            }else{
-                $sspID = $ssp_id;
-            }
-
+    if(!$ssp_id || $ssp_id == 0){
+        // **FIXED: Create new record with proper year**
+        $newRecord = HumanResourceModel::create([
+            'ssp_agn_id' => $agencyID,
+            'ssp_date' => $year,
+            'ssp_prmnt_male' => 0,
+            'ssp_prmnt_female' => 0,
+            'ssp_cos_male' => 0,
+            'ssp_cos_female' => 0,
+            'ssp_nprmnt_male' => 0,
+            'ssp_nprmnt_female' => 0,
+        ]);
+        $sspID = $newRecord->ssp_id;
+        
+        // **FIXED: Also create corresponding organizational structure record**
+        $existingOrgStructure = ResourceOrganizationalStructure::where('ssp_id', $sspID)->first();
+        if (!$existingOrgStructure) {
             ResourceOrganizationalStructure::create([
                 'ssp_id' => $sspID,
                 'ssp_ict_situation' => '',
                 'ssp_isdiagram' => '',
                 'ssp_ntwrklayout' => '',
-                'ssp_ict_orgchart' => $data['proposed_ict_org_struct_upload'],
-                'ssp_ict_orgplcmnt' => $data['placement_ict_org_struct_upload'],
+                'ssp_ict_orgchart' => '',
+                'ssp_ict_orgplcmnt' => '',
             ]);
-
-            //Save New Added Logs
-            AuditTrailLogsModel::create(
-                [
-                    'log_usr_id' => auth()->user()->usr_id,
-                    'log_ssp_id' =>  $sspID,
-                    'log_action' => 'Added ISSP Record for Agency:  ' . $agencyID . ' as of: ' . $year . ' and Existing, Proposed, and Placement ICT Organizational Chart.',
-                    'log_module' => 'Strategic Plan / Resource Requirements',
-                ]
-            );
         }
+    } else {
+        $sspID = $ssp_id;
+    }
+
+    //Save New Added Logs
+    AuditTrailLogsModel::create([
+        'log_usr_id' => auth()->user()->usr_id,
+        'log_ssp_id' => $sspID,
+        'log_action' => 'Added ISSP Record for Agency: ' . $agencyID . ' as of: ' . $year . ' with Resource Requirements.',
+        'log_module' => 'Strategic Plan / Resource Requirements',
+    ]);
+}
         // Fetch all existing positions at once
         $existingPositions = ICTOrgStructureDiagram::where('org_ssp_id', $sspID)->get()->keyBy('org_id');
 
@@ -420,26 +434,27 @@ class ResourceRequirementsController extends Controller
         }
 
         // get current status for revision
-        $get_status = ISPStatusModel::orderBy('sts_time', 'DESC')
-        ->where('sts_agn_id', $agencyID)
-        ->where('sts_ssp_id', $sspID)
-        ->whereBetween('sts_time', [$startYear.'-01-01', $endYear.'-12-31'])
-        ->select('sts_stage')->first();
+// Try to find existing record by full primary key
+$status = ISPStatusModel::where('sts_agn_id', $agencyID)
+    ->where('sts_ssp_id', $sspID)
+    ->orderBy('sts_time', 'desc') // if multiple records, get latest
+    ->first();
 
-        $sts_stat = $get_status ? $get_status->sts_stage : null;
-
-        //Save or update status of submission
-        ISPStatusModel::updateOrCreate(
-            [
-                'sts_agn_id' => $agencyID,
-                'sts_ssp_id' => $sspID
-            ],
-            [
-                'sts_time' => date('Y-m-d H:i:s'),
-                'sts_stage' =>  $sts_stat ?? 1,
-                'sts_remarks' => '',
-            ]
-        );
+if ($status) {
+    // Update without changing sts_time
+    $status->sts_stage = $sts_stat ?? 1;
+    $status->sts_remarks = '';
+    $status->save();
+} else {
+    // Create new record with current timestamp
+    ISPStatusModel::create([
+        'sts_agn_id' => $agencyID,
+        'sts_ssp_id' => $sspID,
+        'sts_time' => date('Y-m-d H:i:s'),
+        'sts_stage' => $sts_stat ?? 1,
+        'sts_remarks' => '',
+    ]);
+}
 
     }
     private function checkAndLogChanges($id, $newPosition, $newSG, $newPersonnel, $oldData, $moduleName, $sspID, $sspRevision, $lastStatus)
@@ -852,92 +867,113 @@ class ResourceRequirementsController extends Controller
     }
 
     //Get resourcer requirements OP/CC
-    public function getResourceRequirements(int $id, $startCY, $endCY, string $search = null, int $agencyID, int $classID, int $catID, $revision_no = null, int $ictCategoryID){
-        $proj_category = $ictCategoryID == 1 ? 'Office Productivity' : 'Continuing Costs';
-        $section = 'Strategic Plan / Resource Requirements / ' . $proj_category;
-        $agencyID = $agencyID > 0 ? $agencyID : auth()->user()->usr_agn_id;
+//Get resourcer requirements OP/CC
+public function getResourceRequirements(int $id, $startCY, $endCY, string $search = null, int $agencyID, int $classID, int $catID, $revision_no = null, int $ictCategoryID){
+    $proj_category = $ictCategoryID == 1 ? 'Office Productivity' : 'Continuing Costs';
+    $section = 'Strategic Plan / Resource Requirements / ' . $proj_category;
+    $agencyID = $agencyID > 0 ? $agencyID : auth()->user()->usr_agn_id;
 
-        //Get duration
-        $duration = EquipmentDistributionModel::selectRaw('MIN(dst_year) as start, MAX(dst_year) as end')
-        ->join('tblresource_requirements', 'dst_res_id', '=', 'res_id')
-        ->where('res_category', $id)
+    // **FIXED: Use the requested year range instead of duration from equipment distributions**
+    $start = $startCY;
+    $end = $endCY;
+
+    // **FIXED: More flexible SSP ID retrieval**
+    // First try to find SSP record in the exact requested range
+    $ssp_rec = DB::table('tblissps')
+        ->select('ssp_id','ssp_revision')
+        ->where('ssp_agn_id', $agencyID)
+        ->whereBetween('ssp_date', [$start . '-01-01', $end . '-12-31'])
+        ->orderBy('ssp_date', 'DESC')
         ->first();
 
-        $start = $duration->start;
-        $end = $duration->end;
+    // **FIXED: If no record found in range, try to find the most recent one before the range**
+    if (!$ssp_rec) {
+        $ssp_rec = DB::table('tblissps')
+            ->select('ssp_id','ssp_revision')
+            ->where('ssp_agn_id', $agencyID)
+            ->where('ssp_date', '<', $start . '-01-01')
+            ->orderBy('ssp_date', 'DESC')
+            ->first();
+    }
 
-        //Get SSP ID
-        $ssp_rec = DB::table('tblissps')->select('ssp_id','ssp_revision')->where('ssp_agn_id', $agencyID)->whereBetween('ssp_date', [$start . '-01-01', $end . '-12-31'])->orderBy('ssp_date', 'DESC')->first();
+    // **FIXED: If still no record, try to find any record for this agency**
+    if (!$ssp_rec) {
+        $ssp_rec = DB::table('tblissps')
+            ->select('ssp_id','ssp_revision')
+            ->where('ssp_agn_id', $agencyID)
+            ->orderBy('ssp_date', 'DESC')
+            ->first();
+    }
 
-        //Get current ISSP version if any
-        $currentVersion = isset($ssp_rec->ssp_revision) ? intval(substr($ssp_rec->ssp_revision, 0, -5)) : null;
-        $nestedArray = [];
+    //Get current ISSP version if any
+    $currentVersion = isset($ssp_rec->ssp_revision) ? intval(substr($ssp_rec->ssp_revision, 0, -5)) : null;
+    $nestedArray = [];
 
-        if($ssp_rec){
-            //Get original data
-            if(($revision_no === '') || ($revision_no >= 0 && $currentVersion == $revision_no)){
-                $resources = ResourceRequirementsModel::select('res_id', 'res_ict_ongoing', 'res_aclass as allot', 'itm_name as ict_item', 'cat_name as ict_group', 'ofc_code as office')
+    if($ssp_rec){
+        //Get original data
+        if(($revision_no === '') || ($revision_no >= 0 && $currentVersion == $revision_no)){
+            $resources = ResourceRequirementsModel::select('res_id', 'res_ict_ongoing', 'res_aclass as allot', 'itm_name as ict_item', 'cat_name as ict_group', 'ofc_code as office')
                 ->join('tblobject_items', 'res_itm_id', '=', 'itm_id')
                 ->join('tbl_library_item_category', 'itm_cat_id', '=', 'cat_id')
                 ->join('tbldost_agency_offices', 'res_ofc_id', '=', 'ofc_id')
                 ->where('res_agn_id', $agencyID);
 
-                if($startCY > 0 && $endCY > 0){
-                    $resources = $resources->leftJoin('tblict_equipment_distributions', 'res_id', '=', 'dst_res_id')
+            // **FIXED: Always use the requested year range for filtering**
+            if($startCY > 0 && $endCY > 0){
+                $resources = $resources->leftJoin('tblict_equipment_distributions', 'res_id', '=', 'dst_res_id')
                     ->whereBetween('dst_year' ,[$startCY, $endCY]);
-                }
+            }
 
-                //search resource requirements
-                $search = ($search === 'null' || $search === null || $search === '') ? null : $search;
-                if(!is_null($search)){
+            //search resource requirements
+            $search = ($search === 'null' || $search === null || $search === '') ? null : $search;
+            if(!is_null($search)){
 
-                    $index = false;
-                    $allotClassArray = ['A. Capital Outlay', 'B. Maintenance and Other Operating Expenses'];
-                    $allot = 0;
+                $index = false;
+                $allotClassArray = ['A. Capital Outlay', 'B. Maintenance and Other Operating Expenses'];
+                $allot = 0;
 
-                    foreach ($allotClassArray as $key => $value) {
-                        if (stripos($value, $search) !== false) {
-                            $index = $key;
-                            break;
-                        }
+                foreach ($allotClassArray as $key => $value) {
+                    if (stripos($value, $search) !== false) {
+                        $index = $key;
+                        break;
                     }
-
-                    if ($index !== false) {
-                        $allot = $index + 1;
-                    } else {
-                        // echo "Keyword not found in the array.";
-                    }
-
-                    $resources = $resources->where(function ($query) use ($search, $allot) {
-                        $query->where('ofc_code', 'LIKE', '%' . $search . '%')
-                            ->orWhere('res_name', 'LIKE', '%' . $search . '%')
-                            ->orWhere('cat_name', 'LIKE', '%' . $search . '%')
-                            ->orWhere('res_aclass', 'LIKE', $allot)
-                            ->orWhere('res_ict_ongoing', 'LIKE', '%' . $search . '%');
-                    });
                 }
 
-                //filter by allotment class
-                if($classID > 0){
-                    $resources = $resources->where('res_aclass', $classID);
+                if ($index !== false) {
+                    $allot = $index + 1;
+                } else {
+                    // echo "Keyword not found in the array.";
                 }
 
-                //filter by item category
-                if($catID > 0){
-                    $resources = $resources->where('itm_cat_id', $catID);
-                }
+                $resources = $resources->where(function ($query) use ($search, $allot) {
+                    $query->where('ofc_code', 'LIKE', '%' . $search . '%')
+                        ->orWhere('res_name', 'LIKE', '%' . $search . '%')
+                        ->orWhere('cat_name', 'LIKE', '%' . $search . '%')
+                        ->orWhere('res_aclass', 'LIKE', $allot)
+                        ->orWhere('res_ict_ongoing', 'LIKE', '%' . $search . '%');
+                });
+            }
 
-                $resources = $resources->where('res_category', $id)
+            //filter by allotment class
+            if($classID > 0){
+                $resources = $resources->where('res_aclass', $classID);
+            }
+
+            //filter by item category
+            if($catID > 0){
+                $resources = $resources->where('itm_cat_id', $catID);
+            }
+
+            $resources = $resources->where('res_category', $id)
                 ->orderBy('res_ict_ongoing', 'asc')
                 ->orderBy('res_aclass', 'asc')
                 ->orderBy('cat_name', 'asc')
                 ->orderBy('itm_name', 'asc')
                 ->orderBy('ofc_code', 'asc')
-                //->groupBy('res_id')
                 ->get();
-            }else{
-                // Step 1: Get ict_ids that were changed in this revision
-                $changedIctIds = AuditTrailLogsModel::where('log_ssp_id', $ssp_rec->ssp_id)
+        }else{
+            // Step 1: Get ict_ids that were changed in this revision
+            $changedIctIds = AuditTrailLogsModel::where('log_ssp_id', $ssp_rec->ssp_id)
                 ->where('log_ssp_revision', $revision_no)
                 ->where('log_module', $section)
                 ->whereIn('log_mod_field', [
@@ -947,290 +983,302 @@ class ResourceRequirementsController extends Controller
                     'res_ofc_id',
                     'res_ict_ongoing',
                 ])
-                ->pluck('log_mod_id') // returns ict_ids
+                ->pluck('log_mod_id')
                 ->unique()
                 ->toArray();
 
-                // Step 2: Load all ICT resources under this project ID (not only changed ones)
-                $resources = ResourceRequirementsModel::select('res_id', 'res_ict_ongoing', 'res_aclass as allot', 'itm_name as ict_item', 'cat_name as ict_group', 'ofc_code as office')
+            // Step 2: Load all ICT resources under this project ID
+            $resources = ResourceRequirementsModel::select('res_id', 'res_ict_ongoing', 'res_aclass as allot', 'itm_name as ict_item', 'cat_name as ict_group', 'ofc_code as office')
                 ->join('tblobject_items', 'res_itm_id', '=', 'itm_id')
                 ->join('tbl_library_item_category', 'itm_cat_id', '=', 'cat_id')
                 ->join('tbldost_agency_offices', 'res_ofc_id', '=', 'ofc_id')
                 ->where('res_agn_id', $agencyID)
-                ->where('res_category', $id); // <- fetch ALL ICTs under this project
+                ->where('res_category', $id);
 
-                if($startCY > 0 && $endCY > 0){
-                    $resources = $resources->leftJoin('tblict_equipment_distributions', 'res_id', '=', 'dst_res_id')
+            // **FIXED: Use requested year range consistently**
+            if($startCY > 0 && $endCY > 0){
+                $resources = $resources->leftJoin('tblict_equipment_distributions', 'res_id', '=', 'dst_res_id')
                     ->whereBetween('dst_year' ,[$startCY, $endCY]);
-                }
+            }
 
-                // Optional filters
-                if ($classID > 0) {
-                    $resources->where('res_aclass', $classID);
-                }
-                if ($catID > 0) {
-                    $resources->where('itm_cat_id', $catID);
-                }
+            // Optional filters
+            if ($classID > 0) {
+                $resources->where('res_aclass', $classID);
+            }
+            if ($catID > 0) {
+                $resources->where('itm_cat_id', $catID);
+            }
 
-                // Execute query
-                $resources = $resources
-                    ->orderBy('res_ict_ongoing', 'asc')
-                    ->orderBy('res_aclass', 'asc')
-                    ->orderBy('cat_name', 'asc')
-                    ->orderBy('itm_name', 'asc')
-                    ->orderBy('ofc_code', 'asc')
-                    ->get();
+            // Execute query
+            $resources = $resources
+                ->orderBy('res_ict_ongoing', 'asc')
+                ->orderBy('res_aclass', 'asc')
+                ->orderBy('cat_name', 'asc')
+                ->orderBy('itm_name', 'asc')
+                ->orderBy('ofc_code', 'asc')
+                ->get();
 
-                // Step 3: Get logs and group by ict_id (log_mod_id)
-                $logs = AuditTrailLogsModel::where('log_ssp_id', $ssp_rec->ssp_id)
-                    ->where('log_ssp_revision', $revision_no)
-                    ->where('log_module', $section)
-                    ->whereIn('log_mod_field', [
-                        'res_aclass',
-                        'res_name',
-                        'res_itm_id',
-                        'res_ofc_id',
-                        'res_ict_ongoing'
-                    ])
-                    ->get()
-                    ->groupBy('log_mod_id');
+            // Step 3: Get logs and group by ict_id (log_mod_id)
+            $logs = AuditTrailLogsModel::where('log_ssp_id', $ssp_rec->ssp_id)
+                ->where('log_ssp_revision', $revision_no)
+                ->where('log_module', $section)
+                ->whereIn('log_mod_field', [
+                    'res_aclass',
+                    'res_name',
+                    'res_itm_id',
+                    'res_ofc_id',
+                    'res_ict_ongoing'
+                ])
+                ->get()
+                ->groupBy('log_mod_id');
 
-                // Step 4: Apply overrides to only the changed records
-                $resources->transform(function ($project) use ($logs) {
-                    if (isset($logs[$project->res_id])) {
-                        foreach ($logs[$project->res_id] as $log) {
-                            $field = $log->log_mod_field;
-                            $value = is_numeric($log->log_new_value) ? (int) $log->log_new_value : $log->log_new_value;
+            // Step 4: Apply overrides to only the changed records
+            $resources->transform(function ($project) use ($logs) {
+                if (isset($logs[$project->res_id])) {
+                    foreach ($logs[$project->res_id] as $log) {
+                        $field = $log->log_mod_field;
+                        $value = is_numeric($log->log_new_value) ? (int) $log->log_new_value : $log->log_new_value;
 
-                            switch ($field) {
-                                case 'res_itm_id':
-                                    $item = DB::table('tblobject_items')->where('itm_id', $value)->first();
-                                    $project->ict_item = $item ? $item->itm_name : $project->ict_item; // fallback to original
-                                    break;
-                                case 'res_ofc_id':
-                                    $office = DB::table('tbldost_agency_offices')->where('ofc_id', $value)->first();
-                                    if ($office) $project->office = $office->ofc_code;
-                                    break;
-                                case 'res_aclass':
-                                    $project->allot = $value;
-                                    break;
-                                case 'res_name':
-                                    $project->ict_item = $value;
-                                    break;
-                                case 'res_ict_ongoing':
-                                    $project->res_ict_ongoing = $value;
-                                    break;
-                            }
+                        switch ($field) {
+                            case 'res_itm_id':
+                                $item = DB::table('tblobject_items')->where('itm_id', $value)->first();
+                                $project->ict_item = $item ? $item->itm_name : $project->ict_item;
+                                break;
+                            case 'res_ofc_id':
+                                $office = DB::table('tbldost_agency_offices')->where('ofc_id', $value)->first();
+                                if ($office) $project->office = $office->ofc_code;
+                                break;
+                            case 'res_aclass':
+                                $project->allot = $value;
+                                break;
+                            case 'res_name':
+                                $project->ict_item = $value;
+                                break;
+                            case 'res_ict_ongoing':
+                                $project->res_ict_ongoing = $value;
+                                break;
                         }
                     }
-                    return $project;
-                });
-
-                // ✅ Search filter
-                $search = ($search === 'null' || $search === null || $search === '') ? null : $search;
-                // ✅ Apply search after override
-                if (!is_null($search)) {
-                    $allotClassArray = ['A. Capital Outlay', 'B. Maintenance and Other Operating Expenses'];
-                    $allotIndex = collect($allotClassArray)->search(fn($item) => stripos($item, $search) !== false);
-                    $allotMatch = $allotIndex !== false ? $allotIndex + 1 : null;
-
-                    // Filter based on text or numeric match
-                    $resources = $resources->filter(function ($project) use ($search, $allotMatch) {
-                        return str_contains(strtolower($project->office), strtolower($search)) ||
-                            str_contains(strtolower($project->ict_group), strtolower($search)) ||
-                            ($allotMatch && $project->allot == $allotMatch) ||
-                            str_contains(strtolower($project->ict_item), strtolower($search)) ||
-                            str_contains(strtolower($project->res_ict_ongoing), strtolower($search));
-                    })->values(); // Reset keys after filtering
                 }
-            }
-        }else{
-            $resources = [];
-        }
+                return $project;
+            });
 
-        //office productivity
-        if($id == 1){
-            foreach ($resources as $row) {
-                $category = ($row['allot'] == 1) ? 'A. Capital Outlay' : 'B. Maintenance and Other Operating Expenses';
-                $subCategory = $row['ict_group'];
-                $item = $row['ict_item'];
-                $resId = $row['res_id'];
-                // Create a unique identifier for the office entry
-                $officeId = md5($resId . $row['office'] . $row['ict_item']); // Unique ID based on res_id, office, and item
+            // **FIXED: Apply search after override**
+            $search = ($search === 'null' || $search === null || $search === '') ? null : $search;
+            if (!is_null($search)) {
+                $allotClassArray = ['A. Capital Outlay', 'B. Maintenance and Other Operating Expenses'];
+                $allotIndex = collect($allotClassArray)->search(fn($item) => stripos($item, $search) !== false);
+                $allotMatch = $allotIndex !== false ? $allotIndex + 1 : null;
 
-                $office = [
-                    'item' => $row['ict_item'],
-                    'office' => $row['office'],
-                    'res_id' => $resId,
-                    'start' => $startCY,
-                    'end' => $endCY,
-                    'years' => $this->getYears($id, $resId, $startCY, $endCY, $revision_no, $section),
-                ];
-
-                // Ensure the main category exists
-                if (!isset($nestedArray[$category])) {
-                    $nestedArray[$category] = [];
-                }
-
-                // Ensure the sub-category exists
-                if (!isset($nestedArray[$category][$subCategory])) {
-                    // $nestedArray[$category][$subCategory] = $item;
-                    $nestedArray[$category][$subCategory] = [];
-                }
-
-                // Ensure the item exists and initialize as array if not exists
-                if (!isset($nestedArray[$category][$subCategory][$item])) {
-                    $nestedArray[$category][$subCategory][$item] = [];
-                }
-
-                // // Add the department to the item
-                //$nestedArray[$category][$subCategory][$item][] = $office;
-                // Add the department to the item only if it doesn't already exist
-                $exists = false;
-                foreach ($nestedArray[$category][$subCategory][$item] as $existingOffice) {
-                    if (md5($existingOffice['res_id'] . $existingOffice['office'] . $existingOffice['item']) === $officeId) {
-                        $exists = true;
-                        break;
-                    }
-                }
-
-                if (!$exists) {
-                    $nestedArray[$category][$subCategory][$item][] = $office;
-                }
-            }
-        }else{
-            //continuing costs
-            foreach ($resources as $row) {
-                $main = $row['res_ict_ongoing'];
-                $category = ($row['allot'] == 1) ? 'A. Capital Outlay' : 'B. Maintenance and Other Operating Expenses';
-                $subCategory = $row['ict_group'];
-                $item = $row['ict_item'];
-                $resId = $row['res_id'];
-                // Create a unique identifier for the office entry
-                $officeId = md5($resId . $row['office'] . $row['ict_item']); // Unique ID based on res_id, office, and item
-
-                $office = [
-                    'item' => $row['ict_item'],
-                    'office' => $row['office'],
-                    'res_id' => $resId,
-                    'start' => $startCY,
-                    'end' => $endCY,
-                    'years' => $this->getYears($id, $resId, $startCY, $endCY, $revision_no, $section),
-                ];
-
-                // Ensure the main category exists
-                if (!isset($nestedArray[$main])) {
-                    $nestedArray[$main] = [];
-                }
-
-                // Ensure the category exists
-                if (!isset($nestedArray[$main][$category])) {
-                    $nestedArray[$main][$category] = [];
-                }
-
-                // Ensure the sub-category exists
-                if (!isset($nestedArray[$main][$category][$subCategory])) {
-                    // $nestedArray[$category][$subCategory] = $item;
-                    $nestedArray[$main][$category][$subCategory] = [];
-                }
-
-                // Ensure the item exists and initialize as array if not exists
-                if (!isset($nestedArray[$main][$category][$subCategory][$item])) {
-                    $nestedArray[$main][$category][$subCategory][$item] = [];
-                }
-
-                // Add the department to the item only if it doesn't already exist
-                $exists = false;
-                foreach ($nestedArray[$main][$category][$subCategory][$item] as $existingOffice) {
-                    if (md5($existingOffice['res_id'] . $existingOffice['office'] . $existingOffice['item']) === $officeId) {
-                        $exists = true;
-                        break;
-                    }
-                }
-
-                if (!$exists) {
-                    $nestedArray[$main][$category][$subCategory][$item][] = $office;
-                }
+                $resources = $resources->filter(function ($project) use ($search, $allotMatch) {
+                    return str_contains(strtolower($project->office), strtolower($search)) ||
+                        str_contains(strtolower($project->ict_group), strtolower($search)) ||
+                        ($allotMatch && $project->allot == $allotMatch) ||
+                        str_contains(strtolower($project->ict_item), strtolower($search)) ||
+                        str_contains(strtolower($project->res_ict_ongoing), strtolower($search));
+                })->values();
             }
         }
-        //Get diagrams
-        $get_strat_isp = DB::table('tblissps AS isp')
-                ->select('isp.ssp_date', 'diagram.ssp_ict_orgchart', 'diagram.ssp_ict_orgplcmnt', 'isp.ssp_id as sspID')
-                ->join('tblissp_diagrams AS diagram', 'isp.ssp_id', '=', 'diagram.ssp_id')
-                ->where('isp.ssp_agn_id', $agencyID);
-        $get_strat_original = $get_strat_isp->whereBetween('isp.ssp_date', [$startCY . '-01-01', $endCY . '-12-31'])
-                ->orderBy('isp.ssp_date', 'DESC')
-                ->first();
+    }else{
+        // **FIXED: Even if no SSP record, allow showing resources for the agency**
+        $resources = ResourceRequirementsModel::select('res_id', 'res_ict_ongoing', 'res_aclass as allot', 'itm_name as ict_item', 'cat_name as ict_group', 'ofc_code as office')
+            ->join('tblobject_items', 'res_itm_id', '=', 'itm_id')
+            ->join('tbl_library_item_category', 'itm_cat_id', '=', 'cat_id')
+            ->join('tbldost_agency_offices', 'res_ofc_id', '=', 'ofc_id')
+            ->where('res_agn_id', $agencyID)
+            ->where('res_category', $id);
 
-        // If no record is found, get the latest record before the range
-        if (!$get_strat_original) {
-            $get_strat = DB::table('tblissps AS isp')
-                ->select('isp.ssp_date', 'diagram.ssp_ict_orgchart', 'diagram.ssp_ict_orgplcmnt', 'isp.ssp_id as sspID')
-                ->join('tblissp_diagrams AS diagram', 'isp.ssp_id', '=', 'diagram.ssp_id')
-                ->where('isp.ssp_agn_id', $agencyID)
-                ->where('isp.ssp_date', '<', $startCY . '-01-01') // Ensure date is before the start
-                ->orderBy('isp.ssp_date', 'DESC')
-                ->first();
-        }else{
-            $get_strat = $get_strat_original;
-        }
-        $latest_entry = null;
-        if($get_strat && (is_null($get_strat->ssp_ict_orgchart) || $get_strat->ssp_ict_orgchart == "") && (is_null($get_strat->ssp_ict_orgplcmnt) || $get_strat->ssp_ict_orgplcmnt == "")) {
-            $get_strat_diagrams = DB::table('tblissps AS isp')
-                ->select('diagram.ssp_ict_orgchart', 'diagram.ssp_ict_orgplcmnt', 'isp.ssp_id as sspID')
-                ->join('tblissp_diagrams AS diagram', 'isp.ssp_id', '=', 'diagram.ssp_id')
-                ->where('isp.ssp_agn_id', $agencyID)
-                ->where('isp.ssp_date', '<', $get_strat->ssp_date) // Ensure date is before the start
-                ->orderBy('isp.ssp_date', 'DESC')
-                ->get();
-            // Loop through all records to find the latest entry with both fields not null
-            foreach ($get_strat_diagrams as $record) {
-                if ($record->ssp_ict_orgchart && $record->ssp_ict_orgplcmnt) {
-                    $latest_entry = $record;
-                    break; // Exit loop once the latest entry is found
-                }
-            }
-        }
-        if ($latest_entry) {
-            // Replace values in the latest record with those from the replacement record
-            $get_strat->ssp_ict_orgchart = $latest_entry->ssp_ict_orgchart;
-            $get_strat->ssp_ict_orgplcmnt = $latest_entry->ssp_ict_orgplcmnt;
-        }
-        //Get diagram from agency profile
-        $get_existng_org_chart = DB::table('tbldost_agency_profiles')->select('agn_ict_orgchart')->where('agn_id', $agencyID)->first();
-        //Merged agency org chart
-         $ssp_agn_orgchart = $get_existng_org_chart ? $get_existng_org_chart->agn_ict_orgchart : null;
-
-         // Merge agency name with latest record data
-         $latestRecordData = $get_strat ? (array) $get_strat : [];
-         $latestRecordData['agn_ict_orgchart'] = $ssp_agn_orgchart;
-
-        if(!$latestRecordData){
-            $latestRecordData = null;
+        if($startCY > 0 && $endCY > 0){
+            $resources = $resources->leftJoin('tblict_equipment_distributions', 'res_id', '=', 'dst_res_id')
+                ->whereBetween('dst_year' ,[$startCY, $endCY]);
         }
 
+        if($classID > 0){
+            $resources = $resources->where('res_aclass', $classID);
+        }
 
-        //Check status
-        $check_status = new AgencyProfileController();
-        $ssp_rec = DB::table('tblissps')->select('ssp_id')->where('ssp_agn_id', $agencyID)->whereBetween('ssp_date', [$startCY . '-01-01', $endCY . '-12-31'])->orderBy('ssp_date', 'DESC')->first();
-        $nestedArray = (!$ssp_rec && auth()->user()->usr_level != 3) || ($ssp_rec && $check_status->check_access($check_status->cnt_status($ssp_rec->ssp_id))) ? [] : $nestedArray;
-        $latestRecordData = (!$ssp_rec && auth()->user()->usr_level != 3) || ($ssp_rec && $check_status->check_access($check_status->cnt_status($ssp_rec->ssp_id))) ? [] : $latestRecordData;
-        // Integrate existing org chart data into the result
-        //Permanent Positions -  existing
-        $get_permanent_pos1 = ICTOrgStructureDiagram::where('org_ssp_id', $ssp_rec ? $ssp_rec->ssp_id : 0)->where('org_chart_type', 'existing')->where('org_pos_type', 'permanent')->orderBy('org_sg', 'DESC')->get();
-        $get_permanent_pos1 = (!$ssp_rec && auth()->user()->usr_level != 3) || ($ssp_rec && $check_status->check_access($check_status->cnt_status($ssp_rec->ssp_id))) ? [] : $get_permanent_pos1;
-        $get_cos_pos1 = ICTOrgStructureDiagram::where('org_ssp_id', $ssp_rec ? $ssp_rec->ssp_id : 0)->where('org_chart_type', 'existing')->where('org_pos_type', 'contractual')->orderBy('org_sg', 'DESC')->get();
-        $get_cos_pos1 = (!$ssp_rec && auth()->user()->usr_level != 3) || ($ssp_rec && $check_status->check_access($check_status->cnt_status($ssp_rec->ssp_id))) ? [] : $get_cos_pos1;
-        //Permanent Positions -  proposed
-        $get_permanent_pos2 = ICTOrgStructureDiagram::where('org_ssp_id', $ssp_rec ? $ssp_rec->ssp_id : 0)->where('org_chart_type', 'proposed')->where('org_pos_type', 'permanent')->orderBy('org_sg', 'DESC')->get();
-        $get_permanent_pos2 = (!$ssp_rec && auth()->user()->usr_level != 3) || ($ssp_rec && $check_status->check_access($check_status->cnt_status($ssp_rec->ssp_id))) ? [] : $get_permanent_pos2;
-        $get_cos_pos2 = ICTOrgStructureDiagram::where('org_ssp_id', $ssp_rec ? $ssp_rec->ssp_id : 0)->where('org_chart_type', 'proposed')->where('org_pos_type', 'contractual')->orderBy('org_sg', 'DESC')->get();
-        $get_cos_pos2 = (!$ssp_rec && auth()->user()->usr_level != 3) || ($ssp_rec && $check_status->check_access($check_status->cnt_status($ssp_rec->ssp_id))) ? [] : $get_cos_pos2;
+        if($catID > 0){
+            $resources = $resources->where('itm_cat_id', $catID);
+        }
 
-        return response()->json(['resources' => $nestedArray, 'diagrams' => $latestRecordData, 'existing_permanent' => $get_permanent_pos1, 'existing_contractual' => $get_cos_pos1,
-        'proposed_permanent' => $get_permanent_pos2, 'proposed_contractual' => $get_cos_pos2]);
+        $resources = $resources->orderBy('res_ict_ongoing', 'asc')
+            ->orderBy('res_aclass', 'asc')
+            ->orderBy('cat_name', 'asc')
+            ->orderBy('itm_name', 'asc')
+            ->orderBy('ofc_code', 'asc')
+            ->get();
     }
 
+    // Rest of the method remains the same...
+    // [Continue with the existing nested array building logic]
+
+    //office productivity
+    if($id == 1){
+        foreach ($resources as $row) {
+            $category = ($row['allot'] == 1) ? 'A. Capital Outlay' : 'B. Maintenance and Other Operating Expenses';
+            $subCategory = $row['ict_group'];
+            $item = $row['ict_item'];
+            $resId = $row['res_id'];
+            $officeId = md5($resId . $row['office'] . $row['ict_item']);
+
+            $office = [
+                'item' => $row['ict_item'],
+                'office' => $row['office'],
+                'res_id' => $resId,
+                'start' => $startCY, // **FIXED: Use requested years**
+                'end' => $endCY,     // **FIXED: Use requested years**
+                'years' => $this->getYears($id, $resId, $startCY, $endCY, $revision_no, $section),
+            ];
+
+            if (!isset($nestedArray[$category])) {
+                $nestedArray[$category] = [];
+            }
+
+            if (!isset($nestedArray[$category][$subCategory])) {
+                $nestedArray[$category][$subCategory] = [];
+            }
+
+            if (!isset($nestedArray[$category][$subCategory][$item])) {
+                $nestedArray[$category][$subCategory][$item] = [];
+            }
+
+            $exists = false;
+            foreach ($nestedArray[$category][$subCategory][$item] as $existingOffice) {
+                if (md5($existingOffice['res_id'] . $existingOffice['office'] . $existingOffice['item']) === $officeId) {
+                    $exists = true;
+                    break;
+                }
+            }
+
+            if (!$exists) {
+                $nestedArray[$category][$subCategory][$item][] = $office;
+            }
+        }
+    }else{
+        //continuing costs
+        foreach ($resources as $row) {
+            $main = $row['res_ict_ongoing'];
+            $category = ($row['allot'] == 1) ? 'A. Capital Outlay' : 'B. Maintenance and Other Operating Expenses';
+            $subCategory = $row['ict_group'];
+            $item = $row['ict_item'];
+            $resId = $row['res_id'];
+            $officeId = md5($resId . $row['office'] . $row['ict_item']);
+
+            $office = [
+                'item' => $row['ict_item'],
+                'office' => $row['office'],
+                'res_id' => $resId,
+                'start' => $startCY, // **FIXED: Use requested years**
+                'end' => $endCY,     // **FIXED: Use requested years**
+                'years' => $this->getYears($id, $resId, $startCY, $endCY, $revision_no, $section),
+            ];
+
+            if (!isset($nestedArray[$main])) {
+                $nestedArray[$main] = [];
+            }
+
+            if (!isset($nestedArray[$main][$category])) {
+                $nestedArray[$main][$category] = [];
+            }
+
+            if (!isset($nestedArray[$main][$category][$subCategory])) {
+                $nestedArray[$main][$category][$subCategory] = [];
+            }
+
+            if (!isset($nestedArray[$main][$category][$subCategory][$item])) {
+                $nestedArray[$main][$category][$subCategory][$item] = [];
+            }
+
+            $exists = false;
+            foreach ($nestedArray[$main][$category][$subCategory][$item] as $existingOffice) {
+                if (md5($existingOffice['res_id'] . $existingOffice['office'] . $existingOffice['item']) === $officeId) {
+                    $exists = true;
+                    break;
+                }
+            }
+
+            if (!$exists) {
+                $nestedArray[$main][$category][$subCategory][$item][] = $office;
+            }
+        }
+    }
+
+    // **FIXED: Use requested year range for diagram queries**
+    $get_strat_isp = DB::table('tblissps AS isp')
+            ->select('isp.ssp_date', 'diagram.ssp_ict_orgchart', 'diagram.ssp_ict_orgplcmnt', 'isp.ssp_id as sspID')
+            ->join('tblissp_diagrams AS diagram', 'isp.ssp_id', '=', 'diagram.ssp_id')
+            ->where('isp.ssp_agn_id', $agencyID);
+    $get_strat_original = $get_strat_isp->whereBetween('isp.ssp_date', [$startCY . '-01-01', $endCY . '-12-31'])
+            ->orderBy('isp.ssp_date', 'DESC')
+            ->first();
+
+    // If no record is found, get the latest record before the range
+    if (!$get_strat_original) {
+        $get_strat = DB::table('tblissps AS isp')
+            ->select('isp.ssp_date', 'diagram.ssp_ict_orgchart', 'diagram.ssp_ict_orgplcmnt', 'isp.ssp_id as sspID')
+            ->join('tblissp_diagrams AS diagram', 'isp.ssp_id', '=', 'diagram.ssp_id')
+            ->where('isp.ssp_agn_id', $agencyID)
+            ->where('isp.ssp_date', '<', $startCY . '-01-01')
+            ->orderBy('isp.ssp_date', 'DESC')
+            ->first();
+    }else{
+        $get_strat = $get_strat_original;
+    }
+
+    // Rest of the existing diagram logic...
+    $latest_entry = null;
+    if($get_strat && (is_null($get_strat->ssp_ict_orgchart) || $get_strat->ssp_ict_orgchart == "") && (is_null($get_strat->ssp_ict_orgplcmnt) || $get_strat->ssp_ict_orgplcmnt == "")) {
+        $get_strat_diagrams = DB::table('tblissps AS isp')
+            ->select('diagram.ssp_ict_orgchart', 'diagram.ssp_ict_orgplcmnt', 'isp.ssp_id as sspID')
+            ->join('tblissp_diagrams AS diagram', 'isp.ssp_id', '=', 'diagram.ssp_id')
+            ->where('isp.ssp_agn_id', $agencyID)
+            ->where('isp.ssp_date', '<', $get_strat->ssp_date)
+            ->orderBy('isp.ssp_date', 'DESC')
+            ->get();
+
+        foreach ($get_strat_diagrams as $record) {
+            if ($record->ssp_ict_orgchart && $record->ssp_ict_orgplcmnt) {
+                $latest_entry = $record;
+                break;
+            }
+        }
+    }
+    if ($latest_entry) {
+        $get_strat->ssp_ict_orgchart = $latest_entry->ssp_ict_orgchart;
+        $get_strat->ssp_ict_orgplcmnt = $latest_entry->ssp_ict_orgplcmnt;
+    }
+
+    $get_existng_org_chart = DB::table('tbldost_agency_profiles')->select('agn_ict_orgchart')->where('agn_id', $agencyID)->first();
+    $ssp_agn_orgchart = $get_existng_org_chart ? $get_existng_org_chart->agn_ict_orgchart : null;
+
+    $latestRecordData = $get_strat ? (array) $get_strat : [];
+    $latestRecordData['agn_ict_orgchart'] = $ssp_agn_orgchart;
+
+    if(!$latestRecordData){
+        $latestRecordData = null;
+    }
+
+    //Check status
+    $check_status = new AgencyProfileController();
+    // **FIXED: Use the found SSP record or create fallback**
+    $ssp_rec_for_status = $ssp_rec ?: (object)['ssp_id' => 0];
+    
+    $nestedArray = (!$ssp_rec_for_status && auth()->user()->usr_level != 3) || ($ssp_rec_for_status && $check_status->check_access($check_status->cnt_status($ssp_rec_for_status->ssp_id))) ? [] : $nestedArray;
+    $latestRecordData = (!$ssp_rec_for_status && auth()->user()->usr_level != 3) || ($ssp_rec_for_status && $check_status->check_access($check_status->cnt_status($ssp_rec_for_status->ssp_id))) ? [] : $latestRecordData;
+    
+    // Existing org chart data
+    $get_permanent_pos1 = ICTOrgStructureDiagram::where('org_ssp_id', $ssp_rec_for_status ? $ssp_rec_for_status->ssp_id : 0)->where('org_chart_type', 'existing')->where('org_pos_type', 'permanent')->orderBy('org_sg', 'DESC')->get();
+    $get_permanent_pos1 = (!$ssp_rec_for_status && auth()->user()->usr_level != 3) || ($ssp_rec_for_status && $check_status->check_access($check_status->cnt_status($ssp_rec_for_status->ssp_id))) ? [] : $get_permanent_pos1;
+    $get_cos_pos1 = ICTOrgStructureDiagram::where('org_ssp_id', $ssp_rec_for_status ? $ssp_rec_for_status->ssp_id : 0)->where('org_chart_type', 'existing')->where('org_pos_type', 'contractual')->orderBy('org_sg', 'DESC')->get();
+    $get_cos_pos1 = (!$ssp_rec_for_status && auth()->user()->usr_level != 3) || ($ssp_rec_for_status && $check_status->check_access($check_status->cnt_status($ssp_rec_for_status->ssp_id))) ? [] : $get_cos_pos1;
+    $get_permanent_pos2 = ICTOrgStructureDiagram::where('org_ssp_id', $ssp_rec_for_status ? $ssp_rec_for_status->ssp_id : 0)->where('org_chart_type', 'proposed')->where('org_pos_type', 'permanent')->orderBy('org_sg', 'DESC')->get();
+    $get_permanent_pos2 = (!$ssp_rec_for_status && auth()->user()->usr_level != 3) || ($ssp_rec_for_status && $check_status->check_access($check_status->cnt_status($ssp_rec_for_status->ssp_id))) ? [] : $get_permanent_pos2;
+    $get_cos_pos2 = ICTOrgStructureDiagram::where('org_ssp_id', $ssp_rec_for_status ? $ssp_rec_for_status->ssp_id : 0)->where('org_chart_type', 'proposed')->where('org_pos_type', 'contractual')->orderBy('org_sg', 'DESC')->get();
+    $get_cos_pos2 = (!$ssp_rec_for_status && auth()->user()->usr_level != 3) || ($ssp_rec_for_status && $check_status->check_access($check_status->cnt_status($ssp_rec_for_status->ssp_id))) ? [] : $get_cos_pos2;
+
+    return response()->json(['resources' => $nestedArray, 'diagrams' => $latestRecordData, 'existing_permanent' => $get_permanent_pos1, 'existing_contractual' => $get_cos_pos1,
+    'proposed_permanent' => $get_permanent_pos2, 'proposed_contractual' => $get_cos_pos2]);
+}
     public function getYears(int $catID, int $resourceID, $start, $end, $revision_no, $section){
 
         // Step 1: Get unit distribution
