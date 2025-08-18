@@ -1246,7 +1246,7 @@ export default {
                         operationPromise
                             .finally(() => {
                                 this.isLoading = false;
-                                //this.mfoTable.resetTable();
+                                this.mfoTable.resetTable();
                             });
                     });
                 }
