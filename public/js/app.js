@@ -258432,7 +258432,7 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
     saveAsDraft: function saveAsDraft(module, field, updatedValue, id, fieldIndex) {
       var _this7 = this;
       return _asyncToGenerator(/*#__PURE__*/_regeneratorRuntime().mark(function _callee4() {
-        var autosave_field, agencyID, rowID, startYear, endYear, formData, appendFormDataForModule, response, output;
+        var autosave_field, agencyID, rowID, startYear, endYear, formData, appendFormDataForModule, response, output, rowIndex, _rowIndex;
         return _regeneratorRuntime().wrap(function _callee4$(_context4) {
           while (1) switch (_context4.prev = _context4.next) {
             case 0:
@@ -258518,8 +258518,10 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
               response = _context4.sent;
               console.log(response);
 
+              // Replace just the contractual sections in your existing try-catch block:
+
               // Handle autosave success
-              output = response.data['updatedField']; // Assuming `response.data.success` indicates success
+              output = response.data['updatedField'];
               _this7.ssp_id = response.data['sspID'];
 
               // Update the initialField with the new value only after saving
@@ -258531,20 +258533,36 @@ function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e 
                     _this7.exist_permanent_pos[fieldIndex].prmnt_pos_id = response.data['addedRowID'];
                   }
                 } else if (module === 'exist_cos') {
-                  _this7.initial_exist_contractual_pos = JSON.parse(JSON.stringify(_this7.exist_contractual_pos));
+                  // ✅ FIXED: Better handling for existing contractual positions
                   if (response.data['addedRowID']) {
-                    _this7.exist_contractual_pos[fieldIndex].cos_pos_id = response.data['addedRowID'];
+                    // Find the row without an ID and assign the new ID
+                    rowIndex = _this7.exist_contractual_pos.findIndex(function (item) {
+                      return !item.cos_pos_id || item.cos_pos_id === '' || item.cos_pos_id === null;
+                    });
+                    if (rowIndex !== -1) {
+                      _this7.exist_contractual_pos[rowIndex].cos_pos_id = response.data['addedRowID'];
+                      console.log('Set cos_pos_id for existing contractual position:', response.data['addedRowID']);
+                    }
                   }
+                  _this7.initial_exist_contractual_pos = JSON.parse(JSON.stringify(_this7.exist_contractual_pos));
                 } else if (module === 'prop_prmnt') {
                   _this7.initial_prop_permanent_pos = JSON.parse(JSON.stringify(_this7.prop_permanent_pos));
                   if (response.data['addedRowID']) {
                     _this7.prop_permanent_pos[fieldIndex].prmnt_pos_id2 = response.data['addedRowID'];
                   }
                 } else if (module === 'prop_cos') {
-                  _this7.initial_prop_contractual_pos = JSON.parse(JSON.stringify(_this7.prop_contractual_pos));
+                  // ✅ FIXED: Better handling for proposed contractual positions
                   if (response.data['addedRowID']) {
-                    _this7.prop_contractual_pos[fieldIndex].cos_pos_id2 = response.data['addedRowID'];
+                    // Find the row without an ID and assign the new ID
+                    _rowIndex = _this7.prop_contractual_pos.findIndex(function (item) {
+                      return !item.cos_pos_id2 || item.cos_pos_id2 === '' || item.cos_pos_id2 === null;
+                    });
+                    if (_rowIndex !== -1) {
+                      _this7.prop_contractual_pos[_rowIndex].cos_pos_id2 = response.data['addedRowID'];
+                      console.log('Set cos_pos_id2 for proposed contractual position:', response.data['addedRowID']);
+                    }
                   }
+                  _this7.initial_prop_contractual_pos = JSON.parse(JSON.stringify(_this7.prop_contractual_pos));
                 } else {
                   _this7.initialField[field] = updatedValue; // Update the initial value after save
                 }

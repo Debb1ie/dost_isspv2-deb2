@@ -1964,37 +1964,59 @@ export default {
 
                 console.log(response);
 
-                // Handle autosave success
-                let output = response.data['updatedField']; // Assuming `response.data.success` indicates success
-                this.ssp_id = response.data['sspID'];
+// Replace just the contractual sections in your existing try-catch block:
 
-                // Update the initialField with the new value only after saving
-                if (output) {
-                    this.enable_autosave = true;
-                    if(module === 'exist_prmnt') {
-                        this.initial_exist_permanent_pos = JSON.parse(JSON.stringify(this.exist_permanent_pos));
-                        if(response.data['addedRowID']){
-                            this.exist_permanent_pos[fieldIndex].prmnt_pos_id = response.data['addedRowID'];
-                        }
-                    }else if(module === 'exist_cos'){
-                        this.initial_exist_contractual_pos = JSON.parse(JSON.stringify(this.exist_contractual_pos));
-                        if(response.data['addedRowID']){
-                            this.exist_contractual_pos[fieldIndex].cos_pos_id = response.data['addedRowID'];
-                        }
-                    }else if(module === 'prop_prmnt'){
-                        this.initial_prop_permanent_pos = JSON.parse(JSON.stringify(this.prop_permanent_pos));
-                        if(response.data['addedRowID']){
-                            this.prop_permanent_pos[fieldIndex].prmnt_pos_id2 = response.data['addedRowID'];
-                        }
-                    }else if(module === 'prop_cos'){
-                        this.initial_prop_contractual_pos = JSON.parse(JSON.stringify(this.prop_contractual_pos));
-                        if(response.data['addedRowID']){
-                            this.prop_contractual_pos[fieldIndex].cos_pos_id2 = response.data['addedRowID'];
-                        }
-                    }else{
-                        this.initialField[field] = updatedValue; // Update the initial value after save
-                    }
-                }
+// Handle autosave success
+let output = response.data['updatedField'];
+this.ssp_id = response.data['sspID'];
+
+// Update the initialField with the new value only after saving
+if (output) {
+    this.enable_autosave = true;
+    if(module === 'exist_prmnt') {
+        this.initial_exist_permanent_pos = JSON.parse(JSON.stringify(this.exist_permanent_pos));
+        if(response.data['addedRowID']){
+            this.exist_permanent_pos[fieldIndex].prmnt_pos_id = response.data['addedRowID'];
+        }
+    }
+    else if(module === 'exist_cos'){
+        // ✅ FIXED: Better handling for existing contractual positions
+        if(response.data['addedRowID']) {
+            // Find the row without an ID and assign the new ID
+            const rowIndex = this.exist_contractual_pos.findIndex(item => 
+                !item.cos_pos_id || item.cos_pos_id === '' || item.cos_pos_id === null
+            );
+            if (rowIndex !== -1) {
+                this.exist_contractual_pos[rowIndex].cos_pos_id = response.data['addedRowID'];
+                console.log('Set cos_pos_id for existing contractual position:', response.data['addedRowID']);
+            }
+        }
+        this.initial_exist_contractual_pos = JSON.parse(JSON.stringify(this.exist_contractual_pos));
+    }
+    else if(module === 'prop_prmnt'){
+        this.initial_prop_permanent_pos = JSON.parse(JSON.stringify(this.prop_permanent_pos));
+        if(response.data['addedRowID']){
+            this.prop_permanent_pos[fieldIndex].prmnt_pos_id2 = response.data['addedRowID'];
+        }
+    }
+    else if(module === 'prop_cos'){
+        // ✅ FIXED: Better handling for proposed contractual positions
+        if(response.data['addedRowID']) {
+            // Find the row without an ID and assign the new ID
+            const rowIndex = this.prop_contractual_pos.findIndex(item => 
+                !item.cos_pos_id2 || item.cos_pos_id2 === '' || item.cos_pos_id2 === null
+            );
+            if (rowIndex !== -1) {
+                this.prop_contractual_pos[rowIndex].cos_pos_id2 = response.data['addedRowID'];
+                console.log('Set cos_pos_id2 for proposed contractual position:', response.data['addedRowID']);
+            }
+        }
+        this.initial_prop_contractual_pos = JSON.parse(JSON.stringify(this.prop_contractual_pos));
+    }
+    else{
+        this.initialField[field] = updatedValue; // Update the initial value after save
+    }
+}
 
                 if(this.enable_autosave){
                     this.handleAutoSave(autosave_field);

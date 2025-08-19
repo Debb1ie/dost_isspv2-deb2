@@ -19,6 +19,12 @@ class ValidateEditableSPAP
     public function handle(Request $request, Closure $next): Response
     {
         $user = Auth::user();
+        
+        // Always allow Super Admin (usr_level = 0) to bypass all restrictions
+        if ($user->usr_level == 0) {
+            return $next($request);
+        }
+        
         $start = $request->input('verifyStartYear');
         $end = $request->input('verifyEndYear');
         $agencyID = $request->input('agencyID') > 0 ? $request->input('agencyID') : $user->usr_agn_id;
@@ -26,10 +32,10 @@ class ValidateEditableSPAP
         $get_issp = HumanResourceModel::orderBy('ssp_date', 'DESC')->whereBetween('ssp_date', [$start.'-01-01', $end.'-12-31'])->where('ssp_agn_id', $agencyID)->first();
         $cnt_status = $get_issp ? ISPStatusModel::orderBy('sts_time', 'DESC')->where('sts_ssp_id', $get_issp->ssp_id)->where('sts_agn_id', $agencyID)->first() : null; 
 
-        // Check if the user level is 1, then proceed without restriction
-        // if ($usr_level == 1) {
-        //     return $next($request);
-        // }
+        // Check if the user level is 1 (ISSP Secretariat), then proceed without restriction
+        if ($user->usr_level == 1) {
+            return $next($request);
+        }
 
         // Check the status stage
         $stsStage = $cnt_status ? $cnt_status->sts_stage : null;

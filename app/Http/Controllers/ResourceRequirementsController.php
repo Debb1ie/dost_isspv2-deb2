@@ -1269,8 +1269,19 @@ public function getResourceRequirements(int $id, $startCY, $endCY, string $searc
     // Existing org chart data
     $get_permanent_pos1 = ICTOrgStructureDiagram::where('org_ssp_id', $ssp_rec_for_status ? $ssp_rec_for_status->ssp_id : 0)->where('org_chart_type', 'existing')->where('org_pos_type', 'permanent')->orderBy('org_sg', 'DESC')->get();
     $get_permanent_pos1 = (!$ssp_rec_for_status && auth()->user()->usr_level != 3) || ($ssp_rec_for_status && $check_status->check_access($check_status->cnt_status($ssp_rec_for_status->ssp_id))) ? [] : $get_permanent_pos1;
-    $get_cos_pos1 = ICTOrgStructureDiagram::where('org_ssp_id', $ssp_rec_for_status ? $ssp_rec_for_status->ssp_id : 0)->where('org_chart_type', 'existing')->where('org_pos_type', 'contractual')->orderBy('org_sg', 'DESC')->get();
-    $get_cos_pos1 = (!$ssp_rec_for_status && auth()->user()->usr_level != 3) || ($ssp_rec_for_status && $check_status->check_access($check_status->cnt_status($ssp_rec_for_status->ssp_id))) ? [] : $get_cos_pos1;
+$sspId = $ssp_rec_for_status ? $ssp_rec_for_status->ssp_id : 0;
+$get_cos_pos1 = ICTOrgStructureDiagram::where('org_ssp_id', $sspId)
+    ->where('org_chart_type', 'existing')
+    ->where('org_pos_type', 'contractual')
+    ->orderBy('org_sg', 'DESC')
+    ->get();
+
+// Debug logging (remove in production)
+\Log::info('Retrieving existing contractual positions', [
+    'ssp_id' => $sspId,
+    'count' => $get_cos_pos1->count(),
+    'positions' => $get_cos_pos1->pluck('org_position')->toArray()
+]);    $get_cos_pos1 = (!$ssp_rec_for_status && auth()->user()->usr_level != 3) || ($ssp_rec_for_status && $check_status->check_access($check_status->cnt_status($ssp_rec_for_status->ssp_id))) ? [] : $get_cos_pos1;
     $get_permanent_pos2 = ICTOrgStructureDiagram::where('org_ssp_id', $ssp_rec_for_status ? $ssp_rec_for_status->ssp_id : 0)->where('org_chart_type', 'proposed')->where('org_pos_type', 'permanent')->orderBy('org_sg', 'DESC')->get();
     $get_permanent_pos2 = (!$ssp_rec_for_status && auth()->user()->usr_level != 3) || ($ssp_rec_for_status && $check_status->check_access($check_status->cnt_status($ssp_rec_for_status->ssp_id))) ? [] : $get_permanent_pos2;
     $get_cos_pos2 = ICTOrgStructureDiagram::where('org_ssp_id', $ssp_rec_for_status ? $ssp_rec_for_status->ssp_id : 0)->where('org_chart_type', 'proposed')->where('org_pos_type', 'contractual')->orderBy('org_sg', 'DESC')->get();
@@ -1990,7 +2001,7 @@ public function getResourceRequirements(int $id, $startCY, $endCY, string $searc
                             if (isset($exist_cos['cos_pos_desc']) && isset($exist_cos['cos_pos_sg']) && isset($exist_cos['cos_pos_personnel'])) {
                                 $existingPosition = ICTOrgStructureDiagram::where('org_ssp_id', $sspID)->where('org_id', $exist_cos['cos_pos_id'])->first();
                                 if(!$existingPosition){
-                                    $addedRowID = $this->saveNewICTPosition($sspID, 'permanent', $exist_cos['cos_pos_desc'], $exist_cos['cos_pos_sg'], $exist_cos['cos_pos_personnel'], 'existing');
+        $addedRowID = $this->saveNewICTPosition($sspID, 'contractual', $exist_cos['cos_pos_desc'], $exist_cos['cos_pos_sg'], $exist_cos['cos_pos_personnel'], 'existing');
                                 }
                             }
                         }
@@ -2157,7 +2168,36 @@ public function getResourceRequirements(int $id, $startCY, $endCY, string $searc
                     );
 
                 }
-
+// Add this at the end of the saveAsDraftResReqs method, before the return statement
+if($sspID > 0) {
+    // Update or create status record
+    $existingStatus = ISPStatusModel::where('sts_agn_id', $agencyID)
+        ->where('sts_ssp_id', $sspID)
+        ->orderBy('sts_time', 'desc')
+        ->first();
+    
+    if ($existingStatus && $existingStatus->sts_stage != 1) {
+        // Create new status entry if current status is not draft
+        ISPStatusModel::create([
+            'sts_agn_id' => $agencyID,
+            'sts_ssp_id' => $sspID,
+            'sts_time' => date('Y-m-d H:i:s'),
+            'sts_stage' => 1, // Set to draft
+            'sts_remarks' => '',
+            'sts_usr_id' => auth()->user()->usr_id,
+        ]);
+    } elseif (!$existingStatus) {
+        // Create first status entry
+        ISPStatusModel::create([
+            'sts_agn_id' => $agencyID,
+            'sts_ssp_id' => $sspID,
+            'sts_time' => date('Y-m-d H:i:s'),
+            'sts_stage' => 1,
+            'sts_remarks' => '',
+            'sts_usr_id' => auth()->user()->usr_id,
+        ]);
+    }
+}
                 // Update position
                 ICTOrgStructureDiagram::where('org_id', $rowID)
                 ->update([$table_field => $updatedValue]);
